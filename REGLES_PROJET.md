@@ -12,12 +12,11 @@
 
 ### 1.2. Règles strictes du Mode Génération de Prompts (`Nouveaux_Prompts.md`)
 - Lorsqu'une demande te charge de rédiger un prompt d'exécution à partir d'une liste brute de besoins (sans déclencher le workflow `implementation_plan.md` ni `ask_question` sauf demande explicite), **ne modifie aucun fichier du code applicatif (`src/`, `index.html`, tests, configuration) et n'incrémente pas `APP_VERSION`**.
-- **Produis par défaut 1 seul prompt unique dans `Nouveaux_Prompts.md`** (ne découpe en plusieurs prompts / étapes indépendantes que si un seuil objectif anti-compaction est franchi : ampleur multi-couches massive risquant la troncature/compaction du contexte ou le dépassement des plafonds de `architectureGuard.test.ts`).
-- **Critères objectifs anti-compaction** : conserve 1 lot unique tant que les changements tiennent proprement dans une passe d'exécution sans saturer la fenêtre de contexte ; si un découpage séquentiel en `N` étapes / prompts autonomes est objectivement indispensable :
-  1. Ordonne chaque étape selon le graphe DAG (`Domaine -> Stockage -> Styles & UI -> Tests & Build`).
-  2. Rattache explicitement chaque demande aux modules exacts de `/ARCHITECTURE_MAP.md` et aux scripts de validation ciblés (`npm run test:domain`, `npm run test:storage`, `npm run test:ui`, `npm run test:bundle`).
-  3. Lève toute ambiguïté fonctionnelle, traite proactivement les cas limites (états vides, synchro multi-appareils, persistance au démarrage, rétrocompatibilité descendante, ergonomie mobile/clavier) et inclus une checklist d'acceptation vérifiable.
-  4. **Versionnage en découpage multi-étapes** : le bump de version (`npm run bump-version`) ne doit être déclenché **qu'une seule fois, à la toute dernière étape**.
+- **Produis par défaut 1 seul prompt unique dans `Nouveaux_Prompts.md`** lorsque la passe reste simple et bornée (1 couche DAG, `<= 3` fichiers, `<= 400` lignes modifiées estimées). Dès que ce seuil est dépassé ou qu'un algorithme critique est touché, découpe obligatoirement en `N` étapes autonomes afin d'éviter la saturation de contexte et les oublis sur modèle léger :
+  1. Ordonne chaque étape selon le graphe DAG (`Domaine -> Stockage -> Styles & UI -> Tests & Build`), avec `1 à 3 fichiers` max et `1 seule couche` par étape.
+  2. Rattache explicitement chaque demande aux modules exacts de `/ARCHITECTURE_MAP.md` (en indiquant les symboles/plages de lignes sur les modules `⚠` > 1 500 lignes) et au script de test ciblé (`npm run test:domain`, `test:storage`, `test:ui`, `test:bundle`).
+  3. Lève toute ambiguïté fonctionnelle avec des cas d'entrée/sortie concrets (états vides, synchro multi-appareils, persistance au démarrage, rétrocompatibilité descendante, mobile/clavier), indique le mode IA recommandé (`Défaut` pour exécution bornée, `Plan`/`Max` pour cœur critique) et inclus une checklist d'acceptation vérifiable.
+  4. **Versionnage :** n'inclus pas de bump de version (`npm run bump-version`) par défaut ; il n'est déclenché **que sur demande explicite de l'utilisateur** (et en une seule fois à la toute dernière étape en cas de découpage).
 - **Formatage Obsidian obligatoire de `Nouveaux_Prompts.md` (et `/public/Nouveaux_Prompts.md` si présent)** :
   - Sépare chaque prompt par `---` avec une hiérarchie plate (`## Prompt X : ...`, repliable dans Obsidian ou encapsulé dans `> [!NOTE]-` / `<details open><summary>...</summary>` selon la consigne).
   - Place le corps de chaque prompt prêt à copier-coller dans un **bloc de code brut à quatre accents graves (` ```` `) sans aucun nom de langage déclaré**, afin qu'Obsidian affiche directement le bouton **« Copier »** en un clic sans imbrication cassée.
@@ -29,11 +28,11 @@
 
 - **Posture :** Ingénieur logiciel senior expert en React, TypeScript et architecture web autonome hors-ligne.
 - **Qualité du code :** Code fonctionnel, concis, typé strictement (TypeScript), doté de messages d'erreur explicites, sans commentaires superflus et **sans aucun raccourci** (interdiction absolue des mentions `// le reste du code ici` ou équivalentes).
-- **Contexte minimal :** Consulte toujours `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md` en premier afin de cibler uniquement les fichiers et suites de tests pertinents.
-- **Chirurgie du code :** En mode exécution de code, ne modifie que les fichiers et lignes strictement nécessaires ; ne réécris jamais un fichier entier non concerné et ne supprime aucun comportement fonctionnel ni validation existante sans demande explicite.
-- **Exécution directe (1 passe) vs Validation préalable (2 passes max) :**
-  - *1 passe directe* : corrections de bugs ciblés ou évolutions univoques sans ambiguïté fonctionnelle ni risque sur le stockage.
-  - *2 passes (plan court de 3 à 5 lignes max puis attente de validation)* : uniquement si la demande comporte une ambiguïté fonctionnelle imprévue, un choix d'architecture multiple, une refonte risquée de `src/storage/` ou une suppression fonctionnelle majeure non explicitement arbitrée.
+- **Contexte minimal & Économie Free Tier :** Consulte toujours `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md` en premier. Sur tout module marqué `⚠` (> 1 500 lignes) ou gros fichier de test, recherche par `grep -rn` puis lis uniquement par fenêtre de 150–250 lignes (`StartLine`/`EndLine`). Parallélise les lectures indépendantes pour économiser les requêtes.
+- **Chirurgie & Sous-modules courts :** En mode exécution de code, ne modifie que les fichiers et lignes strictement nécessaires ; ne réécris jamais un fichier entier non concerné et ne supprime aucun comportement existant sans demande explicite. Pour toute nouvelle fonctionnalité dépassant ~150 lignes, privilégie la création d'un **nouveau sous-module dédié court (`< 400–600` lignes)** plutôt que d'alourdir un contrôleur existant.
+- **Exécution directe (1 passe) vs Validation préalable (2 passes max) & Choix de mode (`Défaut` / `Plan` / `Max`) :**
+  - *1 passe directe (Mode `Défaut`)* : correctifs ciblés ou étapes bornées (`1–3` fichiers) sans ambiguïté ni risque sur le stockage ou les formules financières.
+  - *2 passes — plan court de 3 à 5 lignes max puis validation (Mode `Plan` ou `Max`)* : dès qu'il y a ambiguïté, choix d'architecture, refonte de `src/storage/`, calcul financier complexe ou suppression majeure — afin d'éviter des séries coûteuses de corrections.
 - **Dépendances :** N'ajoute aucune dépendance externe sauf nécessité absolue dûment justifiée.
 - **Plafonds stricts de volumétrie (`src/__tests__/architectureGuard.test.ts`) :**
   - `/ARCHITECTURE_MAP.md` : entre **35 et 120 lignes** incluses.
@@ -58,17 +57,22 @@
 4. **Autonomie 100 % hors-ligne (PWA installable) :** Aucun CDN externe ; l'application fonctionne hors réseau via son Service Worker (`public/sw.js`) et son manifeste PWA (`public/manifest.webmanifest`), compilés dans `dist/` et `dist_pret_a_heberger/`. Aucun fichier `.html` monolithique autonome (`Single-File`) ne doit être généré ni proposé au téléchargement.
 5. **Conformité permanente Google Drive virtuel / Android SAF (`ARCHITECTURE_MAP.md §4`) :** Toute opération de lecture, écriture, sauvegarde, restauration, import ou export doit passer par les primitives compatibles SAF (`readSafCompatibleBytes`, `readSafCompatibleText`, `openSafCompatibleWritable`, `prepareFsaUserGestureIfActive`, repli Base64 `medias/` et racine `backup_*.zip` sur `isAndroidSafWriteBlockedError`).
 6. **Rétrocompatibilité 100 % descendante :** Parseurs défensifs obligatoires acceptant sans perte tous les anciens fichiers JSON, CSV, `.xlsx`, `.zip`, caches `IndexedDB`/`localStorage` et coffres chiffrés PBKDF2 / AES-GCM, sans écraser de données existantes par `undefined` ou `null`.
+7. **Contraintes d'envoi et d'hébergement GitHub (Push AI Studio + GitHub Pages / Actions) :**
+   - *Plafonds d'envoi API GitHub :* maintenir strictement `< 500` fichiers modifiés par push et **`< 10 Mo` par fichier**. Respecter `/.gitignore` (exclusion des sorties `dist/`, `dist_pret_a_heberger/`, `dist_apk/`, des catalogues/archives lourds `public/icones_catalogue/`, `public/assets/`, `*.pdf`, `.aistudio/` et des secrets `.env*`, `*.jks`, `*.keystore`).
+   - *Compatibilité GitHub Pages (statique, sous-dossier `/<repo>/`, sans en-têtes `COOP/COEP`) :* conserver `base: './'` dans `vite.config.ts` et des chemins relatifs (`./`) pour `sw.js`, `manifest.webmanifest` et tout chunk dynamique ; proscrire `SharedArrayBuffer` / en-têtes `COOP/COEP` afin de préserver les popups OAuth2 ; tout pont PHP optionnel (`storage_bridge.php`) reste hébergé à part avec CORS configuré.
+   - *CI & dépendances :* conserver `package-lock.json` et l'option `--legacy-peer-deps` dans les workflows `.github/workflows/`. Ne jamais écrire de secret, jeton ou clé de signature en clair dans le dépôt.
 
 ---
 
-## 4. Versionnage Automatique (`+1`) & Compte-Rendu d'Exécution
+## 4. Procédure de Versionnage (`APP_VERSION`, sur demande uniquement) & Compte-Rendu d'Exécution
 
-- **Versionnage (`APP_VERSION`) lors d'une modification applicative :**
-  - Incrémente le dernier segment numérique de `APP_VERSION` (`src/domain/datesAndIdentity.ts`) de `+1` via `npm run bump-version && npm run check-version` (uniquement en fin de toute dernière étape lors d'un lot multi-étapes ; jamais en Mode Génération de Prompts ni sur une simple question).
+- **Règle de déclenchement :** **N'applique jamais le versionnage automatiquement** (ni après modification de code, ni en fin d'étape/lot, ni en Mode Génération de Prompts). La procédure ci-dessous est exécutée **exclusivement lorsque l'utilisateur le demande explicitement**.
+- **Procédure standard (`+1`) sur demande :**
+  - Incrémente le dernier segment numérique de `APP_VERSION` (`src/domain/datesAndIdentity.ts`) de `+1` et synchronise les cibles via `npm run bump-version && npm run check-version` (`scripts/syncVersion.ts`).
   - **Interdictions absolues :** Ne modifie jamais `"name"` dans `metadata.json` (`"Liste de tâches"`), ni `STORAGE_SCHEMA_VERSION` (`'1.7.1.7'`), ni les noms de bases/clés historiques (`mes_agendas_v1632_*`, `mes_agendas_v1711_*`, `MesAgendasStandaloneEngine_v1`, `AgendaDesTachesDB_v161`).
-- **Vérifications obligatoires avant livraison d'un changement de code :** `npm test` ainsi que `npm run build && npm run test:bundle`.
+- **Vérifications avant livraison d'un changement de code :** Exécute uniquement la commande ciblée (`npm run test:domain`, `test:storage`, `test:ui`, `test:bundle`) et `npm run lint` après une étape intermédiaire ; exécute la suite complète **`npm test` + `npm run build && npm run test:bundle`** lors de la livraison finale d'un lot ou d'une modification autonome.
 - **Format de compte-rendu après exécution de code :**
-  1. Première ligne obligatoire : `Version : v<ANCIENNE> -> v<NOUVELLE>`.
+  1. Première ligne : `Version : v<ACTUELLE> (inchangée)` — ou `Version : v<ANCIENNE> -> v<NOUVELLE>` si un versionnage a été explicitement demandé.
   2. Cause identifiée (pour tout correctif de bug).
   3. Corrections et modifications appliquées.
   4. Vérifications effectuées (tests unitaires, build PWA hors-ligne, rétrocompatibilité).
@@ -77,4 +81,4 @@
 
 ## 5. Mode d'évolution du projet
 
-- Dès lors que le **« Mode d'évolution du projet »** est activé — que ce soit par une demande explicite de l'utilisateur ou par la simple évidence du travail en cours (réflexion d'évolution, assainissement du socle, cadrage, spécifications fonctionnelles ou techniques, feuille de route, découpage en lots, préparation des ressources, prompts d'évolution, implémentation ou validation) — **tu dois impérativement ouvrir et lire intégralement `/règles-évolutions/REGLES_EVOLUTIONS.md` (`view_file`) avant toute analyse ou action, et en appliquer scrupuleusement toutes les règles.**
+- Dès lors que le **« Mode d'évolution du projet »** est activé — par demande explicite ou par l'évidence du travail en cours (réflexion, assainissement, cadrage, spécifications, feuille de route, lots, ressources, prompts ou implémentation d'évolution) — **tu dois impérativement lire `/règles-évolutions/REGLES_EVOLUTIONS.md` (`view_file`) puis appliquer son protocole de lecture économique sur `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` avant toute analyse ou action.**

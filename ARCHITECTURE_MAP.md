@@ -1,6 +1,6 @@
 # Carte d'Architecture — Mes Agendas Autonomes
 
-> **RÈGLE IMPÉRATIVE PRÉALABLE :** Avant toute analyse, planification, génération de prompts (`Nouveaux_Prompts.md`) ou modification de fichier, **tu dois obligatoirement ouvrir et lire le contenu intégral de `/REGLES_PROJET.md`** (`view_file`), qui consigne les règles système personnalisées permanentes du projet et les conditions strictes de lecture seule du Mode Génération de Prompts — **ainsi que `/règles-évolutions/REGLES_EVOLUTIONS.md` dès que le Mode d'évolution du projet est actif**.
+> **RÈGLE IMPÉRATIVE PRÉALABLE :** Avant toute analyse, planification, génération de prompts (`Nouveaux_Prompts.md`) ou modification de fichier, **tu dois obligatoirement ouvrir et lire le contenu intégral de `/REGLES_PROJET.md`** (`view_file`), qui consigne les règles système personnalisées permanentes du projet et les conditions strictes de lecture seule du Mode Génération de Prompts — **ainsi que `/règles-évolutions/REGLES_EVOLUTIONS.md` dès que le Mode d'évolution du projet est actif** *(lecture économique de l'index de `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` d'abord, puis section ciblée)*.
 
 Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le besoin fonctionnel, sans parcourir tout le projet.
 
@@ -10,22 +10,23 @@ Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le be
 
 - **`index.html`** : Structure HTML déclarative (en-tête 5 lignes, 5 vues, modales) et amorçage de `bootAgendaApp()`.
 - **`src/appEntry.ts`** : Point d'entrée unique agrégeant les feuilles CSS, les ponts autonomes et les modules UI.
-- **`vite.config.ts`** : Compilation web et PWA autonome hors-ligne (`dist/` et `dist_pret_a_heberger/` avec estampillage `sw.js`, zéro fichier `.html` monolithique).
+- **`vite.config.ts`** : Compilation web et PWA autonome hors-ligne (`base: './'`, `dist/` et `dist_pret_a_heberger/` avec estampillage `sw.js`, zéro fichier `.html` monolithique).
+- **`.github/workflows/deploy.yml` & `.gitignore`** : Build/déploiement GitHub Pages (`./dist`, `--legacy-peer-deps`) et exclusions strictes (`dist*`, `*.pdf`, `public/icones_catalogue/`, `public/assets/`, `.aistudio/`, clés).
 - **`scripts/syncVersion.ts`** : Synchronisation automatique (`npm run bump-version`) et vérification (`npm run check-version`) de `APP_VERSION`.
 
-## 2. Table d'orientation rapide par fonctionnalité
+## 2. Table d'orientation rapide par fonctionnalité *(⚠ = module > 1 500 lignes : lire par `grep` + plage de lignes)*
 
 | Fonctionnalité / Besoin métier | Fichier(s) cible(s) à ouvrir |
 | :--- | :--- |
 | **Identité, version `APP_VERSION`, dates ISO/FR, jours ouvrés, moteur hiérarchique de périodicité & cache incrémental** | `src/domain/datesAndIdentity.ts`, `src/domain/recurrenceMath.ts`, `src/domain/recurrenceEngine.ts`, `src/domain/incrementalViewCache.ts` |
 | **Modèles TypeScript, tables de référence (Priorités, Statuts, Catégories), CSV, migration schéma, transfert inter-agendas** | `src/domain/referenceTablesAndSchema.ts` |
-| **Arborescence WBS illimitée (`parentId`), compteurs feuilles, ordres manuels `intra_day_order_map`, arbitrage sélection/DnD** | `src/domain/hierarchyAndSelection.ts` |
-| **Filtres multicritères, recherche Regex contextuelle exclusive, doublons, tri personnalisé & fusion 3-voies** | `src/domain/filtersSearchAndSort.ts` |
+| **Arborescence WBS illimitée (`parentId`), compteurs feuilles, ordres manuels `intra_day_order_map`, arbitrage sélection/DnD** | `src/domain/hierarchyAndSelection.ts` *(⚠)* |
+| **Filtres multicritères, recherche Regex contextuelle exclusive, doublons, tri personnalisé & fusion 3-voies** | `src/domain/filtersSearchAndSort.ts` *(⚠)* |
 | **Disposition de l'en-tête 5 lignes, thèmes, tailles par groupes, hauteur de cadre, polices système, favoris du menu** | `src/domain/uiLayoutAndTypography.ts` |
 | **Façade publique rétrocompatible du domaine métier (`window.AgendaLogic`)** | `src/logic.ts` |
-| **Adaptateurs de stockage (Dossier local FSA + `FileSystemObserver`, PHP, WebDAV, Google Drive OAuth2 & Microsoft OneDrive OAuth2 + PKCE / dossiers partagés), Worker & veille batterie** | `src/storage/connection/`, `src/storage/connection/googleDriveAccountSession.ts`, `src/storage/connection/oneDriveAccountSession.ts`, `src/storage/connection/googleWorkspaceAuth.ts`, `src/storage/connection/computeWorkerPool.ts`, `src/storage/connection/powerGovernor.ts`, `src/storageModeController.ts` |
+| **Adaptateurs de stockage (Dossier local FSA + `FileSystemObserver`, PHP, WebDAV, Google Drive / OneDrive OAuth2, Worker & veille)** | `src/storage/connection/`, `googleDriveAccountSession.ts`, `oneDriveAccountSession.ts`, `googleWorkspaceAuth.ts`, `computeWorkerPool.ts`, `powerGovernor.ts`, `src/storageModeController.ts` |
 | **Coffre-fort chiffré (PBKDF2 / AES-GCM hors fil d'affichage), modes `none` / `quick` / `pin`, portabilité `.key.json`** | `src/storage/vault/` |
-| **Écritures atomiques `.tmp`/`.bak`, intégrité `SHA-256`, médias `medias/`, journal `.ops.json`, Cloud REST (`createUploadSession` > 4 Mo, `@odata.nextLink`, partages collègues), WAL & conflits** | `src/storage/ioAndSync/`, `src/storage/ioAndSync/cloudRestAdapter.ts`, `src/storage/ioAndSync/cloudAccountSessionBridge.ts`, `src/storage/ioAndSync/mediaAndFastOpsLog.ts`, `src/storage/ioAndSync/tabLockAndWal.ts`, `src/offlineStorage.ts` |
+| **Écritures atomiques `.tmp`/`.bak`, `SHA-256`, médias, `.ops.json`, Cloud REST (`createUploadSession`), WAL & conflits** | `src/storage/ioAndSync/storageSyncEngine.ts` *(⚠)*, `localAdapters.ts` *(⚠)*, `cloudRestAdapter.ts`, `cloudAccountSessionBridge.ts`, `mediaAndFastOpsLog.ts`, `tabLockAndWal.ts`, `src/offlineStorage.ts` *(⚠)* |
 | **Façade publique rétrocompatible du moteur de stockage** | `src/storageEngine.ts`, `src/standaloneBridge.ts` |
 | **Moteur ZIP natif (`DeflateRaw`), sauvegardes `/backups/`, connecteur Excel (`.xlsx`) et Google Sheets** | `src/autonomousEngines.ts`, `src/zipLocalSync.ts`, `src/excelSync.ts`, `src/googleSheetsSync.ts` |
 | **Export PDF vectoriel A4 des vues/fiches et génération du Mode d'emploi PDF** | `src/pdfExport.ts`, `src/userManualPdf.ts` |
@@ -33,28 +34,26 @@ Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le be
 | **Persistance locale, mode avion PWA (`sw.js`), indicateurs d'en-tête & installation hors-ligne, brouillons, révision** | `src/ui/core/persistenceAndSyncUi.ts`, `src/pwaManager.ts`, `public/sw.js`, `src/ui/core/formDraftPersistenceUi.ts`, `src/activityTracker.ts`, `src/revisionMonitor.ts` |
 | **Application DOM des thèmes, couleurs, tailles par groupes, hauteurs de cadre et polices locales (`queryLocalFonts`)** | `src/ui/core/themeAndTypographyUi.ts` |
 | **Orchestration UI des imports/exports ZIP unitaires & par lot** | `src/ui/core/backupImportExportUi.ts` |
-| **Aperçu d'impression A4, export HTML/PDF et modales d'import/mappage Excel & Google Sheets** | `src/ui/core/printAndSpreadsheetUi.ts` |
+| **Aperçu d'impression A4, export HTML/PDF et modales d'import/mappage Excel & Google Sheets** | `src/ui/core/printAndSpreadsheetUi.ts` *(⚠)* |
 | **En-tête 5 lignes repliables, glisser-déposer inter-lignes, menus déroulants multicritères, compteurs d'en-tête** | `src/ui/views/headerController.ts` |
-| **Feuille de route (Liste WBS), rendu progressif/chirurgical, Vue de la Journée, glisser-déposer hiérarchique & sélection** | `src/ui/views/listAndDailyViews.ts`, `src/ui/views/surgicalAndProgressiveView.ts` |
+| **Feuille de route (Liste WBS), rendu progressif/chirurgical, Vue de la Journée, glisser-déposer hiérarchique & sélection** | `src/ui/views/listAndDailyViews.ts` *(⚠)*, `src/ui/views/surgicalAndProgressiveView.ts` |
 | **Vues Calendriers (Semaine, Mois, Année) et navigation temporelle** | `src/ui/views/calendarViews.ts` |
 | **Zooms calendriers (pincement tactile / molette), infobulles tactiles et gestion du clavier virtuel** | `src/ui/views/calendarZoomAndTouchTooltips.ts` |
 | **Ouverture/fermeture des modales, pile `Échap` et confirmation de suppression ou réinitialisation** | `src/ui/modals/modalManager.ts` |
-| **Modale dédiée des tailles d'affichage par groupes (boutons du menu, boutons et badges des éléments, cases à cocher, pliage/dépliage)** | `src/ui/modals/displaySizesModal.ts` |
+| **Modale dédiée des tailles d'affichage par groupes (menu, boutons/badges des éléments, cases, pliage/dépliage)** | `src/ui/modals/displaySizesModal.ts` |
 | **Gestionnaire multi-agendas, création/renommage, transfert inter-agendas, dossier local & quitter/sauvegarder** | `src/ui/modals/agendasManagerModal.ts` |
-| **Modale Stockage, Hébergement & Sécurité, déverrouillage PIN et arbitrage des conflits multi-appareils** | `src/ui/modals/storageVaultAndConflictModals.ts` |
-| **Éditeur d'élément, sélecteur d'élément parent en arbre, médias/caméra/visionneuse, dictée vocale & édition en lot** | `src/ui/modals/elementEditorAndMediaModal.ts` |
-| **Paramètres de l'agenda, éditeur des 3 tables de référence (Priorités, Statuts, Catégories), annuaire des acteurs & tri personnalisé** | `src/ui/modals/settingsAndRefTablesModal.ts` |
+| **Modale Stockage, Hébergement & Sécurité, déverrouillage PIN et arbitrage des conflits multi-appareils** | `src/ui/modals/storageVaultAndConflictModals.ts` *(⚠)* |
+| **Éditeur d'élément, sélecteur d'élément parent en arbre, médias/caméra/visionneuse, dictée vocale & édition en lot** | `src/ui/modals/elementEditorAndMediaModal.ts` *(⚠)* |
+| **Paramètres de l'agenda, éditeur des 3 tables de référence (Priorités, Statuts, Catégories), annuaire des acteurs & tri personnalisé** | `src/ui/modals/settingsAndRefTablesModal.ts` *(⚠)* |
 | **Menu Principal Hybride (Favoris + Accordéons), Filtres / Regex exclusive, impression fiches/période** | `src/ui/modals/mainMenuAndPrintModals.ts` |
 | **Séquence de démarrage `initApp()` / `bootAgendaApp()`** | `src/ui/bootstrapApp.ts` |
 | **Feuilles de styles CSS modulaires (thèmes, en-tête, arborescence, calendriers, modales, impression/responsive)** | `src/styles/01-themes-and-base.css` … `src/styles/06-print-touch-responsive.css` |
 
-## 3. Commandes de test rapides et ciblées
+## 3. Protocole d'économie de contexte, Hygiène GitHub & Tests ciblés
 
-- `npm run test:domain` : Logique pure (dates, récurrences, hiérarchie WBS, filtres, tris).
-- `npm run test:storage` : Connexions FSA/PHP/Cloud, coffre-fort AES-GCM, synchro silencieuse, ZIP/Excel/sécurité.
-- `npm run test:ui` : Export PDF, logo animé, audits DOM/CSS et Menu Principal Hybride.
-- `npm run test:bundle` : Contrôle du build PWA hors-ligne, des audits UI et du garde-fou architectural DAG (`architectureGuard.test.ts`).
-- `npm test` : Suite intégrale de non-régression.
+- **Lecture économique :** Sur tout fichier marqué *(⚠)* ou suite `src/__tests__/*.test.ts`, localiser d'abord par `grep -rn` puis lire par fenêtre de 150–250 lignes (`StartLine`/`EndLine`). Privilégier la création de nouveaux sous-modules courts (`< 400` lignes) et cibler **1 couche DAG et 1–3 fichiers** par lot/étape.
+- **Contraintes GitHub (Push & Pages) :** Conserver tous les chemins d'assets/PWA/SW strictement relatifs (`base: './'`), ne jamais ajouter de fichier `>= 10 Mo` ni dépasser `500` fichiers modifiés/suivis (`.gitignore` exclut sorties de build, PDFs lourds et catalogues statiques).
+- `npm run test:domain` | `npm run test:storage` | `npm run test:ui` | `npm run test:bundle` : Validation rapide ciblée pendant la mise au point (n'exécuter `npm test` intégral qu'en validation finale de lot/livraison).
 
 ## 4. Invariant permanent — Conformité aux répertoires virtuels Google Drive / Android SAF (`Mes-agendas_autonomes`)
 

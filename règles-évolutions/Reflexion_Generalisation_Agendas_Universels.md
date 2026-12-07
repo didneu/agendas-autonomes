@@ -1,8 +1,34 @@
 # Étude Stratégique, Fonctionnelle & Architecturale — Généralisation vers des « Agendas Universels Multi-Usages »
 
 > **Emplacement canonique unique :** `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` *(régi par `/règles-évolutions/REGLES_EVOLUTIONS.md` — aucune copie miroir)*.
-> **Application concernée :** *Mes Agendas Autonomes* (`v1.8.0.6` — générateur et menus `.html` autonome purgés par anticipation).
-> **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 déjà exécuté par anticipation en v1.8.0.6)` · `Phases 2–5 : 📝 En réflexion amont (attente de vos réponses en Section 7)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
+> **Application concernée :** *Mes Agendas Autonomes* (`v1.8.0.8` — générateur `.html` autonome purgé en `v1.8.0.6`, déploiement GitHub Pages configuré).
+> **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 déjà exécuté par anticipation en v1.8.0.6)` · `Phases 2–5 : 📝 En réflexion amont (attente de vos réponses en Section 7.1)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
+
+---
+
+## 0. Bloc Exécutif de Reprise Rapide *(Lecture Économique Niveau 1 — Plan Gratuit)*
+
+- **Arbitrages déjà validés (`🔒`) :**
+  1. **Phase 1 préalable (« Socle sain ») :** audit & correction des bogues (`S.1`–`S.2`), puis élagage des 9 options grisées et factorisation `<symbol>` (`S.3`).
+  2. **Abandon définitif du `.html` unique autonome (`✅ fait en v1.8.0.6`)** au profit de la **PWA 100 % hors-ligne (`sw.js`)** + **`.apk` Android autonome (`Capacitor` + `hasFragileUserData="true"` + clé `keystore.jks` partagée GitHub Actions & `npm run build:apk`)**.
+  3. **Stockage & Légèreté mobile :** architecture **Application Mère (< 20 %) + Modules Satellites (`import()`)**, base locale **`SQLite-Wasm + OPFS`** (`opfs-sahpool` sans `COOP/COEP`, `Web Locks`, `navigator.storage.persist()`, archives à vie `100k–1M+` pour `~15–25 Mo` RAM) et moteur unique **`DeltaSync` (`sync_outbox`)** bi-transport (*Drives virtuels/SAF `Snapshots + Deltas` par appareil* **ou** serveur optionnel `PHP/MySQL`).
+  4. **Invariants métier validés :** lignes système **Option B** (`id`/`systemCode`/`nom`/présence verrouillés ; `couleur`/`ordre` modifiables) ; tables personnalisées & **Table des Ressources / Annuaire** partageables inter-agendas (`SharedCatalogs`) ; **Thème « Léger »** ; Livre des comptes (4 axes analytiques, Patrimoine 4 poches, Double Prévisionnel) ; Comptes entre amis (apports en nature, parts fixes, solidarité vs dettes avec/sans intérêts).
+- **En attente de votre validation :** réponses groupées aux **7 questions d'arbitrage de la Section 7.1** *(avant verrouillage de la Phase 2 Cadrage)* + choix final sur les **9 options grisées (Section 5.8.3)**.
+- **Stratégie Free Tier / Modèle léger :**
+  - **Mode `Plan` (ou `Max` si disponible)** : Phases 2–6 et 4 zones critiques (`S.2.1`, `E.1.3`, `E.1.4`, `E.3.4`, `E.6.1`–`E.6.4`).
+  - **Mode `Défaut`** : Phase 1 (`S.1`, `S.3`) et tous les lots UI/vues/exports bien bornés.
+  - **Calibrage strict :** chaque Lot est découpé en **micro-étapes (`1/N`, 1–3 fichiers max, `<= 400` lignes)** ; tests ciblés (`test:domain`/`test:storage`/`test:ui`) entre étapes, `npm test` + `build` + **commit GitHub** en fin de lot.
+- **Contraintes d'envoi & d'hébergement GitHub (Push AI Studio + GitHub Pages/Actions) :**
+  - *Push AI Studio :* rester sous **`< 500` fichiers modifiés** et **`< 10 Mo` par fichier** (`.gitignore` exclut `dist*`, `*.pdf`, `public/icones_catalogue/`, `public/assets/`, `.aistudio/`, `*.jks`, `.env*`) ; pousser à chaque Étape/Lot (Pull préalable si le dépôt distant est en avance).
+  - *GitHub Pages (`/.github/workflows/deploy.yml` avec `--legacy-peer-deps`) :* hébergement statique sous sous-dossier `/<repo>/` sans en-têtes `COOP/COEP` ➔ **`base: './'`** + chemins relatifs obligatoires (`sw.js`, Satellites `import()`), **`opfs-sahpool` sans `SharedArrayBuffer`** obligatoire pour garder OAuth2 actif, et **CORS explicite** sur tout serveur externe `PHP/MySQL`.
+- **Index des sections (Lecture ciblée Niveau 2 via `StartLine` / `EndLine`) :**
+  - `§1` Demandes brutes d'origine : **lignes 35–115**
+  - `§2` Protocole demandes additionnelles : **lignes 116–139**
+  - `§3` Vision consolidée, 7 archétypes, 4 régimes temporels, 9 vues : **lignes 140–232**
+  - `§4` Fondations préalables (`4.1` à `4.12`) : **lignes 233–276**
+  - `§5` Analyses approfondies (`5.1` à `5.11` : Voilier, Amis, Bogues/9 grisées, App Mère/`.apk`, `SQLite+OPFS`/`DeltaSync`, Thème Léger) : **lignes 277–502**
+  - `§6` Planification générale (`S.1`–`S.3`, Phases `2–4`, Jalons `E.1`–`E.6` & calibrage Free Tier/GitHub) : **lignes 503–593**
+  - `§7` Grille d'arbitrage (`§7.1` **7 questions en attente** / `§7.2` réponses déjà traitées) : **lignes 594–702**
 
 ---
 
@@ -477,81 +503,91 @@ Troisième thème équilibré à mi-chemin entre *Sombre* et *Clair* (**Pierre d
 ## 6 Planification Générale du Projet (Socle sain & Feuille de route des Jalons et Lots — sans dates ni délais)
 
 > *Note : L'exécution de cette planification obéit intégralement aux règles et au Pipeline définis dans `/règles-évolutions/REGLES_EVOLUTIONS.md`.*
+> *Calibrage Plan Gratuit & Modèle Léger :* chaque lot annoté **[Critique — Mode `Plan`/`Max` + micro-étapes `1/N`]`** exige des contrats TypeScript et exemples chiffrés verrouillés en Phases 3–4 puis un découpage strict en étapes de `1–2 fichiers` (`<= 400` lignes). Les lots **[Standard — Mode `Défaut`]`** s'exécutent directement par étapes de `1–3 fichiers` une fois leur prompt verrouillé.
 
 ### 6.1 Plan d'assainissement de la Phase 1 (« Socle sain ») : Jalons `S.1` à `S.3` et leurs Lots
 
 *(Ressources externes nouvelles à prévoir en Phase 7 : aucune — environnement local Node/Tests uniquement.)*
 
 #### 6.1.1 Jalon S.1 — Audit exhaustif & Éradication des bogues de logique métier (`src/domain/`)
-- **Lot S.1.1 :** Audit diagnostique complet en lecture seule de l'application actuelle et remise de la cartographie précise des bogues logiques/métiers, courses critiques et zones de code mort repérées.
-- **Lot S.1.2 :** Correction des bogues et cas limites sur les dates, fuseaux horaires, jours ouvrés et récurrences complexes (fins de mois, occurrences déplacées ou supprimées) + tests de non-régression.
-- **Lot S.1.3 :** Correction des bogues et cas limites sur l'arborescence élément/sous-élément (`parentId`, compteurs feuilles, réordonnancement `intra_day_order_map`), les filtres combinés et le tri multicritères + tests de non-régression.
+- **Lot S.1.1 `[Standard — Mode Défaut]` :** Audit diagnostique complet en lecture seule (ciblé par couches et plages de lignes) et cartographie précise des bogues logiques/métiers, courses critiques et zones de code mort.
+- **Lot S.1.2 `[Standard — Mode Défaut]` :** Correction des bogues et cas limites sur les dates, fuseaux horaires, jours ouvrés et récurrences complexes (fins de mois, occurrences déplacées ou supprimées) + tests `test:domain`.
+- **Lot S.1.3 `[Standard — Mode Défaut]` :** Correction des bogues et cas limites sur l'arborescence élément/sous-élément (`parentId`, compteurs feuilles, réordonnancement `intra_day_order_map`), les filtres combinés et le tri multicritères + tests `test:domain`.
 
 #### 6.1.2 Jalon S.2 — Éradication des bogues de stockage, de synchronisation et d'interface (`src/storage/` & `src/ui/`)
-- **Lot S.2.1 :** Élimination des courses critiques entre saisie rapide, brouillons, écriture différée, journal `.ops.json` et synchronisation Cloud / Android SAF + tests dédiés.
-- **Lot S.2.2 :** Correction des anomalies d'interface et d'interaction (compteurs d'en-tête, pile de fermeture des modales, édition en lot, transfert inter-agendas, tactile et clavier virtuel mobile).
+- **Lot S.2.1 `[Critique — Mode Plan/Max · subdivisé en 2–3 micro-étapes]` :** Élimination des courses critiques entre saisie rapide, brouillons, écriture différée, journal `.ops.json` et synchronisation Cloud / Android SAF + tests `test:storage`.
+- **Lot S.2.2 `[Standard — Mode Défaut]` :** Correction des anomalies d'interface et d'interaction (compteurs d'en-tête, pile de fermeture des modales, édition en lot, transfert inter-agendas, tactile et clavier virtuel mobile) + tests `test:ui`.
 
 #### 6.1.3 Jalon S.3 — Élagage des options grisées, purge du code mort, allègement DOM/SVG & retrait propre du générateur `.html` autonome
-- **Lot S.3.1 :** Application de votre arbitrage sur les **9 options actuellement grisées** : suppression propre des options et fichiers écartés, masquage propre en coulisses des briques techniques conservées.
-- **Lot S.3.2 :** Purge du code mort/dupliqué dans les contrôleurs volumineux et factorisation des icônes vectorielles en registre `<symbol>` unique (`<use href="#...">`) pour alléger immédiatement `index.html` et la RAM mobile.
+- **Lot S.3.1 `[Standard — Mode Défaut]` :** Application de votre arbitrage sur les **9 options actuellement grisées** : suppression propre des options et fichiers écartés, masquage propre en coulisses des briques techniques conservées.
+- **Lot S.3.2 `[Standard — Mode Défaut · par couche]` :** Purge du code mort/dupliqué dans les contrôleurs volumineux et factorisation des icônes vectorielles en registre `<symbol>` unique (`<use href="#...">`) pour alléger immédiatement `index.html` et la RAM mobile.
 - **Lot S.3.3 *(✅ Déjà exécuté par anticipation en `v1.8.0.6`)* :** Retrait complet et propre de la chaîne de génération et de téléchargement du fichier `.html` monolithique autonome (`standaloneCodeFormatter.ts`, `buildCleanStandaloneHtmlSnapshot`, `downloadAppHtml`, assemblage single-file dans `vite.config.ts` et boutons/mentions associés dans les menus et modales), consolidation du cache hors-ligne multi-assets de la PWA (`sw.js`) et mise à jour coordonnée de `/REGLES_PROJET.md`, `/ARCHITECTURE_MAP.md`, du Mode d'emploi PDF et des tests de build.
 
 ---
 
 ### 6.2 Travaux documentaires des Phases 2, 3 et 4 (Cadrage, Spécifications fonctionnelles & Spécifications techniques)
 
-1. **Contenu à consolider en Phase 2 (Cadrage) :** arbitrages finaux de la Section 7 et périmètre définitif des 7 archétypes.
-2. **Contenu à consolider en Phase 3 (Spécifications fonctionnelles — le « Quoi ») :**
-   - Règles exactes du *Livre des comptes* (4 facettes analytiques, Registre du Patrimoine en 4 poches, quotes-parts `%`, CAPEX/OPEX, rendement d'un bien, double prévisionnel *Recettes/Dépenses* vs *Gains/Pertes*, scénarios *« Et si ? »*) ;
-   - Règles exactes des *Comptes vacances entre amis* (séquence à 4 niveaux, apports en nature/services, parts fixes, solidarité *« invité »* vs dettes post-événement avec/sans intérêts et multi-prêteurs) ;
+1. **Contenu à consolider en Phase 2 (Cadrage — `Mode Plan`) :** arbitrages finaux de la Section 7.1 et périmètre définitif des 7 archétypes.
+2. **Contenu à consolider en Phase 3 (Spécifications fonctionnelles — le « Quoi » — `Mode Plan`) :**
+   - Règles exactes du *Livre des comptes* (4 facettes analytiques, Registre du Patrimoine en 4 poches, quotes-parts `%`, CAPEX/OPEX, rendement d'un bien, double prévisionnel *Recettes/Dépenses* vs *Gains/Pertes*, scénarios *« Et si ? »*) **avec cas numériques chiffrés de référence** ;
+   - Règles exactes des *Comptes vacances entre amis* (séquence à 4 niveaux, apports en nature/services, parts fixes, solidarité *« invité »* vs dettes post-événement avec/sans intérêts et multi-prêteurs) **avec scénarios chiffrés vérifiés** ;
    - Règles exactes des 4 régimes temporels, des prêts d'objets, du scan ISBN/EAN, des fusions virtuelles, de la charte ergonomique aérée (Thème *« Léger »*), des rapports d'impression A4 et des exports.
-3. **Contenu à consolider en Phase 4 (Spécifications techniques — le « Comment ») :**
-   - Schéma relationnel unifié (`SQLite-Wasm + OPFS` local via `opfs-sahpool` Worker + `Web Locks` et miroir `MySQL` optionnel), index B-Tree / `FTS5`, liste complète des lignes `systemLocked` (Option B), format exact des `Snapshots` (`base_active.pack`, `archive_YYYY.pack`) et des `Deltas` par appareil (`deltas/dev_<id>.jsonl`) sur Drive virtuel ainsi que du contrat `api_sync.php` ;
-   - Découpage modulaire exact *Application Mère + Modules Satellites* (`import()` dynamique servi hors-ligne par `sw.js`), budget CPU/RAM/Batterie mobile, et architecture d'encapsulation Android `.apk` hors-ligne (`Capacitor`, manifeste `android:hasFragileUserData="true"`, clé `keystore.jks` partagée, workflow `.github/workflows/build-android-apk.yml` et script PC en une commande `npm run build:apk`).
+3. **Contenu à consolider en Phase 4 (Spécifications techniques — le « Comment » — `Mode Plan/Max`) :**
+   - Contrats de types TypeScript précis, schéma relationnel unifié (`SQLite-Wasm + OPFS` local via `opfs-sahpool` sans `COOP/COEP` compatible **GitHub Pages** + `Web Locks`, et miroir `MySQL` sur serveur PHP externe avec **CORS** autorisant GitHub Pages), index B-Tree / `FTS5`, liste complète des lignes `systemLocked` (Option B), format exact des `Snapshots` (`base_active.pack`, `archive_YYYY.pack`) et des `Deltas` par appareil (`deltas/dev_<id>.jsonl`) sur Drive virtuel ainsi que du contrat `api_sync.php` ;
+   - Découpage modulaire exact *Application Mère + Modules Satellites* (`import()` dynamique et `sw.js` en **chemins relatifs `./`** compatibles sous-dossier GitHub Pages, sous-modules `< 400–600` lignes), budget CPU/RAM/Batterie mobile, et architecture d'encapsulation Android `.apk` hors-ligne (`Capacitor`, manifeste `android:hasFragileUserData="true"`, clé `keystore.jks` exclue de Git et injectée via *GitHub Encrypted Secrets* dans `.github/workflows/build-android-apk.yml` avec `--legacy-peer-deps`, et script PC `npm run build:apk`).
 
 ---
 
 ### 6.3 Feuille de route prévisionnelle de la Phase 5 : Grands Jalons d'évolution `E.1` à `E.6` et leurs Lots
 
 #### 6.3.1 Jalon E.1 — Socle Relationnel `SQLite-Wasm + OPFS`, Sanctuarisation Option B & Architecture Légère « Application Mère + Satellites »
-- *Ressources à préparer (Phase 7) :* Aucune ressource externe nouvelle (paquet Wasm local servi hors-ligne par la PWA).
-- **Lot E.1.1 :** Identités permanentes (`uid` / `EntityRef`), sérialisation JSON frugale sans clés vides (*Sparse JSON*) et implémentation de `SystemRowLock` selon l'**Option B** (présence, `id`, `systemCode`, `nom`, non-suppression et non-copie verrouillés ; `couleur` et `ordre` personnalisables dans `#modal-settings`).
-- **Lot E.1.2 :** Moteur relationnel déclaratif sans orphelins (`RelationalSchemaRegistry`) et registre unifié de descripteurs de champs (`FieldDescriptorRegistry`), avec définition du schéma SQL socle.
-- **Lot E.1.3 :** Moteur mathématique exact en centimes (`ExactMoneyAndRatioEngine`), répartition au *Plus Fort Reste*, formules d'intérêts simples/composés, échéanciers d'amortissement et agrégateurs génériques (`computeTreeRollup` & `computeMultiAxisRollup` sans double comptage).
-- **Lot E.1.4 :** Mise en place du moteur local **`SQLite-Wasm + OPFS`** (`Web Worker` dédié en mode `opfs-sahpool` sans `COOP/COEP`, coordination multi-onglets `Web Locks`, `navigator.storage.persist()`, migration automatique sans perte des anciens agendas JSON/`IndexedDB`, stockage binaire des médias/miniatures dans l'`OPFS`, table transactionnelle `sync_outbox`), découpage en **Noyau Mère ultra-léger + Satellites chargés à la demande (`import()`)**, virtualisation DOM générique, **Mode Éco batterie** (`powerGovernor.ts`) et catalogues partagés (`SharedCatalogs`).
+- *Ressources à préparer (Phase 7) :* Aucune ressource externe nouvelle (paquet Wasm local servi hors-ligne par la PWA sous `base: './'`).
+- **Lot E.1.1 `[Standard — Mode Défaut]` :** Identités permanentes (`uid` / `EntityRef`), sérialisation JSON frugale sans clés vides (*Sparse JSON*) et implémentation de `SystemRowLock` selon l'**Option B** (présence, `id`, `systemCode`, `nom`, non-suppression et non-copie verrouillés ; `couleur` et `ordre` personnalisables dans `#modal-settings`).
+- **Lot E.1.2 `[Standard — Mode Défaut]` :** Moteur relationnel déclaratif sans orphelins (`RelationalSchemaRegistry`) et registre unifié de descripteurs de champs (`FieldDescriptorRegistry`), avec définition du schéma SQL socle.
+- **Lot E.1.3 `[Critique — Mode Plan/Max · 2 micro-étapes]` :** Moteur mathématique exact en centimes (`ExactMoneyAndRatioEngine`), répartition au *Plus Fort Reste*, formules d'intérêts simples/composés, échéanciers d'amortissement et agrégateurs génériques (`computeTreeRollup` & `computeMultiAxisRollup` sans double comptage), validés sur jeux d'essais chiffrés.
+- **Lot E.1.4 `[Critique — Mode Plan/Max · subdivisé en 4 micro-étapes obligatoires]` :**
+  - *Étape 1/4 :* `Web Worker SQLite-Wasm + OPFS` (`opfs-sahpool` sans `COOP/COEP` compatible GitHub Pages & OAuth2, `Web Locks`, `navigator.storage.persist()`) et table `sync_outbox`.
+  - *Étape 2/4 :* Migration automatique sans perte des anciens agendas JSON/`IndexedDB` + stockage binaire des médias/miniatures dans l'`OPFS`.
+  - *Étape 3/4 :* Découpage en **Noyau Mère ultra-léger + Satellites chargés à la demande (`import()`)** en chemins relatifs `./` (compatibles sous-dossier GitHub Pages & `sw.js`) et catalogues partagés (`SharedCatalogs`).
+  - *Étape 4/4 :* Virtualisation DOM générique et **Mode Éco batterie** (`powerGovernor.ts`).
 
 #### 6.3.2 Jalon E.2 — Refonte Ergonomique Aérée, Nouveau Thème « Léger » & Modernisation des Impressions A4 et Exportations
 - *Ressources à préparer (Phase 7) :* Jeux d'agendas représentatifs (petits et très volumineux `100 000+` éléments) et profils d'écrans cibles (smartphone étroit, tablette, PC).
-- **Lot E.2.1 :** Création et intégration complète du 3e thème officiel **« Léger » (`data-theme="leger"`)** — palette équilibrée ni trop sombre ni trop claire, anti-fatigue oculaire.
-- **Lot E.2.2 :** Aération et simplification des écrans existants : barre d'en-tête épurée sur 1–2 lignes respirantes par défaut, tiroir repliable pour filtres/outils secondaires, et formulaires/modales à divulgation progressive.
-- **Lot E.2.3 :** Nouveau moteur éditorial de **rapports d'impression A4 / PDF (`ReportTemplateEngine`)** et harmonisation de l'assistant d'exportations ouvertes universelles (`.zip` incluant `.sqlite` + `.json` + `medias/`, `.xlsx` multi-onglets typé, `.csv` UTF-8, `.pdf` vectoriel).
+- **Lot E.2.1 `[Standard — Mode Défaut]` :** Création et intégration complète du 3e thème officiel **« Léger » (`data-theme="leger"`)** — palette équilibrée ni trop sombre ni trop claire, anti-fatigue oculaire.
+- **Lot E.2.2 `[Standard — Mode Défaut · 2 étapes]` :** Aération et simplification des écrans existants : barre d'en-tête épurée sur 1–2 lignes respirantes par défaut, tiroir repliable pour filtres/outils secondaires, et formulaires/modales à divulgation progressive.
+- **Lot E.2.3 `[Standard — Mode Défaut · 2 étapes]` :** Nouveau moteur éditorial de **rapports d'impression A4 / PDF (`ReportTemplateEngine`)** et harmonisation de l'assistant d'exportations ouvertes universelles (`.zip` incluant `.sqlite` + `.json` + `medias/`, `.xlsx` multi-onglets typé, `.csv` UTF-8, `.pdf` vectoriel).
 
 #### 6.3.3 Jalon E.3 — Socle Temporel Universel, Tables Personnalisées, Table des Ressources & Synchronisation `DeltaSync` Bi-Transport (Drives Virtuels & `PHP / MySQL` optionnel)
 - *Ressources à préparer (Phase 7) :* Dossier de test Drive virtuel / local pour le Transport A (aucun serveur requis) ; et, **uniquement pour la validation du connecteur optionnel Transport B du Lot E.3.4**, **serveur cible PHP 8+ & MySQL/MariaDB opérationnel, accessible et documenté** (base de test dédiée, droits SQL, jeton d'authentification et URL d'accès).
-- **Lot E.3.1 :** Extension aux **4 régimes temporels** (sans date, journée entière, créneau `HH:mm` y compris minuit, période multi-jours `date_prevue..date_fin`, épinglage), adaptation des récurrences et détection préventive des chevauchements horaires inter-agendas (`BusySlotsIndex`).
-- **Lot E.3.2 :** Création et administration aérées des **champs personnalisés**, des **tables de critères personnalisées** et des **tables de données personnalisées** (locales ou partagées dans `SQLite`/`MySQL`), reliés automatiquement aux filtres, à la coloration, au tri et à l'export `.xlsx`.
-- **Lot E.3.3 :** Déploiement du catalogue standard partageable **« Table des Ressources » (`ResourceCatalog`)**, allocations `resource_allocations` sur les éléments et détection de double réservation temporelle.
-- **Lot E.3.4 :** Déploiement du moteur unifié **`DeltaSync`** adossé à `sync_outbox` avec ses **deux transports interchangeables** : **1) Transport A sans serveur sur Drives virtuels / Dossiers partagés / Android SAF** (`agendas/agenda_<uid>/snapshots/` + `deltas/dev_<device>.jsonl` sans conflit ni blocage SAF + chiffrement `AES-GCM` optionnel) et **2) Transport B optionnel `api_sync.php` + base relationnelle `MySQL`** miroir.
+- **Lot E.3.1 `[Standard — Mode Défaut]` :** Extension aux **4 régimes temporels** (sans date, journée entière, créneau `HH:mm` y compris minuit, période multi-jours `date_prevue..date_fin`, épinglage), adaptation des récurrences et détection préventive des chevauchements horaires inter-agendas (`BusySlotsIndex`).
+- **Lot E.3.2 `[Standard — Mode Défaut]` :** Création et administration aérées des **champs personnalisés**, des **tables de critères personnalisées** et des **tables de données personnalisées** (locales ou partagées dans `SQLite`/`MySQL`), reliés automatiquement aux filtres, à la coloration, au tri et à l'export `.xlsx`.
+- **Lot E.3.3 `[Standard — Mode Défaut]` :** Déploiement du catalogue standard partageable **« Table des Ressources » (`ResourceCatalog`)**, allocations `resource_allocations` sur les éléments et détection de double réservation temporelle.
+- **Lot E.3.4 `[Critique — Mode Plan/Max · subdivisé en 3 micro-étapes obligatoires]` :**
+  - *Étape 1/3 :* Moteur générique `DeltaSync` sur `sync_outbox` + résolution déterministe HLC.
+  - *Étape 2/3 :* **Transport A sans serveur** sur Drives virtuels / Dossiers partagés / Android SAF (`Snapshots` + `deltas/dev_<device>.jsonl` sans conflit ni blocage SAF + chiffrement `AES-GCM` optionnel).
+  - *Étape 3/3 :* **Transport B optionnel** `api_sync.php` (hébergement PHP externe avec **CORS** autorisant GitHub Pages) + base relationnelle `MySQL` miroir.
 
 #### 6.3.4 Jalon E.4 — Archétypes Documentaires, Prêts d'Objets, Scan Caméra ISBN / EAN Hors-Ligne & Fusions Virtuelles Multi-Agendas
 - *Ressources à préparer (Phase 7) :* Appareil doté d'une caméra (smartphone / webcam) et échantillon réel de codes-barres `ISBN-13 / EAN-13`.
-- **Lot E.4.1 :** Profils de capacités par agenda (`AgendaCapabilities` épurant automatiquement l'UI selon l'agenda) et assistant du **Catalogue de démarrage rapide**.
-- **Lot E.4.2 :** Satellite `loan_state` (**Prêts & Emprunts d'objets/ressources** reliés à l'Annuaire avec projection calendaire des retours) et **Scanner caméra ISBN / EAN 100 % hors-ligne** (`BarcodeDetector` + décodeur Canvas `EAN-13`) avec détection immédiate des doublons.
-- **Lot E.4.3 :** **Fusions virtuelles multi-agendas** (requêtes SQL multi-agendas instantanées, fusions favorites, coloration *« Par agenda »*), **maillage bidirectionnel `linked_items`** et **Promoteur inter-types** (*Idée ➔ Projet / Rendez-vous / Scénario ou Dépense*).
+- **Lot E.4.1 `[Standard — Mode Défaut]` :** Profils de capacités par agenda (`AgendaCapabilities` épurant automatiquement l'UI selon l'agenda) et assistant du **Catalogue de démarrage rapide**.
+- **Lot E.4.2 `[Standard — Mode Défaut · 2 étapes]` :** Satellite `loan_state` (**Prêts & Emprunts d'objets/ressources** reliés à l'Annuaire avec projection calendaire des retours) et **Scanner caméra ISBN / EAN 100 % hors-ligne** (`BarcodeDetector` + décodeur Canvas `EAN-13`) avec détection immédiate des doublons.
+- **Lot E.4.3 `[Standard — Mode Défaut]` :** **Fusions virtuelles multi-agendas** (requêtes SQL multi-agendas instantanées, fusions favorites, coloration *« Par agenda »*), **maillage bidirectionnel `linked_items`** et **Promoteur inter-types** (*Idée ➔ Projet / Rendez-vous / Scénario ou Dépense*).
 
 #### 6.3.5 Jalon E.5 — Satellites des Nouvelles Vues Temporelles, Visuelles & Documentaires
 - *Ressources à préparer (Phase 7) :* Jeux d'essai volumineux pour contrôle de fluidité 60 fps sur mobile.
-- **Lot E.5.1 :** Satellites **Vue Grille Horaire (Journée & Semaine `00h–24h`)** et **Vue Frise Chronologique (Timeline / Occupation des Ressources)**, avec leurs gabarits d'impression A4 dédiés.
-- **Lot E.5.2 :** Satellites **Vue Galerie / Rayonnage** (miniatures binaires `OPFS`), **Vue Tableau d'Inventaire Multi-Colonnes** (avec totaux/sous-totaux SQL temps réel), **Vue Mur de Notes** et **Vue Kanban universel**, avec leurs rapports A4 et exports `.xlsx` dédiés.
+- **Lot E.5.1 `[Standard — Mode Défaut · 2 étapes]` :** Satellites **Vue Grille Horaire (Journée & Semaine `00h–24h`)** et **Vue Frise Chronologique (Timeline / Occupation des Ressources)**, avec leurs gabarits d'impression A4 dédiés.
+- **Lot E.5.2 `[Standard — Mode Défaut · 2 à 4 étapes]` :** Satellites **Vue Galerie / Rayonnage** (miniatures binaires `OPFS`), **Vue Tableau d'Inventaire Multi-Colonnes** (avec totaux/sous-totaux SQL temps réel), **Vue Mur de Notes** et **Vue Kanban universel**, avec leurs rapports A4 et exports `.xlsx` dédiés.
 
 #### 6.3.6 Jalon E.6 — Satellites Financiers (*Livre des Comptes, Patrimoine, Prévisions*), Collaboratifs (*Comptes entre Amis*), Alarmes Unifiées, Encapsulation `.apk` Hors-Ligne & Finalisation
 - *Ressources à préparer (Phase 7) :* Cas tests chiffrés de référence (tableaux d'amortissement vérifiés, cas complet du Voilier, scénario complet de vacances multi-devises avec apports en nature et dettes post-séjour, fichiers CSV bancaires types) ; et, pour le **Lot E.6.6** *(qui pourra aussi être anticipé dès la fin du Jalon E.1 si souhaité)*, **dépôt GitHub configuré avec les 4 secrets du `keystore.jks` de signature** ainsi que **JDK 21 + Android Command-Line Tools installés sur votre PC**.
-- **Lot E.6.1 :** Satellite socle **« Livre des comptes »** : Table des Comptes (*banques, liquide, épargne, prêts, emprunts*), soldes (*Pointé, Courant, Projeté*), virements internes équilibrés, opérations ventilées, justificatifs photo optimisés dans l'`OPFS`, contrats de prêts/emprunts avec échéancier capital/intérêts et **packs d'archives froides par millésime (`archive_YYYY.pack`)**.
-- **Lot E.6.2 :** **Comptabilité analytique à 4 facettes** (cas du Voilier + rendement net par bien sans double comptage) et **Registre du Patrimoine** (quotes-parts `%`, CAPEX/OPEX, valorisation/décote, TCO par bien, Patrimoine Brut & Net).
-- **Lot E.6.3 :** **Double moteur prévisionnel** (*Recettes/Dépenses* de trésorerie et *Gains/Pertes* de patrimoine net) et gestionnaire de **Scénarios simulés « Et si ? »**.
-- **Lot E.6.4 :** Satellite collaboratif **« Comptes vacances entre amis & Frais de Groupe »** : tickets multi-payeurs/multi-devises, durées/quantités inégales, valorisation des apports matériels et de services, parts fixes, solidarité (*« invité »*) vs dettes à postériori avec/sans intérêts envers un ou plusieurs prêteurs, équilibrage `Min-Cash-Flow` et passerelle vers le *Livre des comptes*.
-- **Lot E.6.5 :** Vues financières/collaboratives aérées + rapports PDF/Excel officiels, **Moteur unifié de Rappels & Alarmes hors-ligne**, interopérabilité `.ics` / CSV bancaire, mise à jour complète du **Mode d'emploi PDF** et recette globale de la **PWA installable hors-ligne (`sw.js` + `SQLite-Wasm/OPFS` + sauvegarde universelle `.zip`)**.
-- **Lot E.6.6 *(activable plus tôt dès `E.1` si souhaité)* :** **Encapsulation Android `.apk` 100 % réinstallable hors-ligne (`Capacitor` + `android:hasFragileUserData="true"` + alarmes locales natives Android)**, workflow gratuit **GitHub Actions** (`.github/workflows/build-android-apk.yml` publiant automatiquement l'`.apk` signé à chaque nouvelle version) et outillage clé en main sur votre PC (**commande unique `npm run build:apk`** via `scripts/buildAndroidApk.ts` + guide pas-à-pas d'installation légère JDK 21 / Android Command-Line Tools et partage de la clé `keystore.jks`).
+- **Lot E.6.1 `[Critique — Mode Plan/Max · 2 micro-étapes]` :** Satellite socle **« Livre des comptes »** : Table des Comptes (*banques, liquide, épargne, prêts, emprunts*), soldes (*Pointé, Courant, Projeté*), virements internes équilibrés, opérations ventilées, justificatifs photo optimisés dans l'`OPFS`, contrats de prêts/emprunts avec échéancier capital/intérêts et **packs d'archives froides par millésime (`archive_YYYY.pack`)**.
+- **Lot E.6.2 `[Critique — Mode Plan/Max · 2 micro-étapes]` :** **Comptabilité analytique à 4 facettes** (cas du Voilier + rendement net par bien sans double comptage) et **Registre du Patrimoine** (quotes-parts `%`, CAPEX/OPEX, valorisation/décote, TCO par bien, Patrimoine Brut & Net).
+- **Lot E.6.3 `[Critique — Mode Plan/Max]` :** **Double moteur prévisionnel** (*Recettes/Dépenses* de trésorerie et *Gains/Pertes* de patrimoine net) et gestionnaire de **Scénarios simulés « Et si ? »**.
+- **Lot E.6.4 `[Critique — Mode Plan/Max · subdivisé en 2 micro-étapes]` :**
+  - *Étape 1/2 :* Moteur pur d'équité (`domain`) : tickets multi-payeurs/multi-devises, durées/quantités inégales, apports matériels/services, parts fixes, solidarité vs dettes avec/sans intérêts et algorithme `Min-Cash-Flow` testé sur cas chiffrés.
+  - *Étape 2/2 :* Satellite UI collaboratif **« Comptes vacances entre amis »** + passerelle vers le *Livre des comptes*.
+- **Lot E.6.5 `[Standard — Mode Défaut · 2 étapes]` :** Vues financières/collaboratives aérées + rapports PDF/Excel officiels, **Moteur unifié de Rappels & Alarmes hors-ligne**, interopérabilité `.ics` / CSV bancaire, mise à jour complète du **Mode d'emploi PDF** et recette globale de la **PWA installable hors-ligne (`sw.js` + `SQLite-Wasm/OPFS` + sauvegarde universelle `.zip`)**.
+- **Lot E.6.6 `[Standard — Mode Défaut · activable plus tôt dès E.1 si souhaité]` :** **Encapsulation Android `.apk` 100 % réinstallable hors-ligne (`Capacitor` + `android:hasFragileUserData="true"` + alarmes locales natives Android)**, workflow gratuit **GitHub Actions** (`.github/workflows/build-android-apk.yml` avec `--legacy-peer-deps`, secrets chiffrés `keystore.jks` et publication dans GitHub Releases sans déposer l'`.apk` dans le dépôt Git) et outillage clé en main sur votre PC (**commande unique `npm run build:apk`** via `scripts/buildAndroidApk.ts`, sortie exclue via `.gitignore` dans `dist_apk/`).
 
 ---
 
