@@ -1,13 +1,13 @@
 # Règles Officielles du Mode d'Évolution du Projet — « Mes Agendas Autonomes »
 
 > **RÔLE DE CE FICHIER (APPELÉ DEPUIS `/REGLES_PROJET.md §5`) :**
-> Ce document constitue la source unique des règles méthodologiques et du Pipeline lorsque le **« Mode d'évolution du projet »** est actif. Dès son ouverture, **applique le protocole de lecture économique en 2 niveaux sur `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md`** avant toute analyse, proposition, génération de prompts ou modification.
+> Ce document constitue la source unique des règles méthodologiques et du Pipeline lorsque le **« Mode d'évolution du projet »** est actif. Dès son ouverture, **applique le protocole de lecture économique en 2 niveaux sur `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`** avant toute analyse, proposition, génération de prompts ou modification.
 
 ---
 
 ## 1. Principes Cardinaux de Gouvernance et d'Hygiène Documentaire
 
-### 1.1. Lecture économique en 2 niveaux de `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md`
+### 1.1. Lecture économique en 2 niveaux de `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`
 Afin d'éviter de saturer la fenêtre de contexte et de gaspiller le quota du plan gratuit (`107+ Ko` de document complet), la reprise après compaction ou l'activation du Mode d'évolution obéit à une **lecture en 2 niveaux** :
 - **Niveau 1 (systématique et léger — 1 seul appel `view_file`) :** lire impérativement le **Bloc Exécutif de Reprise Rapide** en tête du fichier (`StartLine: 1, EndLine: 85`), qui contient à jour l'*État courant du Pipeline*, la synthèse des arbitrages verrouillés, la table d'orientation avec les numéros de lignes exacts et les questions en attente.
 - **Niveau 2 (ciblé à la demande) :** n'ouvrir ensuite **que la section précise** concernée par la phase ou le lot actif via `StartLine` / `EndLine`. La lecture complète du fichier reste réservée aux révisions globales de Phases 2–3 ou si vous signalez des annotations majeures hors en-tête.
@@ -18,8 +18,8 @@ Afin d'éviter de saturer la fenêtre de contexte et de gaspiller le quota du pl
 - Une phase verrouillée constitue une référence intangible : toute modification ultérieure d'un élément appartenant à une phase déjà verrouillée requiert une demande ou une autorisation explicite de déverrouillage ciblé par l'utilisateur.
 
 ### 1.3. Unicité absolue des règles et des fichiers de suivi (Zéro redondance, zéro copie miroir)
-- **Lieu unique des règles et du Pipeline :** Toutes les règles méthodologiques d'évolution, la définition intégrale du Pipeline en 10 Phases et les règles de calibrage/continuité résident **exclusivement dans le présent fichier (`/règles-évolutions/REGLES_EVOLUTIONS.md`)** afin de ne jamais encombrer inutilement la fenêtre de contexte par des redondances dans les autres fichiers.
-- **Unicité du dossier d'étude et de suivi :** Chaque document de réflexion, de spécification ou de suivi d'évolution réside **en un seul et unique exemplaire canonique dans `/règles-évolutions/`** (`/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md`), sans doublon à la racine `/` ni copie miroir dans le répertoire d'artefacts système.
+- **Lieu unique des règles et du Pipeline :** Toutes les règles méthodologiques d'évolution, la définition intégrale du Pipeline en 10 Phases et les règles de calibrage/continuité résident **exclusivement dans le présent fichier (`/regles-evolutions/REGLES_EVOLUTIONS.md`)** afin de ne jamais encombrer inutilement la fenêtre de contexte par des redondances dans les autres fichiers.
+- **Unicité du dossier d'étude et de suivi :** Chaque document de réflexion, de spécification ou de suivi d'évolution réside **en un seul et unique exemplaire canonique dans `/regles-evolutions/`** (`/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`), sans doublon à la racine `/` ni copie miroir dans le répertoire d'artefacts système.
 
 ### 1.4. Hiérarchie terminologique stricte et invariante (`Phases ➔ Jalons ➔ Lots ➔ Étapes`)
 Pour proscrire toute ambiguïté de vocabulaire dans les échanges, les plans et les prompts :
@@ -43,6 +43,7 @@ Pour mener à terme toute la feuille de route avec un modèle plus léger, un qu
   - Effectuer un **commit / push GitHub après chaque Étape ou Lot validé** (et un **Pull** préalable si le dépôt distant est en avance) pour garder un point de repli immédiat et rester très en dessous du plafond de **500 fichiers par envoi**.
   - Respecter strictement la limite de **`< 10 Mo` par fichier** de l'API GitHub et maintenir `/.gitignore` à jour (`dist/`, `dist_pret_a_heberger/`, `dist_apk/`, `*.pdf`, `public/icones_catalogue/`, `public/assets/`, `.aistudio/`, `*.jks`, `.env*`).
   - Conserver `package-lock.json` et `--legacy-peer-deps` dans les workflows `.github/workflows/*.yml` afin que GitHub Actions compile `./dist` sans erreur de peer dependencies.
+  - **Rappel systématique à chaque modification de fichier :** l'utilisateur devant saisir un message dans le champ **Commit message** pour débloquer le bouton **Push** d'AI Studio (remis à vide après chaque envoi), toujours lui rappeler en fin de tour d'effectuer le push et lui fournir un **message de commit prêt à copier-coller** (plus rappel `Pull` préalable / `Ctrl + F5` en cas de blocage persistant).
 
 ---
 
@@ -77,7 +78,7 @@ Identification et vérification préalable de toutes les ressources externes, AP
 - 🔒 *Porte de sortie Phase 7 : Confirmation que toutes les ressources requises sont opérationnelles et documentées, validation par l'utilisateur et **verrouillage de la Phase 7** avant passage à la Phase 8.*
 
 ### 2.8. Phase 8 — Préparation du contexte & Rédaction des Prompts (subdivision systématique en micro-étapes si besoin)
-- Vérification dans le **Bloc Exécutif + section active** de `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` et dans `/ARCHITECTURE_MAP.md`, suivie de l'inspection ciblée (`grep` + plage de lignes) des seuls fichiers du dépôt concernés par le lot ;
+- Vérification dans le **Bloc Exécutif + section active** de `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` et dans `/ARCHITECTURE_MAP.md`, suivie de l'inspection ciblée (`grep` + plage de lignes) des seuls fichiers du dépôt concernés par le lot ;
 - Rédaction dans `/Nouveaux_Prompts.md` (au format Obsidian à quatre accents graves ```` sans nom de langage), en mentionnant le **mode IA conseillé (`Défaut` vs `Plan/Max`)**, les **plages de lignes des fichiers `⚠`**, les **cas limites explicites** et la **commande de test ciblée** :
   - **1 prompt unique** uniquement si le lot reste `<= 3 fichiers`, sur `1 seule couche DAG` et `<= 400 lignes modifiées` sans logique critique ;
   - **sinon, subdivision obligatoire en `N` étapes autonomes plus petites** (`Étape 1/N`, `Étape 2/N`…), chacune laissant l'application compilable et saine (sans incrément automatique de `APP_VERSION` ; procédure `/REGLES_PROJET.md §4` exécutée uniquement sur demande explicite).
@@ -91,7 +92,7 @@ Génération et intégration chirurgicale du code d'**une seule étape** (ou du 
 - **2.10.1. Contrôles techniques automatisés (adaptés au niveau pour économiser le quota) :**
   - *Fin d'Étape intermédiaire (`1/N`)* : exécution rapide de `npm run lint` + script de test ciblé (`npm run test:domain`, `test:storage`, `test:ui` ou `test:bundle`).
   - *Fin de Lot complet* : exécution intégrale de `npm test`, `npm run build` et `npm run test:bundle`, vérification des plafonds `architectureGuard.test.ts` et contrôle visuel sans régression.
-- **2.10.2. Recette humaine, documentation & sauvegarde :** relecture et **validation explicite par l'utilisateur**, mise à jour documentaire si nécessaire (`/ARCHITECTURE_MAP.md` et **Bloc Exécutif** de `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md`), sauvegarde (**commit / push GitHub systématique**) et **verrouillage officiel** de l'étape, du lot ou du jalon.
+- **2.10.2. Recette humaine, documentation & sauvegarde :** relecture et **validation explicite par l'utilisateur**, mise à jour documentaire si nécessaire (`/ARCHITECTURE_MAP.md` et **Bloc Exécutif** de `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`), sauvegarde (**commit / push GitHub systématique**) et **verrouillage officiel** de l'étape, du lot ou du jalon.
 - **2.10.3. Trois boucles strictes de progression :**
   1. *Boucle d'étapes (intra-lot subdivisé)* : une fois l'étape courante validée et verrouillée, retour à la **Phase 9** (`2.9`) pour implémenter l'étape suivante jusqu'à achèvement du lot ;
   2. *Boucle de lots (intra-jalon)* : une fois le lot entier validé et verrouillé, retour à la **Phase 8** (`2.8`) — ou à la **Phase 7** (`2.7`) si le lot suivant requiert une ressource externe non encore préparée — pour le lot suivant du même jalon ;
@@ -107,7 +108,7 @@ Génération et intégration chirurgicale du code d'**une seule étape** (ou du 
 - Garantir qu'à la fin de chaque **Étape** comme de chaque **Lot**, l'application compile proprement et passe les tests associés, tout en respectant les plafonds de volumétrie (`index.html < 2 700`, `src/logic.ts` et `src/storageEngine.ts < 500`, `src/ui/bootstrapApp.ts < 600`, `src/ui/modals/*.ts < 3 500`, `src/**/*.ts < 4 200`, `/ARCHITECTURE_MAP.md <= 120`).
 
 ### 3.2. Obligation de tenir à jour le « Bloc Exécutif » contre les compactions de mémoire
-- Le fichier `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` comporte en tout début de fichier un **Bloc Exécutif de Reprise Rapide** (`lignes 1 à ~85`) incluant :
+- Le fichier `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` comporte en tout début de fichier un **Bloc Exécutif de Reprise Rapide** (`lignes 1 à ~85`) incluant :
   - l'encadré **« État courant du Pipeline »** (`En attente`, `En cours`, `🔒 Verrouillée`, Jalon/Lot/Étape actifs) ;
   - le rappel condensé des arbitrages verrouillés et des questions en attente ;
   - l'**Index des sections avec plages de lignes exactes** permettant une lecture ciblée en 1 appel.

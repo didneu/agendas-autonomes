@@ -1,6 +1,6 @@
 # Règles Système Personnalisées du Projet — « Mes Agendas Autonomes »
 
-> **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier ainsi que `/ARCHITECTURE_MAP.md` avant toute analyse, génération de prompts ou modification du dépôt (et lis impérativement `/règles-évolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif).**
+> **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier ainsi que `/ARCHITECTURE_MAP.md` avant toute analyse, génération de prompts ou modification du dépôt (et lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif).**
 
 ---
 
@@ -58,7 +58,8 @@
 5. **Conformité permanente Google Drive virtuel / Android SAF (`ARCHITECTURE_MAP.md §4`) :** Toute opération de lecture, écriture, sauvegarde, restauration, import ou export doit passer par les primitives compatibles SAF (`readSafCompatibleBytes`, `readSafCompatibleText`, `openSafCompatibleWritable`, `prepareFsaUserGestureIfActive`, repli Base64 `medias/` et racine `backup_*.zip` sur `isAndroidSafWriteBlockedError`).
 6. **Rétrocompatibilité 100 % descendante :** Parseurs défensifs obligatoires acceptant sans perte tous les anciens fichiers JSON, CSV, `.xlsx`, `.zip`, caches `IndexedDB`/`localStorage` et coffres chiffrés PBKDF2 / AES-GCM, sans écraser de données existantes par `undefined` ou `null`.
 7. **Contraintes d'envoi et d'hébergement GitHub (Push AI Studio + GitHub Pages / Actions) :**
-   - *Plafonds d'envoi API GitHub :* maintenir strictement `< 500` fichiers modifiés par push et **`< 10 Mo` par fichier**. Respecter `/.gitignore` (exclusion des sorties `dist/`, `dist_pret_a_heberger/`, `dist_apk/`, des catalogues/archives lourds `public/icones_catalogue/`, `public/assets/`, `*.pdf`, `.aistudio/` et des secrets `.env*`, `*.jks`, `*.keystore`).
+   - *Plafonds d'envoi API GitHub & Prévention des blocages Push :* maintenir strictement `< 500` fichiers modifiés par push et **`< 10 Mo` par fichier**. Avant de générer ou d'importer de nouveaux répertoires/artefacts, vérifier que `/.gitignore` exclut bien `dist/`, `dist_pret_a_heberger/`, `dist_apk/`, `public/icones_catalogue/`, `public/assets/`, `*.pdf`, `.aistudio/` et tout secret (`.env*`, `*.jks`, `*.keystore`).
+   - *Déblocage UI AI Studio (action utilisateur obligatoire) :* l'assistant ne pouvant pas pousser directement sur GitHub, AI Studio verrouille le bouton **Push** (`rond rouge barré`) tant que le champ **Commit message** est vide (champ réinitialisé après chaque envoi) ou si la branche distante est en avance (**Pull** préalable requis, sinon `Ctrl + F5` / reconnexion OAuth GitHub, ou repli ZIP + GitHub Desktop).
    - *Compatibilité GitHub Pages (statique, sous-dossier `/<repo>/`, sans en-têtes `COOP/COEP`) :* conserver `base: './'` dans `vite.config.ts` et des chemins relatifs (`./`) pour `sw.js`, `manifest.webmanifest` et tout chunk dynamique ; proscrire `SharedArrayBuffer` / en-têtes `COOP/COEP` afin de préserver les popups OAuth2 ; tout pont PHP optionnel (`storage_bridge.php`) reste hébergé à part avec CORS configuré.
    - *CI & dépendances :* conserver `package-lock.json` et l'option `--legacy-peer-deps` dans les workflows `.github/workflows/`. Ne jamais écrire de secret, jeton ou clé de signature en clair dans le dépôt.
 
@@ -71,14 +72,15 @@
   - Incrémente le dernier segment numérique de `APP_VERSION` (`src/domain/datesAndIdentity.ts`) de `+1` et synchronise les cibles via `npm run bump-version && npm run check-version` (`scripts/syncVersion.ts`).
   - **Interdictions absolues :** Ne modifie jamais `"name"` dans `metadata.json` (`"Liste de tâches"`), ni `STORAGE_SCHEMA_VERSION` (`'1.7.1.7'`), ni les noms de bases/clés historiques (`mes_agendas_v1632_*`, `mes_agendas_v1711_*`, `MesAgendasStandaloneEngine_v1`, `AgendaDesTachesDB_v161`).
 - **Vérifications avant livraison d'un changement de code :** Exécute uniquement la commande ciblée (`npm run test:domain`, `test:storage`, `test:ui`, `test:bundle`) et `npm run lint` après une étape intermédiaire ; exécute la suite complète **`npm test` + `npm run build && npm run test:bundle`** lors de la livraison finale d'un lot ou d'une modification autonome.
-- **Format de compte-rendu après exécution de code :**
+- **Format de compte-rendu après toute modification de fichier (code ou documentation) :**
   1. Première ligne : `Version : v<ACTUELLE> (inchangée)` — ou `Version : v<ANCIENNE> -> v<NOUVELLE>` si un versionnage a été explicitement demandé.
   2. Cause identifiée (pour tout correctif de bug).
   3. Corrections et modifications appliquées.
   4. Vérifications effectuées (tests unitaires, build PWA hors-ligne, rétrocompatibilité).
+  5. **Rappel GitHub & Message de commit obligatoire :** dès qu'au moins un fichier du dépôt a été créé ou modifié, **rappelle systématiquement à l'utilisateur** d'ouvrir le panneau GitHub d'AI Studio (faire défiler si besoin pour voir le champ **Commit message**, ou cliquer **Pull** d'abord si le dépôt distant est en avance) et fournis-lui **directement un message de commit concis prêt à copier-coller** dans un bloc brut (`docs:`, `feat:`, `fix:`, `chore:`) pour débloquer le bouton **Push**.
 
 ---
 
 ## 5. Mode d'évolution du projet
 
-- Dès lors que le **« Mode d'évolution du projet »** est activé — par demande explicite ou par l'évidence du travail en cours (réflexion, assainissement, cadrage, spécifications, feuille de route, lots, ressources, prompts ou implémentation d'évolution) — **tu dois impérativement lire `/règles-évolutions/REGLES_EVOLUTIONS.md` (`view_file`) puis appliquer son protocole de lecture économique sur `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` avant toute analyse ou action.**
+- Dès lors que le **« Mode d'évolution du projet »** est activé — par demande explicite ou par l'évidence du travail en cours (réflexion, assainissement, cadrage, spécifications, feuille de route, lots, ressources, prompts ou implémentation d'évolution) — **tu dois impérativement lire `/regles-evolutions/REGLES_EVOLUTIONS.md` (`view_file`) puis appliquer son protocole de lecture économique sur `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` avant toute analyse ou action.**

@@ -1,6 +1,6 @@
 # Étude Stratégique, Fonctionnelle & Architecturale — Généralisation vers des « Agendas Universels Multi-Usages »
 
-> **Emplacement canonique unique :** `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` *(régi par `/règles-évolutions/REGLES_EVOLUTIONS.md` — aucune copie miroir)*.
+> **Emplacement canonique unique :** `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` *(régi par `/regles-evolutions/REGLES_EVOLUTIONS.md` — aucune copie miroir)*.
 > **Application concernée :** *Mes Agendas Autonomes* (`v1.8.0.8` — générateur `.html` autonome purgé en `v1.8.0.6`, déploiement GitHub Pages configuré).
 > **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 déjà exécuté par anticipation en v1.8.0.6)` · `Phases 2–5 : 📝 En réflexion amont (attente de vos réponses en Section 7.1)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
 
@@ -502,7 +502,7 @@ Troisième thème équilibré à mi-chemin entre *Sombre* et *Clair* (**Pierre d
 
 ## 6 Planification Générale du Projet (Socle sain & Feuille de route des Jalons et Lots — sans dates ni délais)
 
-> *Note : L'exécution de cette planification obéit intégralement aux règles et au Pipeline définis dans `/règles-évolutions/REGLES_EVOLUTIONS.md`.*
+> *Note : L'exécution de cette planification obéit intégralement aux règles et au Pipeline définis dans `/regles-evolutions/REGLES_EVOLUTIONS.md`.*
 > *Calibrage Plan Gratuit & Modèle Léger :* chaque lot annoté **[Critique — Mode `Plan`/`Max` + micro-étapes `1/N`]`** exige des contrats TypeScript et exemples chiffrés verrouillés en Phases 3–4 puis un découpage strict en étapes de `1–2 fichiers` (`<= 400` lignes). Les lots **[Standard — Mode `Défaut`]`** s'exécutent directement par étapes de `1–3 fichiers` une fois leur prompt verrouillé.
 
 ### 6.1 Plan d'assainissement de la Phase 1 (« Socle sain ») : Jalons `S.1` à `S.3` et leurs Lots

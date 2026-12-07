@@ -1,6 +1,6 @@
 # Carte d'Architecture — Mes Agendas Autonomes
 
-> **RÈGLE IMPÉRATIVE PRÉALABLE :** Avant toute analyse, planification, génération de prompts (`Nouveaux_Prompts.md`) ou modification de fichier, **tu dois obligatoirement ouvrir et lire le contenu intégral de `/REGLES_PROJET.md`** (`view_file`), qui consigne les règles système personnalisées permanentes du projet et les conditions strictes de lecture seule du Mode Génération de Prompts — **ainsi que `/règles-évolutions/REGLES_EVOLUTIONS.md` dès que le Mode d'évolution du projet est actif** *(lecture économique de l'index de `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` d'abord, puis section ciblée)*.
+> **RÈGLE IMPÉRATIVE PRÉALABLE :** Avant toute analyse, planification, génération de prompts (`Nouveaux_Prompts.md`) ou modification de fichier, **tu dois obligatoirement ouvrir et lire le contenu intégral de `/REGLES_PROJET.md`** (`view_file`), qui consigne les règles système personnalisées permanentes du projet et les conditions strictes de lecture seule du Mode Génération de Prompts — **ainsi que `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le Mode d'évolution du projet est actif** *(lecture économique de l'index de `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` d'abord, puis section ciblée)*.
 
 Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le besoin fonctionnel, sans parcourir tout le projet.
 
