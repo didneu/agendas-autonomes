@@ -2,7 +2,7 @@
 
 > **Emplacement canonique unique :** `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` *(régi par `/regles-evolutions/REGLES_EVOLUTIONS.md` — aucune copie miroir)*.
 > **Application concernée :** *Mes Agendas Autonomes* (`v1.8.0.8` — générateur `.html` autonome purgé en `v1.8.0.6`, déploiement GitHub Pages configuré).
-> **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 déjà exécuté par anticipation en v1.8.0.6)` · `Phases 2–5 : 📝 En réflexion amont (attente de vos réponses en Section 7.1)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
+> **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 exécuté par anticipation en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » ✅ accompli par anticipation en v1.8.0.8 (6/6 étapes)` · `Phases 2–5 : 📝 En réflexion amont (attente de vos réponses en Section 7.1)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
 
 ---
 
@@ -12,7 +12,7 @@
   1. **Phase 1 préalable (« Socle sain ») :** audit & correction des bogues (`S.1`–`S.2`), puis élagage des 9 options grisées et factorisation `<symbol>` (`S.3`).
   2. **Abandon définitif du `.html` unique autonome (`✅ fait en v1.8.0.6`)** au profit de la **PWA 100 % hors-ligne (`sw.js`)** + **`.apk` Android autonome (`Capacitor` + `hasFragileUserData="true"` + clé `keystore.jks` partagée GitHub Actions & `npm run build:apk`)**.
   3. **Stockage & Légèreté mobile :** architecture **Application Mère (< 20 %) + Modules Satellites (`import()`)**, base locale **`SQLite-Wasm + OPFS`** (`opfs-sahpool` sans `COOP/COEP`, `Web Locks`, `navigator.storage.persist()`, archives à vie `100k–1M+` pour `~15–25 Mo` RAM) et moteur unique **`DeltaSync` (`sync_outbox`)** bi-transport (*Drives virtuels/SAF `Snapshots + Deltas` par appareil* **ou** serveur optionnel `PHP/MySQL`).
-  4. **Invariants métier validés :** lignes système **Option B** (`id`/`systemCode`/`nom`/présence verrouillés ; `couleur`/`ordre` modifiables) ; tables personnalisées & **Table des Ressources / Annuaire** partageables inter-agendas (`SharedCatalogs`) ; **Thème « Léger »** ; Livre des comptes (4 axes analytiques, Patrimoine 4 poches, Double Prévisionnel) ; Comptes entre amis (apports en nature, parts fixes, solidarité vs dettes avec/sans intérêts).
+  4. **Invariants métier validés :** lignes système **Option B** (`id`/`systemCode`/`nom`/présence verrouillés ; `couleur`/`ordre` modifiables) ; tables personnalisées & **Table des Ressources / Annuaire** partageables inter-agendas (`SharedCatalogs`) ; **Thème « Léger » (`✅ Accompli en v1.8.0.8`)** ; Livre des comptes (4 axes analytiques, Patrimoine 4 poches, Double Prévisionnel) ; Comptes entre amis (apports en nature, parts fixes, solidarité vs dettes avec/sans intérêts).
 - **En attente de votre validation :** réponses groupées aux **7 questions d'arbitrage de la Section 7.1** *(avant verrouillage de la Phase 2 Cadrage)* + choix final sur les **9 options grisées (Section 5.8.3)**.
 - **Stratégie Free Tier / Modèle léger :**
   - **Mode `Plan` (ou `Max` si disponible)** : Phases 2–6 et 4 zones critiques (`S.2.1`, `E.1.3`, `E.1.4`, `E.3.4`, `E.6.1`–`E.6.4`).
@@ -553,7 +553,7 @@ Troisième thème équilibré à mi-chemin entre *Sombre* et *Clair* (**Pierre d
 
 #### 6.3.2 Jalon E.2 — Refonte Ergonomique Aérée, Nouveau Thème « Léger » & Modernisation des Impressions A4 et Exportations
 - *Ressources à préparer (Phase 7) :* Jeux d'agendas représentatifs (petits et très volumineux `100 000+` éléments) et profils d'écrans cibles (smartphone étroit, tablette, PC).
-- **Lot E.2.1 `[Standard — Mode Défaut]` :** Création et intégration complète du 3e thème officiel **« Léger » (`data-theme="leger"`)** — palette équilibrée ni trop sombre ni trop claire, anti-fatigue oculaire.
+- **Lot E.2.1 `[✅ Accompli par anticipation en v1.8.0.8 — 6/6 étapes]` :** Création et intégration complète du 3e thème officiel **« Léger » (`data-theme="leger"`)** — palette pierre douce & ardoise claire (`#dfe5ee` / `#edf1f7`), ni trop sombre ni trop claire, anti-fatigue oculaire.
 - **Lot E.2.2 `[Standard — Mode Défaut · 2 étapes]` :** Aération et simplification des écrans existants : barre d'en-tête épurée sur 1–2 lignes respirantes par défaut, tiroir repliable pour filtres/outils secondaires, et formulaires/modales à divulgation progressive.
 - **Lot E.2.3 `[Standard — Mode Défaut · 2 étapes]` :** Nouveau moteur éditorial de **rapports d'impression A4 / PDF (`ReportTemplateEngine`)** et harmonisation de l'assistant d'exportations ouvertes universelles (`.zip` incluant `.sqlite` + `.json` + `medias/`, `.xlsx` multi-onglets typé, `.csv` UTF-8, `.pdf` vectoriel).
 
@@ -661,7 +661,7 @@ Troisième thème équilibré à mi-chemin entre *Sombre* et *Clair* (**Pierre d
 
 - **Ma réponse :**
   Intégré intégralement en **section 5.11** et dans le **Jalon E.2 (section 6.3.2)** dédié :
-  1. **Nouveau Thème « Léger » (`data-theme="leger"`)** : palette tempérée pierre douce / ardoise claire (`#dfe5ee` / `#edf1f7`, zéro blanc pur éblouissant, texte anthracite `#1e293b`).
+  1. **Nouveau Thème « Léger » (`data-theme="leger"`) `[✅ Accompli en v1.8.0.8 — 6/6 étapes]`** : palette tempérée pierre douce / ardoise claire (`#dfe5ee` / `#edf1f7`, zéro blanc pur éblouissant, texte anthracite `#1e293b`).
   2. **Aération visuelle et divulgation progressive** : en-tête ramené à 1–2 barres respirantes par défaut, tiroir repliable propre pour les filtres/outils secondaires, et formulaires n'exposant en premier plan que les 3 à 5 champs utiles au type d'agenda ouvert.
   3. **Inspiration des meilleures références existantes** : *Google/Apple Calendar*, *Things 3 / Todoist / Notion*, *Calibre*, *HomeBank / Actual Budget / Finary*, *Tricount / Splitwise*.
   4. **Refonte des impressions A4 et des exportations** : gabarits éditoriaux A4 aérés, paginés et économes en encre (`ReportTemplateEngine`) + gamme cohérente d'exports (`.zip`, `.json`, `.xlsx` multi-onglets typé, `.csv`, `.ics`, `.pdf` vectoriel).

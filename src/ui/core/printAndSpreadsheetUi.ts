@@ -826,7 +826,8 @@ function buildParamsSectionGroups(
     const sc = getElementStatusCode(t);
     return sc !== 'supprime' && sc !== 'termine';
   }).length;
-  const themeLabel = normalizeAppThemeLocal(p.theme) === 'clair' ? 'Clair' : 'Sombre';
+  const normTheme = normalizeAppThemeLocal(p.theme);
+  const themeLabel = normTheme === 'clair' ? 'Clair' : normTheme === 'leger' ? 'Léger' : 'Sombre';
   const interfaceModeLabel =
     p.interface_mode === 'succinct' ? 'Succinct (compact)' : 'Étendu (complet)';
   const colorCritLabel = getElementColorCriterionLabel(p.element_color_criterion);

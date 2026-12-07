@@ -1025,7 +1025,7 @@ test('extractLatestSpeechTranscript captures interim speech to rescue premature 
   assert.equal(extractLatestSpeechTranscript(null, 0), '');
 });
 
-test('v1.6.2.5 normalizeAppTheme defaults to sombre and maps legacy themes to sombre/clair only', () => {
+test('v1.6.2.5 / thème Léger : normalizeAppTheme defaults to sombre and maps legacy/official themes to sombre/clair/leger', () => {
   assert.equal(DEFAULT_APP_THEME, 'sombre');
   assert.equal(normalizeAppTheme(undefined), 'sombre');
   assert.equal(normalizeAppTheme('ardoise'), 'sombre');
@@ -1035,6 +1035,11 @@ test('v1.6.2.5 normalizeAppTheme defaults to sombre and maps legacy themes to so
   assert.equal(normalizeAppTheme('classique'), 'clair');
   assert.equal(normalizeAppTheme('emeraude'), 'clair');
   assert.equal(normalizeAppTheme('minimaliste'), 'clair');
+  assert.equal(normalizeAppTheme('leger'), 'leger');
+  assert.equal(normalizeAppTheme('léger'), 'leger');
+  assert.equal(normalizeAppTheme(' LÉGER '), 'leger');
+  assert.equal(normalizeAppTheme('soft'), 'leger');
+  assert.equal(normalizeAppTheme('soft-light'), 'leger');
 });
 
 test('v1.6.2.5 strict French date formatters render JJ/MM/AAAA and French weekday abbreviations', () => {

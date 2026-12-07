@@ -107,9 +107,9 @@ Génération et intégration chirurgicale du code d'**une seule étape** (ou du 
 - Privilégier systématiquement l'extraction ou la création de **nouveaux sous-modules courts (`< 400` lignes)** plutôt que de modifier en masse les contrôleurs historiques volumineux.
 - Garantir qu'à la fin de chaque **Étape** comme de chaque **Lot**, l'application compile proprement et passe les tests associés, tout en respectant les plafonds de volumétrie (`index.html < 2 700`, `src/logic.ts` et `src/storageEngine.ts < 500`, `src/ui/bootstrapApp.ts < 600`, `src/ui/modals/*.ts < 3 500`, `src/**/*.ts < 4 200`, `/ARCHITECTURE_MAP.md <= 120`).
 
-### 3.2. Obligation de tenir à jour le « Bloc Exécutif » contre les compactions de mémoire
+### 3.2. Obligation de tenir à jour le « Bloc Exécutif » et `/REPRISE_TRAVAIL.md` contre les interruptions
 - Le fichier `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` comporte en tout début de fichier un **Bloc Exécutif de Reprise Rapide** (`lignes 1 à ~85`) incluant :
   - l'encadré **« État courant du Pipeline »** (`En attente`, `En cours`, `🔒 Verrouillée`, Jalon/Lot/Étape actifs) ;
   - le rappel condensé des arbitrages verrouillés et des questions en attente ;
   - l'**Index des sections avec plages de lignes exactes** permettant une lecture ciblée en 1 appel.
-- Ce bloc est relu à chaque reprise (Niveau 1) et mis à jour à chaque validation/verrouillage prononcé par l'utilisateur.
+- Ce bloc est relu à chaque reprise (Niveau 1) et mis à jour à chaque validation/verrouillage prononcé par l'utilisateur. Pour le suivi granulaire en cours de tâche multi-étapes, `/REPRISE_TRAVAIL.md` (< 25 lignes) trace l'étape `[>]` active après chaque étape et repasse à `INACTIF` à la fin.

@@ -334,7 +334,10 @@ function previewThemeOnDOMOnly(rawTheme: unknown): void {
   syncDocumentColorSchemeFromTheme(cleanTheme);
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor) {
-    metaThemeColor.setAttribute('content', cleanTheme === 'clair' ? '#2563eb' : '#0b1120');
+    metaThemeColor.setAttribute(
+      'content',
+      cleanTheme === 'leger' ? '#475569' : cleanTheme === 'clair' ? '#2563eb' : '#0b1120'
+    );
   }
   document.querySelectorAll<HTMLElement>('.theme-card-option').forEach((el) => {
     el.classList.toggle('is-selected', el.dataset.themeName === cleanTheme);
@@ -1943,7 +1946,7 @@ export function openParametresModal(): void {
     const rawTheme = String(p.theme || 'sombre').trim();
     const normTheme = normalizeAppThemeLocal(rawTheme);
     themeSel.querySelectorAll('option[data-custom-theme="1"]').forEach((opt) => opt.remove());
-    if (rawTheme && rawTheme !== 'sombre' && rawTheme !== 'clair') {
+    if (rawTheme && rawTheme !== 'sombre' && rawTheme !== 'clair' && rawTheme !== 'leger') {
       const customOpt = document.createElement('option');
       customOpt.value = rawTheme;
       customOpt.textContent = `${rawTheme} (personnalisé)`;
@@ -2110,7 +2113,11 @@ export function buildDraftParametresFromModalForm(): Parametres {
 
   const rawThemeVal = readVal('param-form-theme', String(p.theme || 'sombre')).trim();
   const nextTheme =
-    rawThemeVal && rawThemeVal !== 'sombre' && rawThemeVal !== 'clair' && rawThemeVal === p.theme
+    rawThemeVal &&
+    rawThemeVal !== 'sombre' &&
+    rawThemeVal !== 'clair' &&
+    rawThemeVal !== 'leger' &&
+    rawThemeVal === p.theme
       ? rawThemeVal
       : normalizeAppThemeLocal(rawThemeVal);
 

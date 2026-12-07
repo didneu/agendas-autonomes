@@ -1,184 +1,311 @@
-# Plan d'Exécution en 2 Prompts Séquentiels — Connexion Microsoft OneDrive & Partage de Répertoires entre Collègues (OneDrive + Google Drive)
+# Plan d'Exécution en 6 Étapes Séquentielles — Implémentation du 3e Thème Officiel « Léger » (`data-theme="leger"`)
 
-> **Mode d'emploi :** Copiez-collez d'abord le **Prompt 1** dans une nouvelle fenêtre de chat, attendez sa validation complète (tests stockage et domaine au vert, sans changement de version), puis envoyez le **Prompt 2** (dans la même fenêtre ou une nouvelle fenêtre) qui réalisera l'interface dédiée, les tests finaux, le versionnage unique (`+1`) et la génération du fichier HTML autonome.
+> **Mode d'emploi & Conformité aux règles :** Ce plan met en œuvre le **Lot E.2.1** décrit dans `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` (§5.11.1, §6.3.2 et §7.2.4) en suivant le découpage strict `1 couche DAG / 1 à 3 fichiers max par étape` adapté au **Mode `Défaut`** et au plan gratuit. Copiez-collez chaque prompt dans l'ordre (`Prompt 1` à `Prompt 6`), attendez la validation des tests ciblés de l'étape en cours avant de passer à la suivante, et appliquez les rappels GitHub entre étapes. *(Note : le pipeline global des Phases 1–7 reste en attente de vos arbitrages ; cette génération de prompts porte exclusivement sur le Thème « Léger » demandé.)*
 
 ---
 
-## Prompt 1 : Lot 1 / 2 — Moteur OAuth 2.0 + PKCE Microsoft OneDrive, Adaptation Microsoft Graph (> 4 Mo) et Dossiers Partagés entre Collègues (OneDrive & Google Drive)
+## Prompt 1 : Étape 1 / 6 — Domaine & Tests Unitaires (`AppTheme`, `normalizeAppTheme`) [Mode Défaut]
 
 ````
-CONTEXTE OBLIGATOIRE ET REGLES DE LOT INTERMEDIAIRE (LOT 1 / 2 — COUCHE STOCKAGE)
+CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 1 / 6 — COUCHE DOMAINE)
 =================================================================================
 
+▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 2 fichiers, 1 seule couche DAG).
+
 ▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
-  • Avant toute analyse ou modification, lis intégralement `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`.
-  • Respecte strictement l'architecture orientée sans cycle DAG (`src/domain/ -> src/storage/ -> src/ui/core/ -> src/ui/views/ -> src/ui/modals/ -> src/ui/bootstrapApp.ts -> src/appEntry.ts`), le vocabulaire métier exclusif « élément / sous-élément » (jamais « tâche / sous-tâche »), l'autonomie 100 % hors-ligne (zéro CDN externe, zéro sous-chaîne littérale `<script` dans `src/**/*.ts`), la rétrocompatibilité 100 % descendante et tous les plafonds de `src/__tests__/architectureGuard.test.ts`.
-  • Attention aux plafonds proches actuels :
-    - `src/storageEngine.ts` doit rester strictement `< 500` lignes.
-    - `src/__tests__/storageConnection.test.ts` est déjà à ~4 934 lignes (plafond strict `< 5 000` lignes) : place donc les nouveaux tests unitaires de ce lot dans un fichier existant disposant d'une large marge (ex. `src/__tests__/storageIoAndSync.test.ts` ou `src/__tests__/masterSpecFeatures.test.ts`) en vérifiant que chaque fichier `src/__tests__/*.test.ts` reste strictement `< 5 000` lignes.
+  • Avant toute modification, lis intégralement `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`.
+  • Respecte strictement le graphe DAG (`src/domain/` uniquement à cette étape), le vocabulaire exclusif « élément / sous-élément » (jamais « tâche / sous-tâche »), la rétrocompatibilité 100 % descendante et les plafonds de `src/__tests__/architectureGuard.test.ts`.
+  • NE MODIFIE PAS `src/styles/*`, `src/ui/*` ni `index.html` dans cette Étape 1.
+  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4` : uniquement sur demande explicite).
 
-▸ INTERDICTION STRICTE DE LOT INTERMEDIAIRE (LOT 1 / 2) :
-  • Ne modifie PAS encore `index.html` ni les modales UI (`src/ui/modals/*`) dans ce Lot 1.
-  • N'exécute PAS `npm run bump-version`, n'incrémente PAS `APP_VERSION` et ne génère PAS le livrable HTML autonome final (opérations réservées exclusivement à la fin du Prompt 2).
+1. PERIMETRE TECHNIQUE DE L'ETAPE 1 (2 FICHIERS)
+================================================
 
-1. PERIMETRE TECHNIQUE DU LOT 1 (STOCKAGE, AUTHENTIFICATION PKCE & DOSSIERS PARTAGES)
-=====================================================================================
-
-▸ FICHIERS CIBLES A CREER OU METTRE A JOUR :
-  • Nouveau module dédié : `src/storage/connection/oneDriveAccountSession.ts` (symétrique à `src/storage/connection/googleDriveAccountSession.ts`).
-  • Types & Sessions : `src/storage/connection/storageTypesAndSession.ts`.
-  • Adaptateur Cloud REST (Google Drive v3 & Microsoft Graph v1.0) : `src/storage/ioAndSync/cloudRestAdapter.ts`.
-  • Moteur de synchronisation, façades & contrôleur : `src/storage/ioAndSync/storageSyncEngine.ts`, `src/storageEngine.ts`, `src/standaloneBridge.ts`, `src/storageModeController.ts`.
-  • Documentation d'architecture : mise à jour concise de `ARCHITECTURE_MAP.md` (maintenir impérativement entre 35 et 120 lignes incluses).
+▸ FICHIERS CIBLES A LIRE PAR PLAGE DE LIGNES ET MODIFIER :
+  • `src/domain/datesAndIdentity.ts` (lignes 85 à 120 uniquement).
+  • `src/__tests__/datesAndRecurrence.test.ts` (lignes 1020 à 1050 uniquement — fichier volumineux, ne pas lire en entier).
 
 2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
 ===============================================
 
-▸ 2.1. AUTHENTIFICATION MICROSOFT ONEDRIVE 100 % NAVIGATEUR (OAUTH 2.0 + PKCE SPA, ZERO SERVEUR) :
-  • Dans `src/storage/connection/oneDriveAccountSession.ts`, implémente le flux complet Microsoft Identity Platform v2.0 pour *Single-Page Application (SPA)* sans aucun `client_secret` ni serveur intermédiaire :
-    - Endpoints officiels `/common/` (compatibles à la fois avec les comptes **Microsoft personnels** `@outlook.com`/`@hotmail.com`/`@live.com` et les comptes **professionnels Microsoft 365 / Entra ID**) :
-      - Autorisation : `https://login.microsoftonline.com/common/oauth2/v2.0/authorize`
-      - Échange & Rafraîchissement CORS : `https://login.microsoftonline.com/common/oauth2/v2.0/token`
-    - Permissions déléguées (`scope`) : `openid profile email User.Read offline_access Files.ReadWrite.All` (en mode délégué Microsoft, `Files.ReadWrite.All` limite strictement l'accès aux fichiers de l'utilisateur connecté ET aux dossiers que ses collègues ont explicitement partagés avec lui).
-    - Flux **Authorization Code + PKCE (`code_challenge_method=S256`)** :
-      - Ouverture directe de l'URL Microsoft dans une popup (`window.open` déclenché sur geste utilisateur pour fonctionner y compris dans une iframe telle qu'AI Studio Preview), avec `redirect_uri = ${window.location.origin}${window.location.pathname}` et `response_mode=query` (ou fragment géré proprement), relais immédiat par `window.opener.postMessage` + fermeture auto de la popup, et repli par redirection pleine page sur navigateur mobile autonome hors iframe.
-      - Échange `POST /token` (`grant_type=authorization_code`, `client_id`, `code`, `redirect_uri`, `code_verifier`) récupérant `access_token`, `refresh_token` et `expires_in`.
-      - Rafraîchissement silencieux natif sans cookies tiers via `POST /token` (`grant_type=refresh_token`, `client_id`, `refresh_token`, `scope`), avec mise à jour automatique du nouveau `refresh_token` glissant renvoyé par Microsoft et déduplication des appels concurrents.
-      - Configuration du `Client ID` : lecture de `VITE_ONEDRIVE_CLIENT_ID` si défini, surchargeable par un `clientId` saisi par l'utilisateur et mémorisé dans les métadonnées de session, plus support d'un jeton d'accès collé manuellement pour l'usage en fichier `.html` local (`file:`).
-    - Vérification d'identité du compte Microsoft (`fetchOneDriveAccountIdentity`) via `https://graph.microsoft.com/v1.0/me?$select=id,displayName,mail,userPrincipalName` (avec repli sur `/v1.0/me/drive?$select=id,driveType,owner` si `mail` est vide sur certains comptes personnels).
+▸ 2.1. EXTENSION DU TYPE `AppTheme` ET DE `normalizeAppTheme` (`src/domain/datesAndIdentity.ts`, lignes 92–111) :
+  • Étends `export type AppTheme = 'sombre' | 'clair' | 'leger';` tout en conservant `export const DEFAULT_APP_THEME: AppTheme = 'sombre';`.
+  • Dans `normalizeAppTheme(raw: unknown): AppTheme` :
+    - Normalise la chaîne (`String(raw ?? '').trim().toLowerCase()`).
+    - Retourne `'leger'` pour `'leger'`, `'léger'`, `'soft'`, `'soft_light'`, `'soft-light'`.
+    - Conserve à l'identique la rétrocompatibilité de `'clair'` (`'clair'`, `'classique'`, `'emeraude'`, `'monochrome'`, `'minimaliste'`, `'light'`).
+    - Conserve `'sombre'` en valeur de repli par défaut pour toute autre valeur (`undefined`, `null`, `''`, `'ardoise'`, `'dark_glass'`, `'star_trek'`, inconnue).
+  • Vérifie que `src/logic.ts`, `src/domain/filtersSearchAndSort.ts`, `src/offlineStorage.ts`, `src/zipLocalSync.ts`, `src/autonomousEngines.ts` et `src/excelSync.ts` ré-exportent ou consomment déjà `AppTheme` / `normalizeAppTheme` sans nécessiter de duplication.
 
-▸ 2.2. CLOISONNEMENT STRICT ET CHIFFREMENT AES-GCM DES SESSIONS ONEDRIVE (`OneDriveSessionManager`) :
-  • Crée `OneDriveSessionManager` sur le modèle éprouvé de `GoogleDriveSessionManager`, mais avec ses propres préfixes `IndexedDB` dédiés (`onedrive_aes_key_v1:`, `onedrive_token_enc_v1:`, `onedrive_session_meta_v1:`, `onedrive_active_profile_v1`, `onedrive_pending_oauth_state_v1`) afin qu'un utilisateur puisse configurer Google Drive ET Microsoft OneDrive sur le même navigateur sans aucune collision ni écrasement.
-  • Chiffre en **AES-GCM 256 bits** (`CryptoKey` non extractible dans `IndexedDB`) l'objet jeton complet (`accessToken`, `refreshToken`, `tokenExpiresAt`, `savedAtIso`).
-  • Garantit l'isolation automatique des profils (`deriveIsolatedOneDriveProfileIdForAccount`) lorsqu'un second compte Microsoft distinct se connecte, et la purge immédiate en mémoire vive lors d'une déconnexion ou d'un changement de profil, tout en préservant les données locales hors-ligne.
+3. TESTS UNITAIRES ET VERIFICATION DE L'ETAPE 1
+===============================================
 
-▸ 2.3. ADAPTATION AUX EXIGENCES TECHNIQUES MICROSOFT GRAPH v1.0 DANS `CloudRestStorageAdapter` :
-  • Limite des 4 Mo sur OneDrive — Envoi fragmenté résiliable (`createUploadSession`) obligatoire :
-    - Au-delà de `3 800 000` octets (~3,8 Mo), `PUT .../content` échoue sur Microsoft Graph (`HTTP 413`). Implémente une méthode générique `uploadOneDriveLargePayloadViaSession(createSessionUrl, bytes, mimeType)` utilisée automatiquement dès que `bytes.byteLength > 3_800_000` pour `writeJson`, `writeBackupZip`, `writeMediaBlob` et `writeOpsLog` :
-      - `POST ...:/createUploadSession` avec `{"item": {"@microsoft.graph.conflictBehavior": "replace"}}`
-      - Envoi séquentiel des tranches par multiples exacts de 320 KiB (`3_276_800` octets = 10 × 320 KiB) avec en-têtes `Content-Length` et `Content-Range: bytes start-end/total` (sans en-tête `Authorization: Bearer` sur l' `uploadUrl` pré-signée Microsoft afin d'éviter tout rejet CORS/401 sur Azure Blob), avec jusqu'à 2 réessais sur erreur réseau transitoire ou `5xx`.
-  • Pagination `@odata.nextLink` :
-    - Dans toutes les opérations OneDrive listant `:/children` (`peekRemoteFileChanges`, `listBackups`, `listMediaFiles`), suis systématiquement `@odata.nextLink` jusqu'à épuisement des pages (avec garde-fou ex. max 25 pages) pour ne jamais tronquer un répertoire contenant plus de 200 éléments/médias/sauvegardes.
-  • Résilience `HTTP 429` (throttling) et `HTTP 423 Locked` (verrou de synchro OneDrive Desktop) :
-    - Dans `cloudFetch`, intercepte `HTTP 429` et `HTTP 423` (jusqu'à 2 réessais bornés en respectant l'en-tête `Retry-After` plafonné à 5 s, ou un délai court exponentiel `600 ms / 1 500 ms`) avant de lever une erreur explicite.
-
-▸ 2.4. PARTAGE D'UN MEME REPERTOIRE DE DONNEES ENTRE COLLEGUES (ONEDRIVE ET GOOGLE DRIVE) :
-  • Sur **Microsoft OneDrive** (`provider === 'onedrive'`) :
-    - Ajoute la résolution transparente d'une cible racine OneDrive (`OneDriveResolvedRootTarget` : soit `{ kind: 'meRootPath', folderName }`, soit `{ kind: 'driveItem', driveId, itemId, folderName, isShared: boolean }`) mise en cache dans l'adaptateur et dans les métadonnées de session :
-      1. Si l'utilisateur saisit un identifiant explicite de dossier partagé (`driveId!itemId` ou URL de dossier OneDrive contenant `resid=`/`id=`), résous directement ce dossier.
-      2. Sinon, interroge `/me/drive/root:/<folderName>?$select=id,name,folder,remoteItem,parentReference` :
-         - Si l'élément existe et possède `remoteItem` (cas d'un dossier partagé par un collègue sur lequel l'utilisateur a cliqué *« Ajouter un raccourci à Mes fichiers »*), extrais `remoteItem.parentReference.driveId` et `remoteItem.id` !
-         - Si l'élément est un dossier natif (`folder`), utilise-le normalement.
-      3. Si absent de `/me/drive/root`, interroge `/me/drive/sharedWithMe?$select=id,name,folder,remoteItem` pour vérifier si un collègue a partagé un dossier portant exactement le nom demandé (`<folderName>`, ou repli `MesAgendasAutonomes` / `MesAgendas` si nom par défaut) : s'il existe, extrais `remoteItem.parentReference.driveId` + `remoteItem.id` (au lieu de créer à tort un dossier vide homonyme dans le Drive personnel du collègue !).
-      4. Si aucun dossier personnel ni partagé n'existe, crée le dossier dans `/me/drive/root/children`.
-    - Adapte toutes les constructions d'URL OneDrive de `CloudRestStorageAdapter` (`getOneDrivePathUrlAsync`, création des sous-dossiers `backups` et `medias`, lecture/écriture/suppression/stat JSON, `createUploadSession`, `backups/*.zip`, `medias/*`, `.ops.json` et doublons de conflit) pour fonctionner de façon 100 % transparente via `/drives/${driveId}/items/${rootItemId}:/${subPath}...` (et `/drives/${driveId}/items/${rootItemId}/children`) dès qu'une cible `driveId + itemId` (personnelle ou partagée par un collègue) est résolue.
-  • Sur **Google Drive** (`provider === 'gdrive'`) :
-    - Mets à niveau `findExistingGDriveFolder` et `ensureGDriveRootFolder` dans `CloudRestStorageAdapter` (sans modifier `GOOGLE_DRIVE_OAUTH_SCOPE`, qui vaut déjà `https://www.googleapis.com/auth/drive`) :
-      1. Permets aussi de renseigner directement un ID de dossier Google Drive (ou une URL `https://drive.google.com/drive/folders/<ID>`) dans `rootFolderName` : si détecté, vérifie le dossier via `GET /drive/v3/files/<ID>?fields=id,name,mimeType,trashed&supportsAllDrives=true` et utilise directement cet ID.
-      2. Lors de la recherche par nom dans `'root' in parents` : accepte à la fois `mimeType = 'application/vnd.google-apps.folder'` ET les **raccourcis Google Drive** (`mimeType = 'application/vnd.google-apps.shortcut'`) en demandant `fields=files(id,name,mimeType,modifiedTime,shortcutDetails(targetId,targetMimeType))` et `supportsAllDrives=true&includeItemsFromAllDrives=true` ; si un raccourci pointe vers `targetMimeType === 'application/vnd.google-apps.folder'`, résous `shortcutDetails.targetId` !
-      3. Si aucun dossier ni raccourci portant ce nom n'est trouvé dans `'root' in parents`, recherche dans **« Partagés avec moi »** (`sharedWithMe = true and name = '<nom>' and mimeType = 'application/vnd.google-apps.folder' and trashed = false` avec `supportsAllDrives=true&includeItemsFromAllDrives=true`) avant de créer un nouveau dossier dans `'root'` ! Privilégie toujours le candidat contenant déjà `index_agendas.json` ou `agenda_*.json`.
-      4. Ajoute `supportsAllDrives=true` et `includeItemsFromAllDrives=true` sur les requêtes Google Drive de lecture/écriture/recherche/création de fichiers et sous-dossiers dans `CloudRestStorageAdapter` pour garantir une compatibilité totale avec les dossiers partagés entre collègues.
-
-▸ 2.5. INTEGRATION COMPLETE AU MOTEUR `StorageEngine` ET RECONNEXION AUTOMATIQUE :
-  • Dans `src/storage/ioAndSync/storageSyncEngine.ts`, `src/storageEngine.ts`, `src/standaloneBridge.ts` et `src/storageModeController.ts` :
-    - Expose `onedriveSessions: OneDriveSessionManager` et les méthodes publiques symétriques à Google Drive :
-      `connectPersonalOneDrive(...)`, `reconnectPersonalOneDrive(...)`, `disconnectPersonalOneDrive(...)`, `switchOneDriveProfile(...)`, `getOneDriveSessionMeta()`, `consumePendingOneDriveOAuthRedirectIfAny()`.
-    - Mémorise quel fournisseur Cloud (`'gdrive' | 'onedrive'`) a été activé en dernier afin qu'au redémarrage de l'application (`autoConnectAndSync` / restauration de session), `StorageEngine` restaure automatiquement le bon fournisseur (`gdrive` ou `onedrive`), rafraîchisse silencieusement son jeton (`refresh_token` OneDrive ou refresh Google Drive) et synchronise avec détection/fusion granulaire des conflits multi-utilisateurs (notamment lorsque deux collègues travaillent sur le même répertoire partagé !).
-
-3. TESTS AUTOMATISES ET VALIDATION DU LOT 1
-===========================================
-
-  • Ajoute des tests unitaires complets et déterministes (via `fetch` mocké, zéro appel réseau réel) couvrant :
-    1. Génération PKCE, échange de `code` OAuth2 Microsoft contre `access_token` + `refresh_token`, chiffrement AES-GCM dans `OneDriveSessionManager`, isolation entre comptes Microsoft et absence totale de collision avec `GoogleDriveSessionManager`.
-    2. Rafraîchissement transparent du `refresh_token` OneDrive avant expiration et sur réponse `HTTP 401`.
-    3. Bascule automatique sur `createUploadSession` par tranches de 3,2 Mo pour un fichier/archive > 3,8 Mo, suivi de `@odata.nextLink` sur plusieurs pages, et réessai automatique sur `HTTP 429` (`Retry-After`) / `HTTP 423`.
-    4. Résolution d'un répertoire partagé par un collègue :
-       - sur **OneDrive** (via raccourci `remoteItem` dans `/me/drive/root` et via `/me/drive/sharedWithMe` -> adressage `/drives/{driveId}/items/{itemId}` sans recréer de dossier vide),
-       - sur **Google Drive** (via raccourci `application/vnd.google-apps.shortcut`, via `sharedWithMe = true` et via URL/ID de dossier partagé).
-  • Exécute et vérifie le succès intégral de :
-    `npm run test:storage`, `npm test`, `npm run lint` (`lint_applet`) et `tsx --test src/__tests__/architectureGuard.test.ts`.
-  • Rappelle-toi : **NE PAS incrémenter `APP_VERSION` (`v1.8.0.0` reste inchangée à la fin de ce Lot 1)**.
+  • Dans `src/__tests__/datesAndRecurrence.test.ts` (lignes 1028–1038) :
+    - Mets à jour le libellé et les assertions du test `normalizeAppTheme` pour vérifier :
+      1. `DEFAULT_APP_THEME === 'sombre'` et `normalizeAppTheme(undefined) === 'sombre'`,
+      2. Tous les alias historiques `'sombre'` et `'clair'` restent inchangés (rétrocompatibilité 100 %),
+      3. `normalizeAppTheme('leger') === 'leger'`, `normalizeAppTheme('léger') === 'leger'`, `normalizeAppTheme(' LÉGER ') === 'leger'`, `normalizeAppTheme('soft') === 'leger'`.
+  • Exécute uniquement les tests rapides ciblés :
+    `npm run lint && npm run test:domain`
+  • Respecte strictement le format de compte-rendu de `/REGLES_PROJET.md §4` (incluant `Version : v1.8.0.8 (inchangée)` et un message de commit prêt à copier pour le push GitHub).
 ````
 
 ---
 
-## Prompt 2 : Lot 2 / 2 — Interface Onglet Dédié « Microsoft OneDrive », Aide `Client ID` Entra, Indicateurs d'En-tête, Tests Globaux, Versionnage (`+1`) et Livrable HTML Autonome
+## Prompt 2 : Étape 2 / 6 — Palette CSS Principale `[data-theme="leger"]` (`01-themes-and-base.css`) [Mode Défaut]
 
 ````
-CONTEXTE OBLIGATOIRE ET CLOTURE FINALE (LOT 2 / 2 — INTERFACE UI, TESTS & LIVRABLE)
-===================================================================================
+CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 2 / 6 — STYLES BASE)
+==============================================================================
+
+▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 1 seul fichier CSS).
 
 ▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
-  • Avant toute analyse ou modification, lis intégralement `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`, puis inspecte le moteur Microsoft OneDrive et dossiers partagés implémenté au Lot 1 (`src/storage/connection/oneDriveAccountSession.ts`, `src/storage/ioAndSync/cloudRestAdapter.ts`, `src/storage/ioAndSync/storageSyncEngine.ts`, `src/storageEngine.ts`, `src/standaloneBridge.ts`).
-  • Respecte strictement tous les invariants du projet :
-    - Vocabulaire exclusif « élément / sous-élément » (jamais « tâche / sous-tâche »).
-    - Zéro emoji corbeille `🗑️`, zéro effet `scale()` au survol/toucher sur les boutons/contrôles, zéro `window.alert` / `window.confirm` (modales maison avec bouton `×` en haut à droite).
-    - Découplage strict entre `#btn-header-auth` (Connexion) et `#header-sync-badge` (Synchronisation).
-    - Maintien strict du verrouillage grisé (`.is-untested-option-locked` + `disabled`) sur les modes non testés (`browser`, `php`, `webdav`), sur le Cadre 2 Coffre-fort (`#storage-vault-frame-2`) et sur les boutons Google Sheets verrouillés.
-  • ATTENTION CRITIQUE AUX PLAFONDS DE LIGNES (`src/__tests__/architectureGuard.test.ts`) :
-    - `index.html` est déjà à ~2 647 lignes pour un plafond strict `< 2 700` lignes (seulement ~52 lignes de marge !). Conçois donc un balisage HTML ultra-compact dans `index.html` (ou génère/hydrate dynamiquement les sous-blocs détaillés de l'onglet OneDrive et de l'aide `Client ID` depuis `src/ui/modals/storageVaultAndConflictModals.ts`) afin que `index.html` reste confortablement sous `2 690` lignes !
-    - `src/ui/modals/storageVaultAndConflictModals.ts` doit rester `< 3 500` lignes.
-    - Chaque fichier de test `src/__tests__/*.test.ts` doit rester `< 5 000` lignes.
+  • Avant toute modification, lis intégralement `/REGLES_PROJET.md`, `/ARCHITECTURE_MAP.md` et `/src/styles/01-themes-and-base.css` (387 lignes).
+  • Respecte strictement les invariants UI : zéro `scale()` au survol/toucher, zéro CDN externe, contraste WCAG élevé.
+  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4`).
 
-1. PERIMETRE TECHNIQUE DU LOT 2 (UI, EN-TETE, CONFIGURATION & CLOTURE)
-======================================================================
+1. PERIMETRE TECHNIQUE DE L'ETAPE 2 (1 FICHIER)
+===============================================
 
-▸ FICHIERS CIBLES A METTRE A JOUR :
-  • Déclaration HTML & variables d'exemple : `index.html`, `.env.example`.
-  • Contrôleur de la modale Stockage : `src/ui/modals/storageVaultAndConflictModals.ts` (et styles associés dans `src/styles/05-modals-forms-media.css` si nécessaire, sans aucun `scale()`).
-  • Gestionnaire d'indicateurs d'en-tête : `src/pwaManager.ts`.
-  • Séquence de démarrage UI (consommation d'un éventuel retour OAuth OneDrive mobile/popup) : `src/ui/bootstrapApp.ts` (< 600 lignes) / `src/ui/core/persistenceAndSyncUi.ts`.
-  • Suites de tests UI & Bundle : `src/__tests__/standaloneBundleAndUiAudit.test.ts` (vérifier `< 5 000` lignes) et `src/__tests__/masterSpecFeatures.test.ts`.
+▸ FICHIER CIBLE :
+  • `src/styles/01-themes-and-base.css` (blocs `[data-theme="clair"]` lignes 140–254 et `@media (max-width: 640px)` lignes 371–377).
 
-2. SPECIFICATIONS FONCTIONNELLES ET ERGONOMIQUES A METTRE EN OEUVRE
-===================================================================
+2. SPECIFICATIONS VISUELLES DU THEME « LEGER » (`[data-theme="leger"]`)
+========================================================================
 
-▸ 2.1. ONGLET DEDIE « MICROSOFT ONEDRIVE » DANS `#modal-storage-vault` (SYMETRIQUE A GOOGLE DRIVE) :
-  • Dans la barre d'onglets `.storage-modes-tablist` de `#modal-storage-vault`, ajoute un onglet actif (non verrouillé) **« Microsoft OneDrive »** (`data-storage-mode-tab="onedrive"` ou sous-mode dédié pilotant `mode: 'cloud'` avec `provider: 'onedrive'`) juste à côté de l'onglet **« Google Drive »**, afin que l'utilisateur voie clairement côte à côte ses 3 modes opérationnels :
-    1. **Dossier PC/Mac**
-    2. **Google Drive**
-    3. **Microsoft OneDrive**
-    *(tout en laissant `Local Universel`, `Serveur PHP` et `Serveur WebDAV` verrouillés/grisés comme actuellement, sans casser aucun test existant de `standaloneBundleAndUiAudit.test.ts` qui vérifie `[data-storage-mode-tab="fsa"]`, `[data-storage-mode-tab="cloud"]`, etc.).*
-  • Fournis dans le panneau **Microsoft OneDrive** exactement la même ergonomie claire et rassurante que pour Google Drive :
-    1. **Carte d'état en temps réel (`#onedrive-connection-status-card`)** affichant :
-       - *Compte Microsoft lié* (nom + e-mail ou « Non connecté »),
-       - *Répertoire virtuel cible* (ex. `Mes-agendas_autonomes`, avec badge indiquant clairement s'il s'agit d'un **dossier personnel** ou d'un **dossier partagé par un collègue**),
-       - *Dernière synchro réussie*,
-       - *État courant* + bloc diagnostic sélectionnable et copiable (`user-select: text`) avec bouton *« Relancer l'authentification »* et *« Copier le diagnostic »* en cas d'expiration de session ou d'erreur.
-    2. **Boutons d'action principaux** :
-       - Bouton officiel **« Se connecter avec Microsoft »** (`#btn-onedrive-ms-signin`, icône vectorielle SVG inline des 4 carrés Microsoft `#F25022`, `#7FBA00`, `#00A4EF`, `#FFB900` — 100 % hors-ligne sans image externe),
-       - Bouton **« Synchroniser maintenant »** (`#btn-onedrive-sync-now`),
-       - Bouton **« Déconnecter le compte »** (`#btn-onedrive-disconnect`, avec confirmation propre précisant que les données locales restent intactes).
-    3. **Champ « Répertoire virtuel (ou dossier partagé) »** (`Mes-agendas_autonomes` par défaut) + mention claire (aussi rappelée sur le panneau Google Drive) expliquant que pour travailler à plusieurs collègues sur les mêmes agendas, il suffit que le propriétaire partage ce dossier en modification avec son collègue sur OneDrive ou Google Drive : le collègue s'y connecte automatiquement avec le même nom de dossier (ou un raccourci / lien de dossier).
-    4. **Configuration simple et guidée de l'identifiant d'application Microsoft (`Client ID`)** :
-       - Si `VITE_ONEDRIVE_CLIENT_ID` n'est pas préconfiguré dans l'environnement et qu'aucun `Client ID` n'est encore enregistré localement, affiche directement un champ clair **« Identifiant d'application Microsoft (Client ID) »** (mémorisé automatiquement dès la saisie) accompagné d'un petit guide dépliable *« Comment obtenir gratuitement mon Client ID Microsoft en 2 minutes ? »* qui affiche avec un bouton **« Copier l'URL de redirection »** l'URI exacte courante (`${window.location.origin}${window.location.pathname}`) à coller sur `https://portal.azure.com` (*Inscriptions d'applications -> Nouvelle inscription -> Comptes personnels et organisationnels -> Plateforme : Application à page unique (SPA)*).
-       - Si l'utilisateur clique sur *« Se connecter avec Microsoft »* sans `Client ID` renseigné, ouvre/mets en évidence ce champ avec un message d'aide clair au lieu d'une erreur brute.
-    5. **Options avancées dépliables** :
-       - *Profil local isolé* (`default` + bouton *Changer de profil*),
-       - *Jeton d'accès OAuth2 manuel* pour utilisation exceptionnelle depuis un fichier `.html` ouvert en `file://`.
-  • Documente `VITE_ONEDRIVE_CLIENT_ID=` (sans aucun secret) dans `.env.example`.
+▸ 2.1. DEFINITION DE LA PALETTE « PIERRE DOUCE & ARDOISE CLAIRE » (NI SOMBRE, NI EBLOUISSANT) :
+  • Ajoute un bloc dédié `[data-theme="leger"]` juste après `[data-theme="clair"]` avec :
+    - `color-scheme: light;`
+    - **Zéro blanc pur `#ffffff` en fond principal, surface de carte ou branche d'arbre** (objectif anti-fatigue oculaire) :
+      • `--color-bg: #dfe5ee;`
+      • `--color-surface: #edf1f7;`
+      • `--color-surface-hover: #e2e8f0;`
+      • `--color-border: #b9c4d4;`
+      • `--color-border-dark: #94a3b8;`
+      • `--color-primary: #2563eb;` (ou `#1d4ed8` / `#2563eb` adouci), `--color-primary-hover: #1d4ed8;`, `--color-primary-light: #dbeafe;`
+      • `--color-text: #1e293b;`, `--color-text-muted: #475569;`, `--color-text-subtle: #64748b;`, `--color-element-title-auto: #1e293b;`
+    - **Variables de mise en page des boutons et contrôles :** reprends les métriques d'ergonomie de `[data-theme="clair"]` (`--menu-btn-*`, `--elem-btn-*`, `--elem-badge-*`, `--ctrl-box-2x`, `--ctrl-chevron-size`).
+    - **Icône du sélecteur de date (`input[type="date"]`) :** contraste foncé `#1e293b` (`--date-picker-icon-fg: #1e293b;`, `--date-picker-icon-bg: rgba(30, 41, 59, 0.08);`, `--date-picker-icon-bg-hover: rgba(37, 99, 235, 0.16);`, `--date-picker-icon-border: #64748b;`, `--date-picker-icon-border-hover: #2563eb;`, et `--date-picker-icon-svg` avec stroke/fill `%231e293b`).
+    - **Arborescence WBS & Calendriers :**
+      • `--cal-header-bg: #334155;`, `--cal-day-num-bg: #475569;`
+      • `--tree-branch-bg: #d3dbe7;`, `--tree-branch-bg-hover: #c8d2e0;`, `--tree-sub-branch-bg: #cdd6e3;`, `--tree-branch-border: #9fb0c7;`, `--tree-branch-border-bottom: #7e94b3;`, `--tree-branch-text: #1e293b;`
+      • `--tree-leaf-bg: #edf1f7;`, `--tree-leaf-bg-hover: #e4eaf3;`, `--tree-sub-leaf-bg: #e9eef6;`, `--tree-leaf-border: #c2cddc;`, `--tree-leaf-text: #334155;`
+    - **Badges priorités, statut Nouveau, boutons 3D & icônes critiques :**
+      • Fonds doux assortis à `#edf1f7` / `#dfe5ee` (zéro `#ffffff` pur sur les boutons neutres : `--btn-neutral-bg: linear-gradient(180deg, #f1f5f9 0%, #cfd9e7 100%);`, `--btn-neutral-fg: #1e293b;`),
+      • Conserve impérativement `--trash-icon-color: #dc2626;`, `--active-icon-border: #ea580c;`, `--active-icon-ring: #c2410c;`, `--color-overload-red: #dc2626;` et `--color-status-nouveau: #b45309;`.
+  • Dans `@media (max-width: 640px)` (lignes 371–377), ajoute `[data-theme="leger"]` à côté de `[data-theme="sombre"]` et `[data-theme="clair"]` pour `--ui-chrome-font-size: 12.5px;`.
 
-▸ 2.2. BANDEAU D'AUTORISATION, EN-TETE (`#btn-header-auth` / `#header-sync-badge`) ET BASCULE ENTRE MODES :
-  • Mets à jour `src/pwaManager.ts` et `src/ui/modals/storageVaultAndConflictModals.ts` pour que :
-    - `resolveStorageLocationDetails` et `formatHeaderAuthTooltip` exploitent `storageEngine.getOneDriveSessionMeta()` lorsque `cfg.cloud.provider === 'onedrive'` (affichage du compte Microsoft lié, du nom du dossier personnel ou partagé et du chemin Graph).
-    - Le bouton *« Rétablir l'autorisation »* (`#btn-restore-storage-auth`, `#auth-renewal-banner` et la modale d'erreur au démarrage `#modal-startup-storage-error`) relance automatiquement `reconnectPersonalOneDrive` lorsque le mode actif est Microsoft OneDrive, ou `reconnectPersonalGoogleDrive` lorsque c'est Google Drive.
-    - La bascule entre **Dossier PC/Mac**, **Google Drive** et **Microsoft OneDrive** fonctionne sans friction, en conservant en sécurité les sessions chiffrées de chaque fournisseur pour pouvoir revenir à l'un ou l'autre en 1 clic.
+3. VERIFICATION DE L'ETAPE 2
+=============================
 
-3. VERIFICATIONS EXHAUSTIVES, VERSIONNAGE UNIQUE (+1) ET LIVRABLE FINAL
-=======================================================================
+  • Exécute uniquement :
+    `npm run lint && npm run test:ui`
+  • Respecte le format de compte-rendu `/REGLES_PROJET.md §4` (`Version : v1.8.0.8 (inchangée)` + message de commit prêt à copier).
+````
 
-  • Ajoute les tests UI et d'audit statique/comportemental vérifiant :
-    - La présence et l'accessibilité de l'onglet Microsoft OneDrive, du bouton SVG inline Microsoft, de la copie d'URI de redirection et du maintien strict des options verrouillées (`.is-untested-option-locked`),
-    - Le respect de `index.html < 2 700` lignes et de tous les plafonds de `architectureGuard.test.ts`,
-    - L'affichage exact des infobulles d'en-tête (`pwaManager.ts`) en mode OneDrive connecté / expiré / hors-ligne.
-  • Une fois tous les développements et tests terminés :
-    1. Exécute **une seule et unique fois** le versionnage automatique :
-       `npm run bump-version && npm run check-version`
-    2. Lance la suite intégrale de tests et la compilation du livrable autonome Single-File :
-       `npm test && npm run build && npm run test:bundle`
-    3. Exécute conjointement `compile_applet` et `lint_applet`, redémarre le serveur de développement et vérifie visuellement dans le navigateur (`playwright-cli`) l'onglet **Microsoft OneDrive** et l'onglet **Google Drive** dans la modale Stockage (zéro erreur console, mise en page nette).
-  • Dans ton compte-rendu final :
-    - Commence obligatoirement par `Version : v<ANCIENNE> -> v<NOUVELLE>`,
-    - Résume les nouveautés mises en place,
-    - Rappelle en 4 lignes les URL exactes de redirection (`Development App URL` et `Shared App URL`) à déclarer dans l'inscription SPA du portail Microsoft Entra si `VITE_ONEDRIVE_CLIENT_ID` n'est pas encore renseigné.
+---
+
+## Prompt 3 : Étape 3 / 6 — Déclinaisons CSS Spécifiques (`02-header`, `03-list`, `05-modals`) [Mode Défaut]
+
+````
+CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 3 / 6 — STYLES COMPOSANTS)
+====================================================================================
+
+▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 3 fichiers CSS complémentaires).
+
+▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
+  • Avant toute modification, lis `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`, puis inspecte uniquement par fenêtre de lignes les sélecteurs `[data-theme="clair"]` des 3 fichiers CSS ci-dessous (afin d'éviter que ces composants ne retombent sur les couleurs sombres par défaut `:root` lorsque `data-theme="leger"` est actif).
+  • Respecte strictement : zéro `scale()` au survol/toucher, zéro style inline ajouté dans le TS/HTML.
+  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4`).
+
+1. PERIMETRE TECHNIQUE DE L'ETAPE 3 (3 FICHIERS)
+================================================
+
+▸ FICHIERS CIBLES ET PLAGES DE LIGNES A INSPECTER :
+  • `src/styles/02-header-and-popovers.css` : lignes 540–745, 968–995, 1310–1560 et 2398–2425.
+  • `src/styles/03-list-and-hierarchy.css` : lignes 1700–1730.
+  • `src/styles/05-modals-forms-media.css` : lignes 570–590, 1135–1355, 3315–3400 et 3630–3740.
+
+2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
+===============================================
+
+▸ 2.1. `src/styles/02-header-and-popovers.css` :
+  • Étends à `[data-theme="leger"]` tous les sélecteurs `[data-theme="clair"]` listés ci-dessus :
+    - Pastilles d'état connexion/synchro (`.header-connection-box.*`, `.header-sync-badge.*`, `.btn-vault-quick-lock`),
+    - Sur-lignes responsive `@media` autour des lignes 972–987,
+    - Sélecteur de vues (`.header-select.select-views`), boutons actifs d'en-tête (`#btn-header-regex.is-regex-active`, `#btn-header-custom-sort.is-custom-sort-active`, `#btn-header-dnd-nesting.*`, `#btn-header-succinct-tree.is-succinct-expanded`, `#btn-header-toggle-expand-all.is-all-expanded`, `.multifilter-trigger-btn.is-filter-active`),
+    - Alertes de recherche inline (`.search-inline-alert.is-regex-error`, `.search-inline-alert.is-syntax-warning`).
+  • Si l'une de ces règles `[data-theme="clair"]` utilise un fond blanc pur `#ffffff` trop vif, ajoute une variante dédiée `[data-theme="leger"]` avec surface douce `#edf1f7` / `#e2e8f0` et encre `#1e293b`.
+
+▸ 2.2. `src/styles/03-list-and-hierarchy.css` :
+  • Étends aux lignes 1708–1713 les sélecteurs `.is-search-context-ancestor` (cartes liste, vue du jour, colonnes hebdomadaires et cellules mensuelles) à `[data-theme="leger"]` afin que les ancêtres de recherche conservent une lisibilité optimale sur fond pierre douce.
+
+▸ 2.3. `src/styles/05-modals-forms-media.css` :
+  • Étends à `[data-theme="leger"]` tous les sélecteurs `[data-theme="clair"]` suivants :
+    - `.btn-quick-voice.is-listening` (ligne 579),
+    - Panneau Favoris du Menu Principal (`.mm-acc-panel.mm-acc-favorites*`, `.mm-icon-cmd-label.mm-danger-label`, `.mm-fav-pin-btn.is-pinned` — lignes 1144–1340),
+    - Badges tableur (`.spreadsheet-badge.is-ok` / `.is-fk` / `.is-warn` / `.is-err`, lignes 3321–3348),
+    - Titres de la modale d'erreur démarrage (`#modal-startup-storage-error-title`, lignes 3385–3391),
+    - Champ regex invalide (`#regex-pattern-input.is-regex-invalid`, lignes 3635–3636) et pilules PWA hors-ligne (`.pwa-offline-pill.is-ready` / `.is-offline`, lignes 3722–3730).
+
+3. VERIFICATION DE L'ETAPE 3
+=============================
+
+  • Vérifie par `grep -rn '\[data-theme="clair"\]' src/styles/` qu'aucun sélecteur clair important n'a été oublié pour `[data-theme="leger"]`.
+  • Exécute uniquement :
+    `npm run lint && npm run test:ui`
+  • Respecte le format de compte-rendu `/REGLES_PROJET.md §4` (`Version : v1.8.0.8 (inchangée)` + message de commit prêt à copier).
+````
+
+---
+
+## Prompt 4 : Étape 4 / 6 — Couche UI Core (`appStateStore`, `themeAndTypographyUi`, `printAndSpreadsheetUi`) [Mode Défaut]
+
+````
+CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 4 / 6 — COUCHE UI CORE)
+===================================================================================
+
+▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 3 fichiers de `src/ui/core/`).
+
+▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
+  • Avant toute modification, lis `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`, puis inspecte uniquement les plages de lignes cibles des 3 fichiers `src/ui/core/` ci-dessous.
+  • Respecte strictement le DAG (`ui/core/` ne doit jamais importer `ui/views/` ni `ui/modals/`).
+  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4`).
+
+1. PERIMETRE TECHNIQUE DE L'ETAPE 4 (3 FICHIERS)
+================================================
+
+▸ FICHIERS CIBLES ET PLAGES DE LIGNES :
+  • `src/ui/core/appStateStore.ts` : lignes 190–212 et 1985–2000 (importer `type AppTheme` depuis `../../logic.ts` si absent).
+  • `src/ui/core/themeAndTypographyUi.ts` : lignes 1–167.
+  • `src/ui/core/printAndSpreadsheetUi.ts` : lignes 820–845 (fichier marqué `⚠`, ne lire que cette plage).
+
+2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
+===============================================
+
+▸ 2.1. `src/ui/core/appStateStore.ts` :
+  • Mets à jour le type de callback `normalizeAppThemeLocal?: (raw: unknown) => AppTheme;` (ligne 198).
+  • Aux lignes 1988–1992, mets à jour le repli sans callback pour préserver `'leger'` (y compris `'léger'`) en plus de `'clair'` et `'sombre'`.
+
+▸ 2.2. `src/ui/core/themeAndTypographyUi.ts` (lignes 72–165) :
+  • Mets à jour la signature `normalizeAppThemeLocal(raw: unknown): AppTheme` (`'sombre' | 'clair' | 'leger'`, en important `type AppTheme` depuis `../../logic.ts`).
+  • Conserve `isDarkThemeActive()` retournant `normalizeAppThemeLocal(currentTheme) === 'sombre'` (important : `'leger'` utilise un fond pierre douce `#dfe5ee` / `#edf1f7`, il doit donc recevoir le contraste d'encre foncée `isDark = false` pour les titres, priorités et badges d'éléments !).
+  • Dans `syncDocumentColorSchemeFromTheme(cleanTheme: AppTheme): 'dark' | 'light'` (ligne 118) :
+    - Initialise `scheme = cleanTheme === 'clair' || cleanTheme === 'leger' ? 'light' : 'dark';` (en conservant la vérification dynamique via luminance `--color-bg`).
+  • Dans `applyTheme(themeName: unknown, shouldSave = true)` (lignes 142–165) :
+    - Mets à jour `meta[name="theme-color"]` : `'#475569'` lorsque `cleanTheme === 'leger'`, `'#2563eb'` lorsque `cleanTheme === 'clair'`, et `'#0b1120'` lorsque `cleanTheme === 'sombre'`.
+
+▸ 2.3. `src/ui/core/printAndSpreadsheetUi.ts` (ligne 829) :
+  • Remplace le ternaire binaire `themeLabel` par :
+    `const normTheme = normalizeAppThemeLocal(p.theme);`
+    `const themeLabel = normTheme === 'clair' ? 'Clair' : normTheme === 'leger' ? 'Léger' : 'Sombre';`
+
+3. VERIFICATION DE L'ETAPE 4
+=============================
+
+  • Exécute uniquement :
+    `npm run lint && npm run test:ui`
+  • Respecte le format de compte-rendu `/REGLES_PROJET.md §4` (`Version : v1.8.0.8 (inchangée)` + message de commit prêt à copier).
+````
+
+---
+
+## Prompt 5 : Étape 5 / 6 — HTML & Modales de Thèmes / Paramètres (`index.html`, `mainMenuAndPrintModals`, `settingsAndRefTablesModal`) [Mode Défaut]
+
+````
+CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 5 / 6 — UI MODALES & HTML)
+======================================================================================
+
+▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 3 fichiers UI).
+
+▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
+  • Avant toute modification, lis `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`, puis inspecte uniquement les plages de lignes cibles ci-dessous.
+  • ATTENTION PLAFONDS DE LIGNES (`architectureGuard.test.ts`) :
+    - `index.html` est actuellement à 2 583 lignes pour un plafond strict `< 2 700` lignes (116 lignes de marge) : ajoute un balisage compact (~12–15 lignes max).
+    - `src/ui/modals/settingsAndRefTablesModal.ts` doit rester `< 3 500` lignes.
+  • Respecte le vocabulaire « élément / sous-élément », zéro `scale()` au survol/toucher, zéro `window.alert`.
+  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4`).
+
+1. PERIMETRE TECHNIQUE DE L'ETAPE 5 (3 FICHIERS)
+================================================
+
+▸ FICHIERS CIBLES ET PLAGES DE LIGNES :
+  • `index.html` : lignes 788–829 (`#modal-theme`) et lignes 1126–1139 (`#param-form-theme`).
+  • `src/ui/modals/mainMenuAndPrintModals.ts` : lignes 1538–1555.
+  • `src/ui/modals/settingsAndRefTablesModal.ts` : lignes 329–344, 1940–1957 et 2110–2118 (fichier marqué `⚠`, ne lire que ces plages).
+
+2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
+===============================================
+
+▸ 2.1. `index.html` :
+  • Dans `#modal-theme` (`#themes-colors-container`, lignes 791–822) :
+    - Passe `max-width: 520px` de `.modal-card` à `max-width: 640px` et mets `.themes-grid` sur `grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));` pour afficher proprement les 3 cartes côte à côte sur desktop et en pile propre sur smartphone.
+    - Ajoute la 3e carte après `clair` :
+      • `class="theme-card-option" data-theme-name="leger"`
+      • 3 pastilles d'aperçu : `#dfe5ee`, `#edf1f7`, `#334155`
+      • Titre : `🌤️ Léger`
+      • Sous-titre : `Pierre douce & ardoise claire (reposant)`
+  • Dans `#param-form-theme` (ligne 1132), ajoute `<option value="leger">Léger (pierre douce &amp; ardoise claire)</option>` après `<option value="clair">Clair</option>`.
+
+▸ 2.2. `src/ui/modals/mainMenuAndPrintModals.ts` (lignes 1540–1545) :
+  • Ajoute `leger: 'Léger',` dans `THEME_LABELS` pour que le toast confirme `Thème "Léger" appliqué !`.
+
+▸ 2.3. `src/ui/modals/settingsAndRefTablesModal.ts` :
+  • Dans `previewThemeOnDOMOnly` (ligne 337), aligne `meta[name="theme-color"]` sur `applyTheme` (`'leger' ? '#475569' : 'clair' ? '#2563eb' : '#0b1120'`).
+  • Aux lignes 1946 et 2113, ajoute `&& rawTheme !== 'leger'` (resp. `&& rawThemeVal !== 'leger'`) afin que `'leger'` soit reconnu comme thème officiel dans `#param-form-theme` et ne soit jamais traité comme un thème personnalisé inconnu.
+
+3. VERIFICATION DE L'ETAPE 5
+=============================
+
+  • Exécute uniquement :
+    `npm run lint && npm run test:ui`
+  • Respecte le format de compte-rendu `/REGLES_PROJET.md §4` (`Version : v1.8.0.8 (inchangée)` + message de commit prêt à copier).
+````
+
+---
+
+## Prompt 6 : Étape 6 / 6 — Contraste Stockage/Conflits, Tests UI & Validation Finale [Mode Défaut]
+
+````
+CONTEXTE OBLIGATOIRE ET CLOTURE DU LOT (ETAPE 6 / 6 — MODALE STOCKAGE, TESTS & BUILD)
+=====================================================================================
+
+▸ MODE IA RECOMMANDE : Défaut (étape finale bornée sur 2 fichiers + recette complète).
+
+▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
+  • Avant toute modification, lis `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`, puis inspecte uniquement les plages de lignes cibles des 2 fichiers ci-dessous.
+  • Vérifie que `src/__tests__/standaloneBundleAndUiAudit.test.ts` reste strictement `< 5 000` lignes (actuellement 4 805 lignes).
+  • N'INCRÉMENTE PAS `APP_VERSION` sauf demande explicite de l'utilisateur (`/REGLES_PROJET.md §4`).
+
+1. PERIMETRE TECHNIQUE DE L'ETAPE 6 (2 FICHIERS)
+================================================
+
+▸ FICHIERS CIBLES ET PLAGES DE LIGNES :
+  • `src/ui/modals/storageVaultAndConflictModals.ts` : lignes 320–385 et 1258–1280 (fichier marqué `⚠`, ne lire que ces plages).
+  • `src/__tests__/standaloneBundleAndUiAudit.test.ts` : lignes 2065–2105, 2230–2250 et 2615–2660 (fichier marqué `⚠`, ne lire que ces plages).
+
+2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
+===============================================
+
+▸ 2.1. `src/ui/modals/storageVaultAndConflictModals.ts` :
+  • Aux lignes 326, 352, 376 et 1263, remplace les tests stricts `AppState.parametres?.theme === 'clair'` par `AppState.parametres?.theme === 'clair' || AppState.parametres?.theme === 'leger'` afin que les alertes et erreurs inline utilisent `#b91c1c` / `#b45309` (contraste foncé lisible) sur le fond pierre douce `#edf1f7` du thème Léger.
+
+▸ 2.2. `src/__tests__/standaloneBundleAndUiAudit.test.ts` :
+  • Ajoute les assertions d'audit CSS & HTML vérifiant :
+    1. La présence du bloc `[data-theme="leger"]` dans `01-themes-and-base.css` avec `color-scheme: light;`, `--color-bg: #dfe5ee;`, `--color-surface: #edf1f7;`, `--trash-icon-color: #dc2626;` et `--active-icon-border: #ea580c;`,
+    2. La présence dans `index.html` de la carte `.theme-card-option[data-theme-name="leger"]` et de `<option value="leger">` dans `#param-form-theme`,
+    3. La prise en compte de `'leger'` lors de l'application/prévisualisation dans `themeAndTypographyUi.ts` (`isDarkThemeActive() === false` et `syncDocumentColorSchemeFromTheme('leger') === 'light'`).
+  • Vérifie que `standaloneBundleAndUiAudit.test.ts` reste `< 5 000` lignes.
+
+3. VALIDATION FINALE INTEGRALE ET CONTROLE VISUEL
+=================================================
+
+  • Exécute la suite complète exigée en fin de lot (`/REGLES_PROJET.md §4`) :
+    1. `npm run lint`
+    2. `npm test`
+    3. `npm run build && npm run test:bundle`
+    4. `compile_applet` + `lint_applet` conjointement.
+  • Si disponible dans l'environnement, vérifie visuellement dans le navigateur (`playwright-cli`) le basculement entre **Sombre**, **Clair** et **Léger** (zéro erreur console, contraste lisible sur l'en-tête, la liste, le calendrier et les modales).
+  • Respecte strictement le format de compte-rendu `/REGLES_PROJET.md §4` (`Version : v1.8.0.8 (inchangée)` sauf demande contraire, synthèse factuelle, vérifications effectuées, et message de commit prêt à copier pour le push GitHub).
 ````

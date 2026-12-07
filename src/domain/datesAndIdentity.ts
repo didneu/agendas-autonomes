@@ -89,7 +89,7 @@ export interface BusinessDaysConfig {
   nonWorkingDays?: Array<WeekdayName | number>;
 }
 
-export type AppTheme = 'sombre' | 'clair';
+export type AppTheme = 'sombre' | 'clair' | 'leger';
 
 export const DEFAULT_APP_THEME: AppTheme = 'sombre';
 
@@ -97,6 +97,15 @@ export function normalizeAppTheme(raw: unknown): AppTheme {
   const val = String(raw ?? '')
     .trim()
     .toLowerCase();
+  if (
+    val === 'leger' ||
+    val === 'léger' ||
+    val === 'soft' ||
+    val === 'soft_light' ||
+    val === 'soft-light'
+  ) {
+    return 'leger';
+  }
   if (
     val === 'clair' ||
     val === 'classique' ||

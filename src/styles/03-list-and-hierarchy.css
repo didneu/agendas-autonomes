@@ -1710,8 +1710,14 @@ body[data-color-criterion] .daily-element-item.is-search-context-ancestor,
 [data-theme="clair"] .daily-element-item.is-search-context-ancestor,
 [data-theme="clair"] .daily-subelements-accordion > .daily-element-item.is-subelement.is-search-context-ancestor,
 [data-theme="clair"] .weekly-col .cal-element-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden),
-[data-theme="clair"] .cal-day-cell .cal-element-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden) {
-  background: #f1f5f9 !important;
+[data-theme="clair"] .cal-day-cell .cal-element-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden),
+[data-theme="leger"] .element-card.is-search-context-ancestor,
+[data-theme="leger"] .element-subelements-accordion > .element-card.is-subelement.is-search-context-ancestor,
+[data-theme="leger"] .daily-element-item.is-search-context-ancestor,
+[data-theme="leger"] .daily-subelements-accordion > .daily-element-item.is-subelement.is-search-context-ancestor,
+[data-theme="leger"] .weekly-col .cal-element-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden),
+[data-theme="leger"] .cal-day-cell .cal-element-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden) {
+  background: #e2e8f0 !important;
   border-top-color: #cbd5e1 !important;
   border-right-color: #cbd5e1 !important;
   border-bottom-color: #cbd5e1 !important;

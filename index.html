@@ -786,9 +786,9 @@
     </div>
   </div>
 
-  <!-- MODALE : SÉLECTEUR DE THÈMES DE COULEURS (Sombre par défaut / Clair - Style Classique Pro) -->
+  <!-- MODALE : SÉLECTEUR DE THÈMES DE COULEURS (Sombre par défaut / Clair / Léger - Style Classique Pro) -->
   <div class="modal-backdrop" id="modal-theme" role="dialog" aria-modal="true" aria-labelledby="modal-theme-title">
-    <div class="modal-card" style="max-width: 520px;">
+    <div class="modal-card" style="max-width: 640px;">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-theme-title">🎨 Thèmes de couleurs (Classique Pro)</h3>
         <button type="button" class="modal-close-btn" data-close-modal="modal-theme" title="Fermer" aria-label="Fermer"><svg viewBox="4.5 4.5 55.5 55.5" data-clay-icon="44B" aria-hidden="true" focusable="false"><rect x="5" y="6.5" width="54" height="53.2" rx="18" fill="#020617" fill-opacity="0.38"/><rect x="5" y="5" width="54" height="53.5" rx="18" fill="url(#clayBg_slate)"/><path d="M16 9.5 C26 6.8, 40 7.2, 48 11.5" fill="none" stroke="#ffffff" stroke-opacity="0.48" stroke-width="2.6" stroke-linecap="round"/><rect x="6" y="6" width="52" height="51.5" rx="17" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.4"/><g><circle cx="32" cy="32" r="17" fill="url(#clayWhite)"/><path d="M25 25 L39 39 M39 25 L25 39" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/></g></svg></button>
@@ -797,7 +797,7 @@
         <p style="font-size: 12px; color: var(--color-text-muted); margin: 0;">
           Choisissez l'apparence de l'interface (style Classique Pro appliqué) :
         </p>
-        <div class="themes-grid" id="themes-colors-container" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+        <div class="themes-grid" id="themes-colors-container" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
           <!-- 1. Sombre (Par défaut) -->
           <div class="theme-card-option" data-theme-name="sombre">
             <div class="theme-preview-palette">
@@ -818,6 +818,17 @@
             </div>
             <strong style="font-size: 13px; margin-top: 4px;">☀️ Clair</strong>
             <span style="font-size: 11px; color: var(--color-text-muted); line-height: 1.3;">Fond clair lumineux &amp; bleu contrasté</span>
+          </div>
+
+          <!-- 3. Léger -->
+          <div class="theme-card-option" data-theme-name="leger">
+            <div class="theme-preview-palette">
+              <span class="theme-color-block" style="background: #dfe5ee;"></span>
+              <span class="theme-color-block" style="background: #edf1f7;"></span>
+              <span class="theme-color-block" style="background: #334155;"></span>
+            </div>
+            <strong style="font-size: 13px; margin-top: 4px;">🌤️ Léger</strong>
+            <span style="font-size: 11px; color: var(--color-text-muted); line-height: 1.3;">Pierre douce &amp; ardoise claire (reposant)</span>
           </div>
         </div>
       </div>
@@ -1129,7 +1140,7 @@
             <div class="form-grid-2">
               <div class="form-group">
                 <label class="form-label" for="param-form-theme">Thème visuel&#160;:</label>
-                <select id="param-form-theme" class="form-select"><option value="sombre">Sombre (par défaut)</option><option value="clair">Clair</option></select>
+                <select id="param-form-theme" class="form-select"><option value="sombre">Sombre (par défaut)</option><option value="clair">Clair</option><option value="leger">Léger (pierre douce &amp; ardoise claire)</option></select>
               </div>
               <div class="form-group">
                 <label class="form-label" for="param-form-interface-mode">Mode d'interface&#160;:</label>

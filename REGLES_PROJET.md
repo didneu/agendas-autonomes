@@ -1,6 +1,6 @@
 # Règles Système Personnalisées du Projet — « Mes Agendas Autonomes »
 
-> **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier ainsi que `/ARCHITECTURE_MAP.md` avant toute analyse, génération de prompts ou modification du dépôt (et lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif).**
+> **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier, `/ARCHITECTURE_MAP.md` et `/REPRISE_TRAVAIL.md` (< 25 lignes) avant toute analyse, génération de prompts ou modification du dépôt (si `STATUT: EN_COURS`, reprends directement à l'étape `[>]` sans refaire les étapes `[x]`, et mets à jour `/REPRISE_TRAVAIL.md` à chaque étape d'une tâche multi-étapes jusqu'à remise à `INACTIF`). Lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif.**
 
 ---
 

@@ -4802,3 +4802,31 @@ test('Prompt 5 — Lot 5 (Besoin 2.2) : éléments 100 % non développés à l�
     Core.AppState.lastRenderedViewKey = savedLastView;
   }
 });
+
+test('Lot E.2.1 — Thème officiel « Léger » (CSS, HTML, UI Core et contraste)', async () => {
+  const rootDir = process.cwd();
+  const css01 = fs.readFileSync(path.resolve(rootDir, 'src/styles/01-themes-and-base.css'), 'utf8');
+  const html = fs.readFileSync(path.resolve(rootDir, 'index.html'), 'utf8');
+  const storageModalSrc = fs.readFileSync(path.resolve(rootDir, 'src/ui/modals/storageVaultAndConflictModals.ts'), 'utf8');
+
+  assert.match(
+    css01,
+    /\[data-theme="leger"\][\s\S]*?color-scheme:\s*light;[\s\S]*?--color-bg:\s*#dfe5ee;[\s\S]*?--color-surface:\s*#edf1f7;[\s\S]*?--active-icon-border:\s*#ea580c;[\s\S]*?--trash-icon-color:\s*#dc2626;/,
+    'La palette [data-theme="leger"] doit définir color-scheme: light, #dfe5ee, #edf1f7, #ea580c et #dc2626'
+  );
+  assert.equal(html.includes('data-theme-name="leger"') && html.includes('<option value="leger">'), true, 'Le thème Léger doit être sélectionnable dans #modal-theme et #param-form-theme');
+  assert.equal(storageModalSrc.includes("theme === 'clair' || AppState.parametres?.theme === 'leger'"), true, 'Le contraste foncé des alertes de stockage doit couvrir le thème Léger');
+
+  const Core = await import('../ui/core/appStateStore');
+  const ThemeUi = await import('../ui/core/themeAndTypographyUi');
+  const prevTheme = Core.AppState.parametres.theme;
+  try {
+    Core.AppState.parametres.theme = 'leger';
+    assert.equal(ThemeUi.normalizeAppThemeLocal('léger'), 'leger');
+    assert.equal(ThemeUi.isDarkThemeActive(), false);
+    assert.equal(ThemeUi.syncDocumentColorSchemeFromTheme('leger'), 'light');
+  } finally {
+    Core.AppState.parametres.theme = prevTheme;
+  }
+});
+

@@ -323,7 +323,10 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
         st.badgeCode === 'conflict_pending' ||
         Boolean(st.lastError)
       ) {
-        summaryEl.style.color = AppState.parametres?.theme === 'clair' ? '#b91c1c' : '#f87171';
+        summaryEl.style.color =
+          AppState.parametres?.theme === 'clair' || AppState.parametres?.theme === 'leger'
+            ? '#b91c1c'
+            : '#f87171';
         summaryEl.textContent = `⚠️ ${st.lastError || 'Conflit ou erreur de synchronisation Microsoft OneDrive détecté.'}`;
       } else if (st.online === false || st.usingOfflineFallback) {
         const pend = st.pendingCount || 0;
@@ -349,7 +352,10 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
         st.badgeCode === 'conflict_pending' ||
         Boolean(st.lastError)
       ) {
-        summaryEl.style.color = AppState.parametres?.theme === 'clair' ? '#b91c1c' : '#f87171';
+        summaryEl.style.color =
+          AppState.parametres?.theme === 'clair' || AppState.parametres?.theme === 'leger'
+            ? '#b91c1c'
+            : '#f87171';
         summaryEl.textContent = `⚠️ ${st.lastError || 'Conflit ou erreur de synchronisation Google Drive détecté.'}`;
       } else if (st.online === false || st.usingOfflineFallback) {
         const pend = st.pendingCount || 0;
@@ -373,7 +379,10 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
         st.badgeCode === 'auth_or_config_error' ||
         st.badgeCode === 'conflict_pending'
       ) {
-        summaryEl.style.color = AppState.parametres?.theme === 'clair' ? '#b91c1c' : '#f87171';
+        summaryEl.style.color =
+          AppState.parametres?.theme === 'clair' || AppState.parametres?.theme === 'leger'
+            ? '#b91c1c'
+            : '#f87171';
         summaryEl.textContent = `⚠️ ${st.lastError || 'Conflit ou erreur de synchronisation détecté.'}`;
       } else if (!linkedName) {
         summaryEl.style.color = 'var(--color-text-muted)';
@@ -1260,7 +1269,7 @@ export function showStorageModalInlineFeedback(message: string, kind = 'info'): 
   if (typeof document === 'undefined') return;
   const resEl = document.getElementById('storage-test-conn-result') as HTMLElement | null;
   if (!resEl) return;
-  const isLight = AppState.parametres?.theme === 'clair';
+  const isLight = AppState.parametres?.theme === 'clair' || AppState.parametres?.theme === 'leger';
   resEl.style.display = 'block';
   if (kind === 'danger' || kind === 'error') {
     resEl.style.border = '1px solid #ef4444';

@@ -1537,10 +1537,11 @@ export function bindMainMenuSearchFilterAndPrintEvents(): void {
     .getElementById('menu-doc-mode')
     ?.addEventListener('click', handleDownloadUserManualPdfClick);
 
-  // Thèmes d'affichage (Sombre par défaut & Clair)
+  // Thèmes d'affichage (Sombre par défaut, Clair & Léger)
   const THEME_LABELS: Record<string, string> = {
     sombre: 'Sombre (Par défaut)',
     clair: 'Clair',
+    leger: 'Léger',
   };
   document.querySelectorAll<HTMLElement>('.theme-card-option').forEach((card) => {
     card.addEventListener('click', () => {

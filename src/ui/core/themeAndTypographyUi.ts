@@ -41,6 +41,7 @@ import {
   getElementTreeTitleColor,
   evaluateTextFilterQuery,
   type AgendaElement,
+  type AppTheme,
   type ElementColorCriterion,
   type ElementFrameHeightMetrics,
 } from '../../logic.ts';
@@ -67,9 +68,9 @@ import {
 import { saveStateToStorage } from './persistenceAndSyncUi.ts';
 
 /* ==========================================================================
-   THÈMES D'INTERFACE (SOMBRE PAR DÉFAUT / CLAIR)
+   THÈMES D'INTERFACE (SOMBRE PAR DÉFAUT / CLAIR / LÉGER)
    ========================================================================== */
-export function normalizeAppThemeLocal(raw: unknown): 'sombre' | 'clair' {
+export function normalizeAppThemeLocal(raw: unknown): AppTheme {
   return normalizeAppTheme(raw);
 }
 
@@ -115,8 +116,8 @@ export function computeCssColorRelativeLuminance(rawColor: string | null | undef
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }
 
-export function syncDocumentColorSchemeFromTheme(cleanTheme: 'sombre' | 'clair'): 'dark' | 'light' {
-  let scheme: 'dark' | 'light' = cleanTheme === 'clair' ? 'light' : 'dark';
+export function syncDocumentColorSchemeFromTheme(cleanTheme: AppTheme): 'dark' | 'light' {
+  let scheme: 'dark' | 'light' = cleanTheme === 'clair' || cleanTheme === 'leger' ? 'light' : 'dark';
   if (typeof document !== 'undefined' && document.documentElement) {
     let customBg = '';
     try {
@@ -147,7 +148,10 @@ export function applyTheme(themeName: unknown, shouldSave = true): void {
     syncDocumentColorSchemeFromTheme(cleanTheme);
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', cleanTheme === 'clair' ? '#2563eb' : '#0b1120');
+      metaThemeColor.setAttribute(
+        'content',
+        cleanTheme === 'leger' ? '#475569' : cleanTheme === 'clair' ? '#2563eb' : '#0b1120'
+      );
     }
     document.querySelectorAll<HTMLElement>('.theme-card-option').forEach((el) => {
       el.classList.toggle('is-selected', el.dataset.themeName === cleanTheme);

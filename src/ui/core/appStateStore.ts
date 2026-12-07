@@ -93,6 +93,7 @@ import {
   type RefTableItem,
   type SortRule,
   type MultiCriteriaFilterState,
+  type AppTheme,
   type HeaderLayoutMap,
   type HeaderRowsVisibilityMap,
   type MediaAttachment,
@@ -195,7 +196,7 @@ export interface UiCoreCallbacks {
     skipCloudSchedule?: boolean;
   }) => Promise<void>;
   triggerSilentRemoteSyncCheck?: () => Promise<boolean | void>;
-  normalizeAppThemeLocal?: (raw: unknown) => 'sombre' | 'clair';
+  normalizeAppThemeLocal?: (raw: unknown) => AppTheme;
   applyTheme?: (themeName: unknown, shouldSave?: boolean) => void;
   normalizeElementColorCriterionLocal?: (raw: unknown) => string;
   applyElementColorCriterionToDOM?: (criterion: unknown) => string;
@@ -1985,9 +1986,12 @@ export function applyAgendaRecordToAppState(rawRecord: any): void {
   AppState.intraDayOrderMap = { ...resolvedIntraDayOrderMap };
   saveIntraDayOrderMap(AppState.activeAgendaId, resolvedIntraDayOrderMap, { persistState: false });
 
-  const normalizedTheme = cb.normalizeAppThemeLocal
+  const rawThemeStr = String(rawParams.theme ?? '').trim().toLowerCase();
+  const normalizedTheme: AppTheme = cb.normalizeAppThemeLocal
     ? cb.normalizeAppThemeLocal(rawParams.theme)
-    : String(rawParams.theme ?? '').trim().toLowerCase() === 'clair'
+    : rawThemeStr === 'leger' || rawThemeStr === 'léger' || rawThemeStr === 'soft'
+    ? 'leger'
+    : rawThemeStr === 'clair'
     ? 'clair'
     : 'sombre';
 
