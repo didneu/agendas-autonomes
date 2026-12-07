@@ -712,6 +712,9 @@ export async function registerOfflineServiceWorker(): Promise<boolean> {
   try {
     const swUrl = new URL('./sw.js', window.location.href).href;
     const registration = await navigator.serviceWorker.register(swUrl, { scope: './' });
+    if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+      void registration.update?.().catch(() => {});
+    }
 
     const markReadyAndWarm = (sw: ServiceWorker | null | undefined) => {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {

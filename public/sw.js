@@ -316,7 +316,7 @@ self.addEventListener('fetch', (event) => {
 
         if (!browserExplicitlyOffline) {
           try {
-            const netResp = await fetchWithTimeout(request, 2500);
+            const netResp = await fetchWithTimeout(request, 4000);
             if (netResp && netResp.ok) {
               const safeResp = sanitizeResponseForCache(netResp);
               const rootHref = new URL('./', self.location.href).href;
@@ -341,13 +341,30 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Ressources statiques et modules JS/CSS de même origine : Cache-First indexé par URL canonique (ignoreVary)
+  // Ressources statiques et modules JS/CSS de même origine :
+  // - Mode avion explicite ou assets buildés hachés : Cache-First indexé par URL canonique (ignoreVary)
+  // - Modules dev non hachés (/src/, /@) en ligne : Network-First avec repli cache
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(cacheKeyHref, { ignoreVary: true });
       const browserExplicitlyOffline =
         typeof self.navigator !== 'undefined' && self.navigator.onLine === false;
+      const isUnhashedDevAsset =
+        url.pathname.startsWith('/src/') || url.pathname.startsWith('/@');
+
+      if (!browserExplicitlyOffline && isUnhashedDevAsset) {
+        try {
+          const fresh = await fetch(request);
+          if (fresh && fresh.ok) {
+            const safeFresh = sanitizeResponseForCache(fresh);
+            void cache.put(cacheKeyHref, safeFresh.clone());
+            return safeFresh;
+          }
+        } catch {
+          // Repli sur le cache local si le réseau échoue
+        }
+      }
 
       if (cached) {
         if (!browserExplicitlyOffline) {

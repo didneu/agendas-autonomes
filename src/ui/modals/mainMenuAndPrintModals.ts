@@ -1247,6 +1247,10 @@ export function bindMainMenuSearchFilterAndPrintEvents(): void {
   });
   document.getElementById('menu-btn-themes')?.addEventListener('click', () => {
     closeModal('modal-main-menu');
+    const activeTheme = normalizeAppThemeLocal(AppState.parametres?.theme);
+    document.querySelectorAll<HTMLElement>('.theme-card-option').forEach((card) => {
+      card.classList.toggle('is-selected', card.dataset.themeName === activeTheme);
+    });
     openModal('modal-theme');
   });
   document.getElementById('menu-btn-annuaire')?.addEventListener('click', () => {
@@ -1544,11 +1548,18 @@ export function bindMainMenuSearchFilterAndPrintEvents(): void {
     leger: 'Léger',
   };
   document.querySelectorAll<HTMLElement>('.theme-card-option').forEach((card) => {
-    card.addEventListener('click', () => {
+    const activateThemeCard = () => {
       const theme = normalizeAppThemeLocal(card.dataset.themeName);
       applyTheme(theme);
       const label = THEME_LABELS[theme] || theme;
       showToast(`Thème "${label}" appliqué !`, 'info');
+    };
+    card.addEventListener('click', activateThemeCard);
+    card.addEventListener('keydown', (ev: KeyboardEvent) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        activateThemeCard();
+      }
     });
   });
 

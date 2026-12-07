@@ -98,14 +98,7 @@ function pwaOfflineBuildPlugin(): Plugin {
   return {
     name: 'mes-agendas-autonomes-pwa',
     enforce: 'post',
-    transformIndexHtml(html, ctx) {
-      if (ctx?.server) {
-        return injectRevisionMetaTag(html, {
-          revisionId: APP_REVISION_ID,
-          buildHash: 'dev',
-          builtAtIso: new Date().toISOString(),
-        });
-      }
+    transformIndexHtml(html) {
       const stamp = computeWorkspaceRevisionStamp(rootDir);
       return injectRevisionMetaTag(html, stamp);
     },
