@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Mes Agendas Autonomes",
+  "short_name": "Mes Agendas",
+  "description": "Mes Agendas Autonomes v1.8.0.8 — Application autonome multi-agendas (PWA installable hors-ligne, zéro dépendance externe) avec stockage JSON multi-modes, coffre-fort AES-GCM, sauvegardes ZIP, PDF, Excel et Google Sheets hybride.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

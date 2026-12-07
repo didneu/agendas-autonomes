@@ -1,0 +1,1340 @@
+/* Mes Agendas Autonomes v1.8.0.8 — Module CSS 06 : Impression A4, Infobulles tactiles, Clavier virtuel & Harmonisation 3D */
+
+/* Style d'impression optimisé format A4 et compatibilité modale */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 10mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10pt !important;
+    padding-top: 0 !important;
+  }
+  .app-header,
+  .app-main,
+  .modal-backdrop:not(#modal-print-preview),
+  .modal-header,
+  .modal-footer,
+  .btn,
+  .btn-sm,
+  .btn-print-view,
+  .btn-3d,
+  .element-drag-handle,
+  .btn-edit-element,
+  .btn-delete-element-inline,
+  .element-check-custom-select,
+  .cal-controls,
+  .cal-period-nav,
+  .monthly-zoom-bar,
+  .view-zoom-bar,
+  .list-controls-right,
+  #autosave-indicator {
+    display: none !important;
+  }
+  #modal-print-preview {
+    display: block !important;
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    z-index: 99999 !important;
+  }
+  #modal-print-preview .modal-card {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #modal-print-preview .modal-body {
+    background: transparent !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  #print-preview-content {
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  .print-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  .print-table th, .print-table td {
+    border: 1px solid #64748b !important;
+    padding: 4px 6px !important;
+    font-size: 9pt !important;
+  }
+  .print-section-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 12px;
+  }
+  .print-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+}
+
+/* Prompt 03 — Section 4 : Infobulle flottante décalée sur écrans tactiles */
+.touch-floating-tooltip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100000;
+  max-width: min(300px, calc(100vw - 20px));
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(3px);
+  transition: opacity 0.14s cubic-bezier(0.16, 1, 0.3, 1), transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.14s ease;
+  word-break: break-word;
+}
+[data-theme="sombre"] .touch-floating-tooltip {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.45);
+}
+.touch-floating-tooltip.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* Prompt 08 Sections 2, 3, 6 & 7 : Boutons rapides d'en-tête & sécurité barre de navigation Android */
+@media (pointer: coarse) {
+  .modal-backdrop {
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  }
+  .modal-card {
+    max-height: calc(var(--app-vvh, 100dvh) - max(12px, env(safe-area-inset-top, 0px)) - max(14px, env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+/* Option 5 tactile : sur écran tactile, l'appui long à 1 doigt déplace librement l'élément sans loupe native,
+   et un appui court simultané à 2 doigts déverrouille la sélection de texte (.is-touch-text-unlocked) sur l'élément ciblé. */
+@media (pointer: coarse), (hover: none) {
+  .element-card:not(.is-touch-text-unlocked),
+  .element-card:not(.is-touch-text-unlocked) *:not(input):not(textarea):not([contenteditable="true"]),
+  .daily-element-item:not(.is-touch-text-unlocked),
+  .daily-element-item:not(.is-touch-text-unlocked) *:not(input):not(textarea):not([contenteditable="true"]),
+  .cal-element-chip:not(.is-touch-text-unlocked),
+  .cal-element-chip:not(.is-touch-text-unlocked) *:not(input):not(textarea):not([contenteditable="true"]) {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+}
+
+body.is-touch-input-mode .element-card:not(.is-touch-text-unlocked),
+body.is-touch-input-mode .element-card:not(.is-touch-text-unlocked) *:not(input):not(textarea):not([contenteditable="true"]),
+body.is-touch-input-mode .daily-element-item:not(.is-touch-text-unlocked),
+body.is-touch-input-mode .daily-element-item:not(.is-touch-text-unlocked) *:not(input):not(textarea):not([contenteditable="true"]),
+body.is-touch-input-mode .cal-element-chip:not(.is-touch-text-unlocked),
+body.is-touch-input-mode .cal-element-chip:not(.is-touch-text-unlocked) *:not(input):not(textarea):not([contenteditable="true"]) {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+.element-card.is-touch-text-unlocked,
+.element-card.is-touch-text-unlocked *,
+.daily-element-item.is-touch-text-unlocked,
+.daily-element-item.is-touch-text-unlocked *,
+.cal-element-chip.is-touch-text-unlocked,
+.cal-element-chip.is-touch-text-unlocked * {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -webkit-touch-callout: default !important;
+  cursor: text !important;
+}
+
+.element-card.is-touch-text-unlocked,
+.daily-element-item.is-touch-text-unlocked,
+.cal-element-chip.is-touch-text-unlocked {
+  outline: 2px solid var(--color-primary) !important;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+}
+
+/* Adaptation dynamique lorsque le clavier virtuel mobile est déployé */
+html.virtual-keyboard-open .modal-backdrop {
+  align-items: flex-start;
+  padding-top: max(6px, env(safe-area-inset-top, 0px));
+  padding-bottom: 6px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+html.virtual-keyboard-open .modal-card {
+  max-height: calc(var(--app-vvh, 100dvh) - max(6px, env(safe-area-inset-top, 0px)) - 8px);
+  margin: 0 auto;
+}
+html.virtual-keyboard-open .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-bottom: 24px;
+}
+html.virtual-keyboard-open .modal-header {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+html.virtual-keyboard-open .modal-footer {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* ==========================================================================
+   MODIFICATIONS 01, 02, 03 & 04 — HARMONISATION BOUTONS, ZOOM SURVOL/DOIGT,
+   SABLIER ANIMÉ + INDICATEUR I/O & MODALE DE RÉVISION D'APPLICATION
+   ========================================================================== */
+
+/* Modification 01 : Harmonisation stricte de la hauteur de tous les boutons sur --app-btn-h (référence : bouton Micro)
+   + maintien impératif sur une seule ligne (white-space: nowrap) sans débordement */
+a.btn,
+.param-ref-tab-btn,
+.storage-mode-tab-btn,
+.camera-mode-btn,
+.gsi-material-button,
+.ms-signin-button {
+  height: var(--app-btn-h, 36px) !important;
+  min-height: var(--app-btn-h, 36px) !important;
+  max-height: var(--app-btn-h, 36px) !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15 !important;
+}
+
+.btn-hdr-rows-quick,
+.btn-mf-reset-all {
+  height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  min-height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  max-height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  padding: var(--menu-btn-pad-y, 4px) var(--menu-btn-pad-x, 8px) !important;
+  gap: var(--menu-btn-gap, 5px) !important;
+  font-size: var(--menu-btn-font-size, var(--ui-chrome-font-size, 14px)) !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15 !important;
+}
+
+.storage-modes-tablist {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.storage-modes-tablist .storage-mode-tab-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 8px !important;
+  font-size: 11.5px !important;
+  justify-content: center;
+}
+.storage-mode-config-panel.form-horizontal .form-grid-2 .form-group {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+}
+.storage-mode-config-panel.form-horizontal .form-grid-2 .form-label {
+  flex: 0 0 auto !important;
+  max-width: 100% !important;
+  text-align: left !important;
+  padding-top: 0 !important;
+}
+
+.modal-footer-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap !important;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.nav-btn-short {
+  display: none;
+}
+.nav-btn-verbose,
+.sel-btn-verbose,
+.zoom-icon-verbose {
+  display: inline;
+}
+
+@media (max-width: 960px) {
+  .sel-btn-verbose {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav-btn-verbose {
+    display: none !important;
+  }
+  .nav-btn-short {
+    display: inline !important;
+  }
+  .view-header-bar,
+  .list-controls-bar {
+    padding: 4px 6px !important;
+    gap: 4px !important;
+  }
+  .view-title-group,
+  .list-controls-left {
+    gap: 4px !important;
+  }
+  .view-nav-buttons,
+  .list-controls-right {
+    gap: 3px !important;
+  }
+  .btn-print-view {
+    margin-left: 2px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .zoom-icon-verbose {
+    display: none !important;
+  }
+  .btn-zoom {
+    padding: var(--menu-btn-pad-y, 3px) var(--menu-btn-pad-x, 6px) !important;
+  }
+  .btn-zoom-indicator {
+    min-width: round(calc(38px * var(--ui-menu-btn-scale, 1)), 1px) !important;
+    padding: var(--menu-btn-pad-y, 3px) var(--menu-btn-pad-x, 5px) !important;
+    font-size: var(--menu-btn-font-size, var(--ui-chrome-font-size, 13px)) !important;
+  }
+  .zoom-percent-input {
+    width: round(calc(48px * var(--ui-menu-btn-scale, 1)), 1px) !important;
+    min-width: 40px !important;
+    font-size: var(--menu-btn-font-size, var(--ui-chrome-font-size, 13px)) !important;
+  }
+  .storage-modes-tablist {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .storage-modes-tablist .storage-mode-tab-btn {
+    padding: 0 8px !important;
+  }
+  .storage-modes-tablist .storage-tab-verbose {
+    display: none !important;
+  }
+  .modal-footer {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 4px !important;
+  }
+  .modal-footer .btn {
+    padding: 0 7px !important;
+    font-size: var(--ui-chrome-font-size, 12.5px) !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .view-header-bar,
+  .list-controls-bar {
+    padding: 3px 5px !important;
+    column-gap: 4px !important;
+  }
+  .view-header-bar .monthly-zoom-bar,
+  .list-controls-bar .monthly-zoom-bar,
+  .view-header-bar .view-nav-buttons {
+    gap: 2px !important;
+  }
+  .view-header-bar .btn:not(.btn-print-view),
+  .list-controls-bar .btn:not(.btn-print-view) {
+    height: min(var(--menu-btn-h, var(--app-btn-h, 36px)), 30px) !important;
+    min-height: min(var(--menu-btn-h, var(--app-btn-h, 36px)), 30px) !important;
+    max-height: min(var(--menu-btn-h, var(--app-btn-h, 36px)), 30px) !important;
+    padding: 0 5px !important;
+    font-size: clamp(11px, 3vw, 13px) !important;
+  }
+  :is(html, #__clay_a#__clay_b#__clay_c) .view-nav-buttons .btn:has(svg[data-clay-icon]):not(:has(.nav-btn-short)),
+  :is(html, #__clay_a#__clay_b#__clay_c) .view-header-bar .btn-zoom:has(svg[data-clay-icon]),
+  :is(html, #__clay_a#__clay_b#__clay_c) .list-controls-bar .btn-zoom:has(svg[data-clay-icon]) {
+    width: min(var(--menu-btn-h, var(--app-btn-h, 36px)), 28px) !important;
+    min-width: min(var(--menu-btn-h, var(--app-btn-h, 36px)), 28px) !important;
+    max-width: min(var(--menu-btn-h, var(--app-btn-h, 36px)), 28px) !important;
+    padding: 0 !important;
+  }
+  .view-header-bar .btn-zoom-indicator,
+  .list-controls-bar .btn-zoom-indicator {
+    min-width: 34px !important;
+    padding: 0 4px !important;
+  }
+  .view-header-bar .view-title,
+  .list-controls-bar .list-section-title {
+    gap: 3px !important;
+    font-size: clamp(11.5px, 3.1vw, 14px);
+  }
+  .view-editable-date-trigger {
+    padding: 1px 3px;
+  }
+  .view-header-date-input {
+    width: 112px;
+    font-size: 12px !important;
+    padding: 0 3px !important;
+  }
+  .view-header-month-select {
+    max-width: 84px;
+    font-size: 12px !important;
+    padding: 0 3px !important;
+  }
+  .view-header-year-input {
+    width: 42px;
+    font-size: 12px !important;
+    padding: 0 2px !important;
+  }
+  .view-header-year-input.is-four-digit {
+    width: 58px;
+  }
+  #selection-count-badge {
+    max-width: 96px;
+    font-size: var(--ui-chrome-font-size, 12.5px);
+  }
+  #selection-action-bar {
+    padding: 5px 6px !important;
+    gap: 4px !important;
+  }
+  #selection-action-bar .selection-actions-right {
+    gap: 3px !important;
+  }
+  .menu-popup-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Dimensions strictement fixes sur tous les boutons et éléments cliquables :
+   aucun effet de zoom ni de déplacement au survol (:hover), au focus (:focus) ou au toucher (:active) */
+button:not(:disabled),
+.btn:not(:disabled),
+a[href],
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+summary,
+select:not(:disabled),
+.header-select:not(:disabled),
+.form-select:not(:disabled),
+.modal-close-btn:not(:disabled),
+.ref-tab-btn:not(:disabled),
+.param-ref-tab-btn:not(:disabled),
+.storage-mode-tab-btn:not(:disabled),
+.btn-hdr-rows-quick:not(:disabled),
+.btn-mf-reset-all:not(:disabled),
+.camera-mode-btn:not(:disabled),
+.gsi-material-button:not(:disabled),
+.ms-signin-button:not(:disabled),
+.btn-toggle-element-categories:not(:disabled),
+.annual-mini-day,
+.theme-card-option,
+.clickable-media-thumb,
+.menu-reorder-item:not(.is-playful-escaping) {
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  transform: none !important;
+}
+button:hover,
+button:focus,
+button:active,
+.btn:hover,
+.btn:focus,
+.btn:active,
+.annual-mini-day:hover,
+.annual-mini-day:focus,
+.annual-mini-day:active,
+.theme-card-option:hover,
+.theme-card-option:focus,
+.theme-card-option:active,
+.clickable-media-thumb:hover,
+.clickable-media-thumb:focus,
+.clickable-media-thumb:active,
+.menu-reorder-item:not(.is-playful-escaping):hover,
+.menu-reorder-item:not(.is-playful-escaping):focus,
+.menu-reorder-item:not(.is-playful-escaping):active {
+  transform: none !important;
+}
+
+/* Animations d'activité centralisées exclusivement sur #header-sync-badge (.is-io-active) :
+   les anciens indicateurs flottants restent masqués et inactifs */
+.app-activity-status-dock,
+.app-busy-hourglass,
+.app-io-indicator,
+.app-busy-hourglass.is-visible,
+.app-io-indicator.is-visible {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  animation: none !important;
+}
+
+/* Modification 04 : Modale d'avertissement de révision de l'application (fermeture manuelle uniquement) */
+.revision-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  font-size: 12px;
+}
+.revision-compare-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+  .revision-code-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--color-primary);
+}
+
+/* ==========================================================================
+   HARMONISATION PLEINE SURFACE DES ICÔNES, PALETTE CONTRASTÉE & EFFET 3D SUR TOUS LES BOUTONS
+   ========================================================================== */
+header.app-header .header-regex-icon-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+header.app-header .brand-logo-icon svg,
+header.app-header .btn-vault-quick-lock svg,
+header.app-header .btn-rename-agenda svg,
+header.app-header .header-check-icon svg,
+header.app-header .header-connection-box svg,
+header.app-header .btn-exit-save svg,
+header.app-header .header-row-visibility-btn svg,
+header.app-header .header-frame-height-btn svg,
+header.app-header .header-font-size-btn svg,
+header.app-header .header-quick-tool-btn svg,
+header.app-header .multifilter-trigger-btn svg,
+header.app-header #btn-quick-new-element svg {
+  width: calc(100% - 4px) !important;
+  height: calc(100% - 4px) !important;
+  max-width: calc(var(--menu-btn-h, var(--app-btn-h, 36px)) - 4px) !important;
+  max-height: calc(var(--menu-btn-h, var(--app-btn-h, 36px)) - 4px) !important;
+  flex-shrink: 0 !important;
+}
+
+header.app-header #btn-main-menu svg,
+header.app-header .btn-quick-voice svg {
+  width: calc(100% - 4px) !important;
+  height: calc(100% - 4px) !important;
+  max-width: calc(var(--menu-btn-h, var(--app-btn-h, 36px)) * 2 - 4px) !important;
+  max-height: calc(var(--menu-btn-h, var(--app-btn-h, 36px)) - 4px) !important;
+  flex-shrink: 0 !important;
+}
+
+#modal-main-menu .menu-popup-grid .btn svg,
+#modal-main-menu .mm-modal-footer .btn svg {
+  width: var(--menu-btn-icon-size, 18px) !important;
+  height: var(--menu-btn-icon-size, 18px) !important;
+  flex-shrink: 0;
+}
+#modal-main-menu .menu-popup-grid .btn [data-btn-icon-wrap="1"] {
+  font-size: var(--menu-btn-icon-size, 18px) !important;
+  line-height: 1 !important;
+}
+
+header.app-header .brand-logo-icon,
+header.app-header .btn-vault-quick-lock,
+header.app-header .btn-rename-agenda {
+  font-size: clamp(13px, calc(var(--header-icon-w, 36px) - 9px), 52px) !important;
+  line-height: 1 !important;
+}
+
+header.app-header #btn-header-toggle-expand-all {
+  font-size: clamp(12px, calc(var(--header-icon-w, 36px) - 11px), 48px) !important;
+  line-height: 1 !important;
+}
+
+header.app-header .header-sync-badge .sync-status-dot {
+  width: calc(100% - 5px) !important;
+  height: calc(100% - 5px) !important;
+  max-width: calc(var(--menu-btn-h, var(--app-btn-h, 36px)) - 5px) !important;
+  max-height: calc(var(--menu-btn-h, var(--app-btn-h, 36px)) - 5px) !important;
+}
+@media (max-width: 480px) {
+  header.app-header .header-sync-badge .sync-status-dot {
+    width: calc(100% - 4px) !important;
+    height: calc(100% - 4px) !important;
+  }
+}
+
+header.app-header .header-check-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: calc(var(--header-sq-size, var(--menu-btn-h, 36px)) * 0.56) !important;
+  line-height: 1 !important;
+}
+@media (max-width: 480px) {
+  header.app-header .brand-logo-icon svg,
+  header.app-header .btn-vault-quick-lock svg,
+  header.app-header .btn-rename-agenda svg,
+  header.app-header .header-check-icon svg,
+  header.app-header .header-connection-box svg,
+  header.app-header .btn-exit-save svg,
+  header.app-header .header-row-visibility-btn svg,
+  header.app-header .header-frame-height-btn svg,
+  header.app-header .header-font-size-btn svg,
+  header.app-header .header-quick-tool-btn svg,
+  header.app-header .multifilter-trigger-btn svg,
+  header.app-header #btn-main-menu svg,
+  header.app-header #btn-quick-new-element svg,
+  header.app-header .btn-quick-voice svg {
+    width: calc(100% - 4px) !important;
+    height: calc(100% - 4px) !important;
+  }
+}
+
+/* Boutons à icône seule hors en-tête (cartes d'éléments, barres d'outils, modales, menus) :
+   format carré 1:1 harmonisé, icône pleine surface intérieure, fond identique à #btn-main-menu (--btn-primary-bg) et relief 3D renforcé */
+.btn-print-view,
+#btn-bulk-delete,
+#btn-delete-element-modal,
+.btn-move-order,
+.btn-add-subelement,
+.btn-transfer-element-inline,
+.btn-save-ref-item,
+.btn-delete-ref-item,
+.btn-move-ref-item,
+.btn-rename-agenda-item,
+.btn-delete-agenda-item,
+.btn-edit-p,
+.btn-delete-p,
+.sort-rule-up,
+.sort-rule-down,
+[data-server-backup-delete],
+.btn-edit-element:not([data-has-label="1"]),
+.btn[data-btn-icon-only="1"]:not(.btn-search-fast-reset),
+button[data-btn-icon-only="1"]:not(.modal-close-btn):not(.media-thumb-delete):not(.media-viewer-nav-btn):not(.btn-subelement-collapse):not(.parent-tree-toggle):not(.mm-fav-pin-btn):not(.mm-acc-trigger):not(.mm-acc-toolbar-btn):not(.btn-ref-palette-toggle):not(.ref-color-swatch-btn):not(.btn-actor-quick-edit):not(.btn-actor-quick-create):not(.btn-move-menu-fav):not(.btn-search-fast-reset) {
+  width: var(--app-btn-h, 36px) !important;
+  min-width: var(--app-btn-h, 36px) !important;
+  max-width: var(--app-btn-h, 36px) !important;
+  aspect-ratio: 1 / 1 !important;
+  padding: 2px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: clamp(19px, calc(var(--app-btn-h, 36px) - 10px), 25px) !important;
+  line-height: 1 !important;
+  flex-shrink: 0;
+  background: var(--btn-primary-bg) !important;
+  color: var(--btn-primary-fg) !important;
+  border: 1px solid var(--btn-primary-border) !important;
+  border-bottom: 3.5px solid var(--btn-primary-bevel) !important;
+  box-shadow: var(--btn-3d-shadow) !important;
+}
+
+.btn-print-view:hover,
+#btn-bulk-delete:hover,
+#btn-delete-element-modal:hover,
+.btn-move-order:hover,
+.btn-add-subelement:hover,
+.btn-transfer-element-inline:hover,
+.btn-save-ref-item:hover,
+.btn-delete-ref-item:hover,
+.btn-move-ref-item:hover,
+.btn-rename-agenda-item:hover,
+.btn-delete-agenda-item:hover,
+.btn-edit-p:hover,
+.btn-delete-p:hover,
+.sort-rule-up:hover,
+.sort-rule-down:hover,
+[data-server-backup-delete]:hover,
+.btn-edit-element:not([data-has-label="1"]):hover,
+.btn[data-btn-icon-only="1"]:not(.btn-search-fast-reset):hover,
+button[data-btn-icon-only="1"]:not(.modal-close-btn):not(.media-thumb-delete):not(.media-viewer-nav-btn):not(.btn-subelement-collapse):not(.parent-tree-toggle):not(.mm-fav-pin-btn):not(.mm-acc-trigger):not(.mm-acc-toolbar-btn):not(.btn-ref-palette-toggle):not(.ref-color-swatch-btn):not(.btn-actor-quick-edit):not(.btn-actor-quick-create):not(.btn-move-menu-fav):not(.btn-search-fast-reset):hover {
+  background: var(--btn-primary-bg-hover) !important;
+  color: var(--btn-primary-fg) !important;
+  border-color: var(--btn-primary-border) !important;
+  box-shadow: var(--btn-3d-shadow-hover) !important;
+}
+
+/* Boutons d'icône de suppression (corbeille) : fond neutre standard pour contraste maximal du dessin vectoriel rouge vif */
+.btn-trash-icon,
+#btn-bulk-delete,
+#btn-delete-element-modal,
+#btn-element-remove-photo,
+#btn-personne-remove-photo,
+.btn-delete-ref-item,
+.btn-delete-agenda-item,
+.btn-delete-p,
+[data-server-backup-delete] {
+  width: var(--app-btn-h, 36px) !important;
+  min-width: var(--app-btn-h, 36px) !important;
+  max-width: var(--app-btn-h, 36px) !important;
+  aspect-ratio: 1 / 1 !important;
+  padding: 2px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--btn-neutral-bg) !important;
+  color: var(--trash-icon-color) !important;
+  border: 1px solid var(--btn-neutral-border) !important;
+  border-bottom: 3.5px solid var(--btn-neutral-bevel) !important;
+  box-shadow: var(--btn-3d-shadow) !important;
+}
+
+.btn-print-view,
+#btn-bulk-delete,
+#modal-main-menu .btn[data-btn-icon-only="1"],
+#modal-main-menu button[data-btn-icon-only="1"]:not(.modal-close-btn):not(.mm-fav-pin-btn):not(.mm-acc-trigger):not(.mm-acc-toolbar-btn) {
+  width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  min-width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  max-width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  min-height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  max-height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  font-size: var(--menu-btn-icon-size, 20px) !important;
+}
+
+/* Boutons d'action carrés rattachés aux éléments dans toutes les vues : pilotés par --elem-btn-* */
+.btn-move-order,
+.btn-add-subelement,
+.btn-transfer-element-inline,
+.btn-delete-element-inline,
+.btn-edit-element:not([data-has-label="1"]),
+.element-card .btn-trash-icon,
+.daily-element-item .btn-trash-icon,
+.cal-element-chip .btn-trash-icon,
+.element-card .btn[data-btn-icon-only="1"],
+.daily-element-item .btn[data-btn-icon-only="1"],
+.cal-element-chip .btn[data-btn-icon-only="1"] {
+  width: var(--elem-btn-h, 36px) !important;
+  min-width: var(--elem-btn-h, 36px) !important;
+  max-width: var(--elem-btn-h, 36px) !important;
+  height: var(--elem-btn-h, 36px) !important;
+  min-height: var(--elem-btn-h, 36px) !important;
+  max-height: var(--elem-btn-h, 36px) !important;
+  font-size: var(--elem-btn-icon-size, 18px) !important;
+}
+
+.btn-trash-icon:hover:not(:disabled),
+#btn-bulk-delete:hover:not(:disabled),
+#btn-delete-element-modal:hover:not(:disabled),
+#btn-element-remove-photo:hover:not(:disabled),
+#btn-personne-remove-photo:hover:not(:disabled),
+.btn-delete-ref-item:hover:not(:disabled),
+.btn-delete-agenda-item:hover:not(:disabled),
+.btn-delete-p:hover:not(:disabled),
+[data-server-backup-delete]:hover:not(:disabled) {
+  background: var(--btn-neutral-bg-hover) !important;
+  color: var(--trash-icon-color) !important;
+  border-color: var(--trash-icon-color) !important;
+  border-bottom-color: var(--btn-neutral-bevel) !important;
+  box-shadow: var(--btn-3d-shadow-hover) !important;
+}
+
+.trash-icon-svg {
+  flex-shrink: 0;
+}
+.trash-icon-svg:not([data-clay-icon]) {
+  color: var(--trash-icon-color) !important;
+  stroke: var(--trash-icon-color) !important;
+}
+
+#menu-btn-purge-trash svg.trash-icon-svg:not([data-clay-icon]),
+[data-fav-exec-target="menu-btn-purge-trash"] svg.trash-icon-svg:not([data-clay-icon]) {
+  width: var(--menu-btn-icon-size, 18px) !important;
+  height: var(--menu-btn-icon-size, 18px) !important;
+}
+#btn-confirm-delete-proceed svg.trash-icon-svg:not([data-clay-icon]),
+#btn-storage-reset-vault svg.trash-icon-svg:not([data-clay-icon]) {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.modal-close-btn {
+  font-size: 27px !important;
+  line-height: 1 !important;
+}
+
+.media-viewer-nav-btn {
+  font-size: 26px !important;
+  line-height: 1 !important;
+  border-bottom: 2.5px solid rgba(2, 6, 23, 0.85) !important;
+  box-shadow: var(--btn-3d-shadow) !important;
+}
+
+/* Suppression miniature média : corail contrasté avec relief 3D (rouge vif réservé au micro) */
+.media-thumb-delete {
+  background: var(--btn-coral-bg) !important;
+  border: 1px solid var(--btn-coral-border) !important;
+  border-bottom: 2px solid var(--btn-coral-bevel) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+}
+
+.btn-subelement-collapse:not(.cal-subelement-chevron) .subelement-chevron-svg,
+.parent-tree-toggle .subelement-chevron-svg {
+  width: calc(100% - 6px) !important;
+  height: calc(100% - 6px) !important;
+}
+.btn-subelement-collapse.cal-subelement-chevron .subelement-chevron-svg {
+  width: 9px !important;
+  height: 9px !important;
+}
+
+.btn:not(.header-quick-tool-btn):not(.btn-exit-save):not(.btn-quick-voice):not(#btn-main-menu):not(#btn-quick-new-element) svg:not([data-clay-icon]),
+.gsi-material-button svg:not([data-clay-icon]),
+.ms-signin-button svg:not([data-clay-icon]) {
+  width: clamp(20px, calc(var(--app-btn-h, 36px) - 10px), 25px) !important;
+  height: clamp(20px, calc(var(--app-btn-h, 36px) - 10px), 25px) !important;
+  flex-shrink: 0;
+}
+.view-header-bar .btn svg:not([data-clay-icon]),
+.list-controls-bar .btn svg:not([data-clay-icon]),
+#selection-action-bar .btn svg:not([data-clay-icon]),
+#modal-main-menu .menu-popup-grid .btn svg:not([data-clay-icon]),
+#modal-main-menu .mm-modal-footer .btn svg:not([data-clay-icon]),
+.btn-hdr-rows-quick svg:not([data-clay-icon]),
+.btn-mf-reset-all svg:not([data-clay-icon]) {
+  width: var(--menu-btn-icon-size, 18px) !important;
+  height: var(--menu-btn-icon-size, 18px) !important;
+}
+.element-card .btn:not(.btn-subelement-collapse) svg:not([data-clay-icon]),
+.daily-element-item .btn:not(.btn-subelement-collapse) svg:not([data-clay-icon]),
+.cal-element-chip .btn:not(.btn-subelement-collapse) svg:not([data-clay-icon]) {
+  width: var(--elem-btn-icon-size, 18px) !important;
+  height: var(--elem-btn-icon-size, 18px) !important;
+}
+
+.btn .btn-inline-icon-max,
+button .btn-inline-icon-max,
+.btn-zoom .zoom-icon-verbose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(18px, calc(var(--app-btn-h, 36px) - 12px), 23px);
+  line-height: 1 !important;
+  flex-shrink: 0;
+  pointer-events: none;
+  vertical-align: middle;
+}
+
+.selection-actions-right .btn .btn-inline-icon-max,
+.view-nav-buttons .btn .btn-inline-icon-max,
+.btn-zoom .zoom-icon-verbose,
+.btn-hdr-rows-quick .btn-inline-icon-max,
+.btn-mf-reset-all .btn-inline-icon-max {
+  font-size: var(--menu-btn-icon-size, 18px);
+}
+.element-card .btn .btn-inline-icon-max,
+.daily-element-item .btn .btn-inline-icon-max,
+.cal-element-chip .btn .btn-inline-icon-max {
+  font-size: var(--elem-btn-icon-size, 18px);
+}
+
+/* ==========================================================================
+   ICÔNES CLAY 3D PLEINE TAILLE AUTO-ADAPTATIVE & BOUTONS À ICÔNE 100 % TRANSPARENTS
+   1) Tout bouton ou contrôle cliquable portant une icône Clay 3D est totalement transparent
+      (aucun fond, aucune bordure, aucune ombre de boîte : seule l'icône 3D + libellé éventuel est visible).
+   2) Chaque icône placée sur un bouton adapte automatiquement sa taille à celle de son bouton
+      (100 % × 100 % sur les boutons carrés/à icône seule ; 100 % de la hauteur du bouton en ratio 1:1
+      sur les boutons combinant icône + texte, y compris en redimensionnement responsive).
+   3) Chaque icône hors bouton adapte automatiquement sa taille à la taille standard des autres icônes
+      (`--clay-std-icon-size`).
+   ========================================================================== */
+
+/* 1. Transparence intégrale de tous les boutons et contrôles interactifs portant une icône */
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  button:has(svg[data-clay-icon]),
+  a.btn:has(svg[data-clay-icon]),
+  .btn:has(svg[data-clay-icon]),
+  .btn-3d:has(svg[data-clay-icon]),
+  header.app-header button:has(svg[data-clay-icon]),
+  header.app-header .header-check-completed:has(svg[data-clay-icon]),
+  header.app-header .header-check-select-all:has(svg[data-clay-icon]),
+  header.app-header .brand-logo-container:has(svg[data-clay-icon], svg.brand-logo-hd-svg),
+  header.app-header .brand-logo-icon:has(svg[data-clay-icon], svg.brand-logo-hd-svg)
+),
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  button:has(svg[data-clay-icon]),
+  a.btn:has(svg[data-clay-icon]),
+  .btn:has(svg[data-clay-icon]),
+  .btn-3d:has(svg[data-clay-icon]),
+  header.app-header button:has(svg[data-clay-icon]),
+  header.app-header .header-check-completed:has(svg[data-clay-icon]),
+  header.app-header .header-check-select-all:has(svg[data-clay-icon])
+):is(:hover, :active, :focus) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  box-shadow: none !important;
+  color: var(--color-text) !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  #menu-btn-purge-trash:has(svg[data-clay-icon]),
+  [data-fav-exec-target="menu-btn-purge-trash"]:has(svg[data-clay-icon]),
+  #btn-confirm-delete-proceed:has(svg[data-clay-icon]),
+  #btn-storage-reset-vault:has(svg[data-clay-icon])
+) {
+  color: var(--trash-icon-color) !important;
+}
+
+/* Retour visuel de survol et d'état actif directement sur l'icône 3D (zéro boîte, zéro scale()) */
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  button:has(svg[data-clay-icon]):hover:not(:disabled),
+  a.btn:has(svg[data-clay-icon]):hover,
+  header.app-header label:has(svg[data-clay-icon]):hover
+) svg[data-clay-icon] {
+  filter: brightness(1.09);
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  header.app-header .header-check-completed:has(input:checked),
+  header.app-header .header-check-select-all:has(input:checked),
+  header.app-header #btn-header-filter.is-filter-active,
+  header.app-header #btn-header-custom-sort.is-custom-sort-active,
+  header.app-header #btn-header-dnd-nesting.is-nesting-active,
+  header.app-header #btn-header-succinct-tree.is-succinct-expanded,
+  header.app-header #btn-header-toggle-expand-all.is-all-expanded,
+  header.app-header #btn-header-frame-height.is-custom-height,
+  header.app-header #btn-header-font-size.is-custom-font-size,
+  header.app-header #btn-header-display-sizes.is-custom-display-sizes,
+  header.app-header .multifilter-trigger-btn.is-active,
+  .btn-ref-palette-toggle.is-active
+) svg[data-clay-icon] {
+  filter: drop-shadow(0 0 2px var(--active-icon-border)) drop-shadow(0 0 4px var(--active-icon-ring));
+}
+
+/* Couleurs d'état dynamiques du coussin Clay 3D sur Connexion (#btn-header-auth) et Synchronisation (#header-sync-badge) */
+:is(html, #__clay_a#__clay_b#__clay_c) header.app-header #btn-header-auth.is-auth-disconnected svg[data-clay-icon] rect[fill^="url(#clayBg_"] {
+  fill: url(#clayBg_rose) !important;
+}
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  header.app-header #btn-header-auth.is-auth-connecting,
+  header.app-header #btn-header-auth.is-auth-warning
+) svg[data-clay-icon] rect[fill^="url(#clayBg_"] {
+  fill: url(#clayBg_orange) !important;
+}
+:is(html, #__clay_a#__clay_b#__clay_c) header.app-header #btn-header-auth.is-auth-ok svg[data-clay-icon] rect[fill^="url(#clayBg_"] {
+  fill: url(#clayBg_emerald) !important;
+}
+:is(html, #__clay_a#__clay_b#__clay_c) header.app-header #btn-header-auth.is-auth-ok svg[data-clay-icon] [fill="url(#clayAcc_amber)"] {
+  fill: url(#clayAcc_emerald) !important;
+}
+:is(html, #__clay_a#__clay_b#__clay_c) header.app-header #btn-header-auth.is-auth-disconnected svg[data-clay-icon] [fill="url(#clayAcc_amber)"] {
+  fill: url(#clayAcc_rose) !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  header.app-header .header-sync-badge.sync-unsynced,
+  header.app-header .header-sync-badge.sync-error,
+  header.app-header .header-sync-badge.sync-local
+) svg[data-clay-icon] rect[fill^="url(#clayBg_"] {
+  fill: url(#clayBg_rose) !important;
+}
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  header.app-header .header-sync-badge.is-io-active,
+  header.app-header .header-sync-badge.sync-busy
+) svg[data-clay-icon] rect[fill^="url(#clayBg_"] {
+  fill: url(#clayBg_orange) !important;
+}
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  header.app-header .header-sync-badge.sync-online,
+  header.app-header .header-sync-badge.sync-ok
+) svg[data-clay-icon] rect[fill^="url(#clayBg_"] {
+  fill: url(#clayBg_emerald) !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) .mm-fav-pin-btn:not(.is-pinned) svg[data-clay-icon] {
+  opacity: 0.45;
+  filter: grayscale(0.88);
+}
+:is(html, #__clay_a#__clay_b#__clay_c) .mm-fav-pin-btn:not(.is-pinned):hover:not(:disabled) svg[data-clay-icon] {
+  opacity: 0.92;
+  filter: grayscale(0.12) brightness(1.06);
+}
+:is(html, #__clay_a#__clay_b#__clay_c) .mm-fav-pin-btn.is-pinned svg[data-clay-icon] {
+  opacity: 1;
+  filter: none;
+}
+
+/* 2. Adaptation automatique de la taille de chaque icône de bouton à celle de son bouton */
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  header.app-header .brand-logo-icon:has(svg[data-clay-icon], svg.brand-logo-hd-svg),
+  header.app-header .auth-status-icon:has(svg[data-clay-icon]),
+  header.app-header .header-sync-badge .sync-status-dot:has(svg[data-clay-icon]),
+  header.app-header .header-check-icon:has(svg[data-clay-icon]),
+  header.app-header .header-regex-icon-wrap:has(svg[data-clay-icon])
+) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Boutons combinant icône + libellé texte : hauteur définie, padding vertical nul, icône = 100 % hauteur du bouton */
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  button:has(svg[data-clay-icon]),
+  a.btn:has(svg[data-clay-icon]),
+  .btn:has(svg[data-clay-icon])
+) {
+  padding: 0 var(--menu-btn-pad-x, 6px) 0 0 !important;
+  gap: var(--menu-btn-gap, 7px) !important;
+  align-items: center !important;
+  overflow: visible !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  .element-card,
+  .daily-element-item,
+  .cal-element-chip
+) :is(button, a.btn, .btn):not([data-btn-icon-only="1"]):not(.btn-subelement-collapse):has(svg[data-clay-icon]) {
+  padding: 0 var(--elem-btn-pad-x, 6px) 0 0 !important;
+  gap: var(--elem-btn-gap, 5px) !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) #modal-main-menu .menu-popup-grid :is(button.btn, a.btn):not([data-btn-icon-only="1"]):has(svg[data-clay-icon]) {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) .mm-acc-trigger:has(svg[data-clay-icon]) {
+  height: var(--clay-std-icon-size) !important;
+  min-height: var(--clay-std-icon-size) !important;
+  max-height: var(--clay-std-icon-size) !important;
+  padding: 0 var(--menu-btn-pad-x, 8px) 0 0 !important;
+  gap: var(--menu-btn-gap, 8px) !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) .mm-acc-trigger:has(svg[data-clay-icon]) > .mm-acc-trigger-main {
+  height: 100% !important;
+  align-items: center !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) .mm-acc-icon:has(svg[data-clay-icon]) {
+  height: 100% !important;
+  width: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  button:has(svg[data-clay-icon]),
+  a.btn:has(svg[data-clay-icon]),
+  .btn:has(svg[data-clay-icon]),
+  .mm-acc-icon
+) svg[data-clay-icon] {
+  height: 100% !important;
+  width: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  max-width: none !important;
+  max-height: none !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+  pointer-events: none;
+}
+
+/* Boutons non-.btn portant une icône 3D : hauteur déterministe pilotée par menu_button_scale */
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  .btn-hdr-rows-quick:has(svg[data-clay-icon]),
+  .btn-mf-reset-all:has(svg[data-clay-icon]),
+  .spreadsheet-mode-tab:has(svg[data-clay-icon]),
+  .camera-mode-btn:has(svg[data-clay-icon])
+) {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  min-height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  max-height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  .inline-error-action-btn:has(svg[data-clay-icon]),
+  .toast-action-btn:has(svg[data-clay-icon])
+) {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: round(calc(26px * var(--ui-menu-btn-scale, 1)), 1px) !important;
+  min-height: round(calc(26px * var(--ui-menu-btn-scale, 1)), 1px) !important;
+  max-height: round(calc(26px * var(--ui-menu-btn-scale, 1)), 1px) !important;
+}
+
+/* Boutons carrés / à icône seule : padding 0 et icône strictement égale à 100 % × 100 % de son bouton */
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  .btn-zoom:has(svg[data-clay-icon]),
+  .btn-print-view:has(svg[data-clay-icon]),
+  .btn[data-btn-icon-only="1"]:has(svg[data-clay-icon]),
+  button[data-btn-icon-only="1"]:has(svg[data-clay-icon]),
+  #btn-media-zoom-out:has(svg[data-clay-icon]),
+  #btn-media-zoom-in:has(svg[data-clay-icon])
+) {
+  width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  min-width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  max-width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  header.app-header button:has(svg[data-clay-icon]),
+  header.app-header .header-check-completed:has(svg[data-clay-icon]),
+  header.app-header .header-check-select-all:has(svg[data-clay-icon]),
+  .btn-zoom:has(svg[data-clay-icon]),
+  .btn-print-view:has(svg[data-clay-icon]),
+  #btn-bulk-delete:has(svg[data-clay-icon]),
+  #btn-delete-element-modal:has(svg[data-clay-icon]),
+  .btn-trash-icon:has(svg[data-clay-icon]),
+  .btn-move-order:has(svg[data-clay-icon]),
+  .btn-add-subelement:has(svg[data-clay-icon]),
+  .btn-transfer-element-inline:has(svg[data-clay-icon]),
+  .btn-delete-element-inline:has(svg[data-clay-icon]),
+  .btn-subelement-collapse:has(svg[data-clay-icon]),
+  .parent-tree-toggle:has(svg[data-clay-icon]),
+  .modal-close-btn:has(svg[data-clay-icon]),
+  .popover-close-btn:has(svg[data-clay-icon]),
+  .mm-fav-pin-btn:has(svg[data-clay-icon]),
+  .btn-save-ref-item:has(svg[data-clay-icon]),
+  .btn-delete-ref-item:has(svg[data-clay-icon]),
+  .btn-move-ref-item:has(svg[data-clay-icon]),
+  .btn-ref-palette-toggle:has(svg[data-clay-icon]),
+  .btn-rename-agenda-item:has(svg[data-clay-icon]),
+  .btn-delete-agenda-item:has(svg[data-clay-icon]),
+  .btn-edit-p:has(svg[data-clay-icon]),
+  .btn-delete-p:has(svg[data-clay-icon]),
+  .sort-rule-up:has(svg[data-clay-icon]),
+  .sort-rule-down:has(svg[data-clay-icon]),
+  .btn-move-menu-fav:has(svg[data-clay-icon]),
+  .btn-actor-quick-edit:has(svg[data-clay-icon]),
+  .btn-actor-quick-create:has(svg[data-clay-icon]),
+  .media-thumb-delete:has(svg[data-clay-icon]),
+  .media-viewer-nav-btn:has(svg[data-clay-icon]),
+  #btn-media-zoom-out:has(svg[data-clay-icon]),
+  #btn-media-zoom-in:has(svg[data-clay-icon]),
+  [data-server-backup-delete]:has(svg[data-clay-icon]),
+  .btn-edit-element:not([data-has-label="1"]):has(svg[data-clay-icon]),
+  .btn[data-btn-icon-only="1"]:has(svg[data-clay-icon]),
+  button[data-btn-icon-only="1"]:has(svg[data-clay-icon])
+) {
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: visible !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  header.app-header button:has(svg[data-clay-icon]),
+  header.app-header .header-check-completed:has(svg[data-clay-icon]),
+  header.app-header .header-check-select-all:has(svg[data-clay-icon]),
+  .btn-zoom:has(svg[data-clay-icon]),
+  .btn-print-view:has(svg[data-clay-icon]),
+  #btn-bulk-delete:has(svg[data-clay-icon]),
+  #btn-delete-element-modal:has(svg[data-clay-icon]),
+  .btn-trash-icon:has(svg[data-clay-icon]),
+  .btn-move-order:has(svg[data-clay-icon]),
+  .btn-add-subelement:has(svg[data-clay-icon]),
+  .btn-transfer-element-inline:has(svg[data-clay-icon]),
+  .btn-delete-element-inline:has(svg[data-clay-icon]),
+  .btn-subelement-collapse:has(svg[data-clay-icon]),
+  .btn-subelement-collapse.cal-subelement-chevron:has(svg[data-clay-icon]),
+  .parent-tree-toggle:has(svg[data-clay-icon]),
+  .modal-close-btn:has(svg[data-clay-icon]),
+  .popover-close-btn:has(svg[data-clay-icon]),
+  .mm-fav-pin-btn:has(svg[data-clay-icon]),
+  .btn-save-ref-item:has(svg[data-clay-icon]),
+  .btn-delete-ref-item:has(svg[data-clay-icon]),
+  .btn-move-ref-item:has(svg[data-clay-icon]),
+  .btn-ref-palette-toggle:has(svg[data-clay-icon]),
+  .btn-rename-agenda-item:has(svg[data-clay-icon]),
+  .btn-delete-agenda-item:has(svg[data-clay-icon]),
+  .btn-edit-p:has(svg[data-clay-icon]),
+  .btn-delete-p:has(svg[data-clay-icon]),
+  .sort-rule-up:has(svg[data-clay-icon]),
+  .sort-rule-down:has(svg[data-clay-icon]),
+  .btn-move-menu-fav:has(svg[data-clay-icon]),
+  .btn-actor-quick-edit:has(svg[data-clay-icon]),
+  .btn-actor-quick-create:has(svg[data-clay-icon]),
+  .media-thumb-delete:has(svg[data-clay-icon]),
+  .media-viewer-nav-btn:has(svg[data-clay-icon]),
+  #btn-media-zoom-out:has(svg[data-clay-icon]),
+  #btn-media-zoom-in:has(svg[data-clay-icon]),
+  [data-server-backup-delete]:has(svg[data-clay-icon]),
+  .btn-edit-element:not([data-has-label="1"]):has(svg[data-clay-icon]),
+  .btn[data-btn-icon-only="1"]:has(svg[data-clay-icon]),
+  button[data-btn-icon-only="1"]:has(svg[data-clay-icon])
+) svg[data-clay-icon] {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: 1 / 1 !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+  pointer-events: none;
+}
+
+/* Boutons d'en-tête à largeur doublée (2:1) : #btn-main-menu et .btn-quick-voice */
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  header.app-header #btn-main-menu:has(svg[data-clay-icon]),
+  header.app-header .btn-quick-voice:has(svg[data-clay-icon])
+) svg[data-clay-icon] {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: 2 / 1 !important;
+}
+
+/* Repli responsive automatique des boutons d'actions groupées (<= 960px) et de navigation temporelle (<= 768px) lorsqu'ils deviennent sans texte */
+@media (max-width: 960px) {
+  :is(html, #__clay_a#__clay_b#__clay_c) #selection-action-bar .selection-actions-right .btn:has(svg[data-clay-icon]) {
+    width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+    min-width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+    max-width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  :is(html, #__clay_a#__clay_b#__clay_c) #selection-action-bar .selection-actions-right .btn:has(svg[data-clay-icon]) svg[data-clay-icon] {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
+@media (max-width: 768px) {
+  :is(html, #__clay_a#__clay_b#__clay_c) .view-nav-buttons .btn:has(svg[data-clay-icon]):not(:has(.nav-btn-short)) {
+    width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+    min-width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+    max-width: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  :is(html, #__clay_a#__clay_b#__clay_c) .view-nav-buttons .btn:has(svg[data-clay-icon]):not(:has(.nav-btn-short)) svg[data-clay-icon] {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
+/* 3. Icônes hors boutons : adaptation automatique à la taille standard des autres icônes (--clay-std-icon-size) */
+:is(html, #__clay_a#__clay_b#__clay_c) header.app-header .brand-logo-container .brand-logo-icon :is(svg[data-clay-icon], svg.brand-logo-hd-svg) {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) header.app-header .header-select-view-clay-icon {
+  width: var(--header-sq-size, var(--clay-std-icon-size)) !important;
+  height: var(--header-sq-size, var(--clay-std-icon-size)) !important;
+  min-width: var(--header-sq-size, var(--clay-std-icon-size)) !important;
+  min-height: var(--header-sq-size, var(--clay-std-icon-size)) !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) header.app-header .header-select-view-clay-icon svg[data-clay-icon] {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  display: block !important;
+}
+
+#list-view-title,
+.view-title,
+.calendar-title,
+.param-menu-fav-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  #list-view-title svg[data-clay-icon],
+  .view-title svg[data-clay-icon],
+  .calendar-title svg[data-clay-icon],
+  #autosave-indicator svg[data-clay-icon],
+  #app-busy-hourglass .hourglass-svg-wrap svg[data-clay-icon],
+  #app-io-indicator-icon svg[data-clay-icon],
+  .param-menu-fav-title svg[data-clay-icon],
+  :where(:not(button):not(a.btn):not(.btn):not(.brand-logo-icon):not(.auth-status-icon):not(.sync-status-dot):not(.header-check-icon):not(.header-regex-icon-wrap):not(.header-select-view-clay-icon):not(.mm-acc-icon)) > svg[data-clay-icon]
+) {
+  width: var(--clay-std-icon-size) !important;
+  height: var(--clay-std-icon-size) !important;
+  min-width: var(--clay-std-icon-size) !important;
+  min-height: var(--clay-std-icon-size) !important;
+  max-width: var(--clay-std-icon-size) !important;
+  max-height: var(--clay-std-icon-size) !important;
+  margin: 0 !important;
+  vertical-align: middle;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+/* 4. Badges d'éléments dans toutes les vues (Liste, Journée, Semaine, Mois, Année) : suivi strict de element_badge_button_scale */
+:is(html, #__clay_a#__clay_b#__clay_c) :is(
+  .element-col-date,
+  .badge-priority,
+  .element-col-period,
+  .daily-element-period-badge,
+  .badge-virtual-occ,
+  .element-subelement-count,
+  .element-col-meta-actors,
+  .badge-category,
+  .badge-nouveau,
+  .cal-chip-badge,
+  .annual-month-open-btn
+) svg[data-clay-icon] {
+  width: var(--elem-badge-icon-size, 13px) !important;
+  height: var(--elem-badge-icon-size, 13px) !important;
+  min-width: var(--elem-badge-icon-size, 13px) !important;
+  min-height: var(--elem-badge-icon-size, 13px) !important;
+  max-width: var(--elem-badge-icon-size, 13px) !important;
+  max-height: var(--elem-badge-icon-size, 13px) !important;
+}
+

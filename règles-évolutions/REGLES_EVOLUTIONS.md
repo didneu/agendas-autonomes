@@ -1,0 +1,99 @@
+# Règles Officielles du Mode d'Évolution du Projet — « Mes Agendas Autonomes »
+
+> **RÔLE DE CE FICHIER (APPELÉ DEPUIS `/REGLES_PROJET.md §5`) :**
+> Ce document constitue la source unique des règles méthodologiques et du Pipeline lorsque le **« Mode d'évolution du projet »** est actif. Dès l'ouverture de ce fichier, **tu dois poursuivre la chaîne de lecture linéaire (sans cycle ni relecture multiple dans un même tour) en ouvrant et en lisant intégralement `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` (`view_file`) avant toute analyse, proposition, génération de prompts ou modification.**
+
+---
+
+## 1. Principes Cardinaux de Gouvernance et d'Hygiène Documentaire
+
+### 1.1. Relecture systématique et impérative de `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md`
+- À chaque activation du Mode d'évolution du projet, à chaque reprise après compaction de contexte et avant tout traitement d'une nouvelle demande ou modification de l'utilisateur, **tu as l'obligation absolue d'ouvrir et de relire intégralement `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` via `view_file`**.
+- Ne te fie jamais uniquement à un résumé antérieur : l'utilisateur pouvant enrichir ou annoter directement ce fichier entre deux échanges, sa relecture fraîche garantit la prise en compte exacte de tous ses arbitrages, réponses, demandes et verrous de phases.
+
+### 1.2. Porte de Validation & Verrouillage obligatoire à chaque Phase
+- **Aucune transition d'une phase du pipeline à la phase suivante n'est autorisée sans la validation explicite de l'utilisateur et le verrouillage formel (`🔒 VERROUILLÉE`) de la phase achevée.**
+- Tant que l'utilisateur n'a pas donné son accord explicite pour clore et verrouiller la phase active, tu restes strictement dans le périmètre de cette phase (zéro anticipation de code, zéro génération prématurée de `Nouveaux_Prompts.md`).
+- Une phase verrouillée constitue une référence intangible : toute modification ultérieure d'un élément appartenant à une phase déjà verrouillée requiert une demande ou une autorisation explicite de déverrouillage ciblé par l'utilisateur.
+
+### 1.3. Unicité absolue des règles et des fichiers de suivi (Zéro redondance, zéro copie miroir)
+- **Lieu unique des règles et du Pipeline :** Toutes les règles méthodologiques d'évolution, la définition intégrale du Pipeline en 10 Phases et les règles de calibrage/continuité résident **exclusivement dans le présent fichier (`/règles-évolutions/REGLES_EVOLUTIONS.md`)** afin de ne jamais encombrer inutilement la fenêtre de contexte par des redondances dans les autres fichiers.
+- **Unicité du dossier d'étude et de suivi :** Chaque document de réflexion, de spécification ou de suivi d'évolution réside **en un seul et unique exemplaire canonique dans `/règles-évolutions/`** (`/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md`), sans doublon à la racine `/` ni copie miroir dans le répertoire d'artefacts système.
+
+### 1.4. Hiérarchie terminologique stricte et invariante (`Phases ➔ Jalons ➔ Lots ➔ Étapes`)
+Pour proscrire toute ambiguïté de vocabulaire dans les échanges, les plans et les prompts :
+- **Phase** (`Phase 1` à `Phase 10`) : désigne exclusivement l'un des **10 temps méthodologiques du Pipeline officiel** défini en section 2.
+- **Jalon** : désigne une grande unité cohérente et priorisée de la **Feuille de route** définie en Phase 5 (ou un jalon d'assainissement de la Phase 1).
+- **Lot** : désigne un paquet de travail autonome, borné et sans cycle issu du découpage du jalon actif en **Phase 6**.
+- **Étape** (`Étape 1/N`, `Étape 2/N`…) : désigne exclusivement la **subdivision d'un prompt de lot trop volumineux** en **Phase 8** afin d'éviter toute surcharge ou compaction de la fenêtre de contexte de l'IA.
+
+### 1.5. Sobriété intégrale (« Rester léger, simple et efficace »)
+- **Interface utilisateur :** écrans aérés, divulgation progressive des options selon le type d'agenda, inspiration des meilleures références existantes sans réinventer la roue, support du thème intermédiaire **« Léger »** (`ni trop sombre, ni trop clair`), et **interdiction absolue de livrer des boutons ou menus grisés « pour développement ultérieur »** (soit une fonction est prête, testée et active, soit elle n'apparaît pas à l'écran).
+- **Code, Performance petits appareils & Double distribution Hors-Ligne (`PWA` + `.apk` Android réinstallable sans réseau) :** élimination systématique du code mort ou redondant — incluant l'**abandon définitif de la génération du fichier `.html` monolithique autonome (`file://`)**, remplacé par la **PWA installable 100 % fonctionnelle hors réseau (`sw.js`)** et complété sur Android par une **encapsulation `.apk` autonome optionnelle (`Capacitor` embarquant `100 %` de `dist/` + `android:hasFragileUserData="true"`, réinstallable en mode avion et compilable à la fois gratuitement à chaque version via GitHub Actions et en une seule commande `npm run build:apk` sur le PC de l'utilisateur avec une clé de signature unique partagée)** —, respect strict des plafonds de `/src/__tests__/architectureGuard.test.ts`, architecture modulaire native **« Application Mère Légère + Modules Satellites chargés à la demande (`import()`) »**, virtualisation DOM et économie CPU / RAM / Batterie sur smartphones et petits ordinateurs.
+- **Données, Stockage Local-First (`SQLite-Wasm + OPFS`) & Synchronisation Unifiée (`DeltaSync`) :** interdiction de `localStorage` pour les données métier ; adoption sur chaque appareil d'une base relationnelle locale décentralisée **`SQLite-Wasm + OPFS`** (exécutée dans un `Web Worker` dédié via le VFS **`opfs-sahpool` sans `SharedArrayBuffer` ni en-têtes `COOP/COEP`** afin de préserver les popups OAuth2 Google Drive / OneDrive, coordonnée entre onglets par **`Web Locks`**, verrouillée par **`navigator.storage.persist()`** et accompagnée du stockage binaire brut des médias/miniatures dans l'**OPFS**). Un moteur unique de journalisation différentielle (**`DeltaSync` / `sync_outbox`**) alimente au choix deux transports symétriques garantissant tous deux 100 % des données consolidées en sécurité en ligne : **1) Sans serveur via Drives virtuels / Dossiers partagés / Android SAF** (*Snapshots périodiques + fichiers de Deltas `append-only` séparés par appareil, sans aucun conflit d'écriture*) ou **2) Serveur optionnel `PHP / MySQL`** (`api_sync.php`), complétés par des sauvegardes ouvertes universelles `.zip` (`.sqlite` + JSON frugal sans clés vides / `.xlsx` + `medias/`).
+
+---
+
+## 2. Le Pipeline Officiel d'Ingénierie Logicielle Pilotée par l'IA (10 Phases)
+
+### 2.1. Phase 1 — Socle sain *(exécuté par lots et étapes selon la mécanique des Phases 6 à 10)*
+Audit complet de l'application existante, repérage et correction des bogues logiques (code et métier), purge du code mort et des options grisées inutiles, allègement structurel et couverture par des tests automatisés de non-régression.
+- 🔒 *Porte de sortie Phase 1 : Validation complète du socle assaini par l'utilisateur, sauvegarde de référence et **verrouillage formel de la Phase 1** avant passage à la Phase 2.*
+
+### 2.2. Phase 2 — Cadrage
+Définition claire de la vision globale, des objectifs, des principes de sobriété/légèreté et du périmètre exact du projet d'évolution.
+- 🔒 *Porte de sortie Phase 2 : Validation formelle du périmètre par l'utilisateur et **verrouillage de la Phase 2** avant passage à la Phase 3.*
+
+### 2.3. Phase 3 — Spécifications fonctionnelles *(le « Quoi »)*
+Rédaction exhaustive et sans aucune ambiguïté des règles métier, des formules de calcul, des cas particuliers et limites, de l'ergonomie aérée des écrans, des rapports d'impression A4 et des exportations de fichiers — en langage clair orienté usage.
+- 🔒 *Porte de sortie Phase 3 : Validation intégrale des règles fonctionnelles par l'utilisateur et **verrouillage de la Phase 3** avant passage à la Phase 4.*
+
+### 2.4. Phase 4 — Spécifications techniques *(le « Comment »)*
+Traduction des spécifications fonctionnelles verrouillées en architecture technique légère, modulaire et rétrocompatible (schéma relationnel unifié `SQLite-Wasm + OPFS` local et `MySQL` serveur optionnel, protocole `DeltaSync` bi-transport *Snapshots + Deltas par appareil sur Drive virtuel* et *API `PHP / MySQL`*, index SQL et `O(1)`, découpage des modules satellites selon le graphe DAG sans cycle, budget mémoire/batterie mobile, sécurité et chiffrement `AES-GCM`, encapsulation Android `.apk` hors-ligne `Capacitor` + pipeline GitHub Actions / script PC `npm run build:apk`).
+- 🔒 *Porte de sortie Phase 4 : Validation de l'architecture technique par l'utilisateur et **verrouillage de la Phase 4** avant passage à la Phase 5.*
+
+### 2.5. Phase 5 — Feuille de route
+Définition des grands **jalons** cohérents et de leur ordre logique strict de priorité (sans dates ni délais imposés sauf demande explicite).
+- 🔒 *Porte de sortie Phase 5 : Validation de l'ordonnancement des jalons par l'utilisateur et **verrouillage de la Phase 5** avant passage à la Phase 6.*
+
+### 2.6. Phase 6 — Découpage en lots du jalon actif
+Division du jalon en cours en petits **lots** autonomes et bornés (*1 lot = 1 tâche claire pour l'IA*), ordonnés selon le graphe sans cycle (`Domaine ➔ Stockage ➔ Interface ➔ Impressions/Exports & Tests`).
+- 🔒 *Porte de sortie Phase 6 : Validation de la liste des lots du jalon actif par l'utilisateur et **verrouillage de la Phase 6** avant passage à la Phase 7.*
+
+### 2.7. Phase 7 — Préparation des ressources
+Identification et vérification préalable de toutes les ressources externes, API, clés d'accès, serveurs (ex. serveur web PHP / base MySQL), outillages de compilation (ex. dépôt GitHub + secrets de signature keystore pour GitHub Actions, JDK + Android Command-Line Tools sur le PC pour `npm run build:apk`), machines ou appareils cibles requis par le jalon ou le lot en cours : s'assurer qu'elles sont **à disposition, installées, fonctionnelles et documentées** (accès, configuration, contraintes, procédure de vérification) avant de passer à la phase des prompts *(ou acter explicitement que le jalon/lot est 100 % interne et ne requiert aucune nouvelle ressource externe)*.
+- 🔒 *Porte de sortie Phase 7 : Confirmation que toutes les ressources requises sont opérationnelles et documentées, validation par l'utilisateur et **verrouillage de la Phase 7** avant passage à la Phase 8.*
+
+### 2.8. Phase 8 — Préparation du contexte & Rédaction des Prompts (avec subdivision en étapes si nécessaire)
+- Vérification dans `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` (documentation des ressources de la Phase 7 et état d'avancement) et dans `/ARCHITECTURE_MAP.md` *(sans jamais relire un fichier déjà ouvert dans le tour en cours)*, suivie de l'inspection ciblée des seuls fichiers du dépôt concernés par le lot ;
+- Rédaction dans `/Nouveaux_Prompts.md` (au format Obsidian à quatre accents graves ```` sans nom de langage) :
+  - **par défaut : 1 prompt unique** couvrant le lot ;
+  - **si le lot risque d'être trop volumineux pour la fenêtre de contexte de l'IA : subdivision immédiate en `N` étapes indépendantes plus petites** (`Étape 1/N`, `Étape 2/N`…), chacune laissant l'application compilable et saine (avec incrément de `APP_VERSION` uniquement à la toute dernière étape conformément à `/REGLES_PROJET.md §4`).
+- 🔒 *Porte de sortie Phase 8 : Validation du prompt (ou de la séquence d'étapes) par l'utilisateur et **verrouillage de la Phase 8** avant tout lancement de la Phase 9.*
+
+### 2.9. Phase 9 — Implémentation
+Génération et intégration chirurgicale du code d'**une seule étape** (ou du prompt unique du lot) à la fois, dans le strict respect du périmètre verrouillé en Phase 8 et des invariants de `/REGLES_PROJET.md`.
+- 🔒 *Porte de sortie Phase 9 : Compilation sans erreur du code intégré et **verrouillage du livrable de code** pour entrée immédiate en Phase 10.*
+
+### 2.10. Phase 10 — Validation, Verrouillage & Boucles de progression
+- **2.10.1. Contrôles techniques automatisés obligatoires :** exécution de `npm test`, `npm run build` et `npm run test:bundle`, vérification des plafonds `architectureGuard.test.ts` et contrôle visuel sans régression.
+- **2.10.2. Recette humaine, documentation & sauvegarde :** relecture et **validation explicite par l'utilisateur**, mise à jour documentaire si nécessaire (`/ARCHITECTURE_MAP.md` et bloc d'état courant dans `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md`), sauvegarde (commit / archive de restauration) et **verrouillage officiel** de l'étape, du lot ou du jalon.
+- **2.10.3. Trois boucles strictes de progression :**
+  1. *Boucle d'étapes (intra-lot subdivisé)* : une fois l'étape courante validée et verrouillée, retour à la **Phase 9** (`2.9`) pour implémenter l'étape suivante jusqu'à achèvement du lot ;
+  2. *Boucle de lots (intra-jalon)* : une fois le lot entier validé et verrouillé, retour à la **Phase 8** (`2.8`) — ou à la **Phase 7** (`2.7`) si le lot suivant requiert une ressource externe non encore préparée — pour le lot suivant du même jalon ;
+  3. *Boucle de jalons (fin de jalon)* : une fois tous les lots du jalon validés, recette globale du jalon, sauvegarde de référence et **verrouillage définitif du jalon**, puis retour à la **Phase 6** (`2.6`, suivie de `2.7`) pour le jalon suivant de la feuille de route.
+
+---
+
+## 3. Continuité Inter-Sessions et Calibrage des Lots / Étapes
+
+### 3.1. Calibrage obligatoire des « Lots » (Phase 6) et des « Étapes » (Phase 8)
+- Cibler une couche cohérente du graphe orienté sans cycle (`src/domain/` *ou* `src/storage/` *ou* `src/ui/`), portant typiquement sur **1 à 5 fichiers** afin d'éviter toute saturation de contexte.
+- Garantir qu'à la fin de chaque **Lot** comme de chaque **Étape**, l'application compile proprement et passe l'intégralité des tests existants.
+- Vérifier systématiquement le respect des plafonds de volumétrie (`index.html < 2 700`, `src/logic.ts` et `src/storageEngine.ts < 500`, `src/ui/bootstrapApp.ts < 600`, `src/ui/modals/*.ts < 3 500`, `src/**/*.ts < 4 200`, `/ARCHITECTURE_MAP.md <= 120`) en privilégiant des sous-modules dédiés courts et clairs.
+
+### 3.2. Obligation de tenir à jour le bloc « État courant du Pipeline » contre les compactions de mémoire
+- Le fichier `/règles-évolutions/Reflexion_Generalisation_Agendas_Universels.md` comporte uniquement un encadré court **« État courant du Pipeline »** (sans redéfinir les phases) indiquant à tout instant :
+  - le statut concis de chacune des Phases (`En attente`, `En cours`, `🔒 Verrouillée`) ;
+  - le **Jalon actif**, le **Lot actif** et l'éventuelle **Étape `k/N` active**.
+- Ce bloc est relu systématiquement et mis à jour à chaque validation/verrouillage prononcé par l'utilisateur afin que toute reprise de session après compaction soit immédiate et sans perte d'état.

@@ -1,0 +1,6 @@
+{
+  "name": "Liste de tâches",
+  "description": "Mes Agendas Autonomes v1.8.0.8 — Application autonome multi-agendas (PWA hors-ligne, zéro dépendance externe) avec stockage JSON multi-modes (Dossier PC, Navigateur, Serveur PHP, WebDAV, Cloud), coffre-fort AES-GCM, sauvegardes ZIP avec purge auto, PDF, CSV, Excel et Google Sheets hybride.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

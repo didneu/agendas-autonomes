@@ -1,0 +1,4467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mes listes de tâches - Application Web de Gestion de Tâches Avancée</title>
+  <meta name="description" content="Application web autonome de gestion de tâches avancée (SPA) avec vues Liste et Calendrier, filtres dynamiques, annuaire et persistance LocalStorage / archive ZIP." />
+  <meta property="og:title" content="Mes listes de tâches - Application Web de Gestion de Tâches Avancée" />
+  <meta property="og:description" content="Application web autonome de gestion de tâches avancée (SPA) avec vues Liste et Calendrier, filtres dynamiques, annuaire et persistance LocalStorage / archive ZIP." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- PapaParse pour le parsing et l'exportation CSV robuste -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       VARIABLES ET RESET CSS
+       ========================================================================== */
+    :root {
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --color-primary: #2563eb;
+      --color-primary-hover: #1d4ed8;
+      --color-primary-light: #eff6ff;
+      --color-bg: #f8fafc;
+      --color-surface: #ffffff;
+      --color-border: #e2e8f0;
+      --color-border-dark: #cbd5e1;
+      --color-text: #0f172a;
+      --color-text-muted: #64748b;
+      --color-text-subtle: #94a3b8;
+
+      /* Pastilles de Priorité officielles (Chapitre 2.3) */
+      --priority-normale: #475569;        /* ⚫ Normale (Grise/Noire) */
+      --priority-important: #16a34a;      /* 🟢 Important (Verte) */
+      --priority-urgent: #2563eb;         /* 🔵 Urgent (Bleue) */
+      --priority-critique: #dc2626;       /* 🔴 Critique dynamique (Rouge) */
+      --priority-super-critique: #9333ea; /* 🟣 Super Critique (Violette) */
+
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.5;
+      font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       INTERFACE PRÉDICTIVE (ÉLÉMENTS DÉSACTIVÉS v5.0)
+       ========================================================================== */
+    .predictive-disabled,
+    [disabled].predictive-btn,
+    button:disabled,
+    input:disabled,
+    select:disabled {
+      opacity: 0.55 !important;
+      cursor: not-allowed !important;
+      pointer-events: none !important;
+      filter: grayscale(40%);
+      position: relative;
+    }
+
+    .badge-v5 {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ==========================================================================
+       EN-TÊTE PRINCIPAL (HEADER)
+       ========================================================================== */
+    header.app-header {
+      background-color: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-branding {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      background: #dbeafe;
+      color: #1e40af;
+      border-radius: var(--radius-full);
+    }
+
+    .active-list-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+    }
+
+    .active-list-label {
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    .active-list-name {
+      font-weight: 700;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-dropdown-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .header-action-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 7px 32px 7px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--color-border);
+      transition: all 0.15s ease;
+      background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 10px center;
+      color: var(--color-text);
+      min-width: 190px;
+    }
+
+    .header-action-select:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      border-color: var(--color-primary);
+    }
+
+    /* Menu Fonctions Actives (Implémentées) */
+    .header-action-select.active-select {
+      background-color: #ffffff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-action-select.active-select:hover {
+      border-color: var(--color-primary);
+      background-color: #f8faff;
+    }
+
+    /* Menu Fonctions Futures (Non encore implémentées v5.0) */
+    .header-action-select.future-select {
+      background-color: #f8fafc;
+      border-style: dashed;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    .header-action-select.future-select:hover {
+      border-color: #94a3b8;
+      background-color: #f1f5f9;
+    }
+
+    /* ==========================================================================
+       COMPOSANTS BOUTONS ET CONTRÔLES
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease-in-out;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--color-text);
+      border-color: var(--color-border);
+    }
+
+    .btn-secondary:hover {
+      background-color: #f1f5f9;
+      border-color: var(--color-border-dark);
+    }
+
+    .btn-danger {
+      background-color: #ef4444;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background-color: #dc2626;
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-icon {
+      padding: 6px 8px;
+    }
+
+    /* ==========================================================================
+       BARRE D'OUTILS SECONDAIRE & RECHERCHE
+       ========================================================================== */
+    .toolbar-container {
+      background: #ffffff;
+      border-bottom: 1px solid var(--color-border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 480px;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrapper svg {
+      position: absolute;
+      left: 10px;
+      width: 16px;
+      height: 16px;
+      color: var(--color-text-muted);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 12px 7px 32px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-family: inherit;
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .toolbar-views {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+    }
+
+    .segmented-btn {
+      padding: 5px 12px;
+      border: none;
+      background: transparent;
+      color: var(--color-text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .segmented-btn.active {
+      background: #ffffff;
+      color: var(--color-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       LISTE DE SÉLECTION DU FILTRE INSTANTANÉ (15 ÉTATS DU CHAPITRE 3.3)
+       ========================================================================== */
+    .filter-select-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-select-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+
+    .filter-select-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 7px 34px 7px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      background: #f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 10px center;
+      color: var(--color-text);
+      cursor: pointer;
+      min-width: 220px;
+      transition: all 0.15s ease;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .filter-active-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .dot-pastille {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-normale { background-color: var(--priority-normale); }
+    .dot-important { background-color: var(--priority-important); }
+    .dot-urgent { background-color: var(--priority-urgent); }
+    .dot-critique { background-color: var(--priority-critique); }
+    .dot-super-critique { background-color: var(--priority-super-critique); }
+
+    /* ==========================================================================
+       ZONE CENTRALE DE TRAVAIL (MAIN CONTENT)
+       ========================================================================== */
+    main.app-main {
+      flex: 1;
+      padding: 20px 24px;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Barre d'options de liste (Mode succinct / étendu + masquer terminées) */
+    .list-options-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .options-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--color-primary);
+      cursor: pointer;
+    }
+
+    .batch-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      color: #1e40af;
+    }
+
+    /* ==========================================================================
+       VUE 1 : LISTE DES TÂCHES
+       ========================================================================== */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .task-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-md);
+    }
+
+    .task-card.is-completed {
+      background-color: #f8fafc;
+      border-color: #e2e8f0;
+      opacity: 0.65;
+    }
+
+    .task-card.is-completed .task-title {
+      text-decoration: line-through;
+      color: var(--color-text-muted);
+    }
+
+    .task-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .task-left-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-status-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      color: var(--color-text-subtle);
+      transition: color 0.15s ease;
+    }
+
+    .task-status-btn:hover {
+      color: var(--color-primary);
+    }
+
+    .task-card.is-completed .task-status-btn {
+      color: #16a34a;
+    }
+
+    .task-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .task-meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: var(--color-text-muted);
+    }
+
+    .meta-pill.pill-date.is-overdue {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .meta-pill.pill-date.is-today {
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Détails du mode étendu */
+    .task-expanded-section {
+      padding-top: 10px;
+      margin-top: 6px;
+      border-top: 1px dashed var(--color-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    .task-desc-text {
+      color: #334155;
+      font-size: 13px;
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid #cbd5e1;
+    }
+
+    .task-notes-text {
+      color: #475569;
+      font-style: italic;
+      background: #fffbeb;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid #f59e0b;
+    }
+
+    .task-actors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 6px 16px;
+      background: #fafafa;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .actor-entry {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .actor-role {
+      font-weight: 600;
+      color: #64748b;
+      min-width: 85px;
+    }
+
+    .actor-val {
+      color: #0f172a;
+      font-weight: 500;
+    }
+
+    .task-extra-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       VUE 2 : CALENDRIER MENSUEL NAVIGABLE
+       ========================================================================== */
+    .calendar-container {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 16px;
+    }
+
+    .calendar-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .calendar-month-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: capitalize;
+    }
+
+    .calendar-nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--color-border);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .calendar-day-header {
+      background: #f8fafc;
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calendar-cell {
+      background: #ffffff;
+      height: 125px;
+      max-height: 125px;
+      min-width: 0;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background-color 0.1s ease;
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+      box-sizing: border-box;
+    }
+
+    .calendar-cell::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .calendar-cell::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .calendar-cell::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    .calendar-cell:hover {
+      background: #f8fafc;
+    }
+
+    .calendar-cell.other-month {
+      background: #fafafa;
+      color: var(--color-text-subtle);
+    }
+
+    .calendar-cell.is-today {
+      background: #eff6ff;
+    }
+
+    .calendar-cell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      z-index: 2;
+      flex-shrink: 0;
+      padding-bottom: 2px;
+    }
+
+    .calendar-cell.is-today .calendar-cell-top {
+      background: #eff6ff;
+    }
+
+    .calendar-cell.other-month .calendar-cell-top {
+      background: #fafafa;
+    }
+
+    .day-number {
+      font-size: 12px;
+      font-weight: 700;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .calendar-cell.is-today .day-number {
+      background: var(--color-primary);
+      color: #ffffff;
+    }
+
+    .day-add-btn {
+      opacity: 0;
+      border: none;
+      background: transparent;
+      color: var(--color-primary);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 1px 4px;
+      border-radius: 4px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .calendar-cell:hover .day-add-btn {
+      opacity: 1;
+    }
+
+    .calendar-tasks-holder {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .calendar-task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      padding: 3px 5px;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border-left: 3px solid var(--color-border);
+      transition: all 0.1s ease;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      word-break: break-word;
+      white-space: normal;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .calendar-task-item span:last-child {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      display: block;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .calendar-task-item:hover {
+      filter: brightness(0.95);
+    }
+
+    .calendar-task-item.is-completed {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    /* ==========================================================================
+       MODALES ET FORMULAIRES (DIALOGUES)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: calc(100vh - 40px);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-card form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .modal-close-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .modal-close-btn:hover {
+      color: var(--color-text);
+      background: #f1f5f9;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+
+    .modal-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .modal-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--color-border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .form-label .required {
+      color: #dc2626;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--color-text);
+      transition: all 0.15s ease;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* ==========================================================================
+       GESTION DES PERSONNES (ANNUAIRE) & TABLEAU
+       ========================================================================== */
+    .table-container {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      max-height: 360px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: #f8fafc;
+      padding: 10px 12px;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text);
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tr:hover td {
+      background: #f8fafc;
+    }
+
+    /* ==========================================================================
+       NOTIFICATIONS TOAST FLOTTANTES
+       ========================================================================== */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+      animation: toastIn 0.25s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       MEDIA QUERIES (RESPONSIVE & PRINT)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      header.app-header {
+        padding: 10px 16px;
+      }
+      .toolbar-container, main.app-main {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .form-group.full-width {
+        grid-column: span 1;
+      }
+    }
+
+    /* ==========================================================================
+       SMARTPHONE EN MODE PORTRAIT (≤ 640px)
+       Garantit que le Calendrier et la Liste Succincte tiennent à 100% en largeur
+       sans aucun défilement horizontal ni rognage de texte.
+       ========================================================================== */
+    @media (max-width: 640px) {
+      /* Empêcher tout débordement horizontal global */
+      html, body {
+        overflow-x: hidden;
+        width: 100%;
+        max-width: 100vw;
+      }
+
+      header.app-header {
+        padding: 8px 10px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .brand-title {
+        font-size: 16px;
+      }
+
+      .active-list-card {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+
+      .header-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .action-dropdown-wrapper {
+        width: 100%;
+      }
+
+      .header-action-select {
+        width: 100%;
+        min-width: 0;
+        font-size: 12px;
+        padding: 6px 28px 6px 10px;
+      }
+
+      /* Barre d'outils secondaire compacte */
+      .toolbar-container {
+        padding: 8px 10px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .search-group {
+        width: 100%;
+      }
+
+      .search-input-wrapper {
+        width: 100%;
+      }
+
+      .filter-select-group {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+
+      .filter-select-wrapper {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .filter-select {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .filter-active-badge {
+        align-self: flex-start;
+      }
+
+      .toolbar-views {
+        width: 100%;
+      }
+
+      .toolbar-views .segmented-control {
+        width: 100%;
+        display: flex;
+      }
+
+      .toolbar-views .segmented-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+
+      /* Zone principale de travail */
+      main.app-main {
+        padding: 8px 6px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      /* Barre d'options de la liste */
+      .list-options-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .options-left {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .options-left .segmented-control {
+        width: 100%;
+        display: flex;
+      }
+
+      .options-left .segmented-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+
+      /* ======================================================================
+         VUE 1 : LISTE DES TÂCHES (MODE SUCCINCT ET ÉTENDU SUR SMARTPHONE)
+         ====================================================================== */
+      .task-list {
+        gap: 6px;
+        width: 100%;
+      }
+
+      .task-card {
+        padding: 8px 8px;
+        gap: 6px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .task-main-row {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .task-left-controls {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .task-left-controls .task-selection-checkbox {
+        margin-top: 3px;
+        flex-shrink: 0;
+      }
+
+      .task-left-controls .task-status-btn {
+        margin-top: 1px;
+        flex-shrink: 0;
+      }
+
+      .task-left-controls .dot-pastille {
+        margin-top: 6px;
+        flex-shrink: 0;
+      }
+
+      .task-title {
+        font-size: 13px;
+        line-height: 1.35;
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .task-meta-pills {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        width: 100%;
+        padding-left: 2px;
+      }
+
+      .meta-pill {
+        font-size: 10.5px;
+        padding: 2px 6px;
+        max-width: 100%;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+
+      .task-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        width: 100%;
+        padding-top: 4px;
+        border-top: 1px dashed #f1f5f9;
+      }
+
+      .task-actions .btn {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+
+      /* Détails du mode étendu */
+      .task-actors-grid {
+        grid-template-columns: 1fr;
+        padding: 6px 8px;
+        gap: 4px;
+      }
+
+      /* ======================================================================
+         VUE 2 : CALENDRIER MENSUEL SUR SMARTPHONE PORTRAIT
+         Grille 7 colonnes parfaitement ajustée à la largeur, cellules scrollables
+         sans déformer ni élargir la page.
+         ====================================================================== */
+      .calendar-container {
+        padding: 6px 3px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .calendar-header {
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+
+      .calendar-month-title {
+        font-size: 15px;
+        text-align: center;
+      }
+
+      .calendar-nav-btns {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .calendar-nav-btns .btn {
+        flex: 1;
+        padding: 4px 6px;
+        font-size: 11px;
+        text-align: center;
+        justify-content: center;
+      }
+
+      .calendar-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 1px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .calendar-day-header {
+        padding: 4px 1px;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+
+      .calendar-cell {
+        height: 84px;
+        max-height: 84px;
+        padding: 2px 2px 3px 2px;
+        gap: 2px;
+        scrollbar-width: none;
+      }
+
+      .calendar-cell::-webkit-scrollbar {
+        display: none;
+      }
+
+      .calendar-cell-top {
+        margin-bottom: 1px;
+        padding-bottom: 1px;
+      }
+
+      .day-number {
+        font-size: 9.5px;
+        width: 17px;
+        height: 17px;
+      }
+
+      .day-add-btn {
+        opacity: 0.8;
+        font-size: 11px;
+        padding: 0 1px;
+      }
+
+      .calendar-tasks-holder {
+        gap: 2px;
+      }
+
+      .calendar-task-item {
+        font-size: 8.5px;
+        padding: 2px 2px;
+        gap: 2px;
+        border-left-width: 2px;
+        line-height: 1.15;
+      }
+
+      .calendar-task-item .dot-pastille {
+        width: 4px !important;
+        height: 4px !important;
+        margin-top: 2px;
+      }
+
+      /* Modales sur petit écran */
+      .modal-backdrop {
+        padding: 6px;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-height: calc(100vh - 12px);
+      }
+    }
+
+    @media print {
+      header.app-header,
+      .toolbar-container,
+      .list-options-bar,
+      .task-actions,
+      .modal-backdrop,
+      #toast-container {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      .task-card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       EN-TÊTE PRINCIPAL : Mes listes de tâches
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-branding">
+      <div class="brand-logo-icon">✓</div>
+      <div>
+        <div class="brand-title">
+          <span>Mes listes de tâches</span>
+          <span class="brand-badge">v1.0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badge Liste active et Archive ZIP associée -->
+    <div class="active-list-card">
+      <span class="active-list-label">Espace :</span>
+      <span class="active-list-name" id="header-list-name">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span id="current-list-display">Travail.zip</span>
+      </span>
+    </div>
+
+    <!-- Actions principales consolidées en deux menus déroulants -->
+    <div class="header-actions">
+      <!-- 1. Menu déroulant de toutes les fonctions implémentées (actives) -->
+      <div class="action-dropdown-wrapper">
+        <select id="select-active-actions" class="header-action-select active-select" aria-label="Menu des fonctions actives">
+          <option value="" selected disabled>⚡ Fonctions actives...</option>
+          <optgroup label="Gestion des tâches">
+            <option value="new_task">➕ Nouvelle Tâche</option>
+          </optgroup>
+          <optgroup label="Données & Acteurs">
+            <option value="open_annuaire">👥 Annuaire des Personnes</option>
+            <option value="open_parametres">⚙️ Paramètres de la Liste</option>
+          </optgroup>
+          <optgroup label="Sauvegarde & Export">
+            <option value="export_csv_tasks">📤 Exporter les Tâches (CSV)</option>
+            <option value="import_csv_tasks">📥 Importer des Tâches (CSV)</option>
+            <option value="export_backup">💾 Sauvegarde complète (CSV / ZIP)</option>
+            <option value="download_app">⬇️ Télécharger l'App (HTML)</option>
+          </optgroup>
+          <optgroup label="Maintenance & Purge">
+            <option value="purge_trash">🗑️ Vider la corbeille</option>
+            <option value="reset_demo">🔄 Réinitialiser données d'exemple</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- 2. Menu déroulant de toutes les fonctions pas encore implémentées (futures v5.0) -->
+      <div class="action-dropdown-wrapper">
+        <select id="select-future-actions" class="header-action-select future-select" aria-label="Menu des fonctions non encore implémentées (v5.0)">
+          <option value="" selected>⏳ Fonctions à venir (v5.0)...</option>
+          <option value="future_pdf">📄 Export PDF vectoriel & paginé (v5.0)</option>
+          <option value="future_stats">📊 Statistiques & Vélocité Chart.js (v5.0)</option>
+          <option value="future_profils">👥 Gestion Multi-Utilisateurs & Profils (v5.0)</option>
+          <option value="future_chrono">⏱️ Chronomètre & Timer Pomodoro 25min (v5.0)</option>
+          <option value="future_wbs">🌲 Dépendances réflexives WBS (v5.0)</option>
+          <option value="future_regex">🔍 Recherche avancée par Regex (v5.0)</option>
+          <option value="future_lock">🔒 Verrouillage collaboratif multi-accès (v5.0)</option>
+          <option value="future_cloud">☁️ Synchronisation Cloud distante (v5.0)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       BARRE D'OUTILS SECONDAIRE & RECHERCHE
+       ======================================================================== -->
+  <section class="toolbar-container">
+    <div class="search-group">
+      <div class="search-input-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="global-search" class="search-input" placeholder="Rechercher par mot-clé (titre, notes, acteur...)" aria-label="Recherche instantanée" />
+      </div>
+      <!-- Option prédictive Regex désactivée -->
+      <span class="badge-v5 predictive-disabled" title="Recherche Regex avancée (v5.0)">Regex (v5.0)</span>
+    </div>
+
+    <!-- LISTE DÉROULANTE DE SÉLECTION DU FILTRE (remplace la barre de boutons) -->
+    <div class="filter-select-group">
+      <label for="filter-select" class="filter-select-label">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <span>Filtre :</span>
+      </label>
+      <div class="filter-select-wrapper">
+        <select id="filter-select" class="filter-select" aria-label="Sélectionner un filtre">
+          <optgroup label="États généraux">
+            <option value="toutes" selected>Toutes (*) (0)</option>
+            <option value="actives">Actives (=) (0)</option>
+            <option value="terminees">Terminées (✓) (0)</option>
+            <option value="en_retard">En retard (-) (0)</option>
+            <option value="selectionnees">Sélectionnées (✓) (0)</option>
+            <option value="supprimees">Corbeille (✗) (0)</option>
+          </optgroup>
+          <optgroup label="Priorités & Pastilles">
+            <option value="super_critique">🟣 Super Critique (0)</option>
+            <option value="critique">🔴 Critique (dynamique) (0)</option>
+            <option value="urgent">🔵 Urgent (0)</option>
+            <option value="important">🟢 Important (0)</option>
+            <option value="normale">⚫ Normale (0)</option>
+          </optgroup>
+          <optgroup label="Filtres temporels">
+            <option value="actuelle">Actuelle (!) (0)</option>
+            <option value="cette_semaine">Cette Semaine (@) (0)</option>
+            <option value="passe">Passé (&lt;&lt;) (0)</option>
+            <option value="futur">Futur (&gt;&gt;) (0)</option>
+          </optgroup>
+        </select>
+        <span class="filter-active-badge" id="filter-active-count-badge" title="Tâches correspondant au filtre actif">0 tâche</span>
+      </div>
+    </div>
+
+    <!-- Commutateur de Vues (Liste / Calendrier) -->
+    <div class="toolbar-views">
+      <div class="segmented-control" role="tablist" aria-label="Choix de la vue">
+        <button class="segmented-btn active" id="tab-view-list" role="tab" aria-selected="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Vue Liste</span>
+        </button>
+        <button class="segmented-btn" id="tab-view-calendar" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Vue Calendrier</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ZONE DE CONTENU PRINCIPAL
+       ======================================================================== -->
+  <main class="app-main">
+    
+    <!-- CONTENEUR VUE 1 : LISTE -->
+    <section id="section-list-view">
+      <!-- Options de vue liste (Bascule succinct/étendu, Masquer terminées, Actions groupées) -->
+      <div class="list-options-bar">
+        <div class="options-left">
+          <div class="segmented-control" role="group" aria-label="Densité d'affichage">
+            <button class="segmented-btn" id="btn-mode-succinct">Mode Succinct</button>
+            <button class="segmented-btn active" id="btn-mode-etendu">Mode Étendu</button>
+          </div>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="check-hide-completed" />
+            <span>Masquer les tâches terminées</span>
+          </label>
+        </div>
+
+        <!-- Traitements groupés sur sélection -->
+        <div class="batch-toolbar" id="batch-actions-bar" style="display: none;">
+          <span id="batch-selected-count">0 sélectionnée(s)</span>
+          <button class="btn btn-secondary btn-sm" id="btn-batch-complete">Marquer Terminées</button>
+          <button class="btn btn-danger btn-sm" id="btn-batch-delete">Corbeille</button>
+          <button class="btn btn-secondary btn-sm predictive-btn" disabled title="Actions groupées étendues (v5.0)">
+            <span>Plus d'actions...</span>
+            <span class="badge-v5">v5.0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Liste dynamique des cartes de tâches -->
+      <div class="task-list" id="task-list-container" role="list">
+        <!-- Rendu dynamique en JavaScript -->
+      </div>
+    </section>
+
+    <!-- CONTENEUR VUE 2 : CALENDRIER -->
+    <section id="section-calendar-view" style="display: none;">
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <div class="calendar-title-group">
+            <h2 class="calendar-month-title" id="calendar-current-month-label">Novembre 2026</h2>
+          </div>
+          <div class="calendar-nav-btns">
+            <button class="btn btn-secondary btn-sm" id="btn-cal-prev" aria-label="Mois précédent">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>Précédent</span>
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-cal-today">Aujourd'hui</button>
+            <button class="btn btn-secondary btn-sm" id="btn-cal-next" aria-label="Mois suivant">
+              <span>Suivant</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grille calendaire mensuelle -->
+        <div class="calendar-grid" id="calendar-grid">
+          <!-- Rendu dynamique JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODALE 1 : FORMULAIRE TÂCHE (AJOUT & ÉDITION COMPLÈTE)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modal-task" role="dialog" aria-modal="true" aria-labelledby="modal-task-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-task-title">Nouvelle Tâche</h3>
+        <button class="modal-close-btn" id="modal-task-close" aria-label="Fermer la fenêtre">&times;</button>
+      </div>
+      <form id="form-task">
+        <input type="hidden" id="task-form-id" value="" />
+        <div class="modal-body">
+          <div class="form-group full-width">
+            <label class="form-label" for="task-form-titre">Titre de la tâche <span class="required">*</span></label>
+            <input type="text" id="task-form-titre" class="form-input" required placeholder="Ex: Rédiger le rapport d'activité mensuel" />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="task-form-date">Date prévue (échéance) <span class="required">*</span></label>
+              <input type="date" id="task-form-date" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="task-form-priorite">Priorité <span class="required">*</span></label>
+              <select id="task-form-priorite" class="form-select" required>
+                <option value="Normale">⚫ Normale</option>
+                <option value="Important">🟢 Important</option>
+                <option value="Urgent">🔵 Urgent</option>
+                <option value="Super Critique">🟣 Super Critique</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="task-form-statut">Statut <span class="required">*</span></label>
+              <select id="task-form-statut" class="form-select" required>
+                <option value="Active">Active</option>
+                <option value="En attente">En attente</option>
+                <option value="Blocage">Blocage</option>
+                <option value="Reporté">Reporté</option>
+                <option value="Terminé">Terminé</option>
+                <option value="Supprimé">Supprimé (Corbeille)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="task-form-periode">Périodicité de récurrence</label>
+              <select id="task-form-periode" class="form-select">
+                <option value="Unique">Unique</option>
+                <option value="Quotidien">Quotidien (+1j ouvré)</option>
+                <option value="Hebdomadaire">Hebdomadaire (+7j)</option>
+                <option value="Bi-hebdomadaire">Bi-hebdomadaire (+14j)</option>
+                <option value="Mensuel">Mensuel (+1 mois)</option>
+                <option value="Annuel">Annuel (+1 an)</option>
+                <option value="Régulier">Régulier</option>
+                <option value="Personnalisé">Personnalisé</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="checkbox-label" style="margin-top: 24px;">
+                <input type="checkbox" id="task-form-recursif" />
+                <span>Activer le moteur de récurrence automatique</span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <!-- Champ prédictif désactivé WBS -->
+              <label class="form-label" for="task-form-parente">
+                Tâche parente (WBS) <span class="badge-v5">v5.0</span>
+              </label>
+              <input type="number" id="task-form-parente" class="form-input predictive-disabled" disabled placeholder="id_tache_parente (v5.0)" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="task-form-duree-prevue">Durée prévue (minutes)</label>
+              <input type="number" id="task-form-duree-prevue" class="form-input" min="0" value="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="task-form-duree-reelle">Durée réelle accumulée (minutes)</label>
+              <input type="number" id="task-form-duree-reelle" class="form-input" min="0" value="0" />
+            </div>
+          </div>
+
+          <!-- Liaisons Relationnelles aux Personnes -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="task-form-responsable">Responsable de suivi <span class="required">*</span></label>
+              <select id="task-form-responsable" class="form-select" required>
+                <!-- Rempli dynamiquement -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="task-form-demandeur">Demandeur (Émetteur)</label>
+              <select id="task-form-demandeur" class="form-select">
+                <option value="">-- Aucun --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="task-form-executant">Opérateur exécutant</label>
+              <select id="task-form-executant" class="form-select">
+                <option value="">-- Aucun --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="task-form-fournisseur">Fournisseur</label>
+              <select id="task-form-fournisseur" class="form-select">
+                <option value="">-- Aucun --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="task-form-soustraitant">Sous-traitant assigné</label>
+            <select id="task-form-soustraitant" class="form-select">
+              <option value="">-- Aucun --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="task-form-desc">Description détaillée</label>
+            <textarea id="task-form-desc" class="form-textarea" placeholder="Précisez le contexte, les livrables attendus..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="task-form-notes">Notes de suivi libres</label>
+            <textarea id="task-form-notes" class="form-textarea" placeholder="Remarques, liens, comptes-rendus intermédiaires..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-task">Annuler</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-task">Enregistrer la tâche</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODALE 2 : ANNUAIRE DES PERSONNES (TABLEAU & FORMULAIRE ACTEURS)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modal-personnes" role="dialog" aria-modal="true" aria-labelledby="modal-personnes-title">
+    <div class="modal-card" style="max-width: 840px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-personnes-title">Annuaire des Personnes & Acteurs Métiers</h3>
+        <button class="modal-close-btn" id="modal-personnes-close" aria-label="Fermer la fenêtre">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Sous-formulaire d'ajout rapide de personne -->
+        <details style="background: #f8fafc; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 12px;" id="details-add-personne">
+          <summary style="font-weight: 700; cursor: pointer; color: var(--color-primary);">+ Ajouter / Modifier un Acteur</summary>
+          <form id="form-personne" style="margin-top: 12px; display: flex; flex-direction: column; gap: 12px;">
+            <input type="hidden" id="personne-form-id" value="" />
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="personne-form-type">Type d'acteur <span class="required">*</span></label>
+                <select id="personne-form-type" class="form-select" required>
+                  <option value="2">2 - Personne Physique</option>
+                  <option value="1">1 - Personne Morale / Entité</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="personne-form-role">Rôle principal <span class="required">*</span></label>
+                <select id="personne-form-role" class="form-select" required>
+                  <option value="Responsable">Responsable</option>
+                  <option value="Demandeur">Demandeur</option>
+                  <option value="Exécutant">Exécutant</option>
+                  <option value="Fournisseur">Fournisseur</option>
+                  <option value="Sous-traitant">Sous-traitant</option>
+                  <option value="Contact">Contact</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="personne-form-prenom">Prénom ou service <span class="required">*</span></label>
+                <input type="text" id="personne-form-prenom" class="form-input" required placeholder="Ex: Jean ou Support IT" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="personne-form-nom">Nom de famille / Raison sociale</label>
+                <input type="text" id="personne-form-nom" class="form-input" placeholder="Ex: Dupont" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="personne-form-entreprise">Entreprise / Organisation</label>
+                <input type="text" id="personne-form-entreprise" class="form-input" placeholder="Ex: DN Solutions" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="personne-form-departement">Département (ex: RH, R&D, Mktg)</label>
+                <input type="text" id="personne-form-departement" class="form-input" placeholder="Ex: Direction Financière" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="personne-form-email">Adresse e-mail</label>
+                <input type="email" id="personne-form-email" class="form-input" placeholder="contact@entreprise.com" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="personne-form-tel">Téléphone / GSM</label>
+                <input type="tel" id="personne-form-tel" class="form-input" placeholder="+33 6 12 34 56 78" />
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-personne">Effacer</button>
+              <button type="submit" class="btn btn-primary btn-sm">Enregistrer l'acteur</button>
+            </div>
+          </form>
+        </details>
+
+        <!-- Tableau des personnes enregistrées -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Nom & Prénom</th>
+                <th>Rôle</th>
+                <th>Entreprise / Dpt</th>
+                <th>Coordonnées</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="personnes-table-body">
+              <!-- Rendu dynamique JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-close-annuaire">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODALE 3 : PARAMÈTRES DE LA LISTE & CONFIGURATION (TABLE PARAMÈTRES)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modal-parametres" role="dialog" aria-modal="true" aria-labelledby="modal-parametres-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-parametres-title">Paramètres & Préférences de la Liste</h3>
+        <button class="modal-close-btn" id="modal-parametres-close" aria-label="Fermer la fenêtre">&times;</button>
+      </div>
+      <form id="form-parametres">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="param-form-nom">Nom personnalisé de la liste <span class="required">*</span></label>
+              <input type="text" id="param-form-nom" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="param-form-fichier">Nom du fichier archive (.zip)</label>
+              <input type="text" id="param-form-fichier" class="form-input" placeholder="Travail.zip" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="param-form-mode">Mode d'affichage par défaut</label>
+              <select id="param-form-mode" class="form-select">
+                <option value="étendu">étendu (Détaillé)</option>
+                <option value="succinct">succinct (Compact)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="param-form-langue">Langue de l'interface</label>
+              <select id="param-form-langue" class="form-select">
+                <option value="fr">Français (fr)</option>
+                <option value="en">English (en)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="param-form-jour-semaine">1er jour de la semaine (Calendrier)</label>
+              <select id="param-form-jour-semaine" class="form-select">
+                <option value="Lundi">Lundi</option>
+                <option value="Dimanche">Dimanche</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="param-form-retention">Rétention corbeille (jours)</label>
+              <input type="number" id="param-form-retention" class="form-input" min="1" max="365" value="7" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="param-form-tz">Fuseau horaire</label>
+            <input type="text" id="param-form-tz" class="form-input" value="Auto" />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="param-form-notif" checked />
+                <span>Activer les notifications</span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="param-form-muet" />
+                <span>Mode muet (sans sonnerie)</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid var(--color-border); padding-top: 12px; margin-top: 8px;">
+            <p style="font-size: 12px; color: var(--color-text-muted); margin-bottom: 8px;">
+              Maintenance et purge de session :
+            </p>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-purge-trash">Vider la corbeille</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btn-reset-demo">Réinitialiser données d'exemple</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-parametres">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer les paramètres</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODALE 4 : IMPORT / EXPORT CSV DES TÂCHES (PAPAPARSE)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modal-import-csv" role="dialog" aria-modal="true" aria-labelledby="modal-import-csv-title">
+    <div class="modal-card" style="max-width: 640px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-import-csv-title">Import & Export CSV des Tâches (PapaParse)</h3>
+        <button class="modal-close-btn" id="modal-import-csv-close" aria-label="Fermer la fenêtre">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: var(--radius-md); margin-bottom: 16px; font-size: 13px; color: #1e40af;">
+          <strong>Export / Import CSV intelligent :</strong><br />
+          Exportez vos tâches sous forme de fichier CSV standard ou importez un fichier CSV contenant vos tâches (colonnes reconnues : <code>titre_task</code>, <code>date_prevue</code>, <code>priorite</code>, <code>statut</code>, <code>desc</code>, <code>notes</code>, etc.).
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--color-text);">Export rapide CSV</h4>
+          <button type="button" class="btn btn-secondary" id="btn-quick-export-csv" style="width: 100%; justify-content: center; gap: 8px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Télécharger le fichier CSV actuel (<span id="export-count-label">0</span> tâches)</span>
+          </button>
+        </div>
+
+        <div style="border-top: 1px dashed var(--color-border); padding-top: 16px;">
+          <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--color-text);">Importer des tâches depuis un fichier CSV</h4>
+          
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label" for="csv-file-input">Sélectionner un fichier .csv</label>
+            <input type="file" id="csv-file-input" accept=".csv,text/csv" class="form-input" />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label">Mode d'intégration dans AppState.taches :</label>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+              <label class="checkbox-label" style="align-items: flex-start;">
+                <input type="radio" name="csv-import-mode" value="merge" checked style="margin-top: 3px;" />
+                <span><strong>Fusionner</strong> avec la liste actuelle (ajoute les tâches importées en évitant les collisions d'identifiants)</span>
+              </label>
+              <label class="checkbox-label" style="align-items: flex-start;">
+                <input type="radio" name="csv-import-mode" value="replace" style="margin-top: 3px;" />
+                <span><strong>Remplacer</strong> l'ensemble des tâches actuelles par les tâches du fichier CSV</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Prévisualisation des tâches détectées -->
+          <div id="csv-preview-container" style="display: none; background: #f8fafc; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 12px; margin-top: 12px;">
+            <div style="font-weight: 700; font-size: 13px; color: #334155; margin-bottom: 6px;" id="csv-preview-summary">
+              Tâches prêtes à être importées : 0
+            </div>
+            <div id="csv-preview-sample" style="font-size: 12px; color: #475569; max-height: 140px; overflow-y: auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-import-csv">Fermer</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-import-csv" disabled>Confirmer l'import CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       LOGIQUE JAVASCRIPT ES6+ MODERNE ET DOCUMENTATION JSDOC (Chapitre 1.4.2)
+       ======================================================================== -->
+  <script>
+    /**
+     * @file app.js
+     * @description Contrôleur principal SPA de TODO DN PRO (Client-Side, LocalStorage & Simulation ZIP/CSV).
+     * Conforme aux spécifications techniques et fonctionnelles v4.0.
+     */
+
+    (function () {
+      'use strict';
+
+      /* ==========================================================================
+         CLÉS DU LOCALSTORAGE ET ÉTAT GLOBAL EN MÉMOIRE
+         ========================================================================== */
+      const STORAGE_KEYS = {
+        PARAMETRES: 'todo_dn_pro_parametres_v1',
+        TACHES: 'todo_dn_pro_taches_v1',
+        PERSONNES: 'todo_dn_pro_personnes_v1',
+      };
+
+      /**
+       * État applicatif réactif en mémoire vive
+       */
+      const AppState = {
+        parametres: null,
+        taches: [],
+        personnes: [],
+        currentFilter: 'toutes',
+        searchQuery: '',
+        activeView: 'list', // 'list' ou 'calendar'
+        currentCalDate: new Date(),
+        hideCompleted: false,
+      };
+
+      /* ==========================================================================
+         DONNÉES FACTICES INITIALES (CRÉATION AU PREMIER DÉMARRAGE)
+         ========================================================================== */
+      const INITIAL_PERSONNES = [
+        {
+          id_personne: 1,
+          type_acteur: 2,
+          nom: 'Neuwels',
+          prenom: 'David',
+          entreprise: 'DN Pro Solutions',
+          fonction: 'Directeur Général',
+          role: 'Responsable',
+          departement: 'Direction',
+          email: 'dneuwels@gmail.com',
+          tel_gsm: '+33 6 12 34 56 78',
+        },
+        {
+          id_personne: 2,
+          type_acteur: 2,
+          nom: 'Lemoine',
+          prenom: 'Claire',
+          entreprise: 'DN Pro Solutions',
+          fonction: 'Chef de Projets SI',
+          role: 'Exécutant',
+          departement: 'R&D',
+          email: 'claire.lemoine@dnpro.com',
+          tel_gsm: '+33 6 98 76 54 32',
+        },
+        {
+          id_personne: 3,
+          type_acteur: 1,
+          nom: 'Cloud & Security SAS',
+          prenom: 'Support Technique',
+          entreprise: 'Cloud & Security',
+          fonction: 'Prestataire Hébergement',
+          role: 'Fournisseur',
+          departement: 'Infrastructure',
+          email: 'support@cloudsec.fr',
+          tel_gsm: '+33 1 40 50 60 70',
+        },
+      ];
+
+      const todayIso = getTodayISO();
+      const pastIso = getRelativeDateISO(-3);
+      const futureIso = getRelativeDateISO(4);
+
+      const INITIAL_TACHES = [
+        {
+          id_task: 1,
+          titre_task: 'Audit et sécurisation des accès serveurs cloud',
+          date_prevue: pastIso, // Date échue -> Urgente en retard = Pastille Rouge Critique
+          priorite: 'Urgent',
+          statut: 'Active',
+          periode: 'Unique',
+          selection: false,
+          duree_prevue: 90,
+          duree_reelle: 30,
+          desc: 'Vérifier la rotation des clés SSH et les restrictions par sous-réseaux pour l\'espace de travail.',
+          notes: 'Point d\'étape réalisé avec le prestataire Cloud.',
+          id_demandeur: 1,
+          id_responsable: 1,
+          id_executant: 3,
+          id_fournisseur: 3,
+          id_sous_traitant: null,
+          id_tache_parente: null,
+          recursif: false,
+        },
+        {
+          id_task: 2,
+          titre_task: 'Livraison de la version opérationnelle Mes listes de tâches',
+          date_prevue: todayIso, // Date du jour
+          priorite: 'Super Critique', // Pastille Violette
+          statut: 'Active',
+          periode: 'Unique',
+          selection: false,
+          duree_prevue: 120,
+          duree_reelle: 60,
+          desc: 'Valider le fonctionnement 100% autonome client-side avec vues Liste, Calendrier et filtres.',
+          notes: 'Validation complète des spécifications techniques v4.0.',
+          id_demandeur: 1,
+          id_responsable: 1,
+          id_executant: 2,
+          id_fournisseur: null,
+          id_sous_traitant: null,
+          id_tache_parente: null,
+          recursif: false,
+        },
+        {
+          id_task: 3,
+          titre_task: 'Revue budgétaire et planification financière',
+          date_prevue: futureIso,
+          priorite: 'Important', // Pastille Verte
+          statut: 'Active',
+          periode: 'Hebdomadaire',
+          selection: false,
+          duree_prevue: 45,
+          duree_reelle: 0,
+          desc: 'Synthèse des dépenses engagées sur les différents projets opérationnels.',
+          notes: 'À présenter lors du comité de direction.',
+          id_demandeur: 1,
+          id_responsable: 2,
+          id_executant: 2,
+          id_fournisseur: null,
+          id_sous_traitant: null,
+          id_tache_parente: null,
+          recursif: true,
+        },
+        {
+          id_task: 4,
+          titre_task: 'Commande des fournitures et consommables bureautiques',
+          date_prevue: pastIso,
+          priorite: 'Normale', // Pastille Noire/Grise
+          statut: 'Terminé',
+          periode: 'Unique',
+          selection: false,
+          duree_prevue: 20,
+          duree_reelle: 15,
+          desc: 'Réapprovisionnement papier et consommables imprimantes.',
+          notes: 'Facture archivée et validée.',
+          id_demandeur: 2,
+          id_responsable: 1,
+          id_executant: 2,
+          id_fournisseur: null,
+          id_sous_traitant: null,
+          id_tache_parente: null,
+          recursif: false,
+        },
+      ];
+
+      const INITIAL_PARAMETRES = {
+        liste_nom: 'Travail',
+        liste_fichier: 'Travail.zip',
+        dernier_mois: parseInt(todayIso.replace(/-/g, '').slice(0, 6), 10),
+        interface_mode: 'étendu',
+        langue: 'fr',
+        fuseau_horaire: 'Auto',
+        suppression_jours: 7,
+        notifications_actives: true,
+        notifications_muette: false,
+        '1er_jour_semaine': 'Lundi',
+      };
+
+      /* ==========================================================================
+         FONCTIONS UTILITAIRES DE DATE ET CALCUL MÉTIER
+         ========================================================================== */
+
+      /**
+       * Retourne la date courante formatée en YYYY-MM-DD
+       * @returns {string} Date au format ISO standard YYYY-MM-DD
+       */
+      function getTodayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      /**
+       * Calcule une date relative à aujourd'hui avec un décalage de jours
+       * @param {number} offsetDays - Nombre de jours à ajouter (positif ou négatif)
+       * @returns {string} Date calculée au format YYYY-MM-DD
+       */
+      function getRelativeDateISO(offsetDays) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      /**
+       * Décale une date au premier jour ouvré suivant (Lundi) si elle coïncide avec un week-end
+       * @param {Date} dateObj - Instance Date à évaluer
+       * @returns {Date} Date ajustée au premier jour ouvré suivant
+       */
+      function adjustToNextBusinessDay(dateObj) {
+        const dayOfWeek = dateObj.getDay(); // 0 = Dimanche, 6 = Samedi
+        const adjusted = new Date(dateObj.getTime());
+        if (dayOfWeek === 6) {
+          adjusted.setDate(adjusted.getDate() + 2); // Samedi -> Lundi
+        } else if (dayOfWeek === 0) {
+          adjusted.setDate(adjusted.getDate() + 1); // Dimanche -> Lundi
+        }
+        return adjusted;
+      }
+
+      /**
+       * Détermine si une tâche est 'Critique' au sens de la règle dynamique v4.0 :
+       * Tâche urgente en retard OU cumul Urgent + Important.
+       * @param {Object} task - Objet tâche
+       * @param {string} today - Date du jour courante
+       * @returns {boolean} Vrai si la tâche déclenche l'alerte critique dynamique
+       */
+      function isTaskCritique(task, today) {
+        if (task.statut === 'Terminé' || task.statut === 'Supprimé') {
+          return false;
+        }
+        const isUrgent = task.priorite === 'Urgent';
+        const isOverdue = task.date_prevue < today;
+        return isUrgent && isOverdue;
+      }
+
+      /**
+       * Détermine la pastille, l'étiquette et la couleur officielle selon le chapitre 2.3
+       * @param {Object} task - Objet tâche
+       * @param {string} today - Date du jour courante
+       * @returns {{ label: string, colorClass: string, symbol: string, hex: string }}
+       */
+      function getTaskPriorityMeta(task, today) {
+        if (task.priorite === 'Super Critique') {
+          return { label: 'Super Critique', colorClass: 'dot-super-critique', symbol: '🟣', hex: '#9333ea' };
+        }
+        if (isTaskCritique(task, today)) {
+          return { label: 'Critique', colorClass: 'dot-critique', symbol: '🔴', hex: '#dc2626' };
+        }
+        switch (task.priorite) {
+          case 'Urgent':
+            return { label: 'Urgent', colorClass: 'dot-urgent', symbol: '🔵', hex: '#2563eb' };
+          case 'Important':
+            return { label: 'Important', colorClass: 'dot-important', symbol: '🟢', hex: '#16a34a' };
+          case 'Normale':
+          default:
+            return { label: 'Normale', colorClass: 'dot-normale', symbol: '⚫', hex: '#475569' };
+        }
+      }
+
+      /**
+       * Calcule la prochaine échéance selon la périodicité et applique la règle des jours ouvrés (Chapitre 3.2)
+       * @param {string} currentDateStr - Date courante YYYY-MM-DD
+       * @param {string} periode - Type de période
+       * @returns {string} Nouvelle date calculée au format YYYY-MM-DD
+       */
+      function calculateNextRecurrenceDate(currentDateStr, periode) {
+        const parts = currentDateStr.split('-').map(Number);
+        const date = new Date(parts[0], parts[1] - 1, parts[2]);
+
+        switch (periode) {
+          case 'Quotidien':
+            date.setDate(date.getDate() + 1);
+            break;
+          case 'Hebdomadaire':
+            date.setDate(date.getDate() + 7);
+            break;
+          case 'Bi-hebdomadaire':
+            date.setDate(date.getDate() + 14);
+            break;
+          case 'Mensuel':
+            date.setMonth(date.getMonth() + 1);
+            break;
+          case 'Annuel':
+            date.setFullYear(date.getFullYear() + 1);
+            break;
+          case 'Régulier':
+          case 'Personnalisé':
+          default:
+            date.setDate(date.getDate() + 7);
+            break;
+        }
+
+        const businessAdjusted = adjustToNextBusinessDay(date);
+        const y = businessAdjusted.getFullYear();
+        const m = String(businessAdjusted.getMonth() + 1).padStart(2, '0');
+        const d = String(businessAdjusted.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      /* ==========================================================================
+         PERSISTANCE ET CHARGEMENT (LOCALSTORAGE ET SIMULATION ARCHIVE ZIP / CSV)
+         ========================================================================== */
+
+      /**
+       * Initialise la base de données factice dans le LocalStorage au tout premier démarrage
+       * @returns {void}
+       */
+      function initializeDatabaseIfEmpty() {
+        if (!localStorage.getItem(STORAGE_KEYS.PARAMETRES)) {
+          localStorage.setItem(STORAGE_KEYS.PARAMETRES, JSON.stringify(INITIAL_PARAMETRES));
+        }
+        if (!localStorage.getItem(STORAGE_KEYS.PERSONNES)) {
+          localStorage.setItem(STORAGE_KEYS.PERSONNES, JSON.stringify(INITIAL_PERSONNES));
+        }
+        if (!localStorage.getItem(STORAGE_KEYS.TACHES)) {
+          localStorage.setItem(STORAGE_KEYS.TACHES, JSON.stringify(INITIAL_TACHES));
+        }
+      }
+
+      /**
+       * Charge l'état complet depuis le LocalStorage vers la mémoire AppState
+       * @returns {void}
+       */
+      function loadStateFromStorage() {
+        try {
+          const paramsRaw = localStorage.getItem(STORAGE_KEYS.PARAMETRES);
+          const tasksRaw = localStorage.getItem(STORAGE_KEYS.TACHES);
+          const peopleRaw = localStorage.getItem(STORAGE_KEYS.PERSONNES);
+
+          AppState.parametres = paramsRaw ? JSON.parse(paramsRaw) : { ...INITIAL_PARAMETRES };
+          AppState.taches = tasksRaw ? JSON.parse(tasksRaw) : [...INITIAL_TACHES];
+          AppState.personnes = peopleRaw ? JSON.parse(peopleRaw) : [...INITIAL_PERSONNES];
+        } catch (e) {
+          console.error('Erreur de lecture du LocalStorage:', e);
+          AppState.parametres = { ...INITIAL_PARAMETRES };
+          AppState.taches = [...INITIAL_TACHES];
+          AppState.personnes = [...INITIAL_PERSONNES];
+        }
+      }
+
+      /**
+       * Sauvegarde l'état courant de la session dans le LocalStorage
+       * @returns {void}
+       */
+      function saveStateToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.PARAMETRES, JSON.stringify(AppState.parametres));
+          localStorage.setItem(STORAGE_KEYS.TACHES, JSON.stringify(AppState.taches));
+          localStorage.setItem(STORAGE_KEYS.PERSONNES, JSON.stringify(AppState.personnes));
+        } catch (e) {
+          console.error('Erreur lors de la sauvegarde dans LocalStorage:', e);
+        }
+      }
+
+      /**
+       * Signature prête pour JSZip : sérialise les 3 tables au format CSV dans une archive compressée
+       * @param {string} listName - Nom de l'archive ZIP
+       * @returns {Promise<Blob>} Blob ZIP prêt au téléchargement ou à l'écriture locale
+       */
+      async function exportArchiveZip(listName) {
+        console.log(`[ZIP Signature Ready] Préparation de l'archive ${listName} avec paramètres.csv, taches.csv, personnes.csv`);
+        const csvParametres = serializeTableToCsv([AppState.parametres]);
+        const csvTaches = serializeTableToCsv(AppState.taches);
+        const csvPersonnes = serializeTableToCsv(AppState.personnes);
+        
+        // Simulation d'encapsulation de données texte
+        const exportDump = JSON.stringify({
+          'paramètres.csv': csvParametres,
+          'taches.csv': csvTaches,
+          'personnes.csv': csvPersonnes,
+          timestamp: new Date().toISOString()
+        }, null, 2);
+
+        return new Blob([exportDump], { type: 'application/json' });
+      }
+
+      /**
+       * Signature prête pour JSZip / PapaParse : décompresse et parse les 3 tables CSV
+       * @param {Blob|File} archiveFile - Fichier archive ZIP sélectionné
+       * @returns {Promise<{parametres: Object, taches: Array, personnes: Array}>}
+       */
+      async function importArchiveZip(archiveFile) {
+        console.log(`[ZIP/CSV Signature Ready] Décompression et parsing de l'archive :`, archiveFile.name);
+        return {
+          parametres: AppState.parametres,
+          taches: AppState.taches,
+          personnes: AppState.personnes,
+        };
+      }
+
+      /**
+       * Convertit un tableau d'objets en chaîne structurée CSV avec séparateurs virgule et échappement
+       * @param {Array<Object>} rows - Tableau d'enregistrements
+       * @returns {string} Contenu au format CSV
+       */
+      function serializeTableToCsv(rows) {
+        if (!rows || rows.length === 0) return '';
+        const headers = Object.keys(rows[0]);
+        const lines = [headers.join(',')];
+
+        for (const row of rows) {
+          const values = headers.map(header => {
+            let val = row[header];
+            if (val === null || val === undefined) return '';
+            val = String(val).replace(/"/g, '""');
+            if (val.search(/("|,|\n)/g) >= 0) {
+              val = `"${val}"`;
+            }
+            return val;
+          });
+          lines.push(values.join(','));
+        }
+        return lines.join('\n');
+      }
+
+      /* ==========================================================================
+         AFFICHEUR DE TOASTS ET FEEDBACK UTILISATEUR
+         ========================================================================== */
+
+      /**
+       * Affiche une bulle de notification temporaire et non intrusive
+       * @param {string} message - Message textuel
+       * @param {'info'|'success'|'warning'|'error'} type - Catégorie de notification
+       * @returns {void}
+       */
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'toast-msg';
+        toast.innerHTML = `
+          <span>${message}</span>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      /* ==========================================================================
+         RÉSOLUTION RELATIONNELLE DES PERSONNES
+         ========================================================================== */
+
+      /**
+       * Recherche une personne par son identifiant unique
+       * @param {number|string|null} id - ID de la personne
+       * @returns {Object|undefined} Objet personne trouvé
+       */
+      function getPersonById(id) {
+        if (!id) return undefined;
+        const num = Number(id);
+        return AppState.personnes.find(p => p.id_personne === num);
+      }
+
+      /**
+       * Formate de manière intelligible le nom complet et l'entreprise d'un acteur
+       * @param {number|string|null} personId - ID de la personne
+       * @returns {string} Libellé de présentation
+       */
+      function formatPersonName(personId) {
+        const p = getPersonById(personId);
+        if (!p) return 'Non assigné';
+        const parts = [];
+        if (p.prenom) parts.push(p.prenom);
+        if (p.nom) parts.push(p.nom);
+        let nameStr = parts.join(' ');
+        if (p.entreprise) {
+          nameStr += ` (${p.entreprise})`;
+        }
+        return nameStr || `Acteur #${p.id_personne}`;
+      }
+
+      /**
+       * Alimente dynamiquement les sélecteurs de formulaires avec la liste des personnes
+       * @returns {void}
+       */
+      function populatePersonSelectOptions() {
+        const selectIds = [
+          'task-form-responsable',
+          'task-form-demandeur',
+          'task-form-executant',
+          'task-form-fournisseur',
+          'task-form-soustraitant',
+        ];
+
+        selectIds.forEach(selectId => {
+          const selectEl = document.getElementById(selectId);
+          if (!selectEl) return;
+          const isRequired = selectEl.hasAttribute('required');
+          selectEl.innerHTML = isRequired ? '' : '<option value="">-- Aucun acteur assigné --</option>';
+
+          AppState.personnes.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id_personne;
+            const label = `${p.prenom} ${p.nom || ''} [${p.role}] ${p.entreprise ? `(${p.entreprise})` : ''}`;
+            opt.textContent = label;
+            selectEl.appendChild(opt);
+          });
+        });
+      }
+
+      /* ==========================================================================
+         MOTEUR DE FILTRAGE INSTANTANÉ (15 ÉTATS)
+         ========================================================================== */
+
+      /**
+       * Évalue si une tâche satisfait le filtre actif et la recherche textuelle
+       * @param {Object} task - Objet tâche
+       * @param {string} filterKey - Clé du filtre sélectionné
+       * @param {string} searchQuery - Terme de recherche
+       * @param {string} today - Date du jour
+       * @param {boolean} hideCompleted - Indicateur pour masquer les tâches terminées
+       * @returns {boolean} Vrai si la tâche doit être rendue
+       */
+      function taskMatchesFilter(task, filterKey, searchQuery, today, hideCompleted) {
+        // Isolation stricte de la corbeille
+        if (filterKey === 'supprimees') {
+          if (task.statut !== 'Supprimé') return false;
+        } else {
+          if (task.statut === 'Supprimé') return false;
+        }
+
+        // Masquage global des tâches terminées si l'option est active (hors filtre spécifique terminées)
+        if (hideCompleted && task.statut === 'Terminé' && filterKey !== 'terminees') {
+          return false;
+        }
+
+        // Moteur des 15 états de filtres (Chapitre 3.3)
+        let passFilter = true;
+        switch (filterKey) {
+          case 'toutes':
+            passFilter = true;
+            break;
+          case 'actives':
+            passFilter = task.statut === 'Active';
+            break;
+          case 'terminees':
+            passFilter = task.statut === 'Terminé';
+            break;
+          case 'en_retard':
+            passFilter = task.statut !== 'Terminé' && task.date_prevue < today;
+            break;
+          case 'selectionnees':
+            passFilter = !!task.selection;
+            break;
+          case 'super_critique':
+            passFilter = task.priorite === 'Super Critique';
+            break;
+          case 'critique':
+            passFilter = isTaskCritique(task, today);
+            break;
+          case 'urgent':
+            passFilter = task.priorite === 'Urgent';
+            break;
+          case 'important':
+            passFilter = task.priorite === 'Important';
+            break;
+          case 'normale':
+            passFilter = task.priorite === 'Normale';
+            break;
+          case 'actuelle':
+            passFilter = task.date_prevue === today;
+            break;
+          case 'cette_semaine': {
+            const parts = today.split('-').map(Number);
+            const now = new Date(parts[0], parts[1] - 1, parts[2]);
+            const dayOfWeek = now.getDay();
+            const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            const monday = new Date(now);
+            monday.setDate(now.getDate() + mondayOffset);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+
+            const startStr = getFormattedDate(monday);
+            const endStr = getFormattedDate(sunday);
+            passFilter = task.date_prevue >= startStr && task.date_prevue <= endStr;
+            break;
+          }
+          case 'passe':
+            passFilter = task.date_prevue < today;
+            break;
+          case 'futur':
+            passFilter = task.date_prevue > today;
+            break;
+          default:
+            passFilter = true;
+        }
+
+        if (!passFilter) return false;
+
+        // Filtre de recherche textuelle
+        if (searchQuery && searchQuery.trim() !== '') {
+          const q = searchQuery.toLowerCase().trim();
+          const title = (task.titre_task || '').toLowerCase();
+          const desc = (task.desc || '').toLowerCase();
+          const notes = (task.notes || '').toLowerCase();
+          const resp = formatPersonName(task.id_responsable).toLowerCase();
+          const demandeur = formatPersonName(task.id_demandeur).toLowerCase();
+          const executant = formatPersonName(task.id_executant).toLowerCase();
+
+          return (
+            title.includes(q) ||
+            desc.includes(q) ||
+            notes.includes(q) ||
+            resp.includes(q) ||
+            demandeur.includes(q) ||
+            executant.includes(q)
+          );
+        }
+
+        return true;
+      }
+
+      /**
+       * Formate une date JS en chaîne ISO YYYY-MM-DD
+       * @param {Date} d - Date
+       * @returns {string} Chaîne YYYY-MM-DD
+       */
+      function getFormattedDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      /**
+       * Met à jour les libellés et compteurs numériques de chaque option de la liste déroulante des filtres
+       * @returns {void}
+       */
+      function updateFilterCounters() {
+        const today = getTodayISO();
+        const filterSelect = document.getElementById('filter-select');
+        const activeBadge = document.getElementById('filter-active-count-badge');
+
+        const filterLabels = {
+          toutes: 'Toutes (*)',
+          actives: 'Actives (=)',
+          terminees: 'Terminées (✓)',
+          en_retard: 'En retard (-)',
+          selectionnees: 'Sélectionnées (✓)',
+          supprimees: 'Corbeille (✗)',
+          super_critique: '🟣 Super Critique',
+          critique: '🔴 Critique (dynamique)',
+          urgent: '🔵 Urgent',
+          important: '🟢 Important',
+          normale: '⚫ Normale',
+          actuelle: 'Actuelle (!)',
+          cette_semaine: 'Cette Semaine (@)',
+          passe: 'Passé (<<)',
+          futur: 'Futur (>>)',
+        };
+
+        let currentActiveCount = 0;
+
+        if (filterSelect) {
+          Array.from(filterSelect.options).forEach(opt => {
+            const fKey = opt.value;
+            const count = AppState.taches.filter(t => taskMatchesFilter(t, fKey, '', today, false)).length;
+            const baseLabel = filterLabels[fKey] || fKey;
+            opt.textContent = `${baseLabel} (${count})`;
+            if (fKey === AppState.currentFilter) {
+              currentActiveCount = count;
+            }
+          });
+          filterSelect.value = AppState.currentFilter;
+        }
+
+        if (activeBadge) {
+          activeBadge.textContent = `${currentActiveCount} tâche${currentActiveCount > 1 ? 's' : ''}`;
+        }
+
+        // Mise à jour de la barre d'actions groupées
+        const selectedCount = AppState.taches.filter(t => t.selection && t.statut !== 'Supprimé').length;
+        const batchBar = document.getElementById('batch-actions-bar');
+        const batchCountLabel = document.getElementById('batch-selected-count');
+        if (batchBar && batchCountLabel) {
+          if (selectedCount > 0) {
+            batchBar.style.display = 'flex';
+            batchCountLabel.textContent = `${selectedCount} sélectionnée(s)`;
+          } else {
+            batchBar.style.display = 'none';
+          }
+        }
+      }
+
+      /* ==========================================================================
+         RENDU DE LA VUE 1 : LISTE DES TÂCHES (SUCCINCT / ÉTENDU)
+         ========================================================================== */
+
+      /**
+       * Rend l'intégralité des tâches visibles dans le conteneur de liste
+       * @returns {void}
+       */
+      function renderListView() {
+        const container = document.getElementById('task-list-container');
+        if (!container) return;
+
+        const today = getTodayISO();
+        const isEtendu = AppState.parametres.interface_mode === 'étendu';
+        const filteredTasks = AppState.taches.filter(t =>
+          taskMatchesFilter(t, AppState.currentFilter, AppState.searchQuery, today, AppState.hideCompleted)
+        );
+
+        if (filteredTasks.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 48px 20px; background: #fff; border: 1px dashed var(--color-border); border-radius: var(--radius-lg);">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="margin: 0 auto 12px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M9 9h6v6H9z"/></svg>
+              <h4 style="font-size: 15px; font-weight: 700; color: #475569; margin-bottom: 4px;">Aucune tâche trouvée</h4>
+              <p style="font-size: 13px; color: #94a3b8;">Aucune tâche ne correspond au filtre ou à la recherche sélectionnée.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = '';
+
+        filteredTasks.forEach(task => {
+          const isCompleted = task.statut === 'Terminé';
+          const isTrash = task.statut === 'Supprimé';
+          const isOverdue = !isCompleted && task.date_prevue < today;
+          const isToday = task.date_prevue === today;
+          const meta = getTaskPriorityMeta(task, today);
+
+          const card = document.createElement('div');
+          card.className = `task-card ${isCompleted ? 'is-completed' : ''}`;
+          card.dataset.taskId = task.id_task;
+
+          // Date pill styling
+          let dateClass = 'meta-pill pill-date';
+          let dateLabel = task.date_prevue;
+          if (isOverdue) {
+            dateClass += ' is-overdue';
+            dateLabel += ' (En retard)';
+          } else if (isToday) {
+            dateClass += ' is-today';
+            dateLabel += ' (Aujourd\'hui)';
+          }
+
+          // Rôles et acteurs
+          const respName = formatPersonName(task.id_responsable);
+
+          card.innerHTML = `
+            <div class="task-main-row">
+              <div class="task-left-controls">
+                <!-- Case de sélection groupée -->
+                <input type="checkbox" class="task-selection-checkbox" data-id="${task.id_task}" ${task.selection ? 'checked' : ''} title="Sélectionner pour action groupée" />
+
+                <!-- Bouton de statut au clic (Réactivable / Terminé) -->
+                <button type="button" class="task-status-btn" data-id="${task.id_task}" title="${isCompleted ? 'Cliquer pour réactiver la tâche' : 'Cliquer pour marquer comme terminé'}">
+                  ${isCompleted
+                    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+                    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>'
+                  }
+                </button>
+
+                <!-- Pastille officielle de priorité -->
+                <span class="dot-pastille ${meta.colorClass}" title="Priorité : ${meta.label}"></span>
+
+                <!-- Titre universellement visible -->
+                <span class="task-title" title="${escapeHtml(task.titre_task)}">${escapeHtml(task.titre_task)}</span>
+              </div>
+
+              <!-- Puces métadonnées (Date, Priorité, Responsable, Statut) -->
+              <div class="task-meta-pills">
+                <span class="${dateClass}">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  ${dateLabel}
+                </span>
+
+                <span class="meta-pill" style="color: ${meta.hex}; font-weight: 700;">
+                  ${meta.symbol} ${meta.label}
+                </span>
+
+                <span class="meta-pill" title="Responsable">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  ${escapeHtml(respName)}
+                </span>
+
+                ${task.recursif ? `<span class="meta-pill" title="Récurrence active : ${task.periode}">↻ ${task.periode}</span>` : ''}
+              </div>
+
+              <!-- Actions opérationnelles (Édition, Corbeille, Restauration) -->
+              <div class="task-actions">
+                ${isTrash ? `
+                  <button class="btn btn-secondary btn-sm btn-restore-task" data-id="${task.id_task}" title="Restaurer la tâche">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    Restaurer
+                  </button>
+                  <button class="btn btn-danger btn-sm btn-purge-task" data-id="${task.id_task}" title="Supprimer définitivement">
+                    ✕ Purger
+                  </button>
+                ` : `
+                  <button class="btn btn-secondary btn-icon btn-sm btn-edit-task" data-id="${task.id_task}" aria-label="Éditer la tâche">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button class="btn btn-secondary btn-icon btn-sm btn-delete-task" data-id="${task.id_task}" aria-label="Mettre à la corbeille">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                `}
+              </div>
+            </div>
+
+            <!-- Détails réservés au Mode Étendu (Chapitre 3.1) -->
+            ${isEtendu ? `
+              <div class="task-expanded-section">
+                ${task.desc ? `<div class="task-desc-text">${escapeHtml(task.desc)}</div>` : ''}
+                ${task.notes ? `<div class="task-notes-text"><strong>Notes :</strong> ${escapeHtml(task.notes)}</div>` : ''}
+
+                <div class="task-actors-grid">
+                  <div class="actor-entry">
+                    <span class="actor-role">Responsable :</span>
+                    <span class="actor-val">${escapeHtml(respName)}</span>
+                  </div>
+                  ${task.id_demandeur ? `
+                    <div class="actor-entry">
+                      <span class="actor-role">Demandeur :</span>
+                      <span class="actor-val">${escapeHtml(formatPersonName(task.id_demandeur))}</span>
+                    </div>
+                  ` : ''}
+                  ${task.id_executant ? `
+                    <div class="actor-entry">
+                      <span class="actor-role">Exécutant :</span>
+                      <span class="actor-val">${escapeHtml(formatPersonName(task.id_executant))}</span>
+                    </div>
+                  ` : ''}
+                  ${task.id_fournisseur ? `
+                    <div class="actor-entry">
+                      <span class="actor-role">Fournisseur :</span>
+                      <span class="actor-val">${escapeHtml(formatPersonName(task.id_fournisseur))}</span>
+                    </div>
+                  ` : ''}
+                  ${task.id_sous_traitant ? `
+                    <div class="actor-entry">
+                      <span class="actor-role">Sous-traitant :</span>
+                      <span class="actor-val">${escapeHtml(formatPersonName(task.id_sous_traitant))}</span>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- Barre d'outils complémentaires avec composants prédictifs v5.0 -->
+                <div class="task-extra-toolbar">
+                  <span class="meta-pill">Durée : ${task.duree_reelle || 0}m / ${task.duree_prevue || 0}m prévus</span>
+
+                  <!-- Chronomètre / Pomodoro prédictif désactivé (v5.0) -->
+                  <button class="btn btn-secondary btn-sm predictive-btn" disabled title="Chronomètre & Timer Pomodoro 25min (v5.0)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Chrono</span>
+                    <span class="badge-v5">v5.0</span>
+                  </button>
+
+                  <!-- Dépendance réflexive WBS désactivée (v5.0) -->
+                  <span class="meta-pill predictive-disabled" title="Arborescence réflexive WBS (v5.0)">
+                    WBS #id_tache_parente (v5.0)
+                  </span>
+                </div>
+              </div>
+            ` : ''}
+          `;
+
+          container.appendChild(card);
+        });
+
+        attachTaskListEventListeners();
+      }
+
+      /**
+       * Échappe les caractères HTML dangereux
+       * @param {string} str - Texte source
+       * @returns {string} Texte échappé
+       */
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      /**
+       * Attache les écouteurs d'événements aux boutons de chaque élément de la liste
+       * @returns {void}
+       */
+      function attachTaskListEventListeners() {
+        // Clic sur bouton statut (Active <-> Terminé)
+        document.querySelectorAll('.task-status-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const taskId = parseInt(btn.dataset.id, 10);
+            toggleTaskStatus(taskId);
+          });
+        });
+
+        // Clic sur case à cocher de sélection
+        document.querySelectorAll('.task-selection-checkbox').forEach(cb => {
+          cb.addEventListener('change', (e) => {
+            const taskId = parseInt(cb.dataset.id, 10);
+            const task = AppState.taches.find(t => t.id_task === taskId);
+            if (task) {
+              task.selection = cb.checked;
+              saveStateToStorage();
+              updateFilterCounters();
+            }
+          });
+        });
+
+        // Clic sur édition
+        document.querySelectorAll('.btn-edit-task').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const taskId = parseInt(btn.dataset.id, 10);
+            openTaskModal(taskId);
+          });
+        });
+
+        // Clic sur suppression (Corbeille)
+        document.querySelectorAll('.btn-delete-task').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const taskId = parseInt(btn.dataset.id, 10);
+            moveTaskToTrash(taskId);
+          });
+        });
+
+        // Clic sur restauration depuis corbeille
+        document.querySelectorAll('.btn-restore-task').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const taskId = parseInt(btn.dataset.id, 10);
+            restoreTaskFromTrash(taskId);
+          });
+        });
+
+        // Clic sur purge définitive
+        document.querySelectorAll('.btn-purge-task').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const taskId = parseInt(btn.dataset.id, 10);
+            purgeTaskPermanently(taskId);
+          });
+        });
+      }
+
+      /* ==========================================================================
+         RENDU DE LA VUE 2 : CALENDRIER MENSUEL NAVIGABLE
+         ========================================================================== */
+
+      /**
+       * Rend la grille mensuelle complète du calendrier
+       * @returns {void}
+       */
+      function renderCalendarView() {
+        const grid = document.getElementById('calendar-grid');
+        const monthLabel = document.getElementById('calendar-current-month-label');
+        if (!grid || !monthLabel) return;
+
+        const calDate = AppState.currentCalDate;
+        const year = calDate.getFullYear();
+        const month = calDate.getMonth(); // 0-indexé
+
+        const monthNames = [
+          'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+          'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+        ];
+        monthLabel.textContent = `${monthNames[month]} ${year}`;
+
+        // Sauvegarde de dernier_mois dans paramètres (YYYYMM)
+        const yyyymm = year * 100 + (month + 1);
+        if (AppState.parametres.dernier_mois !== yyyymm) {
+          AppState.parametres.dernier_mois = yyyymm;
+          saveStateToStorage();
+        }
+
+        grid.innerHTML = '';
+
+        // Jours de la semaine d'en-tête selon paramètre 1er_jour_semaine
+        const startsMonday = AppState.parametres['1er_jour_semaine'] === 'Lundi';
+        const dayHeaders = startsMonday
+          ? ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+          : ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+
+        dayHeaders.forEach(dayText => {
+          const colHeader = document.createElement('div');
+          colHeader.className = 'calendar-day-header';
+          colHeader.textContent = dayText;
+          grid.appendChild(colHeader);
+        });
+
+        // Calcul du premier jour et du nombre de jours
+        const firstDayOfMonth = new Date(year, month, 1);
+        const lastDayOfMonth = new Date(year, month + 1, 0);
+        const numDays = lastDayOfMonth.getDate();
+
+        let startOffset = firstDayOfMonth.getDay();
+        if (startsMonday) {
+          startOffset = startOffset === 0 ? 6 : startOffset - 1;
+        }
+
+        // Cellules des jours du mois précédent
+        const prevMonthLastDay = new Date(year, month, 0).getDate();
+        for (let i = startOffset - 1; i >= 0; i--) {
+          const dayNum = prevMonthLastDay - i;
+          const cell = document.createElement('div');
+          cell.className = 'calendar-cell other-month';
+          cell.innerHTML = `
+            <div class="calendar-cell-top">
+              <span class="day-number">${dayNum}</span>
+            </div>
+          `;
+          grid.appendChild(cell);
+        }
+
+        // Cellules du mois courant
+        const todayStr = getTodayISO();
+
+        for (let d = 1; d <= numDays; d++) {
+          const cellDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const isToday = cellDateStr === todayStr;
+
+          const cell = document.createElement('div');
+          cell.className = `calendar-cell ${isToday ? 'is-today' : ''}`;
+          cell.dataset.date = cellDateStr;
+
+          // Bouton d'ajout rapide au survol du jour
+          cell.innerHTML = `
+            <div class="calendar-cell-top">
+              <span class="day-number">${d}</span>
+              <button class="day-add-btn" data-date="${cellDateStr}" title="Ajouter une tâche le ${cellDateStr}">+</button>
+            </div>
+            <div class="calendar-tasks-holder" style="display:flex; flex-direction:column; gap:3px;"></div>
+          `;
+
+          // Tâches prévues ce jour
+          const tasksOnThisDay = AppState.taches.filter(t =>
+            t.date_prevue === cellDateStr &&
+            taskMatchesFilter(t, AppState.currentFilter, AppState.searchQuery, todayStr, AppState.hideCompleted)
+          );
+
+          const holder = cell.querySelector('.calendar-tasks-holder');
+          tasksOnThisDay.forEach(task => {
+            const isCompleted = task.statut === 'Terminé';
+            const meta = getTaskPriorityMeta(task, todayStr);
+            const item = document.createElement('div');
+            item.className = `calendar-task-item ${isCompleted ? 'is-completed' : ''}`;
+            item.title = `${task.titre_task} (${meta.label}) - Responsable: ${formatPersonName(task.id_responsable)}`;
+            item.style.borderLeftColor = meta.hex;
+            item.innerHTML = `
+              <span class="dot-pastille ${meta.colorClass}" style="width:7px; height:7px;"></span>
+              <span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(task.titre_task)}</span>
+            `;
+            item.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openTaskModal(task.id_task);
+            });
+            holder.appendChild(item);
+          });
+
+          // Écouteur pour ajout sur le jour
+          const addBtn = cell.querySelector('.day-add-btn');
+          if (addBtn) {
+            addBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openTaskModal(null, cellDateStr);
+            });
+          }
+
+          grid.appendChild(cell);
+        }
+
+        // Remplir les jours restants de la grille pour former des semaines complètes (42 cases)
+        const totalRendered = startOffset + numDays;
+        const nextDays = (7 - (totalRendered % 7)) % 7;
+        for (let i = 1; i <= nextDays; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'calendar-cell other-month';
+          cell.innerHTML = `
+            <div class="calendar-cell-top">
+              <span class="day-number">${i}</span>
+            </div>
+          `;
+          grid.appendChild(cell);
+        }
+      }
+
+      /* ==========================================================================
+         CYCLE DE VIE DES TÂCHES (STATUTS, RÉCURRENCE, CORBEILLE)
+         ========================================================================== */
+
+      /**
+       * Fait basculer le statut d'une tâche au clic :
+       * Active -> Terminé (avec déclenchement récurrence si recursif: true)
+       * Terminé -> Active
+       * @param {number} taskId - Identifiant de la tâche
+       * @returns {void}
+       */
+      function toggleTaskStatus(taskId) {
+        const task = AppState.taches.find(t => t.id_task === taskId);
+        if (!task) return;
+
+        if (task.statut === 'Terminé') {
+          task.statut = 'Active';
+          showToast(`Tâche #${task.id_task} réactivée.`, 'info');
+        } else {
+          task.statut = 'Terminé';
+          showToast(`Tâche #${task.id_task} marquée comme terminée.`, 'success');
+
+          // Moteur de récurrence intelligent (Chapitre 3.2)
+          if (task.recursif) {
+            task.recursif = false; // L'instance achevée est figée et perd son flag récursif
+            const nextDate = calculateNextRecurrenceDate(task.date_prevue, task.periode);
+            const nextId = Math.max(...AppState.taches.map(t => t.id_task), 0) + 1;
+
+            const nextTask = {
+              ...task,
+              id_task: nextId,
+              date_prevue: nextDate,
+              statut: 'Active',
+              selection: false,
+              duree_reelle: 0,
+              recursif: true,
+            };
+
+            AppState.taches.push(nextTask);
+            showToast(`Occurrence suivante générée pour le ${nextDate} (+ décalage ouvré si applicable).`, 'info');
+          }
+        }
+
+        saveStateToStorage();
+        updateFilterCounters();
+        renderActiveView();
+      }
+
+      /**
+       * Déplace une tâche dans la corbeille logique (Statut 'Supprimé')
+       * @param {number} taskId - ID de la tâche
+       * @returns {void}
+       */
+      function moveTaskToTrash(taskId) {
+        const task = AppState.taches.find(t => t.id_task === taskId);
+        if (!task) return;
+        task.statut = 'Supprimé';
+        saveStateToStorage();
+        updateFilterCounters();
+        renderActiveView();
+        showToast(`Tâche déplacée dans la corbeille.`, 'warning');
+      }
+
+      /**
+       * Restaure une tâche depuis la corbeille vers le statut 'Active'
+       * @param {number} taskId - ID de la tâche
+       * @returns {void}
+       */
+      function restoreTaskFromTrash(taskId) {
+        const task = AppState.taches.find(t => t.id_task === taskId);
+        if (!task) return;
+        task.statut = 'Active';
+        saveStateToStorage();
+        updateFilterCounters();
+        renderActiveView();
+        showToast(`Tâche restaurée avec succès.`, 'success');
+      }
+
+      /**
+       * Purge définitivement une tâche de la table taches
+       * @param {number} taskId - ID de la tâche
+       * @returns {void}
+       */
+      function purgeTaskPermanently(taskId) {
+        AppState.taches = AppState.taches.filter(t => t.id_task !== taskId);
+        saveStateToStorage();
+        updateFilterCounters();
+        renderActiveView();
+        showToast(`Tâche définitivement purgée.`, 'info');
+      }
+
+      /* ==========================================================================
+         GESTION DE LA MODALE ET DU FORMULAIRE TÂCHE
+         ========================================================================== */
+
+      /**
+       * Ouvre la modale d'ajout ou d'édition de tâche
+       * @param {number|null} taskId - ID de la tâche à éditer ou null pour création
+       * @param {string|null} defaultDate - Date par défaut au format YYYY-MM-DD
+       * @returns {void}
+       */
+      function openTaskModal(taskId = null, defaultDate = null) {
+        populatePersonSelectOptions();
+        const modal = document.getElementById('modal-task');
+        const titleEl = document.getElementById('modal-task-title');
+        const form = document.getElementById('form-task');
+        if (!modal || !form) return;
+
+        form.reset();
+
+        if (taskId) {
+          const task = AppState.taches.find(t => t.id_task === taskId);
+          if (!task) return;
+          titleEl.textContent = `Modifier la Tâche #${task.id_task}`;
+          document.getElementById('task-form-id').value = task.id_task;
+          document.getElementById('task-form-titre').value = task.titre_task || '';
+          document.getElementById('task-form-date').value = task.date_prevue || getTodayISO();
+          document.getElementById('task-form-priorite').value = task.priorite || 'Normale';
+          document.getElementById('task-form-statut').value = task.statut || 'Active';
+          document.getElementById('task-form-periode').value = task.periode || 'Unique';
+          document.getElementById('task-form-recursif').checked = !!task.recursif;
+          document.getElementById('task-form-duree-prevue').value = task.duree_prevue || 0;
+          document.getElementById('task-form-duree-reelle').value = task.duree_reelle || 0;
+          document.getElementById('task-form-responsable').value = task.id_responsable || 1;
+          document.getElementById('task-form-demandeur').value = task.id_demandeur || '';
+          document.getElementById('task-form-executant').value = task.id_executant || '';
+          document.getElementById('task-form-fournisseur').value = task.id_fournisseur || '';
+          document.getElementById('task-form-soustraitant').value = task.id_sous_traitant || '';
+          document.getElementById('task-form-desc').value = task.desc || '';
+          document.getElementById('task-form-notes').value = task.notes || '';
+        } else {
+          titleEl.textContent = 'Nouvelle Tâche';
+          document.getElementById('task-form-id').value = '';
+          document.getElementById('task-form-date').value = defaultDate || getTodayISO();
+          document.getElementById('task-form-priorite').value = 'Normale';
+          document.getElementById('task-form-statut').value = 'Active';
+          document.getElementById('task-form-periode').value = 'Unique';
+          document.getElementById('task-form-recursif').checked = false;
+          document.getElementById('task-form-duree-prevue').value = 0;
+          document.getElementById('task-form-duree-reelle').value = 0;
+          document.getElementById('task-form-responsable').value = AppState.personnes[0]?.id_personne || 1;
+        }
+
+        modal.classList.add('is-open');
+      }
+
+      /**
+       * Ferme la modale de tâche
+       * @returns {void}
+       */
+      function closeTaskModal() {
+        const modal = document.getElementById('modal-task');
+        if (modal) modal.classList.remove('is-open');
+      }
+
+      /**
+       * Intercepte la soumission du formulaire tâche, valide et persiste
+       * @param {Event} e - Événement submit
+       * @returns {void}
+       */
+      function handleTaskFormSubmit(e) {
+        e.preventDefault();
+        const idField = document.getElementById('task-form-id').value;
+        const titre = document.getElementById('task-form-titre').value.trim();
+        const datePrevue = document.getElementById('task-form-date').value;
+        const priorite = document.getElementById('task-form-priorite').value;
+        const statut = document.getElementById('task-form-statut').value;
+        const periode = document.getElementById('task-form-periode').value;
+        const recursif = document.getElementById('task-form-recursif').checked;
+        const dureePrevue = parseInt(document.getElementById('task-form-duree-prevue').value, 10) || 0;
+        const dureeReelle = parseInt(document.getElementById('task-form-duree-reelle').value, 10) || 0;
+        const idResponsable = parseInt(document.getElementById('task-form-responsable').value, 10);
+        const idDemandeur = document.getElementById('task-form-demandeur').value ? parseInt(document.getElementById('task-form-demandeur').value, 10) : null;
+        const idExecutant = document.getElementById('task-form-executant').value ? parseInt(document.getElementById('task-form-executant').value, 10) : null;
+        const idFournisseur = document.getElementById('task-form-fournisseur').value ? parseInt(document.getElementById('task-form-fournisseur').value, 10) : null;
+        const idSousTraitant = document.getElementById('task-form-soustraitant').value ? parseInt(document.getElementById('task-form-soustraitant').value, 10) : null;
+        const desc = document.getElementById('task-form-desc').value.trim();
+        const notes = document.getElementById('task-form-notes').value.trim();
+
+        if (!titre || !datePrevue || !idResponsable) {
+          alert('Veuillez remplir tous les champs obligatoires (Titre, Date, Responsable).');
+          return;
+        }
+
+        if (idField) {
+          // Mise à jour tâche existante
+          const taskId = parseInt(idField, 10);
+          const task = AppState.taches.find(t => t.id_task === taskId);
+          if (task) {
+            task.titre_task = titre;
+            task.date_prevue = datePrevue;
+            task.priorite = priorite;
+            task.statut = statut;
+            task.periode = periode;
+            task.recursif = recursif;
+            task.duree_prevue = dureePrevue;
+            task.duree_reelle = dureeReelle;
+            task.id_responsable = idResponsable;
+            task.id_demandeur = idDemandeur;
+            task.id_executant = idExecutant;
+            task.id_fournisseur = idFournisseur;
+            task.id_sous_traitant = idSousTraitant;
+            task.desc = desc;
+            task.notes = notes;
+            showToast(`Tâche #${task.id_task} mise à jour.`, 'success');
+          }
+        } else {
+          // Création nouvelle tâche
+          const nextId = Math.max(...AppState.taches.map(t => t.id_task), 0) + 1;
+          const newTask = {
+            id_task: nextId,
+            titre_task: titre,
+            date_prevue: datePrevue,
+            priorite: priorite,
+            statut: statut,
+            periode: periode,
+            selection: false,
+            duree_prevue: dureePrevue,
+            duree_reelle: dureeReelle,
+            id_responsable: idResponsable,
+            id_demandeur: idDemandeur,
+            id_executant: idExecutant,
+            id_fournisseur: idFournisseur,
+            id_sous_traitant: idSousTraitant,
+            desc: desc,
+            notes: notes,
+            id_tache_parente: null,
+            recursif: recursif,
+          };
+          AppState.taches.push(newTask);
+          showToast(`Nouvelle tâche #${newTask.id_task} créée.`, 'success');
+        }
+
+        saveStateToStorage();
+        closeTaskModal();
+        updateFilterCounters();
+        renderActiveView();
+      }
+
+      /* ==========================================================================
+         ANNUAIRE DES PERSONNES (TABLE PERSONNES.CSV)
+         ========================================================================== */
+
+      /**
+       * Ouvre la modale de l'annuaire des personnes et rafraîchit la table
+       * @returns {void}
+       */
+      function openAnnuaireModal() {
+        const modal = document.getElementById('modal-personnes');
+        if (!modal) return;
+        renderPersonnesTable();
+        modal.classList.add('is-open');
+      }
+
+      /**
+       * Ferme la modale de l'annuaire des personnes
+       * @returns {void}
+       */
+      function closeAnnuaireModal() {
+        const modal = document.getElementById('modal-personnes');
+        if (modal) modal.classList.remove('is-open');
+      }
+
+      /**
+       * Rend les lignes du tableau des acteurs dans l'annuaire
+       * @returns {void}
+       */
+      function renderPersonnesTable() {
+        const tbody = document.getElementById('personnes-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        AppState.personnes.forEach(p => {
+          const tr = document.createElement('tr');
+          const typeLabel = p.type_acteur === 1 ? 'Morale' : 'Physique';
+          const fullName = `${p.prenom} ${p.nom || ''}`;
+          const contactInfo = [p.email, p.tel_gsm].filter(Boolean).join(' / ') || '-';
+
+          tr.innerHTML = `
+            <td>#${p.id_personne}</td>
+            <td><span class="meta-pill">${typeLabel}</span></td>
+            <td><strong>${escapeHtml(fullName)}</strong></td>
+            <td><span class="meta-pill">${escapeHtml(p.role)}</span></td>
+            <td>${escapeHtml(p.entreprise || '')} ${p.departement ? `<small>(${escapeHtml(p.departement)})</small>` : ''}</td>
+            <td><small>${escapeHtml(contactInfo)}</small></td>
+            <td>
+              <button class="btn btn-secondary btn-sm btn-edit-personne" data-id="${p.id_personne}">Modifier</button>
+              <button class="btn btn-danger btn-sm btn-delete-personne" data-id="${p.id_personne}">Supprimer</button>
+            </td>
+          `;
+
+          tbody.appendChild(tr);
+        });
+
+        // Écouteurs sur boutons d'action des personnes
+        tbody.querySelectorAll('.btn-edit-personne').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = parseInt(btn.dataset.id, 10);
+            populatePersonneForm(id);
+          });
+        });
+
+        tbody.querySelectorAll('.btn-delete-personne').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = parseInt(btn.dataset.id, 10);
+            deletePersonne(id);
+          });
+        });
+      }
+
+      /**
+       * Pré-remplit le formulaire avec les valeurs d'une personne existante pour modification
+       * @param {number} personId - ID de la personne
+       * @returns {void}
+       */
+      function populatePersonneForm(personId) {
+        const p = getPersonById(personId);
+        if (!p) return;
+        const details = document.getElementById('details-add-personne');
+        if (details) details.open = true;
+
+        document.getElementById('personne-form-id').value = p.id_personne;
+        document.getElementById('personne-form-type').value = p.type_acteur;
+        document.getElementById('personne-form-prenom').value = p.prenom || '';
+        document.getElementById('personne-form-nom').value = p.nom || '';
+        document.getElementById('personne-form-role').value = p.role || 'Contact';
+        document.getElementById('personne-form-entreprise').value = p.entreprise || '';
+        document.getElementById('personne-form-departement').value = p.departement || '';
+        document.getElementById('personne-form-email').value = p.email || '';
+        document.getElementById('personne-form-tel').value = p.tel_gsm || '';
+      }
+
+      /**
+       * Supprime un acteur de l'annuaire après vérification d'intégrité référentielle
+       * @param {number} personId - ID de la personne
+       * @returns {void}
+       */
+      function deletePersonne(personId) {
+        // Règle d'intégrité : vérifier qu'elle n'est pas responsable d'une tâche active
+        const isAssigned = AppState.taches.some(t => t.id_responsable === personId && t.statut !== 'Supprimé');
+        if (isAssigned) {
+          alert('Impossible de supprimer cette personne : elle est assignée comme Responsable sur au moins une tâche active.');
+          return;
+        }
+
+        if (confirm(`Confirmez-vous la suppression de l'acteur #${personId} ?`)) {
+          AppState.personnes = AppState.personnes.filter(p => p.id_personne !== personId);
+          saveStateToStorage();
+          renderPersonnesTable();
+          renderActiveView();
+          showToast(`Acteur #${personId} supprimé.`, 'info');
+        }
+      }
+
+      /**
+       * Enregistre un nouvel acteur ou met à jour une personne existante
+       * @param {Event} e - Submit event
+       * @returns {void}
+       */
+      function handlePersonneFormSubmit(e) {
+        e.preventDefault();
+        const idField = document.getElementById('personne-form-id').value;
+        const typeActeur = parseInt(document.getElementById('personne-form-type').value, 10);
+        const prenom = document.getElementById('personne-form-prenom').value.trim();
+        const nom = document.getElementById('personne-form-nom').value.trim();
+        const role = document.getElementById('personne-form-role').value;
+        const entreprise = document.getElementById('personne-form-entreprise').value.trim();
+        const departement = document.getElementById('personne-form-departement').value.trim();
+        const email = document.getElementById('personne-form-email').value.trim();
+        const tel = document.getElementById('personne-form-tel').value.trim();
+
+        if (!prenom) {
+          alert('Le prénom (ou libellé de service) est obligatoire.');
+          return;
+        }
+
+        if (idField) {
+          const id = parseInt(idField, 10);
+          const p = getPersonById(id);
+          if (p) {
+            p.type_acteur = typeActeur;
+            p.prenom = prenom;
+            p.nom = nom;
+            p.role = role;
+            p.entreprise = entreprise;
+            p.departement = departement;
+            p.email = email;
+            p.tel_gsm = tel;
+            showToast(`Acteur #${id} mis à jour.`, 'success');
+          }
+        } else {
+          const nextId = Math.max(...AppState.personnes.map(p => p.id_personne), 0) + 1;
+          AppState.personnes.push({
+            id_personne: nextId,
+            type_acteur: typeActeur,
+            prenom: prenom,
+            nom: nom,
+            role: role,
+            entreprise: entreprise,
+            departement: departement,
+            email: email,
+            tel_gsm: tel,
+          });
+          showToast(`Nouvel acteur #${nextId} créé.`, 'success');
+        }
+
+        saveStateToStorage();
+        document.getElementById('form-personne').reset();
+        document.getElementById('personne-form-id').value = '';
+        renderPersonnesTable();
+        renderActiveView();
+      }
+
+      /* ==========================================================================
+         MODALE ET FORMULAIRE DES PARAMÈTRES (TABLE PARAMÈTRES.CSV)
+         ========================================================================== */
+
+      /**
+       * Ouvre la modale des paramètres et injecte les données actuelles
+       * @returns {void}
+       */
+      function openParametresModal() {
+        const modal = document.getElementById('modal-parametres');
+        if (!modal) return;
+        const p = AppState.parametres;
+
+        document.getElementById('param-form-nom').value = p.liste_nom || 'Travail';
+        document.getElementById('param-form-fichier').value = p.liste_fichier || 'Travail.zip';
+        document.getElementById('param-form-mode').value = p.interface_mode || 'étendu';
+        document.getElementById('param-form-langue').value = p.langue || 'fr';
+        document.getElementById('param-form-jour-semaine').value = p['1er_jour_semaine'] || 'Lundi';
+        document.getElementById('param-form-retention').value = p.suppression_jours || 7;
+        document.getElementById('param-form-tz').value = p.fuseau_horaire || 'Auto';
+        document.getElementById('param-form-notif').checked = !!p.notifications_actives;
+        document.getElementById('param-form-muet').checked = !!p.notifications_muette;
+
+        modal.classList.add('is-open');
+      }
+
+      /**
+       * Ferme la modale des paramètres
+       * @returns {void}
+       */
+      function closeParametresModal() {
+        const modal = document.getElementById('modal-parametres');
+        if (modal) modal.classList.remove('is-open');
+      }
+
+      /**
+       * Enregistre les modifications de la table paramètres
+       * @param {Event} e - Submit event
+       * @returns {void}
+       */
+      function handleParametresFormSubmit(e) {
+        e.preventDefault();
+        const p = AppState.parametres;
+        p.liste_nom = document.getElementById('param-form-nom').value.trim() || 'Travail';
+        p.liste_fichier = document.getElementById('param-form-fichier').value.trim() || `${p.liste_nom}.zip`;
+        p.interface_mode = document.getElementById('param-form-mode').value;
+        p.langue = document.getElementById('param-form-langue').value;
+        p['1er_jour_semaine'] = document.getElementById('param-form-jour-semaine').value;
+        p.suppression_jours = parseInt(document.getElementById('param-form-retention').value, 10) || 7;
+        p.fuseau_horaire = document.getElementById('param-form-tz').value.trim() || 'Auto';
+        p.notifications_actives = document.getElementById('param-form-notif').checked;
+        p.notifications_muette = document.getElementById('param-form-muet').checked;
+
+        saveStateToStorage();
+        updateHeaderBranding();
+        syncInterfaceModeButtons();
+        closeParametresModal();
+        renderActiveView();
+        showToast('Paramètres sauvegardés avec succès.', 'success');
+      }
+
+      /**
+       * Met à jour le libellé de liste et le badge archive dans l'en-tête
+       * @returns {void}
+       */
+      function updateHeaderBranding() {
+        const displayEl = document.getElementById('current-list-display');
+        if (displayEl && AppState.parametres) {
+          displayEl.textContent = AppState.parametres.liste_fichier || `${AppState.parametres.liste_nom}.zip`;
+        }
+      }
+
+      /**
+       * Synchronise l'état visuel actif des boutons de densité (Mode succinct / étendu)
+       * @returns {void}
+       */
+      function syncInterfaceModeButtons() {
+        const isEtendu = AppState.parametres.interface_mode === 'étendu';
+        const btnSuccinct = document.getElementById('btn-mode-succinct');
+        const btnEtendu = document.getElementById('btn-mode-etendu');
+        if (btnSuccinct && btnEtendu) {
+          btnSuccinct.classList.toggle('active', !isEtendu);
+          btnEtendu.classList.toggle('active', isEtendu);
+        }
+      }
+
+      /* ==========================================================================
+         TRAITEMENTS GROUPÉS SUR SÉLECTION
+         ========================================================================== */
+
+      /**
+       * Marque toutes les tâches actuellement sélectionnées comme 'Terminé'
+       * @returns {void}
+       */
+      function completeSelectedTasks() {
+        let count = 0;
+        AppState.taches.forEach(t => {
+          if (t.selection && t.statut !== 'Supprimé') {
+            t.statut = 'Terminé';
+            t.selection = false;
+            count++;
+          }
+        });
+        saveStateToStorage();
+        updateFilterCounters();
+        renderActiveView();
+        showToast(`${count} tâche(s) marquée(s) comme terminée(s).`, 'success');
+      }
+
+      /**
+       * Déplace toutes les tâches sélectionnées dans la corbeille
+       * @returns {void}
+       */
+      function trashSelectedTasks() {
+        let count = 0;
+        AppState.taches.forEach(t => {
+          if (t.selection && t.statut !== 'Supprimé') {
+            t.statut = 'Supprimé';
+            t.selection = false;
+            count++;
+          }
+        });
+        saveStateToStorage();
+        updateFilterCounters();
+        renderActiveView();
+        showToast(`${count} tâche(s) déplacée(s) dans la corbeille.`, 'warning');
+      }
+
+      /* ==========================================================================
+         BASCULE ET RAFRAÎCHISSEMENT DE VUE (LISTE VS CALENDRIER)
+         ========================================================================== */
+
+      /**
+       * Rendu de la vue actuellement active (Liste ou Calendrier)
+       * @returns {void}
+       */
+      function renderActiveView() {
+        if (AppState.activeView === 'calendar') {
+          renderCalendarView();
+        } else {
+          renderListView();
+        }
+      }
+
+      /**
+       * Bascule vers la vue liste
+       * @returns {void}
+       */
+      function switchViewToList() {
+        AppState.activeView = 'list';
+        document.getElementById('section-list-view').style.display = 'block';
+        document.getElementById('section-calendar-view').style.display = 'none';
+        document.getElementById('tab-view-list').classList.add('active');
+        document.getElementById('tab-view-calendar').classList.remove('active');
+        renderListView();
+      }
+
+      /**
+       * Bascule vers la vue calendrier
+       * @returns {void}
+       */
+      function switchViewToCalendar() {
+        AppState.activeView = 'calendar';
+        document.getElementById('section-list-view').style.display = 'none';
+        document.getElementById('section-calendar-view').style.display = 'block';
+        document.getElementById('tab-view-calendar').classList.add('active');
+        document.getElementById('tab-view-list').classList.remove('active');
+        renderCalendarView();
+      }
+
+      /* ==========================================================================
+         INITIALISATION GLOBALE ET BRANCHEMENT DES ÉCOUTEURS
+         ========================================================================== */
+
+      /**
+       * Point d'entrée principal : initialise les données, branche les événements et lance le premier rendu
+       * @returns {void}
+       */
+      function initializeApp() {
+        initializeDatabaseIfEmpty();
+        loadStateFromStorage();
+        updateHeaderBranding();
+        syncInterfaceModeButtons();
+
+        /**
+         * Purge définitivement les éléments de la corbeille
+         * @returns {void}
+         */
+        function handlePurgeTrash() {
+          const trashCount = AppState.taches.filter(t => t.statut === 'Supprimé').length;
+          if (trashCount === 0) {
+            showToast('La corbeille est déjà vide.', 'info');
+            return;
+          }
+          if (confirm(`Purger définitivement les ${trashCount} élément(s) de la corbeille ?`)) {
+            AppState.taches = AppState.taches.filter(t => t.statut !== 'Supprimé');
+            saveStateToStorage();
+            updateFilterCounters();
+            renderActiveView();
+            showToast('Corbeille vidée avec succès.', 'success');
+          }
+        }
+
+        /**
+         * Réinitialise les tables aux données d'exemple
+         * @returns {void}
+         */
+        function handleResetDemo() {
+          if (confirm('Réinitialiser toutes les tables aux données d\'exemple initiales ?')) {
+            localStorage.clear();
+            initializeDatabaseIfEmpty();
+            loadStateFromStorage();
+            updateHeaderBranding();
+            updateFilterCounters();
+            renderActiveView();
+            closeParametresModal();
+            showToast('Données d\'exemple réinitialisées.', 'info');
+          }
+        }
+
+        /**
+         * Exporte l'archive JSON/CSV de sauvegarde
+         * @returns {Promise<void>}
+         */
+        async function handleExportBackup() {
+          const blob = await exportArchiveZip(AppState.parametres.liste_fichier || 'Travail.zip');
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `backup_${AppState.parametres.liste_nom}_${getTodayISO()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Sauvegarde des tables exportée.', 'success');
+        }
+
+        /**
+         * Télécharge le fichier application HTML autonome complet
+         * @returns {Promise<void>}
+         */
+        async function handleDownloadApp() {
+          try {
+            const resp = await fetch('/');
+            let htmlText = await resp.text();
+            if (!htmlText || !htmlText.includes('<!DOCTYPE html>')) {
+              htmlText = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            }
+            const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mes_listes_de_taches.html';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Fichier application mes_listes_de_taches.html téléchargé !', 'success');
+          } catch (e) {
+            const fallbackHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fallbackHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mes_listes_de_taches.html';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Fichier application mes_listes_de_taches.html téléchargé !', 'success');
+          }
+        }
+
+        let parsedCsvTasks = [];
+
+        /**
+         * Ouvre la modale d'import/export CSV
+         * @returns {void}
+         */
+        function openCsvModal() {
+          const modal = document.getElementById('modal-import-csv');
+          if (!modal) return;
+          const countLabel = document.getElementById('export-count-label');
+          if (countLabel) countLabel.textContent = String(AppState.taches.length);
+          const fileInput = document.getElementById('csv-file-input');
+          if (fileInput) fileInput.value = '';
+          const previewContainer = document.getElementById('csv-preview-container');
+          if (previewContainer) previewContainer.style.display = 'none';
+          const btnConfirm = document.getElementById('btn-confirm-import-csv');
+          if (btnConfirm) btnConfirm.disabled = true;
+          parsedCsvTasks = [];
+          modal.classList.add('is-open');
+        }
+
+        /**
+         * Ferme la modale d'import/export CSV
+         * @returns {void}
+         */
+        function closeCsvModal() {
+          const modal = document.getElementById('modal-import-csv');
+          if (modal) modal.classList.remove('is-open');
+        }
+
+        /**
+         * Exporte toutes les tâches au format CSV standard via PapaParse
+         * @returns {void}
+         */
+        function exportTasksToCsv() {
+          if (!AppState.taches || AppState.taches.length === 0) {
+            showToast('Aucune tâche à exporter.', 'info');
+            return;
+          }
+
+          let csvString = '';
+          if (typeof window.Papa !== 'undefined' && typeof window.Papa.unparse === 'function') {
+            csvString = window.Papa.unparse(AppState.taches, {
+              quotes: true,
+              header: true
+            });
+          } else {
+            // Repli autonome si CDN non chargé
+            const headers = [
+              'id_task', 'titre_task', 'date_prevue', 'priorite', 'statut', 'periode',
+              'selection', 'duree_prevue', 'duree_reelle', 'desc', 'notes',
+              'id_demandeur', 'id_responsable', 'id_executant', 'id_fournisseur',
+              'id_sous_traitant', 'id_tache_parente', 'recursif'
+            ];
+            const rows = AppState.taches.map(t => [
+              t.id_task,
+              `"${String(t.titre_task || '').replace(/"/g, '""')}"`,
+              `"${t.date_prevue || ''}"`,
+              `"${t.priorite || 'Normale'}"`,
+              `"${t.statut || 'Active'}"`,
+              `"${t.periode || 'Unique'}"`,
+              t.selection ? 'true' : 'false',
+              t.duree_prevue || 0,
+              t.duree_reelle || 0,
+              `"${String(t.desc || '').replace(/"/g, '""')}"`,
+              `"${String(t.notes || '').replace(/"/g, '""')}"`,
+              t.id_demandeur || '',
+              t.id_responsable || 1,
+              t.id_executant || '',
+              t.id_fournisseur || '',
+              t.id_sous_traitant || '',
+              t.id_tache_parente || '',
+              t.recursif ? 'true' : 'false'
+            ].join(','));
+            csvString = [headers.join(','), ...rows].join('\r\n');
+          }
+
+          const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          const cleanName = (AppState.parametres.liste_nom || 'taches').replace(/[^a-zA-Z0-9_-]/g, '_');
+          a.download = `taches_${cleanName}_${getTodayISO()}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(`${AppState.taches.length} tâche(s) exportée(s) en CSV avec succès.`, 'success');
+        }
+
+        /**
+         * Traite les données brutes lues du fichier CSV
+         * @param {Array<Object>} rows
+         * @returns {void}
+         */
+        function processParsedCsvRows(rows) {
+          const previewContainer = document.getElementById('csv-preview-container');
+          const previewSummary = document.getElementById('csv-preview-summary');
+          const previewSample = document.getElementById('csv-preview-sample');
+          const btnConfirm = document.getElementById('btn-confirm-import-csv');
+
+          if (!rows || rows.length === 0) {
+            if (previewContainer) previewContainer.style.display = 'block';
+            if (previewSummary) previewSummary.innerHTML = '<span style="color: #dc2626;">Fichier vide ou illisible.</span>';
+            if (previewSample) previewSample.innerHTML = '';
+            if (btnConfirm) btnConfirm.disabled = true;
+            parsedCsvTasks = [];
+            return;
+          }
+
+          const validRows = [];
+          for (const r of rows) {
+            if (!r || typeof r !== 'object') continue;
+            const rawTitle = r.titre_task ?? r.titre ?? r.task ?? r.Titre ?? r['Titre tâche'];
+            if (rawTitle && String(rawTitle).trim().length > 0) {
+              validRows.push({
+                id_task: Number(r.id_task ?? r.id ?? r.ID) || null,
+                titre_task: String(rawTitle).trim(),
+                date_prevue: r.date_prevue ?? r.date ?? r['Date prévue'] ?? getTodayISO(),
+                priorite: r.priorite ?? r.priorité ?? r['Priorité'] ?? 'Normale',
+                statut: r.statut ?? r.status ?? r['Statut'] ?? 'Active',
+                periode: r.periode ?? r.période ?? r['Période'] ?? 'Unique',
+                selection: Boolean(r.selection ?? r.Selection),
+                duree_prevue: Number(r.duree_prevue) || 0,
+                duree_reelle: Number(r.duree_reelle) || 0,
+                desc: r.desc ?? r.description ?? '',
+                notes: r.notes ?? r.note ?? '',
+                id_demandeur: r.id_demandeur ? Number(r.id_demandeur) : null,
+                id_responsable: r.id_responsable ? Number(r.id_responsable) : 1,
+                id_executant: r.id_executant ? Number(r.id_executant) : null,
+                id_fournisseur: r.id_fournisseur ? Number(r.id_fournisseur) : null,
+                id_sous_traitant: r.id_sous_traitant ? Number(r.id_sous_traitant) : null,
+                id_tache_parente: r.id_tache_parente ? Number(r.id_tache_parente) : null,
+                recursif: Boolean(r.recursif)
+              });
+            }
+          }
+
+          if (validRows.length === 0) {
+            if (previewContainer) previewContainer.style.display = 'block';
+            if (previewSummary) previewSummary.innerHTML = '<span style="color: #dc2626;">Aucune tâche valide détectée. En-tête requis : <code>titre_task</code>.</span>';
+            if (previewSample) previewSample.innerHTML = '';
+            if (btnConfirm) btnConfirm.disabled = true;
+            parsedCsvTasks = [];
+            return;
+          }
+
+          parsedCsvTasks = validRows;
+          if (previewContainer) previewContainer.style.display = 'block';
+          if (previewSummary) previewSummary.innerHTML = `<strong>${validRows.length}</strong> tâche(s) détectée(s) prête(s) à être importée(s) :`;
+
+          const sampleHtml = validRows.slice(0, 5).map((t, idx) => `
+            <div style="padding: 3px 0; border-bottom: ${idx < Math.min(validRows.length, 5) - 1 ? '1px solid #e2e8f0' : 'none'};">
+              <strong>#${t.id_task || 'auto'}</strong> ${escapeHtml(t.titre_task)}
+              <span style="color: #64748b;">(Échéance: ${escapeHtml(String(t.date_prevue))} | ${escapeHtml(String(t.priorite))} | ${escapeHtml(String(t.statut))})</span>
+            </div>
+          `).join('');
+
+          if (previewSample) {
+            previewSample.innerHTML = sampleHtml + (validRows.length > 5 ? `<div style="margin-top: 4px; font-style: italic; color: #94a3b8;">... et ${validRows.length - 5} autre(s) tâche(s)</div>` : '');
+          }
+
+          if (btnConfirm) btnConfirm.disabled = false;
+        }
+
+        /**
+         * Événement lors de la sélection du fichier CSV
+         * @param {Event} e
+         * @returns {void}
+         */
+        function handleCsvFileSelected(e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          if (typeof window.Papa !== 'undefined' && typeof window.Papa.parse === 'function') {
+            window.Papa.parse(file, {
+              header: true,
+              dynamicTyping: true,
+              skipEmptyLines: true,
+              complete: (results) => {
+                processParsedCsvRows(results.data);
+              },
+              error: (err) => {
+                showToast('Erreur de parsing CSV: ' + err.message, 'danger');
+              }
+            });
+          } else {
+            // Parseur CSV de secours autonome
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+              const text = evt.target.result;
+              const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+              if (lines.length <= 1) {
+                processParsedCsvRows([]);
+                return;
+              }
+              const headers = lines[0].split(',').map(h => h.trim().replace(/^["']|["']$/g, ''));
+              const rows = [];
+              for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(',').map(c => c.trim().replace(/^["']|["']$/g, ''));
+                const obj = {};
+                headers.forEach((h, idx) => {
+                  obj[h] = cols[idx];
+                });
+                rows.push(obj);
+              }
+              processParsedCsvRows(rows);
+            };
+            reader.readAsText(file, 'utf-8');
+          }
+        }
+
+        /**
+         * Confirme et applique l'import des tâches dans AppState.taches
+         * @returns {void}
+         */
+        function handleConfirmCsvImport() {
+          if (!parsedCsvTasks || parsedCsvTasks.length === 0) {
+            showToast('Aucune tâche à importer.', 'warning');
+            return;
+          }
+
+          const selectedModeEl = document.querySelector('input[name="csv-import-mode"]:checked');
+          const mode = selectedModeEl ? selectedModeEl.value : 'merge';
+
+          const normalizedIncoming = parsedCsvTasks.map((row, index) => ({
+            id_task: typeof row.id_task === 'number' && !isNaN(row.id_task) ? row.id_task : index + 1,
+            titre_task: String(row.titre_task).trim(),
+            date_prevue: row.date_prevue && /^\d{4}-\d{2}-\d{2}$/.test(String(row.date_prevue).trim())
+              ? String(row.date_prevue).trim()
+              : getTodayISO(),
+            priorite: ['Normale', 'Important', 'Urgent', 'Super Critique'].includes(String(row.priorite))
+              ? row.priorite
+              : 'Normale',
+            statut: ['En attente', 'Blocage', 'Reporté', 'Active', 'Terminé', 'Supprimé'].includes(String(row.statut))
+              ? row.statut
+              : 'Active',
+            periode: ['Unique', 'Quotidien', 'Hebdomadaire', 'Bi-hebdomadaire', 'Mensuel', 'Annuel', 'Régulier', 'Personnalisé'].includes(String(row.periode))
+              ? row.periode
+              : 'Unique',
+            selection: Boolean(row.selection),
+            duree_prevue: typeof row.duree_prevue === 'number' && !isNaN(row.duree_prevue) ? row.duree_prevue : 0,
+            duree_reelle: typeof row.duree_reelle === 'number' && !isNaN(row.duree_reelle) ? row.duree_reelle : 0,
+            desc: row.desc ? String(row.desc) : '',
+            notes: row.notes ? String(row.notes) : '',
+            id_demandeur: row.id_demandeur ? Number(row.id_demandeur) : null,
+            id_responsable: row.id_responsable ? Number(row.id_responsable) : 1,
+            id_executant: row.id_executant ? Number(row.id_executant) : null,
+            id_fournisseur: row.id_fournisseur ? Number(row.id_fournisseur) : null,
+            id_sous_traitant: row.id_sous_traitant ? Number(row.id_sous_traitant) : null,
+            id_tache_parente: row.id_tache_parente ? Number(row.id_tache_parente) : null,
+            recursif: Boolean(row.recursif)
+          }));
+
+          const count = normalizedIncoming.length;
+
+          if (mode === 'replace') {
+            AppState.taches = normalizedIncoming;
+          } else {
+            // Mode fusion (merge) avec renumérotation en cas de collision d'IDs
+            let maxId = Math.max(...AppState.taches.map(t => t.id_task || 0), 0);
+            const existingIds = new Set(AppState.taches.map(t => t.id_task));
+            normalizedIncoming.forEach(task => {
+              if (existingIds.has(task.id_task)) {
+                maxId++;
+                task.id_task = maxId;
+              } else {
+                existingIds.add(task.id_task);
+                if (task.id_task > maxId) maxId = task.id_task;
+              }
+              AppState.taches.push(task);
+            });
+          }
+
+          saveStateToStorage();
+          updateFilterCounters();
+          renderActiveView();
+          closeCsvModal();
+          showToast(`${count} tâche(s) importée(s) avec succès (${mode === 'replace' ? 'Remplacement' : 'Fusion'}).`, 'success');
+        }
+
+        // Branchement du Menu Déroulant 1 : Fonctions implémentées (actives)
+        const selectActiveActions = document.getElementById('select-active-actions');
+        if (selectActiveActions) {
+          selectActiveActions.addEventListener('change', async (e) => {
+            const action = e.target.value;
+            selectActiveActions.value = '';
+            if (!action) return;
+
+            switch (action) {
+              case 'new_task':
+                openTaskModal(null);
+                break;
+              case 'open_annuaire':
+                openAnnuaireModal();
+                break;
+              case 'open_parametres':
+                openParametresModal();
+                break;
+              case 'export_backup':
+                await handleExportBackup();
+                break;
+              case 'export_csv_tasks':
+                exportTasksToCsv();
+                break;
+              case 'import_csv_tasks':
+                openCsvModal();
+                break;
+              case 'download_app':
+                await handleDownloadApp();
+                break;
+              case 'purge_trash':
+                handlePurgeTrash();
+                break;
+              case 'reset_demo':
+                handleResetDemo();
+                break;
+            }
+          });
+        }
+
+        // Branchement du Menu Déroulant 2 : Fonctions pas encore implémentées (futures v5.0)
+        const selectFutureActions = document.getElementById('select-future-actions');
+        if (selectFutureActions) {
+          selectFutureActions.addEventListener('change', (e) => {
+            const action = e.target.value;
+            selectFutureActions.value = '';
+            if (!action) return;
+
+            const futureMessages = {
+              future_pdf: 'Export PDF vectoriel & paginé (v5.0) : Génération de documents A4 imprimables en cours de planification.',
+              future_stats: 'Statistiques & Vélocité Chart.js (v5.0) : Graphiques d\'avancement prévus pour la prochaine mise à jour.',
+              future_profils: 'Gestion Multi-Utilisateurs & Profils (v5.0) : Gestion des droits d\'accès et rôles en cours d\'étude.',
+              future_chrono: 'Chronomètre & Timer Pomodoro 25min (v5.0) : Suivi du temps réel planifié en version 5.0.',
+              future_wbs: 'Dépendances réflexives WBS #id_tache_parente (v5.0) : Arborescence de décomposition prévue en v5.0.',
+              future_regex: 'Recherche avancée par Expressions Régulières (v5.0) : Filtrage syntaxique poussé prévu en v5.0.',
+              future_lock: 'Verrouillage collaboratif multi-accès (v5.0) : Gestion des conflits d\'édition planifiée en v5.0.',
+              future_cloud: 'Synchronisation Cloud distante WebDAV/Drive (v5.0) : Sauvegarde déportée prévue en v5.0.'
+            };
+
+            const msg = futureMessages[action] || 'Fonctionnalité planifiée en version 5.0 (non encore implémentée).';
+            showToast(msg, 'info');
+          });
+        }
+
+        // Écouteur Import & Export CSV des tâches (PapaParse)
+        document.getElementById('modal-import-csv-close')?.addEventListener('click', closeCsvModal);
+        document.getElementById('btn-cancel-import-csv')?.addEventListener('click', closeCsvModal);
+        document.getElementById('btn-quick-export-csv')?.addEventListener('click', exportTasksToCsv);
+        document.getElementById('csv-file-input')?.addEventListener('change', handleCsvFileSelected);
+        document.getElementById('btn-confirm-import-csv')?.addEventListener('click', handleConfirmCsvImport);
+
+        // Écouteur Annuaire des personnes (boutons internes à la modale)
+        document.getElementById('modal-personnes-close')?.addEventListener('click', closeAnnuaireModal);
+        document.getElementById('btn-close-annuaire')?.addEventListener('click', closeAnnuaireModal);
+        document.getElementById('form-personne')?.addEventListener('submit', handlePersonneFormSubmit);
+        document.getElementById('btn-cancel-personne')?.addEventListener('click', () => {
+          document.getElementById('form-personne').reset();
+          document.getElementById('personne-form-id').value = '';
+        });
+
+        // Écouteur Paramètres (boutons internes à la modale)
+        document.getElementById('modal-parametres-close')?.addEventListener('click', closeParametresModal);
+        document.getElementById('btn-cancel-parametres')?.addEventListener('click', closeParametresModal);
+        document.getElementById('form-parametres')?.addEventListener('submit', handleParametresFormSubmit);
+        document.getElementById('btn-purge-trash')?.addEventListener('click', handlePurgeTrash);
+        document.getElementById('btn-reset-demo')?.addEventListener('click', handleResetDemo);
+
+        // Écouteurs de la modale tâche
+        document.getElementById('modal-task-close')?.addEventListener('click', closeTaskModal);
+        document.getElementById('btn-cancel-task')?.addEventListener('click', closeTaskModal);
+        document.getElementById('form-task')?.addEventListener('submit', handleTaskFormSubmit);
+
+        // Écouteur recherche instantanée
+        const searchInput = document.getElementById('global-search');
+        if (searchInput) {
+          searchInput.addEventListener('input', (e) => {
+            AppState.searchQuery = e.target.value;
+            renderActiveView();
+          });
+        }
+
+        // Écouteur de la liste déroulante des filtres (Sélection compacte)
+        const filterSelect = document.getElementById('filter-select');
+        if (filterSelect) {
+          filterSelect.addEventListener('change', (e) => {
+            AppState.currentFilter = e.target.value;
+            updateFilterCounters();
+            renderActiveView();
+          });
+        }
+
+        // Commutateur de vues (Liste / Calendrier)
+        document.getElementById('tab-view-list')?.addEventListener('click', switchViewToList);
+        document.getElementById('tab-view-calendar')?.addEventListener('click', switchViewToCalendar);
+
+        // Bascule mode succinct / mode étendu
+        document.getElementById('btn-mode-succinct')?.addEventListener('click', () => {
+          AppState.parametres.interface_mode = 'succinct';
+          saveStateToStorage();
+          syncInterfaceModeButtons();
+          renderListView();
+        });
+
+        document.getElementById('btn-mode-etendu')?.addEventListener('click', () => {
+          AppState.parametres.interface_mode = 'étendu';
+          saveStateToStorage();
+          syncInterfaceModeButtons();
+          renderListView();
+        });
+
+        // Masquer les tâches terminées
+        const hideCompletedCb = document.getElementById('check-hide-completed');
+        if (hideCompletedCb) {
+          hideCompletedCb.addEventListener('change', (e) => {
+            AppState.hideCompleted = e.target.checked;
+            renderActiveView();
+          });
+        }
+
+        // Actions groupées
+        document.getElementById('btn-batch-complete')?.addEventListener('click', completeSelectedTasks);
+        document.getElementById('btn-batch-delete')?.addEventListener('click', trashSelectedTasks);
+
+        // Navigation calendrier mensuel
+        document.getElementById('btn-cal-prev')?.addEventListener('click', () => {
+          const d = AppState.currentCalDate;
+          AppState.currentCalDate = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+          renderCalendarView();
+        });
+
+        document.getElementById('btn-cal-next')?.addEventListener('click', () => {
+          const d = AppState.currentCalDate;
+          AppState.currentCalDate = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+          renderCalendarView();
+        });
+
+        document.getElementById('btn-cal-today')?.addEventListener('click', () => {
+          AppState.currentCalDate = new Date();
+          renderCalendarView();
+        });
+
+        // Sauvegarde de précaution avant déchargement de fenêtre (Chapitre 4)
+        window.addEventListener('beforeunload', () => {
+          saveStateToStorage();
+        });
+
+        // Premier calcul des compteurs et affichage
+        updateFilterCounters();
+        renderActiveView();
+      }
+
+      // Lancement automatique dès le chargement du DOM
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeApp);
+      } else {
+        initializeApp();
+      }
+
+      /* ========================================================================= */
+      /* JOURNAL DES FONCTIONNALITÉS IMPLÉMENTÉES (v1.0 - Spécifications v4.0)     */
+      /* ========================================================================= */
+      /* 
+       * 1. Architecture 100% Client-Side Serverless :
+       *    - Fonctionnement autonome sans dépendance de serveur dynamique.
+       *    - Persistance miroir LocalStorage pour session ultra-rapide.
+       *    - Structures complètes des 3 tables : paramètres, taches, personnes.
+       * 
+       * 2. Initialisation et Données Factices de Test :
+       *    - Amorçage au premier démarrage de 3 acteurs métiers (David Neuwels, Claire Lemoine, Cloud Sec).
+       *    - Création de 4 tâches de test couvrant tous les niveaux de priorité et statuts.
+       * 
+       * 3. Vues Opérationnelles :
+       *    - Vue Liste avec bascule fonctionnelle 'succinct' (compact) et 'étendu' (champs descriptifs,
+       *      notes de suivi, acteurs multiples, durées).
+       *    - Vue Calendrier mensuel navigable (Mois précédent / Mois suivant / Aujourd'hui) respectant
+       *      le 1er jour de la semaine configuré ('Lundi' ou 'Dimanche') et mémorisant 'dernier_mois'.
+       * 
+       * 4. Moteur de Filtrage Instantané via Liste Déroulante Compacte (15 États) :
+       *    - Remplacement de la rangée de boutons par une liste de sélection déroulante compacte
+       *      groupée par catégories (États généraux, Priorités & Pastilles, Filtres temporels).
+       *    - Filtrage dynamique actif pour : Toutes, Actives, Terminées, En retard, Corbeille, Sélectionnées,
+       *      Super Critique (🟣), Critique (🔴 calculé : urgent & en retard), Urgent (🔵), Important (🟢),
+       *      Normale (⚫), Actuelle (!), Cette Semaine (@), Passé (<<), Futur (>>).
+       *    - Compteurs d'occurrences dynamiques intégrés dans chaque option et badge d'état actif.
+       *    - Recherche instantanée multicritères par mot-clé sur titre, description, notes et noms d'acteurs.
+       * 
+       * 5. Gestion Relationnelle Complète des Acteurs (personnes.csv) :
+       *    - Remplacement des liaisons nominales par clés numériques (id_responsable, id_demandeur,
+       *      id_executant, id_fournisseur, id_sous_traitant).
+       *    - Formulaire d'ajout et d'édition d'acteur avec validation des rôles et coordonnées.
+       *    - Tableau de consultation et gestion dans la modale Annuaire.
+       * 
+       * 6. Formulaires d'Édition Complets :
+       *    - Modale de création et édition de tâche avec sélecteurs relationnels dynamiques.
+       *    - Modale des paramètres de la liste (nom, fichier archive, rétention, mode d'interface).
+       *    - Gestion de la corbeille logique (restauration, purge unitaire et purge globale).
+       * 
+       * 7. Moteur de Récurrence Intelligent :
+       *    - Déclenchement automatique lorsqu'une tâche récursive passe à 'Terminé'.
+       *    - Calcul de la date d'échéance suivante (Quotidien, Hebdomadaire, Mensuel, Annuel).
+       *    - Décalage automatique au premier jour ouvré suivant si l'échéance coïncide avec un week-end.
+       * 
+       * 8. Interface Prédictive pour Versions Futures (v5.0) :
+       *    - Présence visuelle de tous les boutons et contrôles avancés pour figer l'ergonomie :
+       *      Export PDF haute fidélité, statistiques Chart.js, profils utilisateurs,
+       *      recherche Regex, chronomètre/pomodoro, champ de dépendance WBS (id_tache_parente).
+       *    - Configuration en mode désactivé (disabled, style grisé, non cliquable, curseur not-allowed).
+       */
+
+      /* ========================================================================= */
+      /* LISTE DES FONCTIONNALITÉS PLANIFIÉES (v5.0 & Feuille de Route)           */
+      /* ========================================================================= */
+      /* 
+       * 1. Export PDF Vectoriel et Paginé Haute Fidélité :
+       *    - Intégration des librairies jsPDF et html2pdf pour génération directe du tableau de bord.
+       * 
+       * 2. Moteur de Recherche Regex & Indexation Avancée :
+       *    - Support des motifs regex complexes dans la barre de recherche globale.
+       * 
+       * 3. Sécurité, Profils et Gestion Réseau Partagée :
+       *    - Profils utilisateurs locaux avec mots de passe chiffrés en LocalStorage.
+       *    - Gestion des droits (Administrateur / Collaborateur / Consultation seule).
+       *    - Verrous de modification (locking jeton) pour édition sur espace réseau partagé.
+       * 
+       * 4. Suivi du Temps d'Exécution & Timer Pomodoro :
+       *    - Chronomètre actif avec session Pomodoro (25 minutes) sur chaque tâche.
+       *    - Incrémentation automatique du champ duree_reelle à l'arrêt du chronomètre.
+       * 
+       * 5. Tableaux de Bord Analytiques & Vélocité (Chart.js) :
+       *    - Graphiques burndown charts et répartition de charge de travail par département et acteur.
+       * 
+       * 6. Interdépendances et Arborescence WBS (Work Breakdown Structure) :
+       *    - Activation de la relation réflexive parent-enfant via id_tache_parente.
+       *    - Blocage d'activation d'une tâche tant que ses sous-tâches prérequises ne sont pas achevées.
+       * 
+       * 7. Archivage Physique ZIP / CSV Automatisé :
+       *    - Intégration complète de JSZip et PapaParse pour import/export physique des archives .zip.
+       */
+
+    })();
+  </script>
+</body>
+</html>

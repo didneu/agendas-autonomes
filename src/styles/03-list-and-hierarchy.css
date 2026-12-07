@@ -1,0 +1,1752 @@
+/* Mes Agendas Autonomes v1.8.0.8 — Module CSS 03 : Carnet de Route, Vue Journée, Arborescence & Coloration dynamique */
+
+/* ==========================================================================
+   ZONE CENTRALE ET VUES (LISTE, CALENDRIERS)
+   ========================================================================== */
+main.app-main {
+  flex: 1;
+  padding: 10px 12px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.view-container {
+  display: none;
+}
+.view-container.active-view {
+  display: block;
+}
+
+.view-header-bar {
+  position: static !important;
+  top: auto !important;
+  z-index: auto !important;
+  display: grid !important;
+  grid-template-columns: minmax(auto, 1fr) minmax(0, auto) minmax(auto, 1fr);
+  align-items: center !important;
+  column-gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-bottom: 2px solid var(--color-border-dark);
+  border-radius: var(--radius-md);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  height: auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.view-header-bar::-webkit-scrollbar,
+.list-controls-bar::-webkit-scrollbar {
+  display: none;
+}
+.view-header-bar::before,
+.list-controls-bar::before {
+  display: none !important;
+}
+
+#view-cal-weekly > .view-header-bar,
+#view-cal-monthly > .view-header-bar {
+  position: static !important;
+  top: auto !important;
+  z-index: auto !important;
+  flex-shrink: 0;
+  margin-bottom: 8px;
+}
+
+@media (orientation: landscape) {
+  .view-header-bar,
+  .list-controls-bar {
+    position: static !important;
+    top: auto !important;
+    z-index: auto !important;
+  }
+}
+
+.view-header-left {
+  display: flex;
+  align-items: center !important;
+  justify-content: flex-start;
+  justify-self: start;
+  min-width: 0;
+  flex-wrap: nowrap !important;
+}
+
+.view-header-center {
+  display: flex;
+  align-items: center !important;
+  justify-content: center;
+  justify-self: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: center;
+}
+
+.view-header-right {
+  display: flex;
+  align-items: center !important;
+  justify-content: flex-end;
+  justify-self: end;
+  min-width: 0;
+  flex-wrap: nowrap !important;
+}
+
+.view-title {
+  font-family: var(--ui-chrome-font-family, var(--font-family));
+  font-size: var(--ui-chrome-font-size, 14px);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--color-text);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap !important;
+}
+
+.view-title .cal-day-element-count,
+.view-header-count {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0;
+}
+
+.view-editable-date-trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 1px dashed transparent;
+  border-bottom-color: color-mix(in srgb, var(--color-primary) 58%, var(--color-border-dark));
+  border-radius: 5px;
+  padding: 1px 5px;
+  margin: 0;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: 1.2 !important;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.view-editable-date-trigger:hover,
+.view-editable-date-trigger:focus-visible {
+  background: color-mix(in srgb, var(--color-primary) 13%, transparent);
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+.view-header-inline-editor {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 1;
+}
+
+.view-header-date-input,
+.view-header-month-select,
+.view-header-year-input {
+  height: min(var(--menu-btn-h, var(--app-btn-h, 36px)), 34px) !important;
+  min-height: 28px !important;
+  max-height: 34px !important;
+  padding: 0 6px !important;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-primary) !important;
+  background: var(--color-bg) !important;
+  color: var(--color-text) !important;
+  font-family: var(--ui-chrome-font-family, var(--font-family)) !important;
+  font-size: var(--ui-chrome-font-size, 13.5px) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box !important;
+  outline: none !important;
+  min-width: 0;
+  max-width: 100%;
+}
+.view-header-date-input {
+  width: 138px;
+}
+.view-header-month-select {
+  width: auto;
+  max-width: 112px;
+  cursor: pointer;
+}
+.view-header-year-input {
+  width: 52px;
+  text-align: center;
+}
+.view-header-year-input.is-four-digit {
+  width: 72px;
+}
+
+.view-title-group {
+  display: flex;
+  align-items: center !important;
+  gap: var(--menu-btn-gap, 6px);
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.view-nav-buttons {
+  display: flex;
+  align-items: center !important;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: var(--menu-btn-gap, 5px);
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  margin-left: 0;
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+
+.view-header-bar .btn,
+.list-controls-bar .btn,
+.view-header-bar .monthly-zoom-bar,
+.list-controls-bar .monthly-zoom-bar {
+  flex-shrink: 0 !important;
+}
+
+/* Boutons d'impression : toujours tout à droite avec un écart maîtrisé */
+.btn-print-view {
+  margin-left: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+#view-cal-daily .view-header-bar {
+  display: grid !important;
+  grid-template-columns: minmax(auto, 1fr) minmax(0, auto) minmax(auto, 1fr);
+  align-items: center !important;
+  column-gap: 6px;
+}
+
+.btn {
+  width: auto !important;
+  max-width: 100%;
+  height: var(--app-btn-h, 36px) !important;
+  min-height: var(--app-btn-h, 36px) !important;
+  max-height: var(--app-btn-h, 36px) !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--ui-chrome-font-family, var(--font-family));
+  font-size: var(--ui-chrome-font-size, 14px);
+  font-weight: 700;
+  line-height: 1.15 !important;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--btn-neutral-bg);
+  color: var(--btn-neutral-fg);
+  border: 1px solid var(--btn-neutral-border);
+  border-bottom: 3.5px solid var(--btn-neutral-bevel);
+  box-shadow: var(--btn-3d-shadow);
+  cursor: pointer;
+  user-select: none;
+  transition: box-shadow 0.14s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.btn:hover {
+  box-shadow: var(--btn-3d-shadow-hover);
+}
+.btn:active {
+  box-shadow: var(--btn-3d-shadow-active);
+}
+.btn-sm {
+  padding: 0 8px;
+  font-size: var(--ui-chrome-font-size, 14px);
+}
+.element-card .btn-sm,
+.daily-element-item .btn-sm {
+  padding: var(--elem-btn-pad-y, 3px) var(--elem-btn-pad-x, 8px);
+  font-size: var(--elem-btn-font-size, 12px);
+  gap: var(--elem-btn-gap, 5px);
+}
+.btn-primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: var(--btn-primary-border);
+  border-bottom: 3.5px solid var(--btn-primary-bevel);
+  box-shadow: var(--btn-3d-shadow);
+}
+.btn-primary:hover {
+  background: var(--btn-primary-bg-hover);
+  box-shadow: var(--btn-3d-shadow-hover);
+}
+.btn-secondary {
+  background: var(--btn-neutral-bg);
+  color: var(--btn-neutral-fg);
+  border-color: var(--btn-neutral-border);
+  border-bottom: 3.5px solid var(--btn-neutral-bevel);
+  box-shadow: var(--btn-3d-shadow);
+}
+.btn-secondary:hover {
+  background: var(--btn-neutral-bg-hover);
+  border-color: var(--color-primary);
+  box-shadow: var(--btn-3d-shadow-hover);
+}
+/* Alerte / Suppression pour boutons textuels (corail-terracotta distinct du rouge vif réservé à .btn-quick-voice) */
+.btn-danger {
+  background: var(--btn-coral-bg);
+  color: var(--btn-coral-fg);
+  border-color: var(--btn-coral-border);
+  border-bottom: 3.5px solid var(--btn-coral-bevel);
+  box-shadow: var(--btn-3d-shadow);
+}
+.btn-danger:hover {
+  background: var(--btn-coral-bg-hover);
+  box-shadow: var(--btn-3d-shadow-hover);
+}
+/* Validation positive textuelle */
+#btn-bulk-complete {
+  background: var(--btn-success-bg) !important;
+  color: var(--btn-success-fg) !important;
+  border-color: var(--btn-success-border) !important;
+  border-bottom: 3.5px solid var(--btn-success-bevel) !important;
+  box-shadow: var(--btn-3d-shadow) !important;
+}
+#btn-bulk-complete:hover {
+  background: var(--btn-success-bg-hover) !important;
+  box-shadow: var(--btn-3d-shadow-hover) !important;
+}
+
+/* Barre de contrôle globale de la liste : 3 zones (zoom gauche, compteur centré, espace droit) et défilement naturel */
+.list-controls-bar {
+  position: static !important;
+  top: auto !important;
+  z-index: auto !important;
+  display: grid !important;
+  grid-template-columns: minmax(auto, 1fr) minmax(0, auto) minmax(auto, 1fr);
+  align-items: center !important;
+  column-gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-bottom: 2px solid var(--color-border-dark);
+  border-radius: var(--radius-md);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  height: auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.list-controls-left {
+  display: flex;
+  align-items: center !important;
+  gap: var(--menu-btn-gap, 8px);
+  min-width: 0;
+  flex: 0 1 auto;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+}
+.list-section-title {
+  font-family: var(--ui-chrome-font-family, var(--font-family));
+  font-size: var(--ui-chrome-font-size, 14px);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--color-text);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap !important;
+}
+.list-section-title svg[data-clay-icon] {
+  width: var(--menu-btn-icon-size, 20px);
+  height: var(--menu-btn-icon-size, 20px);
+  flex-shrink: 0;
+}
+.list-controls-right {
+  display: flex;
+  align-items: center !important;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: var(--menu-btn-gap, 6px);
+  margin-left: 0;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+
+/* Uniformisation stricte de l'échelle des boutons sur les barres secondaires (Section 2) */
+.view-header-bar .btn:not(.btn-print-view),
+.list-controls-bar .btn:not(.btn-print-view),
+#selection-action-bar .btn:not(#btn-bulk-delete) {
+  height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  min-height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  max-height: var(--menu-btn-h, var(--app-btn-h, 36px)) !important;
+  font-size: var(--menu-btn-font-size, var(--ui-chrome-font-size, 14px)) !important;
+  padding: var(--menu-btn-pad-y, 4px) var(--menu-btn-pad-x, 10px) !important;
+  gap: var(--menu-btn-gap, 6px) !important;
+}
+.view-header-bar .btn svg:not([data-clay-icon]),
+.list-controls-bar .btn svg:not([data-clay-icon]),
+#selection-action-bar .btn svg:not([data-clay-icon]) {
+  width: var(--menu-btn-icon-size, 18px) !important;
+  height: var(--menu-btn-icon-size, 18px) !important;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   VUE 1 : LISTE DES ÉLÉMENTS UNIQUE (Points 3.1 à 3.3, 5.1)
+   ORDRE STRICT DES ÉLÉMENTS :
+   1. Sélection | 2. Glisser | 3. Terminé | 4. Date | 5. Priorité | 6. Périodicité | 7. Titre
+   ========================================================================== */
+.element-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--elem-list-gap, 3px);
+}
+#element-list-items.is-view-zoomed,
+#cal-daily-container.is-view-zoomed {
+  zoom: var(--app-view-zoom, 1);
+}
+
+.element-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border-dark);
+  border-radius: 3px;
+  padding: var(--elem-card-py, 3px) var(--elem-card-px, 8px);
+  box-shadow: none;
+  transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.daily-element-item {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.element-card input,
+.element-card textarea,
+.daily-element-item input,
+.daily-element-item textarea,
+.element-col-title,
+.element-title-dynamic,
+.element-col-desc,
+.element-col-notes,
+.element-col-date,
+.element-col-period,
+.element-col-meta-actors,
+.badge-priority,
+.badge-category,
+.badge-statut-nouveau,
+.badge-virtual-occ,
+.badge-element-status,
+.badge-element-meta,
+.element-row-bottom,
+.element-second-line,
+.daily-element-controls-meta,
+.hidden-parent-hint {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.element-card:hover {
+  border-color: var(--color-border-dark);
+}
+.element-card.is-completed {
+  opacity: 0.7;
+  background: var(--color-surface-hover);
+}
+.element-card.is-overdue {
+  border-left: 4px solid #dc2626;
+}
+.element-card.is-dragging {
+  opacity: 0.45;
+  border: 1px dashed var(--color-primary);
+  box-shadow: var(--shadow-md);
+}
+.element-card.drag-over-top {
+  border-top: 3px solid var(--color-primary) !important;
+}
+.element-card.drag-over-bottom {
+  border-bottom: 3px solid var(--color-primary) !important;
+}
+
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  color: var(--color-text-muted);
+  opacity: 0.55;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  padding: 2px 3px;
+  border-radius: 3px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-x pan-y;
+  flex-shrink: 0;
+  transition: opacity 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+.drag-handle:hover {
+  opacity: 0.95;
+  color: var(--color-primary);
+  background-color: rgba(148, 163, 184, 0.16);
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+.cal-drag-handle {
+  font-size: 10.5px;
+  padding: 1px 2px;
+}
+
+.element-main-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.element-primary-info {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  min-width: 240px;
+  flex-wrap: wrap;
+}
+
+/* Case à cocher de sélection personnalisée - Tout à droite sur la ligne du titre (×2 en vues liste / quotidienne) */
+.element-check-custom-select {
+  width: var(--ctrl-box-2x, 28px);
+  height: var(--ctrl-box-2x, 28px);
+  min-width: var(--ctrl-box-2x, 28px);
+  min-height: var(--ctrl-box-2x, 28px);
+  accent-color: var(--color-primary);
+  cursor: pointer;
+  margin: 0 0 0 auto;
+  flex-shrink: 0;
+}
+
+.element-check-complete {
+  width: var(--ctrl-box-2x, 28px);
+  height: var(--ctrl-box-2x, 28px);
+  min-width: var(--ctrl-box-2x, 28px);
+  min-height: var(--ctrl-box-2x, 28px);
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #ffffff !important;
+  border: 1.75px solid #475569;
+  border-radius: 5px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 76% 76%;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.element-check-complete:hover {
+  border-color: var(--color-primary, #2563eb);
+}
+.element-check-complete:focus-visible {
+  outline: 2px solid var(--color-primary, #2563eb);
+  outline-offset: 2px;
+}
+.element-check-complete:checked {
+  background-color: #ffffff !important;
+  border-color: #1d4ed8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+}
+
+/* Badges de statut et de métadonnées secondaires (2e ligne de l'état développé) */
+.badge-element-status,
+.badge-element-meta {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--elem-badge-min-h, 20px);
+  font-size: var(--elem-badge-font-size, 11px);
+  line-height: 1.25;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  padding: var(--elem-badge-pad-y, 2px) var(--elem-badge-pad-x, 6px);
+  gap: var(--elem-badge-gap, 4px);
+  border-radius: var(--radius-sm);
+}
+.badge-element-status {
+  font-weight: 600;
+}
+
+/* 1. Date prévue - Fond et bordure transparents (Spécifications V1.6) */
+.element-col-date {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--elem-badge-min-h, 20px);
+  font-size: var(--elem-badge-font-size, 11px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text);
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  padding: var(--elem-badge-pad-y, 2px) var(--elem-badge-pad-x, 4px);
+  gap: var(--elem-badge-gap, 4px);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.element-col-date.overdue {
+  color: #dc2626 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+/* 2. Priorité (SANS pastilles colorées, Point 31) */
+.badge-priority {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--elem-badge-min-h, 20px);
+  font-size: var(--elem-badge-font-size, 11px);
+  font-weight: 600;
+  padding: var(--elem-badge-pad-y, 2px) var(--elem-badge-pad-x, 6px);
+  gap: var(--elem-badge-gap, 4px);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  text-transform: capitalize;
+  line-height: 1.2;
+}
+.badge-super-critique {
+  background: var(--badge-super-bg);
+  border: 1px solid var(--badge-super-border);
+  color: var(--badge-super-text);
+  font-weight: 700;
+}
+.badge-critique {
+  background: var(--badge-critique-bg);
+  border: 1px solid var(--badge-critique-border);
+  color: var(--badge-critique-text);
+  font-weight: 700;
+}
+.badge-urgent {
+  background: var(--badge-urgent-bg);
+  border: 1px solid var(--badge-urgent-border);
+  color: var(--badge-urgent-text);
+}
+.badge-important {
+  background: var(--badge-important-bg);
+  border: 1px solid var(--badge-important-border);
+  color: var(--badge-important-text);
+}
+.badge-normale {
+  background: var(--badge-normale-bg);
+  border: 1px solid var(--badge-normale-border);
+  color: var(--badge-normale-text);
+}
+
+/* Bordures de priorité sur les cartes d'éléments (Vue Liste) */
+.element-card.card-priority-super-critique {
+  border-left: 4px solid var(--badge-super-border);
+}
+.element-card.card-priority-critique {
+  border-left: 4px solid var(--badge-critique-border);
+}
+.element-card.card-priority-urgent {
+  border-left: 4px solid var(--badge-urgent-border);
+}
+.element-card.card-priority-important {
+  border-left: 4px solid var(--badge-important-border);
+}
+.element-card.card-priority-normale {
+  border-left: 4px solid var(--badge-normale-border);
+}
+
+/* Puces de calendrier mensuel et hebdomadaire avec couleurs de priorité */
+.cal-element-chip.chip-super-critique {
+  border-left: 3px solid var(--badge-super-border) !important;
+  background: var(--badge-super-bg);
+  color: var(--badge-super-text);
+}
+.cal-element-chip.chip-critique {
+  border-left: 3px solid var(--badge-critique-border) !important;
+  background: var(--badge-critique-bg);
+  color: var(--badge-critique-text);
+}
+.cal-element-chip.chip-urgent {
+  border-left: 3px solid var(--badge-urgent-border) !important;
+  background: var(--badge-urgent-bg);
+  color: var(--badge-urgent-text);
+}
+.cal-element-chip.chip-important {
+  border-left: 3px solid var(--badge-important-border) !important;
+  background: var(--badge-important-bg);
+  color: var(--badge-important-text);
+}
+.cal-element-chip.chip-normale {
+  border-left: 3px solid var(--badge-normale-border) !important;
+  background: var(--badge-normale-bg);
+  color: var(--badge-normale-text);
+}
+
+/* Bordures de priorité dans la vue quotidienne */
+.daily-element-item.item-super-critique {
+  border-left: 4px solid var(--badge-super-border) !important;
+}
+.daily-element-item.item-critique {
+  border-left: 4px solid var(--badge-critique-border) !important;
+}
+.daily-element-item.item-urgent {
+  border-left: 4px solid var(--badge-urgent-border) !important;
+}
+.daily-element-item.item-important {
+  border-left: 4px solid var(--badge-important-border) !important;
+}
+.daily-element-item.item-normale {
+  border-left: 4px solid var(--badge-normale-border) !important;
+}
+
+/* Indicateurs de priorité dans le calendrier annuel */
+.annual-mini-day.has-priority-super-critique {
+  background: var(--badge-super-bg) !important;
+  color: var(--badge-super-text) !important;
+  border: 1px solid var(--badge-super-border) !important;
+  font-weight: 700;
+}
+.annual-mini-day.has-priority-critique {
+  background: var(--badge-critique-bg) !important;
+  color: var(--badge-critique-text) !important;
+  border: 1px solid var(--badge-critique-border) !important;
+  font-weight: 700;
+}
+.annual-mini-day.has-priority-urgent {
+  background: var(--badge-urgent-bg) !important;
+  color: var(--badge-urgent-text) !important;
+  border: 1px solid var(--badge-urgent-border) !important;
+  font-weight: 700;
+}
+.annual-mini-day.has-priority-important {
+  background: var(--badge-important-bg) !important;
+  color: var(--badge-important-text) !important;
+  border: 1px solid var(--badge-important-border) !important;
+  font-weight: 700;
+}
+.annual-mini-day.has-priority-normale {
+  background: var(--badge-normale-bg) !important;
+  color: var(--badge-normale-text) !important;
+  border: 1px solid var(--badge-normale-border) !important;
+  font-weight: 700;
+}
+
+/* 3. Titre de l'élément */
+.element-col-title {
+  font-family: var(--view-font-family, var(--font-family));
+  font-size: var(--view-font-size, 13px);
+  font-weight: 600;
+  color: var(--color-text);
+  flex: 1;
+  min-width: 140px;
+}
+.element-card.is-completed .element-col-title {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+/* 4. Périodicité */
+.element-col-period,
+.daily-element-period-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--elem-badge-min-h, 20px);
+  font-size: var(--elem-badge-font-size, 11px);
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  padding: var(--elem-badge-pad-y, 2px) var(--elem-badge-pad-x, 6px);
+  gap: var(--elem-badge-gap, 4px);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.element-actions,
+.element-actions-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 0 5px;
+  margin-bottom: 2px;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .element-actions,
+  .element-actions-row {
+    gap: 10px 12px;
+    padding: 3px 0 6px;
+  }
+}
+
+.element-card .btn:not(.btn-subelement-collapse),
+.daily-element-item .btn:not(.btn-subelement-collapse) {
+  min-height: var(--elem-btn-h, 36px) !important;
+  height: var(--elem-btn-h, 36px) !important;
+  max-height: var(--elem-btn-h, 36px) !important;
+  font-size: var(--elem-btn-font-size, 12px) !important;
+  padding: var(--elem-btn-pad-y, 3px) var(--elem-btn-pad-x, 8px) !important;
+  gap: var(--elem-btn-gap, 5px) !important;
+  touch-action: manipulation;
+}
+.element-card .btn:not(.btn-subelement-collapse) svg:not([data-clay-icon]),
+.daily-element-item .btn:not(.btn-subelement-collapse) svg:not([data-clay-icon]) {
+  width: var(--elem-btn-icon-size, 18px) !important;
+  height: var(--elem-btn-icon-size, 18px) !important;
+  flex-shrink: 0;
+}
+
+/* État développé : contenu principal complet affiché sous les boutons d'action sans troncature */
+.element-extended-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+  padding-bottom: 2px;
+  margin-top: 1px;
+  border-top: 1px dashed var(--color-border);
+  font-family: var(--view-font-family, var(--font-family));
+  font-size: calc(var(--view-font-size, 13px) * 0.94);
+  line-height: 1.35;
+  overflow: visible;
+  max-height: none;
+}
+
+.element-col-desc {
+  color: var(--color-text);
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  max-height: none;
+}
+
+.element-col-notes {
+  color: var(--color-text-muted);
+  background: var(--color-primary-light);
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  font-size: calc(var(--view-font-size, 13px) * 0.9);
+  line-height: 1.32;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  max-height: none;
+}
+
+.element-col-empty-detail {
+  color: var(--color-text-muted);
+  font-style: italic;
+  font-size: calc(var(--view-font-size, 13px) * 0.86);
+  line-height: 1.25;
+}
+
+.element-col-meta-actors {
+  display: flex;
+  align-items: center;
+  gap: var(--elem-badge-gap, 5px);
+  flex-wrap: wrap;
+  color: var(--color-text-muted);
+  font-size: var(--elem-badge-font-size, 11px);
+  line-height: 1.25;
+  margin-top: 0;
+}
+.element-col-meta-actors > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--elem-badge-min-h, 20px);
+  padding: var(--elem-badge-pad-y, 2px) var(--elem-badge-pad-x, 5px);
+  gap: var(--elem-badge-gap, 4px);
+}
+
+/* ==========================================================================
+   VUE 6 : VUE DE LA JOURNÉE (Point 36)
+   ========================================================================== */
+.daily-view-container {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 3px 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.daily-element-item {
+  font-family: var(--view-font-family, var(--font-family));
+  padding: var(--elem-card-py, 3px) var(--elem-card-px, 8px);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  margin-bottom: var(--elem-list-gap, 3px);
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.daily-element-main-line {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+  width: 100%;
+}
+.daily-element-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--elem-badge-gap, 5px);
+  min-height: var(--elem-row-min-h, 20px);
+  line-height: 1.15;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.daily-element-title-row .element-title-dynamic {
+  flex: 1 1 120px;
+  margin-right: auto;
+  min-width: 0;
+  width: auto;
+  word-break: break-word;
+  border-radius: var(--radius-sm);
+  padding: 0 2px;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.daily-element-controls-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--elem-badge-gap, 6px);
+  flex-wrap: wrap;
+  width: 100%;
+  font-family: var(--view-font-family, var(--font-family));
+  font-size: var(--elem-badge-font-size, 11px);
+  color: var(--color-text-muted);
+  border-top: 1px dashed var(--color-border);
+  padding: 4px 0 2px;
+}
+.daily-element-item.is-dragging {
+  opacity: 0.45;
+  border: 1px dashed var(--color-primary);
+}
+.daily-element-item.drag-over-top {
+  border-top: 3px solid var(--color-primary) !important;
+}
+.daily-element-item.drag-over-bottom {
+  border-bottom: 3px solid var(--color-primary) !important;
+}
+
+.daily-dropzone {
+  border: 1px dashed var(--color-border);
+  border-radius: 3px;
+  padding: var(--daily-dz-py, 4px) 8px;
+  text-align: center;
+  font-size: 10.5px;
+  line-height: 1.15;
+  color: var(--color-text-muted);
+  margin: 2px 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  cursor: default;
+}
+.daily-dropzone.drag-target-hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .element-primary-info {
+    min-width: 100%;
+  }
+}
+/* Restructuration de la ligne d'élément en 2 sections : Haut et Bas (réduction maximale du cadre, texte lisible) */
+.element-card {
+  font-family: var(--view-font-family, var(--font-family));
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: var(--elem-card-py, 3px) var(--elem-card-px, 8px);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.element-row-top {
+  display: flex;
+  align-items: center;
+  gap: var(--elem-badge-gap, 5px);
+  min-height: var(--elem-row-min-h, 20px);
+  line-height: 1.15;
+  width: 100%;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.daily-element-title-row {
+  flex-wrap: wrap !important;
+}
+.element-row-bottom,
+.element-second-line {
+  display: flex;
+  align-items: center;
+  gap: var(--elem-badge-gap, 6px);
+  flex-wrap: wrap;
+  width: 100%;
+  font-family: var(--view-font-family, var(--font-family));
+  font-size: var(--elem-badge-font-size, 11px);
+  color: var(--color-text-muted);
+  border-top: 1px dashed var(--color-border);
+  padding: 4px 0 2px;
+}
+.element-drag-handle {
+  display: none !important;
+}
+
+/* Contraste automatique du titre selon le thème (blanc sur fond sombre, noir sur fond clair) */
+.element-title-dynamic {
+  font-family: var(--view-font-family, var(--font-family));
+  font-size: var(--view-font-size, 13px);
+  font-weight: 700;
+  line-height: 1.2;
+  flex: 1 1 120px;
+  margin-right: auto;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  padding: 0 2px;
+  overflow-wrap: anywhere;
+  color: var(--color-element-title-auto, #000000);
+  transition: color 0.15s ease, background-color 0.14s ease;
+  touch-action: manipulation;
+}
+.element-row-top .element-title-dynamic,
+.daily-element-title-row .element-title-dynamic {
+  cursor: pointer;
+}
+.element-row-top .element-title-dynamic:focus-visible,
+.daily-element-title-row .element-title-dynamic:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Couleur des éléments spécifiques (prioritaire sur le contraste auto) : */
+/* 1. Éléments terminées : toujours en gris */
+.element-card.is-completed .element-title-dynamic,
+.daily-element-item.is-completed .element-title-dynamic,
+.element-title-dynamic.is-element-completed {
+  color: #888888 !important;
+  text-decoration: line-through !important;
+  opacity: 0.65 !important;
+}
+
+/* 2. Occurrences périodiques (récurrences) : cyan en mode Priorité par défaut ;
+      en mode critère dynamique (Statut, Périodicité, Catégorie), conserve le contour pointillé tout en adoptant la couleur du critère */
+body:not([data-color-criterion]) .element-card.is-virtual-recurrence .element-title-dynamic,
+body[data-color-criterion="priorites"] .element-card.is-virtual-recurrence .element-title-dynamic,
+body:not([data-color-criterion]) .daily-element-item.is-virtual-recurrence .element-title-dynamic,
+body[data-color-criterion="priorites"] .daily-element-item.is-virtual-recurrence .element-title-dynamic,
+body:not([data-color-criterion]) .cal-element-chip.is-virtual-recurrence,
+body[data-color-criterion="priorites"] .cal-element-chip.is-virtual-recurrence,
+body:not([data-color-criterion]) .cal-element-chip.is-virtual-recurrence .cal-element-chip-title,
+body[data-color-criterion="priorites"] .cal-element-chip.is-virtual-recurrence .cal-element-chip-title,
+body:not([data-color-criterion]) .element-title-dynamic.is-element-recurrence,
+body[data-color-criterion="priorites"] .element-title-dynamic.is-element-recurrence {
+  color: #06b6d4 !important;
+}
+
+.cal-element-chip.is-virtual-recurrence {
+  cursor: pointer;
+}
+
+.element-card.is-virtual-recurrence {
+  opacity: 0.92 !important;
+  border-style: dashed !important;
+}
+
+body:not([data-color-criterion]) .element-card.is-virtual-recurrence,
+body[data-color-criterion="priorites"] .element-card.is-virtual-recurrence {
+  background: var(--color-surface-hover) !important;
+  border-color: #06b6d4 !important;
+}
+.badge-virtual-occ {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--elem-badge-min-h, 20px);
+  font-size: var(--elem-badge-font-size, 11px);
+  background: rgba(6, 182, 212, 0.12);
+  color: #06b6d4;
+  border: 1px dashed #06b6d4;
+  border-radius: var(--radius-sm);
+  padding: var(--elem-badge-pad-y, 2px) var(--elem-badge-pad-x, 5px);
+  gap: var(--elem-badge-gap, 4px);
+  font-weight: 600;
+  margin-left: 6px;
+  line-height: 1.2;
+}
+
+/* Barre d'actions groupées de sélection (Affichage conditionnel selon la sélection — toujours fixe au défilement) */
+#selection-action-bar,
+.selection-actions-bar {
+  position: sticky !important;
+  top: calc(var(--app-header-height, 52px) + 4px) !important;
+  left: 0;
+  z-index: 52 !important;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--menu-btn-gap, 6px);
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  animation: fadeIn 0.15s ease-out;
+  flex-wrap: wrap !important;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+#selection-action-bar::before,
+.selection-actions-bar::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -12px;
+  height: 12px;
+  background: var(--color-bg);
+  pointer-events: none;
+  z-index: -1;
+}
+.selection-actions-left {
+  display: flex;
+  align-items: center;
+  gap: var(--menu-btn-gap, 6px);
+  font-family: var(--ui-chrome-font-family, var(--font-family));
+  font-weight: 700;
+  font-size: var(--menu-btn-font-size, var(--ui-chrome-font-size, 14px));
+  color: var(--color-primary);
+  min-width: 0;
+  flex: 0 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.selection-badge-count {
+  font-family: var(--ui-chrome-font-family, var(--font-family));
+  font-size: var(--menu-btn-font-size, var(--ui-chrome-font-size, 14px));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.selection-actions-right {
+  display: flex;
+  align-items: center;
+  gap: var(--menu-btn-gap, 5px);
+  flex-wrap: wrap !important;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+/* Compteur dynamique (X) en chiffres tabulaires et accordéon imbriqué des sous-éléments */
+.element-subelement-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--elem-badge-min-h, 20px);
+  font-size: var(--elem-badge-font-size, 11px);
+  padding: var(--elem-badge-pad-y, 2px) var(--elem-badge-pad-x, 5px);
+  gap: var(--elem-badge-gap, 4px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.element-col-date svg,
+.badge-priority svg,
+.element-col-period svg,
+.daily-element-period-badge svg,
+.badge-virtual-occ svg,
+.element-subelement-count svg,
+.element-col-meta-actors svg {
+  width: var(--elem-badge-icon-size, 13px);
+  height: var(--elem-badge-icon-size, 13px);
+  flex-shrink: 0;
+}
+
+.element-subelements-accordion,
+.daily-subelements-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--elem-list-gap, 3px);
+  margin-top: var(--elem-sub-mt, 2px);
+  padding-top: var(--elem-sub-pt, 3px);
+  margin-left: 9px;
+  padding-left: 7px;
+  border-left: 1px solid var(--color-border-dark);
+}
+
+.element-subelements-accordion > .element-card.is-subelement,
+.daily-subelements-accordion > .daily-element-item.is-subelement {
+  position: relative;
+  margin-left: 0;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.element-subelements-accordion > .element-card.is-subelement::before,
+.daily-subelements-accordion > .daily-element-item.is-subelement::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 8px;
+  width: 6px;
+  height: 1px;
+  background: var(--color-border-dark);
+  pointer-events: none;
+}
+
+.cal-element-chip-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--elem-badge-gap, 3px);
+  width: 100%;
+  min-width: 0;
+  min-height: 14px;
+}
+
+.cal-chip-subelements {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cal-chip-gap, 2px);
+  margin-top: var(--cal-chip-gap, 2px);
+  margin-left: 5px;
+  padding-left: 4px;
+  border-left: 1px solid var(--color-border-dark);
+  width: calc(100% - 5px);
+  box-sizing: border-box;
+}
+
+.weekly-col .cal-chip-subelements .cal-subelement-chip,
+.cal-day-cell .cal-chip-subelements .cal-subelement-chip {
+  position: relative;
+  display: block !important;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 2px !important;
+  padding: var(--cal-chip-py, 2px) max(2px, calc(var(--cal-chip-px, 5px) - 2px)) !important;
+  font-size: 10.5px !important;
+  line-height: 1.12 !important;
+}
+
+.cal-subelement-check-complete {
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  min-height: 11px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #ffffff !important;
+  border: 1.25px solid #475569;
+  border-radius: 2.5px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 84% 84%;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cal-subelement-check-complete:checked {
+  background-color: #ffffff !important;
+  border-color: #1d4ed8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 640px) {
+  .element-subelements-accordion,
+  .daily-subelements-accordion {
+    margin-left: 6px;
+    padding-left: 6px;
+  }
+  .element-subelements-accordion > .element-card.is-subelement::before,
+  .daily-subelements-accordion > .daily-element-item.is-subelement::before {
+    left: -6px;
+    width: 5px;
+  }
+  .list-filter-cat-select {
+    max-width: 145px;
+  }
+}
+
+.btn-subelement-collapse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctrl-chevron-size, 32px);
+  height: var(--ctrl-chevron-size, 32px);
+  min-width: var(--ctrl-chevron-size, 32px);
+  min-height: var(--ctrl-chevron-size, 32px);
+  padding: 3px;
+  border-radius: 5px;
+  border: 1px solid var(--btn-neutral-border);
+  border-bottom: 2px solid var(--btn-neutral-bevel);
+  background: var(--btn-neutral-bg);
+  color: var(--btn-neutral-fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 1;
+  user-select: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.btn-subelement-collapse:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--btn-neutral-bg-hover);
+}
+.btn-subelement-collapse:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+.btn-subelement-collapse .subelement-chevron-svg {
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: rotate(0deg);
+  pointer-events: none;
+}
+.btn-subelement-collapse[aria-expanded="true"] .subelement-chevron-svg {
+  transform: rotate(90deg);
+}
+.btn-subelement-collapse .subelement-chevron-svg[data-clay-icon] {
+  transform: none !important;
+}
+.btn-subelement-collapse .subelement-chevron-svg[data-clay-icon] .clay-chevron-glyph {
+  transform-origin: 32px 32px;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: rotate(-90deg);
+}
+.btn-subelement-collapse[aria-expanded="true"] .subelement-chevron-svg[data-clay-icon] .clay-chevron-glyph {
+  transform: rotate(0deg);
+}
+.btn-subelement-collapse.cal-subelement-chevron {
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  min-height: 13px;
+  padding: 1px;
+  border-radius: 2px;
+}
+.btn-subelement-collapse.cal-subelement-chevron .subelement-chevron-svg {
+  width: 9px;
+  height: 9px;
+}
+.hidden-parent-hint {
+  font-size: 10.5px;
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin-bottom: 2px;
+  padding-left: 2px;
+}
+
+/* Prompt 04 : Retours visuels du Glisser-Déposer hiérarchique (imbrication parent, racine, anti-boucle) */
+.element-card.drag-over-inside,
+.daily-element-item.drag-over-inside,
+.cal-element-chip.drag-over-inside {
+  outline: 2px solid var(--color-primary) !important;
+  outline-offset: -2px;
+  background-color: var(--color-primary-light) !important;
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+.element-card.drag-over-root-edge.drag-over-top,
+.daily-element-item.drag-over-root-edge.drag-over-top,
+.cal-element-chip.drag-over-root-edge.drag-over-top {
+  border-top: 2.5px solid #10b981 !important;
+}
+.element-card.drag-over-root-edge.drag-over-bottom,
+.daily-element-item.drag-over-root-edge.drag-over-bottom,
+.cal-element-chip.drag-over-root-edge.drag-over-bottom {
+  border-bottom: 2.5px solid #10b981 !important;
+}
+.element-card.drag-over-forbidden,
+.daily-element-item.drag-over-forbidden,
+.cal-element-chip.drag-over-forbidden {
+  outline: 2px dashed #dc2626 !important;
+  outline-offset: -2px;
+  background-color: rgba(220, 38, 38, 0.10) !important;
+  cursor: not-allowed !important;
+}
+.hierarchy-root-dropzone {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  min-height: 28px;
+  padding: 6px 10px;
+  border: 1px dashed var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+body.is-dnd-dragging-subelement .hierarchy-root-dropzone {
+  display: flex;
+}
+body.is-dnd-dragging .element-card:has(> .element-subelements-accordion),
+body.is-dnd-dragging .daily-element-item:has(> .daily-subelements-accordion),
+body.is-dnd-dragging .cal-element-chip.has-expanded-subelements {
+  padding-bottom: 8px !important;
+}
+body.is-dnd-dragging #toast-container,
+body.is-dnd-dragging #toast-container * {
+  pointer-events: none !important;
+}
+.hierarchy-root-dropzone.drag-over-root,
+.drag-over-root {
+  border-color: #10b981 !important;
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  color: #059669 !important;
+  outline: 2px solid #10b981 !important;
+  outline-offset: -2px;
+}
+[data-theme="sombre"] .hierarchy-root-dropzone.drag-over-root,
+[data-theme="sombre"] .drag-over-root {
+  color: #34d399 !important;
+}
+.dnd-hierarchy-floating-badge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10050;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition: opacity 0.1s ease, transform 0.1s ease;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  max-width: min(380px, calc(100vw - 20px));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1.5px solid var(--color-border);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+.dnd-hierarchy-floating-badge.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.dnd-hierarchy-floating-badge.is-inside {
+  border-color: var(--color-primary);
+}
+.dnd-hierarchy-floating-badge.is-root {
+  border-color: #10b981;
+}
+.dnd-hierarchy-floating-badge.is-forbidden {
+  border-color: #dc2626;
+  color: #ef4444;
+}
+.element-subelement-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   PROMPT 05 : DISTINCTION VISUELLE ENTRE ÉLÉMENTS « BRANCHES » ET « FEUILLES »
+   (Contraste de fond, bordures et typographie harmonisés Sombre / Clair — sans badge)
+   ========================================================================== */
+/* 1. Vue Liste (« Mes Agendas », racines et sous-éléments imbriquées) */
+.element-card.is-branch-element:not(.is-completed) {
+  background: var(--tree-branch-bg);
+  border-top-color: var(--tree-branch-border);
+  border-right-color: var(--tree-branch-border);
+  border-bottom: 1px solid var(--tree-branch-border-bottom);
+}
+.element-card.is-branch-element:not(.is-completed):hover {
+  background: var(--tree-branch-bg-hover);
+  border-top-color: var(--tree-branch-border-bottom);
+  border-right-color: var(--tree-branch-border-bottom);
+}
+.element-subelements-accordion > .element-card.is-subelement.is-branch-element:not(.is-completed) {
+  background: var(--tree-sub-branch-bg);
+  border-top-color: var(--tree-branch-border);
+  border-right-color: var(--tree-branch-border);
+  border-bottom: 1px solid var(--tree-branch-border-bottom);
+}
+.element-subelements-accordion > .element-card.is-subelement.is-branch-element:not(.is-completed):hover {
+  background: var(--tree-branch-bg-hover);
+}
+.element-card.is-leaf-element:not(.is-completed) {
+  background: var(--tree-leaf-bg);
+  border-top-color: var(--tree-leaf-border);
+  border-right-color: var(--tree-leaf-border);
+  border-bottom: 1px solid var(--tree-leaf-border);
+  box-shadow: none;
+}
+.element-card.is-leaf-element:not(.is-completed):hover {
+  background: var(--tree-leaf-bg-hover);
+}
+.element-subelements-accordion > .element-card.is-subelement.is-leaf-element:not(.is-completed) {
+  background: var(--tree-sub-leaf-bg);
+  border-top-color: var(--tree-leaf-border);
+  border-right-color: var(--tree-leaf-border);
+  border-bottom: 1px solid var(--tree-leaf-border);
+  box-shadow: none;
+}
+.element-subelements-accordion > .element-card.is-subelement.is-leaf-element:not(.is-completed):hover {
+  background: var(--tree-leaf-bg-hover);
+}
+.element-card.is-branch-element > .element-row-top > .element-title-dynamic {
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+.element-card.is-leaf-element > .element-row-top > .element-title-dynamic {
+  font-weight: 500;
+}
+
+/* 2. Vue de la Journée (cal_daily) */
+.daily-element-item.is-branch-element:not(.is-completed) {
+  background: var(--tree-branch-bg);
+  border-top-color: var(--tree-branch-border);
+  border-right-color: var(--tree-branch-border);
+  border-bottom: 1px solid var(--tree-branch-border-bottom);
+}
+.daily-subelements-accordion > .daily-element-item.is-subelement.is-branch-element:not(.is-completed) {
+  background: var(--tree-sub-branch-bg);
+  border-top-color: var(--tree-branch-border);
+  border-right-color: var(--tree-branch-border);
+  border-bottom: 1px solid var(--tree-branch-border-bottom);
+}
+.daily-element-item.is-leaf-element:not(.is-completed) {
+  background: var(--tree-leaf-bg);
+  border-top-color: var(--tree-leaf-border);
+  border-right-color: var(--tree-leaf-border);
+  border-bottom-color: var(--tree-leaf-border);
+}
+.daily-subelements-accordion > .daily-element-item.is-subelement.is-leaf-element:not(.is-completed) {
+  background: var(--tree-sub-leaf-bg);
+  border-top-color: var(--tree-leaf-border);
+  border-right-color: var(--tree-leaf-border);
+  border-bottom-color: var(--tree-leaf-border);
+}
+.daily-element-item.is-branch-element > .daily-element-main-line > .daily-element-title-row > .element-title-dynamic {
+  font-weight: 700;
+}
+.daily-element-item.is-leaf-element > .daily-element-main-line > .daily-element-title-row > .element-title-dynamic {
+  font-weight: 500;
+}
+
+/* 3. Calendriers Hebdomadaire & Mensuel (cal_weekly & cal_monthly) */
+.weekly-col .cal-element-chip.is-branch-element:not(.drag-over-inside):not(.drag-over-forbidden),
+.cal-day-cell .cal-element-chip.is-branch-element:not(.drag-over-inside):not(.drag-over-forbidden),
+.weekly-col .cal-chip-subelements .cal-subelement-chip.is-branch-element:not(.drag-over-inside):not(.drag-over-forbidden),
+.cal-day-cell .cal-chip-subelements .cal-subelement-chip.is-branch-element:not(.drag-over-inside):not(.drag-over-forbidden) {
+  background: var(--tree-branch-bg) !important;
+  border-top: 1px solid var(--tree-branch-border) !important;
+  border-right: 1px solid var(--tree-branch-border) !important;
+  border-bottom: 1px solid var(--tree-branch-border-bottom) !important;
+  border-radius: 2px !important;
+  padding: var(--cal-chip-py, 2px) var(--cal-chip-px, 5px) !important;
+}
+.weekly-col .cal-element-chip.is-leaf-element:not(.drag-over-inside):not(.drag-over-forbidden),
+.cal-day-cell .cal-element-chip.is-leaf-element:not(.drag-over-inside):not(.drag-over-forbidden),
+.weekly-col .cal-chip-subelements .cal-subelement-chip.is-leaf-element:not(.drag-over-inside):not(.drag-over-forbidden),
+.cal-day-cell .cal-chip-subelements .cal-subelement-chip.is-leaf-element:not(.drag-over-inside):not(.drag-over-forbidden) {
+  background: var(--tree-leaf-bg) !important;
+  border-top: 1px solid var(--tree-leaf-border) !important;
+  border-right: 1px solid var(--tree-leaf-border) !important;
+  border-bottom: 1px solid var(--tree-leaf-border) !important;
+  border-radius: 2px !important;
+  padding: var(--cal-chip-py, 2px) var(--cal-chip-px, 5px) !important;
+}
+.cal-element-chip.is-branch-element > .cal-element-chip-head > .cal-element-chip-title {
+  font-weight: 700 !important;
+}
+.cal-element-chip.is-leaf-element > .cal-element-chip-head > .cal-element-chip-title {
+  font-weight: 500 !important;
+}
+
+/* ==========================================================================
+   COLORATION DYNAMIQUE DES ÉLÉMENTS SELON LE CRITÈRE DIRECTEUR CHOISI
+   (Actif uniquement lorsque data-color-criterion != "priorites" -> zéro régression par défaut)
+   ========================================================================== */
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .element-card.has-criterion-color:not(.is-completed),
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .daily-element-item.has-criterion-color:not(.is-completed) {
+  position: relative;
+  border-left: 4px solid var(--element-criterion-accent) !important;
+  border-top-color: color-mix(in srgb, var(--element-criterion-accent) 40%, var(--color-border));
+  border-right-color: color-mix(in srgb, var(--element-criterion-accent) 40%, var(--color-border));
+  border-bottom-color: color-mix(in srgb, var(--element-criterion-accent) 46%, var(--color-border));
+}
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .element-card.is-leaf-element.has-criterion-color:not(.is-completed),
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .daily-element-item.is-leaf-element.has-criterion-color:not(.is-completed) {
+  background: color-mix(in srgb, var(--element-criterion-accent) 11%, var(--tree-leaf-bg));
+}
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .element-card.is-leaf-element.has-criterion-color:not(.is-completed):hover {
+  background: color-mix(in srgb, var(--element-criterion-accent) 17%, var(--tree-leaf-bg-hover));
+}
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .element-card.is-branch-element.has-criterion-color:not(.is-completed),
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .daily-element-item.is-branch-element.has-criterion-color:not(.is-completed) {
+  background: color-mix(in srgb, var(--element-criterion-accent) 16%, var(--tree-branch-bg));
+  border-bottom: 1px solid color-mix(in srgb, var(--element-criterion-accent) 55%, var(--tree-branch-border-bottom));
+}
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .element-card.is-branch-element.has-criterion-color:not(.is-completed):hover {
+  background: color-mix(in srgb, var(--element-criterion-accent) 22%, var(--tree-branch-bg-hover));
+}
+/* Liséré multicolore discret à gauche lorsque l'élément possède plusieurs catégories */
+body[data-color-criterion="categories"] .element-card.has-multi-criterion-stripe:not(.is-completed),
+body[data-color-criterion="categories"] .daily-element-item.has-multi-criterion-stripe:not(.is-completed) {
+  border-left-color: transparent !important;
+}
+body[data-color-criterion="categories"] .element-card.has-multi-criterion-stripe:not(.is-completed)::before,
+body[data-color-criterion="categories"] .daily-element-item.has-multi-criterion-stripe:not(.is-completed)::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -1px;
+  bottom: -1px;
+  width: 4px;
+  background: var(--element-criterion-stripe);
+  border-radius: 4px 0 0 4px;
+  pointer-events: none;
+}
+
+/* Style neutre propre lorsque le critère sélectionné n'est pas renseigné (ex: élément sans catégorie) */
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .element-card.is-criterion-neutral:not(.is-completed),
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .daily-element-item.is-criterion-neutral:not(.is-completed) {
+  border-left: 4px solid var(--color-border-dark) !important;
+}
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .element-card.is-leaf-element.is-criterion-neutral:not(.is-completed),
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .daily-element-item.is-leaf-element.is-criterion-neutral:not(.is-completed) {
+  background: var(--tree-leaf-bg);
+  border-top-color: var(--tree-leaf-border);
+  border-right-color: var(--tree-leaf-border);
+  border-bottom-color: var(--tree-leaf-border);
+}
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .element-card.is-branch-element.is-criterion-neutral:not(.is-completed),
+body[data-color-criterion]:not([data-color-criterion="priorites"]) .daily-element-item.is-branch-element.is-criterion-neutral:not(.is-completed) {
+  background: var(--tree-branch-bg);
+  border-top-color: var(--tree-branch-border);
+  border-right-color: var(--tree-branch-border);
+  border-bottom: 1px solid var(--tree-branch-border-bottom);
+}
+
+/* ==========================================================================
+   LOT 3 (BESOIN 3.3) — GRISAGE DES BRANCHES PARENTES DE CONTEXTE EN RECHERCHE
+   (Les résultats directs conservent 100 % de leur style normal sans surbrillance ;
+    l'atténuation ne cible que les lignes propres du parent, jamais ses sous-éléments)
+   ========================================================================== */
+.element-card.is-search-context-ancestor,
+.element-subelements-accordion > .element-card.is-subelement.is-search-context-ancestor,
+body[data-color-criterion] .element-card.is-search-context-ancestor,
+.daily-element-item.is-search-context-ancestor,
+.daily-subelements-accordion > .daily-element-item.is-subelement.is-search-context-ancestor,
+body[data-color-criterion] .daily-element-item.is-search-context-ancestor,
+.weekly-col .cal-element-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden),
+.cal-day-cell .cal-element-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden),
+.weekly-col .cal-chip-subelements .cal-subelement-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden),
+.cal-day-cell .cal-chip-subelements .cal-subelement-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden) {
+  background: color-mix(in srgb, var(--color-text-muted) 7%, var(--color-bg)) !important;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-muted) 24%, var(--color-border)) !important;
+  border-right: 1px solid color-mix(in srgb, var(--color-text-muted) 24%, var(--color-border)) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-muted) 28%, var(--color-border)) !important;
+  border-left-color: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-border)) !important;
+  box-shadow: none !important;
+}
+
+[data-theme="clair"] .element-card.is-search-context-ancestor,
+[data-theme="clair"] .element-subelements-accordion > .element-card.is-subelement.is-search-context-ancestor,
+[data-theme="clair"] .daily-element-item.is-search-context-ancestor,
+[data-theme="clair"] .daily-subelements-accordion > .daily-element-item.is-subelement.is-search-context-ancestor,
+[data-theme="clair"] .weekly-col .cal-element-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden),
+[data-theme="clair"] .cal-day-cell .cal-element-chip.is-search-context-ancestor:not(.drag-over-inside):not(.drag-over-forbidden) {
+  background: #f1f5f9 !important;
+  border-top-color: #cbd5e1 !important;
+  border-right-color: #cbd5e1 !important;
+  border-bottom-color: #cbd5e1 !important;
+  border-left-color: #94a3b8 !important;
+}
+
+body[data-color-criterion="categories"] .element-card.is-search-context-ancestor.has-multi-criterion-stripe::before,
+body[data-color-criterion="categories"] .daily-element-item.is-search-context-ancestor.has-multi-criterion-stripe::before {
+  background: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-border)) !important;
+}
+
+.element-card.is-search-context-ancestor > .element-row-top,
+.element-card.is-search-context-ancestor > .element-row-bottom,
+.element-card.is-search-context-ancestor > .element-actions-row,
+.element-card.is-search-context-ancestor > .element-extended-row,
+.daily-element-item.is-search-context-ancestor > .daily-element-main-line,
+.daily-element-item.is-search-context-ancestor > .element-extended-row,
+.cal-element-chip.is-search-context-ancestor > .cal-element-chip-head,
+.cal-element-chip.is-search-context-ancestor > .cal-element-chip-extra {
+  filter: grayscale(1);
+  opacity: 0.56;
+  transition: opacity 0.14s ease;
+}
+
+.element-card.is-search-context-ancestor > .element-row-top:hover,
+.element-card.is-search-context-ancestor > .element-row-bottom:hover,
+.element-card.is-search-context-ancestor > .element-actions-row:hover,
+.daily-element-item.is-search-context-ancestor > .daily-element-main-line:hover,
+.cal-element-chip.is-search-context-ancestor > .cal-element-chip-head:hover {
+  opacity: 0.78;
+}
+
+.element-card.is-search-context-ancestor > .element-row-top .element-col-date,
+.element-card.is-search-context-ancestor > .element-row-top .element-subelement-count,
+.daily-element-item.is-search-context-ancestor > .daily-element-main-line .element-subelement-count,
+.cal-element-chip.is-search-context-ancestor > .cal-element-chip-head .element-subelement-count {
+  color: var(--color-text-muted) !important;
+}

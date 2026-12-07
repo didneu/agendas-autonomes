@@ -1,0 +1,386 @@
+/* Mes Agendas Autonomes v1.8.0.8 — Module CSS 01 : Variables, Thèmes Sombre/Clair, Reset & Base */
+
+/* ==========================================================================
+   VARIABLES ET SYSTÈME DE THÈMES SIMPLIFIÉS v1.7.1.7 (Style Classique Pro : Sombre / Clair)
+   ========================================================================== */
+:root,
+[data-theme="sombre"] {
+  color-scheme: dark;
+  --app-btn-h: 36px;
+  --ui-menu-btn-scale: 1;
+  --menu-btn-h: round(calc(36px * var(--ui-menu-btn-scale, 1)), 1px);
+  --clay-std-icon-size: round(calc(var(--app-btn-h, 36px) * var(--ui-menu-btn-scale, 1)), 1px);
+  --menu-btn-font-size: round(calc(var(--ui-chrome-font-size, 14px) * var(--ui-menu-btn-scale, 1)), 1px);
+  --menu-btn-pad-y: round(calc(4px * var(--ui-menu-btn-scale, 1)), 1px);
+  --menu-btn-pad-x: round(calc(10px * var(--ui-menu-btn-scale, 1)), 1px);
+  --menu-btn-gap: round(calc(6px * var(--ui-menu-btn-scale, 1)), 1px);
+  --menu-btn-icon-size: round(calc(18px * var(--ui-menu-btn-scale, 1)), 1px);
+  --ui-elem-badge-btn-scale: 1;
+  --elem-btn-h: round(calc(36px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-btn-font-size: round(calc(12px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-btn-pad-y: round(calc(3px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-btn-pad-x: round(calc(8px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-btn-gap: round(calc(5px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-btn-icon-size: round(calc(18px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-min-h: round(calc(20px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-font-size: round(calc(11px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-pad-y: round(calc(2px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-pad-x: round(calc(6px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-gap: round(calc(4px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-icon-size: round(calc(13px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --ui-checkbox-size-px: 28px;
+  --ctrl-box-2x: var(--ui-checkbox-size-px, 28px);
+  --ui-collapse-btn-size-px: 32px;
+  --ctrl-chevron-size: var(--ui-collapse-btn-size-px, 32px);
+  --date-picker-icon-fg: #f8fafc;
+  --date-picker-icon-bg: rgba(248, 250, 252, 0.14);
+  --date-picker-icon-bg-hover: rgba(56, 189, 248, 0.28);
+  --date-picker-icon-border: rgba(248, 250, 252, 0.45);
+  --date-picker-icon-border-hover: #38bdf8;
+  --date-picker-icon-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f8fafc' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2.5' ry='2.5'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3Crect x='7.5' y='13.5' width='3' height='3' rx='0.5' fill='%23f8fafc' stroke='none'/%3E%3C/svg%3E");
+  --elem-card-py: 3px;
+  --elem-card-px: 8px;
+  --elem-list-gap: 3px;
+  --elem-row-min-h: 20px;
+  --elem-sub-pt: 3px;
+  --elem-sub-mt: 2px;
+  --daily-dz-py: 4px;
+  --cal-chip-py: 2px;
+  --cal-chip-px: 5px;
+  --cal-chip-gap: 2px;
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ui-chrome-font-family: var(--font-family);
+  --ui-chrome-font-size: 14px;
+  --view-font-family: var(--font-family);
+  --view-font-size: 13px;
+  --color-primary: #38bdf8;
+  --color-primary-hover: #0284c7;
+  --color-primary-light: #1e293b;
+  --color-bg: #0b1120;
+  --color-surface: #1e293b;
+  --color-surface-hover: #334155;
+  --color-border: #334155;
+  --color-border-dark: #475569;
+  --color-text: #f8fafc;
+  --color-text-muted: #94a3b8;
+  --color-text-subtle: #64748b;
+  --color-element-title-auto: #ffffff;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.6);
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+  --badge-super-bg: #3b0764;
+  --badge-super-border: #9333ea;
+  --badge-super-text: #e9d5ff;
+  --badge-critique-bg: #450a0a;
+  --badge-critique-border: #dc2626;
+  --badge-critique-text: #fecaca;
+  --badge-urgent-bg: #172554;
+  --badge-urgent-border: #2563eb;
+  --badge-urgent-text: #93c5fd;
+  --badge-important-bg: #052e16;
+  --badge-important-border: #16a34a;
+  --badge-important-text: #86efac;
+  --badge-normale-bg: #1e293b;
+  --badge-normale-border: #475569;
+  --badge-normale-text: #cbd5e1;
+  --cal-header-bg: #334155;
+  --cal-day-num-bg: transparent;
+  --color-overload-red: #ff5a5f;
+  --color-status-nouveau: #fde047;
+  --badge-nouveau-bg: rgba(253, 224, 71, 0.16);
+  --badge-nouveau-border: #fde047;
+  --badge-nouveau-text: #fef08a;
+  --tree-branch-bg: #1e314b;
+  --tree-branch-bg-hover: #253c5c;
+  --tree-sub-branch-bg: #1a2c46;
+  --tree-branch-border: #3d5a82;
+  --tree-branch-border-bottom: #4e71a2;
+  --tree-branch-text: #f8fafc;
+  --tree-leaf-bg: #111827;
+  --tree-leaf-bg-hover: #182234;
+  --tree-sub-leaf-bg: #0f172a;
+  --tree-leaf-border: #243247;
+  --tree-leaf-text: #cbd5e1;
+  --btn-neutral-bg: linear-gradient(180deg, #3b4d68 0%, #253449 100%);
+  --btn-neutral-bg-hover: linear-gradient(180deg, #475d7d 0%, #2e4059 100%);
+  --btn-neutral-fg: #f8fafc;
+  --btn-neutral-border: #6d84a6;
+  --btn-neutral-bevel: #090f1d;
+  --btn-primary-bg: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+  --btn-primary-bg-hover: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%);
+  --btn-primary-fg: #ffffff;
+  --btn-primary-border: #7dd3fc;
+  --btn-primary-bevel: #062846;
+  --btn-success-bg: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  --btn-success-bg-hover: linear-gradient(180deg, #34d399 0%, #047857 100%);
+  --btn-success-fg: #ffffff;
+  --btn-success-border: #6ee7b7;
+  --btn-success-bevel: #042f24;
+  --btn-coral-bg: linear-gradient(180deg, #e26444 0%, #c24124 100%);
+  --btn-coral-bg-hover: linear-gradient(180deg, #ee7454 0%, #ad361c 100%);
+  --btn-coral-fg: #ffffff;
+  --btn-coral-border: #fca5a5;
+  --btn-coral-bevel: #5c190a;
+  --btn-active-tool-bg: var(--btn-primary-bg);
+  --btn-active-tool-fg: #ffffff;
+  --btn-active-tool-border: #fb923c;
+  --btn-active-tool-bevel: #c2410c;
+  --active-icon-border: #fb923c;
+  --active-icon-ring: #f97316;
+  --trash-icon-color: #ef4444;
+  --btn-3d-shadow: 0 3px 0 rgba(2, 6, 23, 0.78), 0 6px 12px rgba(2, 6, 23, 0.62), inset 0 1.5px 0 rgba(255, 255, 255, 0.48), inset 0 -1px 0 rgba(2, 6, 23, 0.42);
+  --btn-3d-shadow-hover: 0 3px 0 rgba(2, 6, 23, 0.85), 0 8px 15px rgba(2, 6, 23, 0.72), inset 0 1.5px 0 rgba(255, 255, 255, 0.62), inset 0 -1px 0 rgba(2, 6, 23, 0.45);
+  --btn-3d-shadow-active: 0 1px 0 rgba(2, 6, 23, 0.85), 0 2px 4px rgba(2, 6, 23, 0.55), inset 0 2.5px 4px rgba(2, 6, 23, 0.55);
+}
+
+[data-theme="clair"] {
+  color-scheme: light;
+  --menu-btn-h: round(calc(36px * var(--ui-menu-btn-scale, 1)), 1px);
+  --menu-btn-font-size: round(calc(var(--ui-chrome-font-size, 14px) * var(--ui-menu-btn-scale, 1)), 1px);
+  --menu-btn-pad-y: round(calc(6px * var(--ui-menu-btn-scale, 1)), 1px);
+  --menu-btn-pad-x: round(calc(11px * var(--ui-menu-btn-scale, 1)), 1px);
+  --menu-btn-gap: round(calc(6px * var(--ui-menu-btn-scale, 1)), 1px);
+  --menu-btn-icon-size: round(calc(20px * var(--ui-menu-btn-scale, 1)), 1px);
+  --elem-btn-h: round(calc(36px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-btn-font-size: round(calc(11.5px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-btn-pad-y: round(calc(3px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-btn-pad-x: round(calc(7px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-btn-gap: round(calc(5px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-btn-icon-size: round(calc(18px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-min-h: round(calc(20px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-font-size: round(calc(10.5px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-pad-y: round(calc(2px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-pad-x: round(calc(6px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-gap: round(calc(4px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --elem-badge-icon-size: round(calc(12px * var(--ui-elem-badge-btn-scale, 1)), 1px);
+  --ctrl-box-2x: var(--ui-checkbox-size-px, 28px);
+  --ctrl-chevron-size: var(--ui-collapse-btn-size-px, 32px);
+  --date-picker-icon-fg: #0f172a;
+  --date-picker-icon-bg: rgba(15, 23, 42, 0.08);
+  --date-picker-icon-bg-hover: rgba(37, 99, 235, 0.16);
+  --date-picker-icon-border: #64748b;
+  --date-picker-icon-border-hover: #2563eb;
+  --date-picker-icon-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2.5' ry='2.5'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3Crect x='7.5' y='13.5' width='3' height='3' rx='0.5' fill='%230f172a' stroke='none'/%3E%3C/svg%3E");
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ui-chrome-font-family: var(--font-family);
+  --ui-chrome-font-size: 14px;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-light: #eff6ff;
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-dark: #cbd5e1;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-text-subtle: #94a3b8;
+  --color-element-title-auto: #000000;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+  --badge-super-bg: #faf5ff;
+  --badge-super-border: #d8b4fe;
+  --badge-super-text: #7e22ce;
+  --badge-critique-bg: #fef2f2;
+  --badge-critique-border: #fca5a5;
+  --badge-critique-text: #b91c1c;
+  --badge-urgent-bg: #eff6ff;
+  --badge-urgent-border: #bfdbfe;
+  --badge-urgent-text: #1d4ed8;
+  --badge-important-bg: #f0fdf4;
+  --badge-important-border: #bbf7d0;
+  --badge-important-text: #15803d;
+  --badge-normale-bg: #f8fafc;
+  --badge-normale-border: #cbd5e1;
+  --badge-normale-text: #475569;
+  --cal-header-bg: #334155;
+  --cal-day-num-bg: #334155;
+  --color-overload-red: #dc2626;
+  --color-status-nouveau: #b45309;
+  --badge-nouveau-bg: #fef3c7;
+  --badge-nouveau-border: #d97706;
+  --badge-nouveau-text: #92400e;
+  --tree-branch-bg: #eaf2ff;
+  --tree-branch-bg-hover: #dfeaff;
+  --tree-sub-branch-bg: #e4eeff;
+  --tree-branch-border: #adc6eb;
+  --tree-branch-border-bottom: #86abe0;
+  --tree-branch-text: #0f172a;
+  --tree-leaf-bg: #ffffff;
+  --tree-leaf-bg-hover: #f8fafc;
+  --tree-sub-leaf-bg: #ffffff;
+  --tree-leaf-border: #dbe3ee;
+  --tree-leaf-text: #334155;
+  --btn-neutral-bg: linear-gradient(180deg, #ffffff 0%, #dfe7f2 100%);
+  --btn-neutral-bg-hover: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+  --btn-neutral-fg: #0f172a;
+  --btn-neutral-border: #64748b;
+  --btn-neutral-bevel: #334155;
+  --btn-primary-bg: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  --btn-primary-bg-hover: linear-gradient(180deg, #2563eb 0%, #1e40af 100%);
+  --btn-primary-fg: #ffffff;
+  --btn-primary-border: #2563eb;
+  --btn-primary-bevel: #0f2563;
+  --btn-success-bg: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  --btn-success-bg-hover: linear-gradient(180deg, #059669 0%, #047857 100%);
+  --btn-success-fg: #ffffff;
+  --btn-success-border: #059669;
+  --btn-success-bevel: #042f24;
+  --btn-coral-bg: linear-gradient(180deg, #e05d3c 0%, #bf3d20 100%);
+  --btn-coral-bg-hover: linear-gradient(180deg, #d14e2d 0%, #a53319 100%);
+  --btn-coral-fg: #ffffff;
+  --btn-coral-border: #b53a1e;
+  --btn-coral-bevel: #5c190a;
+  --btn-active-tool-bg: var(--btn-primary-bg);
+  --btn-active-tool-fg: #ffffff;
+  --btn-active-tool-border: #ea580c;
+  --btn-active-tool-bevel: #9a3412;
+  --active-icon-border: #ea580c;
+  --active-icon-ring: #c2410c;
+  --trash-icon-color: #dc2626;
+  --btn-3d-shadow: 0 3px 0 rgba(15, 23, 42, 0.36), 0 6px 11px rgba(15, 23, 42, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(15, 23, 42, 0.24);
+  --btn-3d-shadow-hover: 0 3px 0 rgba(15, 23, 42, 0.44), 0 8px 14px rgba(15, 23, 42, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.28);
+  --btn-3d-shadow-active: 0 1px 0 rgba(15, 23, 42, 0.42), 0 2px 4px rgba(15, 23, 42, 0.24), inset 0 2.5px 4px rgba(15, 23, 42, 0.32);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.45;
+  font-size: 13px;
+  min-height: 100vh;
+  padding-top: var(--app-header-height, 52px);
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.auth-renewal-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--color-text);
+  font-size: 12px;
+}
+.auth-renewal-banner.is-visible {
+  display: flex;
+}
+.auth-renewal-banner-text {
+  font-weight: 600;
+}
+.auth-renewal-banner .btn {
+  min-height: var(--menu-btn-h, 36px) !important;
+  height: var(--menu-btn-h, 36px) !important;
+  max-height: var(--menu-btn-h, 36px) !important;
+  font-size: var(--menu-btn-font-size, 13.5px) !important;
+  padding: var(--menu-btn-pad-y, 6px) var(--menu-btn-pad-x, 11px) !important;
+  gap: var(--menu-btn-gap, 6px) !important;
+}
+#storage-active-status-box {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+#storage-active-status-text-wrap {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex: 0 0 auto !important;
+}
+#storage-active-mode-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+#storage-active-summary-text {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.45 !important;
+  margin-top: 5px;
+}
+.storage-status-actions,
+#storage-active-status-box .storage-status-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  width: 100% !important;
+}
+.btn-restore-storage-auth {
+  display: none;
+  white-space: nowrap;
+}
+.btn-restore-storage-auth.is-visible,
+#storage-active-status-box .btn-restore-storage-auth {
+  display: inline-flex;
+}
+
+/* Sections et options temporairement verrouillées (en cours de validation) */
+.is-untested-option-locked {
+  opacity: 0.45 !important;
+  filter: grayscale(100%) !important;
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+  user-select: none !important;
+}
+.untested-locked-notice {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--color-text-muted);
+  margin-left: 4px;
+}
+
+@media (max-width: 640px) {
+  :root,
+  [data-theme="sombre"],
+  [data-theme="clair"] {
+    --ui-chrome-font-size: 12.5px;
+  }
+}
+
+/* Proposition 14 : Mode économie d'énergie automatique sur batterie faible (<= 20 % non branchée) */
+html[data-low-power="1"] #brand-logo.is-playful-escaping,
+html[data-low-power="1"] .brand-logo-playful-tooltip,
+html[data-low-power="1"] .voice-pulse-ring {
+  animation: none !important;
+  transition: none !important;
+}
+
