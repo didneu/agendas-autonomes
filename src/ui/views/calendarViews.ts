@@ -44,12 +44,14 @@ import {
 } from '../core/appStateStore.ts';
 
 import {
+  adaptElementColorForActiveTheme,
   getActiveElementColorCriterion,
   getElementCriterionVisuals,
   getElementFrameHeightMetricsLocal,
   getElementTitleColor,
   getPriorityColor,
   getPriorityMeta,
+  isDarkThemeActive,
 } from '../core/themeAndTypographyUi.ts';
 
 import {
@@ -115,12 +117,13 @@ export function renderCalendarChipTreeNodeHtml(
   const chipColor = isCustomColorMode
     ? cVisuals.titleColor
     : getElementTitleColor(t, todayStr, false, nodeKind);
+  const isDark = isDarkThemeActive();
   const borderLeftColor = isCustomColorMode
     ? cVisuals.borderColor
     : isDone
-      ? '#888888'
+      ? adaptElementColorForActiveTheme('#888888', isDark, nodeKind)
       : isVirtual
-        ? '#06b6d4'
+        ? adaptElementColorForActiveTheme('#06b6d4', isDark, nodeKind)
         : isNew
           ? chipColor
           : pColor;
@@ -192,7 +195,7 @@ export function renderCalendarChipTreeNodeHtml(
               `
                   : ''
               }
-              <span class="cal-element-chip-title" style="color: ${effectiveChipColor} !important; ${isDone ? 'opacity: 0.65; text-decoration: line-through;' : ''}">${renderElementTitleWithCounterHtml(t, isNew, AppState.elements, node, hierarchyIndex)}</span>
+              <span class="cal-element-chip-title ${isDone ? 'is-element-completed' : ''}" style="color: ${effectiveChipColor} !important; ${isDone ? 'text-decoration: line-through;' : ''}">${renderElementTitleWithCounterHtml(t, isNew, AppState.elements, node, hierarchyIndex)}</span>
             </div>
             ${
               isChipExpanded ||

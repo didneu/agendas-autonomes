@@ -590,7 +590,11 @@ export function getPriorityColor(
     if (matched) {
       const def = DEFAULT_PRIORITES.find((d) => d.id === matched.id || d.systemCode === matched.systemCode);
       if (!def || normalizeHexColor(matched.couleur) !== normalizeHexColor(def.couleur)) {
-        return normalizeHexColor(matched.couleur, '#64748b');
+        return ensureReadableElementTextColor(
+          normalizeHexColor(matched.couleur, '#64748b'),
+          isDarkTheme,
+          'leaf'
+        );
       }
     }
   }
@@ -762,10 +766,10 @@ export function ensureReadableElementTextColor(
     return nodeKind === 'branch' ? '#f8fafc' : '#e2e8f0';
   }
 
-  const maxLum = nodeKind === 'branch' ? 0.34 : 0.38;
+  const maxLum = nodeKind === 'branch' ? 0.11 : 0.14;
   if (lum <= maxLum) return rgb.hex;
-  // Assombrir progressivement vers l'ardoise foncée pour rester lisible sur fond clair
-  for (let step = 0.08; step <= 0.85; step += 0.06) {
+  // Assombrir progressivement vers l'ardoise foncée pour rester lisible sur fond clair ou léger
+  for (let step = 0.08; step <= 0.94; step += 0.06) {
     const candidateHex = mixRgbToHex(rgb, { r: 15, g: 23, b: 42 }, step);
     const cRgb = parseStrictHexRgb(candidateHex)!;
     if (computeRelativeLuminance(cRgb.r, cRgb.g, cRgb.b) <= maxLum) {

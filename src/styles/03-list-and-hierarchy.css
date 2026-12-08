@@ -1071,13 +1071,27 @@ main.app-main {
 }
 
 /* Couleur des éléments spécifiques (prioritaire sur le contraste auto) : */
-/* 1. Éléments terminées : toujours en gris */
+/* 1. Éléments terminées : toujours en gris contrasté */
 .element-card.is-completed .element-title-dynamic,
 .daily-element-item.is-completed .element-title-dynamic,
 .element-title-dynamic.is-element-completed {
   color: #888888 !important;
   text-decoration: line-through !important;
   opacity: 0.65 !important;
+}
+[data-theme="clair"] .element-card.is-completed .element-title-dynamic,
+[data-theme="clair"] .daily-element-item.is-completed .element-title-dynamic,
+[data-theme="clair"] .element-title-dynamic.is-element-completed,
+[data-theme="clair"] .cal-element-chip-title.is-element-completed {
+  color: #52525b !important;
+  opacity: 0.76 !important;
+}
+[data-theme="leger"] .element-card.is-completed .element-title-dynamic,
+[data-theme="leger"] .daily-element-item.is-completed .element-title-dynamic,
+[data-theme="leger"] .element-title-dynamic.is-element-completed,
+[data-theme="leger"] .cal-element-chip-title.is-element-completed {
+  color: #334155 !important;
+  opacity: 0.84 !important;
 }
 
 /* 2. Occurrences périodiques (récurrences) : cyan en mode Priorité par défaut ;
@@ -1092,7 +1106,7 @@ body:not([data-color-criterion]) .cal-element-chip.is-virtual-recurrence .cal-el
 body[data-color-criterion="priorites"] .cal-element-chip.is-virtual-recurrence .cal-element-chip-title,
 body:not([data-color-criterion]) .element-title-dynamic.is-element-recurrence,
 body[data-color-criterion="priorites"] .element-title-dynamic.is-element-recurrence {
-  color: #06b6d4 !important;
+  color: var(--color-recurrence-text, #06b6d4) !important;
 }
 
 .cal-element-chip.is-virtual-recurrence {
@@ -1100,23 +1114,23 @@ body[data-color-criterion="priorites"] .element-title-dynamic.is-element-recurre
 }
 
 .element-card.is-virtual-recurrence {
-  opacity: 0.92 !important;
+  opacity: 0.94 !important;
   border-style: dashed !important;
 }
 
 body:not([data-color-criterion]) .element-card.is-virtual-recurrence,
 body[data-color-criterion="priorites"] .element-card.is-virtual-recurrence {
   background: var(--color-surface-hover) !important;
-  border-color: #06b6d4 !important;
+  border-color: var(--color-recurrence-border, #06b6d4) !important;
 }
 .badge-virtual-occ {
   display: inline-flex;
   align-items: center;
   min-height: var(--elem-badge-min-h, 20px);
   font-size: var(--elem-badge-font-size, 11px);
-  background: rgba(6, 182, 212, 0.12);
-  color: #06b6d4;
-  border: 1px dashed #06b6d4;
+  background: var(--color-recurrence-bg, rgba(6, 182, 212, 0.12));
+  color: var(--color-recurrence-text, #06b6d4);
+  border: 1px dashed var(--color-recurrence-border, #06b6d4);
   border-radius: var(--radius-sm);
   padding: var(--elem-badge-pad-y, 2px) var(--elem-badge-pad-x, 5px);
   gap: var(--elem-badge-gap, 4px);
@@ -1451,15 +1465,17 @@ body.is-dnd-dragging #toast-container * {
 }
 .hierarchy-root-dropzone.drag-over-root,
 .drag-over-root {
-  border-color: #10b981 !important;
+  border-color: #047857 !important;
   background-color: rgba(16, 185, 129, 0.14) !important;
-  color: #059669 !important;
-  outline: 2px solid #10b981 !important;
+  color: #047857 !important;
+  outline: 2px solid #047857 !important;
   outline-offset: -2px;
 }
 [data-theme="sombre"] .hierarchy-root-dropzone.drag-over-root,
 [data-theme="sombre"] .drag-over-root {
+  border-color: #10b981 !important;
   color: #34d399 !important;
+  outline-color: #10b981 !important;
 }
 .dnd-hierarchy-floating-badge {
   position: fixed;
@@ -1492,11 +1508,14 @@ body.is-dnd-dragging #toast-container * {
   border-color: var(--color-primary);
 }
 .dnd-hierarchy-floating-badge.is-root {
+  border-color: #047857;
+}
+[data-theme="sombre"] .dnd-hierarchy-floating-badge.is-root {
   border-color: #10b981;
 }
 .dnd-hierarchy-floating-badge.is-forbidden {
   border-color: #dc2626;
-  color: #ef4444;
+  color: var(--color-danger-text, #ef4444);
 }
 .element-subelement-count {
   font-variant-numeric: tabular-nums;
@@ -1740,6 +1759,17 @@ body[data-color-criterion="categories"] .daily-element-item.is-search-context-an
   filter: grayscale(1);
   opacity: 0.56;
   transition: opacity 0.14s ease;
+}
+
+[data-theme="leger"] .element-card.is-search-context-ancestor > .element-row-top,
+[data-theme="leger"] .element-card.is-search-context-ancestor > .element-row-bottom,
+[data-theme="leger"] .element-card.is-search-context-ancestor > .element-actions-row,
+[data-theme="leger"] .element-card.is-search-context-ancestor > .element-extended-row,
+[data-theme="leger"] .daily-element-item.is-search-context-ancestor > .daily-element-main-line,
+[data-theme="leger"] .daily-element-item.is-search-context-ancestor > .element-extended-row,
+[data-theme="leger"] .cal-element-chip.is-search-context-ancestor > .cal-element-chip-head,
+[data-theme="leger"] .cal-element-chip.is-search-context-ancestor > .cal-element-chip-extra {
+  opacity: 0.78;
 }
 
 .element-card.is-search-context-ancestor > .element-row-top:hover,

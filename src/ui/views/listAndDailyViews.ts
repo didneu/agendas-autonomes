@@ -40,6 +40,7 @@ import {
   shouldSuppressElementDragForTextSelection, shouldSuppressElementClickForTextSelection,
   computeNextActiveOccurrenceIso,
   defaultIncrementalProjectionCache,
+  ensureReadableElementTextColor,
   formatDayHeaderShortYearFR,
   type AgendaElement,
   type AgendaReferenceTables,
@@ -104,6 +105,7 @@ import { saveStateToStorage } from '../core/persistenceAndSyncUi.ts';
 import {
   getElementCriterionVisuals,
   getPriorityMeta,
+  isDarkThemeActive,
 } from '../core/themeAndTypographyUi.ts';
 
 import { updateMonthlyViewportFit } from './calendarZoomAndTouchTooltips.ts';
@@ -135,28 +137,34 @@ import {
 export function renderCategoryBadgeHtml(element: AgendaElement | null | undefined): string {
   const categories = getElementCategoriesMeta(element);
   if (!categories || categories.length === 0) return '';
+  const isDark = isDarkThemeActive();
   if (categories.length === 1) {
     const cat = categories[0];
-    return `<span class="badge-category" style="--cat-color: ${escapeHtml(cat.couleur)};" title="Catégorie : ${escapeHtml(cat.nom)}"><span class="badge-category-dot"></span>${escapeHtml(cat.nom)}</span>`;
+    const readableCatText = ensureReadableElementTextColor(cat.couleur, isDark, 'leaf');
+    return `<span class="badge-category" style="--cat-color: ${escapeHtml(cat.couleur)}; --cat-text-color: ${escapeHtml(readableCatText)};" title="Catégorie : ${escapeHtml(cat.nom)}"><span class="badge-category-dot"></span>${escapeHtml(cat.nom)}</span>`;
   }
   const tidKey = String(element?.id_element ?? '');
   const isCatExpanded = Boolean(tidKey && AppState.expandedElementCategories?.has(tidKey));
   const first = categories[0];
+  const firstReadableText = ensureReadableElementTextColor(first.couleur, isDark, 'leaf');
   const remainingCount = categories.length - 1;
   const allBadgesHtml = categories
     .map(
-      (c) => `
-          <span class="badge-category" style="--cat-color: ${escapeHtml(c.couleur)};" title="Catégorie : ${escapeHtml(c.nom)}">
+      (c) => {
+        const readableText = ensureReadableElementTextColor(c.couleur, isDark, 'leaf');
+        return `
+          <span class="badge-category" style="--cat-color: ${escapeHtml(c.couleur)}; --cat-text-color: ${escapeHtml(readableText)};" title="Catégorie : ${escapeHtml(c.nom)}">
             <span class="badge-category-dot"></span>${escapeHtml(c.nom)}
           </span>
-        `
+        `;
+      }
     )
     .join('');
 
   return `
           <span class="badge-categories-wrapper" data-element-id="${escapeHtml(tidKey)}">
             <span class="badge-categories-collapsed" style="display: ${isCatExpanded ? 'none' : 'inline-flex'};">
-              <span class="badge-category" style="--cat-color: ${escapeHtml(first.couleur)};" title="Catégorie : ${escapeHtml(first.nom)}">
+              <span class="badge-category" style="--cat-color: ${escapeHtml(first.couleur)}; --cat-text-color: ${escapeHtml(firstReadableText)};" title="Catégorie : ${escapeHtml(first.nom)}">
                 <span class="badge-category-dot"></span>${escapeHtml(first.nom)}
               </span>
               <button type="button" class="btn-toggle-element-categories" data-element-id="${escapeHtml(tidKey)}" aria-expanded="${isCatExpanded ? 'true' : 'false'}" title="Déplier toutes les catégories (${categories.length})" aria-label="Déplier les ${categories.length} catégories">
@@ -3646,7 +3654,7 @@ export function renderCalendarDailyView(): void {
                       ? `<input type="checkbox" class="element-check-complete" data-id="${t.id_element}" ${isDone ? 'checked' : ''} title="${escapeHtml(checkTitle)}" aria-label="${escapeHtml(checkTitle)} — ${escapeHtml(t.titre_element)}" />`
                       : ''
                   }
-                  <strong class="element-title-dynamic ${isDone ? 'is-element-completed' : ''} ${isVirtual ? 'is-element-recurrence' : ''} ${isNew ? 'is-element-nouveau' : ''}" data-key="${escapeHtml(elementKey)}" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}" title="${isExpanded ? 'Cliquer pour replier les détails de cet élément' : 'Cliquer pour développer les détails de cet élément'}" style="color: ${titleColor} !important; ${isDone ? 'text-decoration: line-through; opacity: 0.65;' : ''}">${renderElementTitleWithCounterHtml(t, isNew, AppState.elements, node, hierarchyIndex)}</strong>
+                  <strong class="element-title-dynamic ${isDone ? 'is-element-completed' : ''} ${isVirtual ? 'is-element-recurrence' : ''} ${isNew ? 'is-element-nouveau' : ''}" data-key="${escapeHtml(elementKey)}" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}" title="${isExpanded ? 'Cliquer pour replier les détails de cet élément' : 'Cliquer pour développer les détails de cet élément'}" style="color: ${titleColor} !important; ${isDone ? 'text-decoration: line-through;' : ''}">${renderElementTitleWithCounterHtml(t, isNew, AppState.elements, node, hierarchyIndex)}</strong>
                   ${
                     !isVirtual
                       ? `

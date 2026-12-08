@@ -343,7 +343,7 @@ export function buildListCardNodeHtml(
                     ? `<input type="checkbox" class="element-check-complete" data-id="${element.id_element}" ${isDone ? 'checked' : ''} title="${escapeHtml(checkTitle)}" aria-label="${escapeHtml(checkTitle)} — ${escapeHtml(element.titre_element)}" />`
                     : ''
                 }
-                <span class="element-title-dynamic ${isDone ? 'is-element-completed' : ''} ${isVirtual ? 'is-element-recurrence' : ''} ${isNew ? 'is-element-nouveau' : ''}" data-key="${escapeHtml(elementKey)}" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}" title="${isExpanded ? 'Cliquer pour replier les détails de cet élément' : 'Cliquer pour développer les détails de cet élément'}" style="color: ${titleColor} !important; ${isDone ? 'text-decoration: line-through; opacity: 0.65;' : ''}">${buildElementTitleWithCounterMarkup(element, isNew, AppState.elements, node, hierarchyIndex)}</span>
+                <span class="element-title-dynamic ${isDone ? 'is-element-completed' : ''} ${isVirtual ? 'is-element-recurrence' : ''} ${isNew ? 'is-element-nouveau' : ''}" data-key="${escapeHtml(elementKey)}" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}" title="${isExpanded ? 'Cliquer pour replier les détails de cet élément' : 'Cliquer pour développer les détails de cet élément'}" style="color: ${titleColor} !important; ${isDone ? 'text-decoration: line-through;' : ''}">${buildElementTitleWithCounterMarkup(element, isNew, AppState.elements, node, hierarchyIndex)}</span>
                 ${
                   !isVirtual
                     ? `

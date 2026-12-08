@@ -316,7 +316,7 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
         onedriveState?.rootFolderName || st.targetFolderName || 'Mes-agendas_autonomes';
       const sharedSuffix = onedriveState?.isSharedFolder ? ' · dossier partagé' : '';
       if (needsAuthRenewal) {
-        summaryEl.style.color = '#d97706';
+        summaryEl.style.color = 'var(--color-warning-text, #d97706)';
         summaryEl.textContent = `🟠 ${st.authRenewalMessage || `Jeton OAuth2 expiré pour ${accountLabel} — vos éléments et sous-éléments locaux restent protégés. Cliquez sur « Reconnecter Microsoft OneDrive ».`}`;
       } else if (
         st.badgeCode === 'auth_or_config_error' ||
@@ -325,12 +325,12 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
       ) {
         summaryEl.style.color =
           AppState.parametres?.theme === 'clair' || AppState.parametres?.theme === 'leger'
-            ? '#b91c1c'
+            ? '#991b1b'
             : '#f87171';
         summaryEl.textContent = `⚠️ ${st.lastError || 'Conflit ou erreur de synchronisation Microsoft OneDrive détecté.'}`;
       } else if (st.online === false || st.usingOfflineFallback) {
         const pend = st.pendingCount || 0;
-        summaryEl.style.color = '#d97706';
+        summaryEl.style.color = 'var(--color-warning-text, #d97706)';
         summaryEl.textContent = `🟠 Hors-ligne (${accountLabel} · dossier « ${folderName} »${sharedSuffix}) — ${pend > 0 ? `${pend} modification(s) locale(s) en attente de synchronisation` : 'lecture/écriture locales actives sans perte'}.`;
       } else {
         summaryEl.style.color = 'var(--color-text-muted)';
@@ -345,7 +345,7 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
       const folderName =
         gdriveState?.rootFolderName || st.targetFolderName || 'Mes-agendas_autonomes';
       if (needsAuthRenewal) {
-        summaryEl.style.color = '#d97706';
+        summaryEl.style.color = 'var(--color-warning-text, #d97706)';
         summaryEl.textContent = `🟠 ${st.authRenewalMessage || `Jeton OAuth2 expiré pour ${accountLabel} — vos éléments et sous-éléments locaux restent protégés. Cliquez sur « Reconnecter Google Drive ».`}`;
       } else if (
         st.badgeCode === 'auth_or_config_error' ||
@@ -354,12 +354,12 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
       ) {
         summaryEl.style.color =
           AppState.parametres?.theme === 'clair' || AppState.parametres?.theme === 'leger'
-            ? '#b91c1c'
+            ? '#991b1b'
             : '#f87171';
         summaryEl.textContent = `⚠️ ${st.lastError || 'Conflit ou erreur de synchronisation Google Drive détecté.'}`;
       } else if (st.online === false || st.usingOfflineFallback) {
         const pend = st.pendingCount || 0;
-        summaryEl.style.color = '#d97706';
+        summaryEl.style.color = 'var(--color-warning-text, #d97706)';
         summaryEl.textContent = `🟠 Hors-ligne (${accountLabel} · dossier « ${folderName} ») — ${pend > 0 ? `${pend} modification(s) locale(s) en attente de synchronisation` : 'lecture/écriture locales actives sans perte'}.`;
       } else {
         summaryEl.style.color = 'var(--color-text-muted)';
@@ -371,7 +371,7 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
     } else {
       const linkedName = win.StandaloneStorage.getLinkedFsaDirectoryName();
       if (needsAuthRenewal) {
-        summaryEl.style.color = '#d97706';
+        summaryEl.style.color = 'var(--color-warning-text, #d97706)';
         summaryEl.textContent = `🟠 ${st.authRenewalMessage || "Autorisation expirée — cliquez sur « 🔑 Rétablir l'autorisation » ci-dessous pour reconnecter votre dossier local."}`;
       } else if (
         st.state === 'error' ||
@@ -381,20 +381,20 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
       ) {
         summaryEl.style.color =
           AppState.parametres?.theme === 'clair' || AppState.parametres?.theme === 'leger'
-            ? '#b91c1c'
+            ? '#991b1b'
             : '#f87171';
         summaryEl.textContent = `⚠️ ${st.lastError || 'Conflit ou erreur de synchronisation détecté.'}`;
       } else if (!linkedName) {
         summaryEl.style.color = 'var(--color-text-muted)';
         summaryEl.textContent = `📁 Sélectionnez votre dossier local PC/Mac (« 📁 Choisir un dossier... ») ou connectez votre compte Google Drive ou Microsoft OneDrive pour synchroniser automatiquement index_agendas.json et l'agenda actif « ${activeNom} ».`;
       } else if (st.usingOfflineFallback && !st.lastError) {
-        summaryEl.style.color = '#d97706';
+        summaryEl.style.color = 'var(--color-warning-text, #d97706)';
         const pend = st.pendingOperations || st.pendingCount || 0;
         const pendNote = pend > 0 ? ` (${pend} modification(s) en attente)` : '';
         summaryEl.textContent = `🟠 Miroir local actif pour le dossier « ${linkedName} » — cliquez sur « 🔑 Rétablir l'autorisation » ou « 🔄 Synchroniser maintenant » ci-dessous pour réactiver l'accès direct${pendNote}.`;
       } else if ((st.pendingOperations || st.pendingCount || 0) > 0) {
         const pend = st.pendingOperations || st.pendingCount || 0;
-        summaryEl.style.color = '#d97706';
+        summaryEl.style.color = 'var(--color-warning-text, #d97706)';
         summaryEl.textContent = `🟠 ${pend} modification(s) en file d'attente hors-ligne vers le dossier « ${linkedName} » (synchronisation automatique dès reconnexion).`;
       } else {
         summaryEl.style.color = 'var(--color-text-muted)';
@@ -443,22 +443,22 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
         gdriveStateEl.style.color = 'var(--color-text-muted)';
         gdriveStateEl.textContent = 'Non connecté (stockage local actif)';
       } else if (gdriveState.syncing) {
-        gdriveStateEl.style.color = '#0284c7';
+        gdriveStateEl.style.color = 'var(--color-primary, #0284c7)';
         gdriveStateEl.textContent = 'Synchronisation en cours…';
       } else if (gdriveState.authRenewalRequired) {
-        gdriveStateEl.style.color = '#d97706';
+        gdriveStateEl.style.color = 'var(--color-warning-text, #d97706)';
         gdriveStateEl.textContent = 'Jeton OAuth2 expiré — Reconnexion requise';
       } else if (!gdriveState.online || st.usingOfflineFallback) {
-        gdriveStateEl.style.color = '#d97706';
+        gdriveStateEl.style.color = 'var(--color-warning-text, #d97706)';
         gdriveStateEl.textContent =
           gdriveState.pendingCount > 0
             ? `Hors-ligne (${gdriveState.pendingCount} modification(s) locale(s) en attente)`
             : 'Hors-ligne (cache local actif)';
       } else if (gdriveState.errorDiagnostic) {
-        gdriveStateEl.style.color = '#dc2626';
+        gdriveStateEl.style.color = 'var(--color-danger-text, #dc2626)';
         gdriveStateEl.textContent = 'Erreur de synchronisation';
       } else {
-        gdriveStateEl.style.color = '#16a34a';
+        gdriveStateEl.style.color = 'var(--color-success-text, #16a34a)';
         gdriveStateEl.textContent = 'Synchronisé';
       }
     }
@@ -553,7 +553,7 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
     }
     if (onedriveFolderKindEl) {
       if (onedriveState.isSharedFolder) {
-        onedriveFolderKindEl.style.color = '#0284c7';
+        onedriveFolderKindEl.style.color = 'var(--color-primary, #0284c7)';
         onedriveFolderKindEl.textContent = 'Dossier partagé par un collègue';
       } else {
         onedriveFolderKindEl.style.color = 'var(--color-text-muted)';
@@ -570,22 +570,22 @@ export function updateStorageSecurityUI(statusOverride?: any): void {
         onedriveStateEl.style.color = 'var(--color-text-muted)';
         onedriveStateEl.textContent = 'Non connecté (stockage local actif)';
       } else if (onedriveState.syncing) {
-        onedriveStateEl.style.color = '#0284c7';
+        onedriveStateEl.style.color = 'var(--color-primary, #0284c7)';
         onedriveStateEl.textContent = 'Synchronisation en cours…';
       } else if (onedriveState.authRenewalRequired) {
-        onedriveStateEl.style.color = '#d97706';
+        onedriveStateEl.style.color = 'var(--color-warning-text, #d97706)';
         onedriveStateEl.textContent = 'Session Microsoft expirée — Reconnexion requise';
       } else if (!onedriveState.online || st.usingOfflineFallback) {
-        onedriveStateEl.style.color = '#d97706';
+        onedriveStateEl.style.color = 'var(--color-warning-text, #d97706)';
         onedriveStateEl.textContent =
           onedriveState.pendingCount > 0
             ? `Hors-ligne (${onedriveState.pendingCount} modification(s) locale(s) en attente)`
             : 'Hors-ligne (cache local actif)';
       } else if (onedriveState.errorDiagnostic) {
-        onedriveStateEl.style.color = '#dc2626';
+        onedriveStateEl.style.color = 'var(--color-danger-text, #dc2626)';
         onedriveStateEl.textContent = 'Erreur de synchronisation';
       } else {
-        onedriveStateEl.style.color = '#16a34a';
+        onedriveStateEl.style.color = 'var(--color-success-text, #16a34a)';
         onedriveStateEl.textContent = 'Synchronisé';
       }
     }

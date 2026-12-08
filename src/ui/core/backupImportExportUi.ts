@@ -551,7 +551,7 @@ export async function handleImportZipBytesSelected(
             const conflictHit = jsonInspected.conflicts.some(
               (c: any) => c.agendaId === a.agendaId
             );
-            return `<div>• <strong>${escapeHtml(a.nom)}</strong> (<code>${escapeHtml(a.agendaId)}</code>) : <strong>${tCount}</strong> élément(s)${conflictHit ? ' <span style="color:#d97706;font-weight:700;">[ID déjà existant]</span>' : ''}</div>`;
+            return `<div>• <strong>${escapeHtml(a.nom)}</strong> (<code>${escapeHtml(a.agendaId)}</code>) : <strong>${tCount}</strong> élément(s)${conflictHit ? ' <span style="color:var(--color-warning-text, #92400e);font-weight:700;">[ID déjà existant]</span>' : ''}</div>`;
           })
           .join('');
         previewTables.innerHTML = `<div style="margin-bottom:4px;">Archive : <code>${escapeHtml(sourceName || 'backup.zip')}</code> (${typeBadge} v${escapeHtml(jsonInspected.manifest.version || APP_VERSION)})</div>${rowsHtml}`;

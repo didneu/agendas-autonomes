@@ -125,7 +125,7 @@ export function syncDeleteModeUI(): void {
 
   if (titleEl && !titleEl.dataset.customTitleActive) {
     titleEl.textContent = '⚠️ Confirmer la suppression';
-    titleEl.style.color = '#ef4444';
+    titleEl.style.color = 'var(--color-danger-text, #ef4444)';
   }
   if (noteEl) noteEl.style.display = '';
 
@@ -176,11 +176,11 @@ export function openConfirmDeleteModal(
     } else if (options?.title?.trim()) {
       titleEl.dataset.customTitleActive = '1';
       titleEl.textContent = options.title.trim();
-      titleEl.style.color = '#ef4444';
+      titleEl.style.color = 'var(--color-danger-text, #ef4444)';
     } else {
       delete titleEl.dataset.customTitleActive;
       titleEl.textContent = '⚠️ Confirmer la suppression';
-      titleEl.style.color = '#ef4444';
+      titleEl.style.color = 'var(--color-danger-text, #ef4444)';
     }
   }
   const modeBox = document.getElementById('modal-confirm-delete-mode-box') as HTMLElement | null;

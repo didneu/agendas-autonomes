@@ -308,7 +308,7 @@ export function generatePrintDocumentHtml(): string {
           <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10.5px;">
             ${
               dayEntries.length === 0
-                ? '<em style="color:#94a3b8;">Aucun élément</em>'
+                ? '<em style="color:#475569;">Aucun élément</em>'
                 : dayEntries
                     .map((entry) => {
                       const t = entry.element;
@@ -418,7 +418,7 @@ export function generatePrintDocumentHtml(): string {
           <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10px;">
             ${
               monthEntries.length === 0
-                ? '<em style="color:#94a3b8;">Aucun élément planifié</em>'
+                ? '<em style="color:#475569;">Aucun élément planifié</em>'
                 : monthEntries
                     .map((entry) => {
                       const t = entry.element;
@@ -484,7 +484,7 @@ export function generatePrintDocumentHtml(): string {
                         <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10.5px; font-weight: 600; color: ${pColor};">${escapeHtml(pMeta.label)}</td>
                         <td style="border: 1px solid #cbd5e1; padding: 6px; padding-left: ${6 + padLeft}px; font-size: 10.5px;">
                           <span style="color: ${pColor}; font-weight: ${titleWeight};">${entry.depth > 0 ? '↳ ' : ''}${escapeHtml(entry.formattedTitle)}</span>
-                          ${isVirt ? ' <em style="font-size: 9px; color: #06b6d4;">(occurrence)</em>' : ''}
+                          ${isVirt ? ' <em style="font-size: 9px; color: #0e7490;">(occurrence)</em>' : ''}
                           ${t.desc ? `<div style="font-size: 9.5px; color: #475569; margin-top: 2px;">${escapeHtml(t.desc)}</div>` : ''}
                         </td>
                         <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10.5px;">${escapeHtml(getElementRecurrenceLabelLocal(t, true))}</td>
@@ -1174,11 +1174,11 @@ export function generateElementFicheInnerHtml(element: AgendaElement, todayStr: 
           </tr>
           <tr>
             <th style="text-align: left;">Description</th>
-            <td colspan="3">${element.desc ? escapeHtml(element.desc) : '<em style="color:#94a3b8;">Aucune description</em>'}</td>
+            <td colspan="3">${element.desc ? escapeHtml(element.desc) : '<em style="color:#475569;">Aucune description</em>'}</td>
           </tr>
           <tr>
             <th style="text-align: left;">Notes</th>
-            <td colspan="3">${element.notes ? escapeHtml(element.notes) : '<em style="color:#94a3b8;">Aucune note</em>'}</td>
+            <td colspan="3">${element.notes ? escapeHtml(element.notes) : '<em style="color:#475569;">Aucune note</em>'}</td>
           </tr>
         </tbody>
       </table>

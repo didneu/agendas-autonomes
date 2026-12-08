@@ -4811,12 +4811,13 @@ test('Lot E.2.1 — Thème officiel « Léger » (CSS, HTML, UI Core et contrast
 
   assert.match(
     css01,
-    /\[data-theme="leger"\][\s\S]*?color-scheme:\s*light;[\s\S]*?--color-bg:\s*#dfe5ee;[\s\S]*?--color-surface:\s*#edf1f7;[\s\S]*?--active-icon-border:\s*#ea580c;[\s\S]*?--trash-icon-color:\s*#dc2626;/,
-    'La palette [data-theme="leger"] doit définir color-scheme: light, #dfe5ee, #edf1f7, #ea580c et #dc2626'
+    /\[data-theme="leger"\][\s\S]*?color-scheme:\s*light;[\s\S]*?--color-primary:\s*#1d4ed8;[\s\S]*?--color-bg:\s*#dfe5ee;[\s\S]*?--color-surface:\s*#edf1f7;[\s\S]*?--color-text:\s*#0f172a;[\s\S]*?--color-text-muted:\s*#334155;[\s\S]*?--badge-nouveau-text:\s*#78350f;[\s\S]*?--active-icon-border:\s*#ea580c;[\s\S]*?--trash-icon-color:\s*#dc2626;[\s\S]*?--color-recurrence-text:\s*#155e75;/,
+    'La palette [data-theme="leger"] doit définir color-scheme: light, #dfe5ee, #edf1f7, les textes assombris (#0f172a, #334155, #78350f, #155e75), #ea580c et #dc2626'
   );
   assert.equal(html.includes('data-theme-name="leger"') && html.includes('<option value="leger">'), true, 'Le thème Léger doit être sélectionnable dans #modal-theme et #param-form-theme');
   assert.equal(storageModalSrc.includes("theme === 'clair' || AppState.parametres?.theme === 'leger'"), true, 'Le contraste foncé des alertes de stockage doit couvrir le thème Léger');
 
+  const Logic = await import('../logic');
   const Core = await import('../ui/core/appStateStore');
   const ThemeUi = await import('../ui/core/themeAndTypographyUi');
   const prevTheme = Core.AppState.parametres.theme;
@@ -4824,7 +4825,18 @@ test('Lot E.2.1 — Thème officiel « Léger » (CSS, HTML, UI Core et contrast
     Core.AppState.parametres.theme = 'leger';
     assert.equal(ThemeUi.normalizeAppThemeLocal('léger'), 'leger');
     assert.equal(ThemeUi.isDarkThemeActive(), false);
+    assert.equal(ThemeUi.isLegerThemeActive(), true);
     assert.equal(ThemeUi.syncDocumentColorSchemeFromTheme('leger'), 'light');
+
+    // Les teintes claires / jaunes / cyan doivent être suffisamment assombries pour WCAG AA sur #edf1f7 et #d3dbe7
+    for (const brightHex of ['#ffffff', '#fef08a', '#eab308', '#f59e0b', '#06b6d4', '#10b981']) {
+      const adapted = Logic.ensureReadableElementTextColor(brightHex, false, 'leaf');
+      const lum = ThemeUi.computeCssColorRelativeLuminance(adapted);
+      assert.ok(lum !== null && lum <= 0.145, `Couleur ${brightHex} insuffisamment assombrie : ${adapted} (L=${lum})`);
+    }
+    assert.equal(ThemeUi.adaptElementColorForActiveTheme('#06b6d4', false, 'leaf'), '#155e75');
+    assert.equal(ThemeUi.adaptElementColorForActiveTheme('#888888', false, 'leaf'), '#475569');
+    assert.equal(ThemeUi.adaptElementColorForActiveTheme('#b45309', false, 'leaf'), '#78350f');
   } finally {
     Core.AppState.parametres.theme = prevTheme;
   }

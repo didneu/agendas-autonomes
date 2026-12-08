@@ -39,6 +39,7 @@ import {
   resolveElementCriterionColorMeta,
   getDailyElementDisplayColor as domainGetDailyElementDisplayColor,
   getElementTreeTitleColor,
+  ensureReadableElementTextColor,
   evaluateTextFilterQuery,
   type AgendaElement,
   type AppTheme,
@@ -80,6 +81,49 @@ export function isDarkThemeActive(): boolean {
     AppState?.parametres?.theme ||
     'sombre';
   return normalizeAppThemeLocal(currentTheme) === 'sombre';
+}
+
+export function isLegerThemeActive(): boolean {
+  const currentTheme =
+    (typeof document !== 'undefined' ? document.documentElement?.getAttribute('data-theme') : null) ||
+    AppState?.parametres?.theme ||
+    'sombre';
+  return normalizeAppThemeLocal(currentTheme) === 'leger';
+}
+
+export function adaptElementColorForActiveTheme(
+  hex: string,
+  isDark: boolean,
+  nodeKind: 'branch' | 'leaf' = 'leaf'
+): string {
+  const normalized = sanitizeHexColorLocal(hex, isDark ? '#cbd5e1' : '#334155').toLowerCase();
+  if (isDark) return normalized;
+  const isLeger = isLegerThemeActive();
+  if (normalized === '#06b6d4') {
+    return isLeger ? '#155e75' : '#0e7490';
+  }
+  if (normalized === '#888888') {
+    return isLeger ? '#475569' : '#52525b';
+  }
+  if (isLeger) {
+    switch (normalized) {
+      case '#b45309':
+        return '#78350f';
+      case '#15803d':
+        return '#14532d';
+      case '#b91c1c':
+        return '#991b1b';
+      case '#1d4ed8':
+        return '#1e40af';
+      case '#7e22ce':
+        return '#581c87';
+      case '#475569':
+        return nodeKind === 'branch' ? '#0f172a' : '#334155';
+      default:
+        break;
+    }
+  }
+  return ensureReadableElementTextColor(normalized, false, nodeKind);
 }
 
 export function computeCssColorRelativeLuminance(rawColor: string | null | undefined): number | null {
@@ -212,10 +256,11 @@ export function getPriorityMeta(
       return { label: item.nom, colorClass: clsMap[code] || 'badge-normale', customStyle: '' };
     }
     const hex = sanitizeHexColorLocal(item.couleur, '#64748b');
+    const readableHex = ensureReadableElementTextColor(hex, isDarkThemeActive(), 'leaf');
     return {
       label: item.nom,
       colorClass: 'badge-normale',
-      customStyle: `background: color-mix(in srgb, ${escapeHtml(hex)} 18%, var(--color-surface)); color: ${escapeHtml(hex)}; border-color: color-mix(in srgb, ${escapeHtml(hex)} 45%, var(--color-border));`,
+      customStyle: `background: color-mix(in srgb, ${escapeHtml(hex)} 18%, var(--color-surface)); color: ${escapeHtml(readableHex)}; border-color: color-mix(in srgb, ${escapeHtml(readableHex)} 52%, var(--color-border));`,
     };
   }
   switch (element?.priorite) {
@@ -237,8 +282,12 @@ export function getPriorityColor(
   isDarkOverride: boolean | null = null
 ): string {
   const isDark = typeof isDarkOverride === 'boolean' ? isDarkOverride : isDarkThemeActive();
-  if (!element) return isDark ? '#cbd5e1' : '#475569';
-  return domainGetPriorityColor(element, todayStr, isDark, AppState.refTables);
+  if (!element) return isDark ? '#cbd5e1' : (isLegerThemeActive() ? '#334155' : '#475569');
+  return adaptElementColorForActiveTheme(
+    domainGetPriorityColor(element, todayStr, isDark, AppState.refTables),
+    isDark,
+    'leaf'
+  );
 }
 
 export function normalizeElementColorCriterionLocal(raw: unknown): ElementColorCriterion {
@@ -274,13 +323,19 @@ export function getElementCriterionVisuals(
     nodeKind === 'branch' || nodeKind === 'leaf'
       ? nodeKind
       : getElementTreeNodeKindLocal(element);
-  return resolveElementCriterionColorMeta(element, {
+  const meta = resolveElementCriterionColorMeta(element, {
     criterion,
     todayStr,
     isDarkTheme: isDark,
     nodeKind: resolvedKind,
     refTables: AppState.refTables,
   });
+  if (isDark) return meta;
+  return {
+    ...meta,
+    titleColor: adaptElementColorForActiveTheme(meta.titleColor, false, resolvedKind),
+    borderColor: adaptElementColorForActiveTheme(meta.borderColor, false, resolvedKind),
+  };
 }
 
 export function getDailyElementDisplayColor(
@@ -293,7 +348,11 @@ export function getDailyElementDisplayColor(
   if (criterion !== 'priorites') {
     return getElementCriterionVisuals(element, todayStr, null, isDark).borderColor;
   }
-  return domainGetDailyElementDisplayColor(element, todayStr, isDark, AppState.refTables);
+  return adaptElementColorForActiveTheme(
+    domainGetDailyElementDisplayColor(element, todayStr, isDark, AppState.refTables),
+    isDark,
+    'leaf'
+  );
 }
 
 export function getElementTitleColor(
@@ -312,7 +371,11 @@ export function getElementTitleColor(
   if (criterion !== 'priorites') {
     return getElementCriterionVisuals(element, todayStr, resolvedKind, isDark).titleColor;
   }
-  return getElementTreeTitleColor(element, todayStr, isDark, resolvedKind, AppState.refTables);
+  return adaptElementColorForActiveTheme(
+    getElementTreeTitleColor(element, todayStr, isDark, resolvedKind, AppState.refTables),
+    isDark,
+    resolvedKind
+  );
 }
 
 /* ==========================================================================
@@ -1314,7 +1377,7 @@ export function setupRevisionNoticeUI(): void {
     if (status.kind === 'updated_loaded') {
       if (titleEl) titleEl.textContent = '✅ Nouvelle révision chargée dans le navigateur';
       if (calloutEl) {
-        calloutEl.style.borderColor = '#10b981';
+        calloutEl.style.borderColor = 'var(--color-success-text, #10b981)';
         calloutEl.innerHTML =
           "<strong>L'application a été modifiée et votre navigateur est bien à jour.</strong><br />Vous êtes en train de tester la toute dernière révision de l'application.";
       }
@@ -1327,10 +1390,10 @@ export function setupRevisionNoticeUI(): void {
               <span style="font-size: 10.5px; color: var(--color-text-muted);">${escapeHtml(fmtTs(status.previous.builtAtIso))}</span>
             </span>
           </div>
-          <div class="revision-compare-row" style="border-color: #10b981;">
+          <div class="revision-compare-row" style="border-color: var(--color-success-text, #10b981);">
             <span><strong>Révision active actuelle :</strong></span>
             <span style="text-align: right;">
-              <span class="revision-code-value" style="color: #10b981;">${escapeHtml(fmtVer(status.current.revisionId))}</span><br />
+              <span class="revision-code-value" style="color: var(--color-success-text, #10b981);">${escapeHtml(fmtVer(status.current.revisionId))}</span><br />
               <span style="font-size: 10.5px; color: var(--color-text-muted);">${escapeHtml(fmtTs(status.current.builtAtIso))}</span>
             </span>
           </div>
@@ -1340,7 +1403,7 @@ export function setupRevisionNoticeUI(): void {
     } else if (status.kind === 'stale_in_browser') {
       if (titleEl) titleEl.textContent = '⚠️ Application modifiée — Navigateur non rechargé';
       if (calloutEl) {
-        calloutEl.style.borderColor = '#f59e0b';
+        calloutEl.style.borderColor = 'var(--color-warning-border, #f59e0b)';
         calloutEl.innerHTML =
           "<strong>L'application a été modifiée sur le serveur, mais ce navigateur affiche encore l'ancienne révision.</strong><br />Cliquez sur « Charger la dernière révision » pour tester immédiatement la version modifiée.";
       }
@@ -1349,7 +1412,7 @@ export function setupRevisionNoticeUI(): void {
           <div class="revision-compare-row">
             <span>Révision actuellement affichée ici :</span>
             <span style="text-align: right;">
-              <span class="revision-code-value" style="color: #f59e0b;">${escapeHtml(fmtVer(status.current.revisionId))}</span><br />
+              <span class="revision-code-value" style="color: var(--color-warning-text, #f59e0b);">${escapeHtml(fmtVer(status.current.revisionId))}</span><br />
               <span style="font-size: 10.5px; color: var(--color-text-muted);">${escapeHtml(fmtTs(status.current.builtAtIso))}</span>
             </span>
           </div>
