@@ -259,9 +259,12 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
   // 6. Plafonds stricts sur les fichiers de règles et de suivi
   const ruleCeilings: Array<{ rel: string; max: number }> = [
     { rel: 'REGLES_PROJET.md', max: 160 },
-    { rel: 'regles-evolutions/REGLES_EVOLUTIONS.md', max: 180 },
+    { rel: 'regles-evolutions/REGLES_EVOLUTIONS.md', max: 220 },
     { rel: 'regles-evolutions/REGLES_UI.md', max: 150 },
-    { rel: 'regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md', max: 900 },
+    { rel: 'regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md', max: 250 },
+    { rel: 'regles-evolutions/ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md', max: 400 },
+    { rel: 'regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md', max: 400 },
+    { rel: 'regles-evolutions/ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md', max: 350 },
     { rel: 'REPRISE_TRAVAIL.md', max: 25 },
   ];
   for (const { rel, max } of ruleCeilings) {

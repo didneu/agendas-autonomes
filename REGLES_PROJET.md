@@ -49,9 +49,12 @@
 - **Dépendances :** N'ajoute aucune dépendance externe sauf nécessité absolue dûment justifiée.
 - **Plafonds stricts de volumétrie (`src/__tests__/architectureGuard.test.ts`) :**
   - `/REGLES_PROJET.md` : strictement **< 160 lignes**.
-  - `/regles-evolutions/REGLES_EVOLUTIONS.md` : strictement **< 180 lignes**.
+  - `/regles-evolutions/REGLES_EVOLUTIONS.md` : strictement **< 220 lignes**.
   - `/regles-evolutions/REGLES_UI.md` : strictement **< 150 lignes**.
-  - `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` : strictement **< 900 lignes** (avec Bloc Exécutif `§0` maintenu **< 90 lignes**).
+  - `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` : strictement **< 250 lignes** (avec Bloc Exécutif `§1` maintenu **< 90 lignes**).
+  - `/regles-evolutions/ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md` : strictement **< 400 lignes**.
+  - `/regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md` : strictement **< 400 lignes**.
+  - `/regles-evolutions/ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md` : strictement **< 350 lignes**.
   - `/ARCHITECTURE_MAP.md` : entre **35 et 120 lignes** incluses.
   - `/REPRISE_TRAVAIL.md` : strictement **< 25 lignes**.
   - `index.html` : strictement **< 2 700 lignes**.

@@ -1,0 +1,97 @@
+# Annexe 2 — Spécifications Techniques, Stockage Local-First & Distribution
+
+> **RÔLE DE CE FICHIER (ANNEXE DU FICHIER MAÎTRE `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`) :**
+> Ce document formalise l'architecture technique modulaire, le moteur de stockage local décentralisé `SQLite-Wasm + OPFS`, le protocole différentiel `DeltaSync`, la double distribution hors-ligne (PWA + APK Android) et l'optimisation CPU/RAM/Batterie pour petits appareils.
+> **Plafond strict de volumétrie :** ce document doit demeurer sous le plafond de **400 lignes**.
+
+---
+
+## 1. Architecture Modulaire : Application Mère & Modules Satellites
+
+Afin de préserver une empreinte mémoire minimale sur smartphone et petits ordinateurs, le code applicatif est structuré selon le patron **« Application Mère Légère + Modules Satellites chargés à la demande »** :
+
+- **Application Mère centrale (< 20 % du code total) :**
+  - Point d'entrée unique, routeur léger, cadre d'affichage et barre d'en-tête respirante.
+  - Initialisation de la persistance locale et ouverture du Worker de stockage.
+  - Registre central d'état réactif (`appStateStore.ts`) et système de notifications/modales.
+- **Modules Satellites dynamiques (chargés via `import()` à la demande) :**
+  - *Satellite Rendez-vous & Vues Calendriers :* chargé uniquement lors de l'ouverture d'un agenda temporel ou de vues Semaine/Mois.
+  - *Satellite Collections, Bibliothèque & Scan caméra :* embarquant le moteur de décodage de codes-barres.
+  - *Satellite Livre des Comptes & Prévisionnels :* moteur de calcul financier exact aux centimes (`financialEngine.ts`).
+  - *Satellite Vacances entre Amis :* algorithme de balance et de compensation de dettes.
+  - *Satellite Impression & Moteur PDF vectoriel :* modules d'exportation A4 et tableurs volumineux (`xlsx`, `jspdf`).
+- **Isolation stricte et orientation DAG :**
+  - `src/domain/` ➔ `src/storage/` ➔ `src/ui/core/` ➔ `src/ui/views/` ➔ `src/ui/modals/` ➔ `src/appEntry.ts`. Zéro dépendance circulaire.
+
+---
+
+## 2. Socle Relationnel Local-First : `SQLite-Wasm + OPFS`
+
+L'application abandonne le stockage brut en `localStorage` ou en simple fichier JSON monolithique pour ses données métier au profit d'un véritable moteur relationnel standardisé :
+
+- **Exécution hors fil d'affichage :** SQLite compilé en WebAssembly s'exécute dans un `Web Worker` dédié (`sqliteWorker.ts`), garantissant une interface fluide à 60 fps sans aucun blocage lors des requêtes lourdes.
+- **Système de fichiers OPFS (`opfs-sahpool`) :**
+  - Utilisation du pilote `opfs-sahpool` (SyncAccessHandle Pool) qui ne nécessite ni `SharedArrayBuffer` ni en-têtes serveurs `COOP/COEP`.
+  - **Indispensable pour GitHub Pages :** ce choix permet à l'application de fonctionner sur un sous-dossier statique GitHub Pages tout en maintenant pleinement opérationnelles les popups OAuth2 (Google Drive, OneDrive).
+- **Verrouillage de la mémoire et multi-onglets :**
+  - Coordination inter-onglets assurée par l'API native standard `navigator.locks` (Web Locks).
+  - Persistance garantie contre l'éviction par le navigateur via `navigator.storage.persist()`.
+- **Performance et passage à l'échelle :**
+  - Indexation SQL B-Tree sur les colonnes clés (`agenda_id`, `date_start`, `parent_id`, `status`).
+  - Consommation RAM bornée entre **15 et 25 Mo**, même avec **1 000 000 d'éléments archivés à vie**. Temps de réponse moyen d'une requête indexée `< 5 à 15 ms`.
+
+---
+
+## 3. Protocole Unifié de Synchronisation Différentielle : `DeltaSync`
+
+Le moteur de synchronisation s'appuie sur une table locale de journalisation des opérations atomiques (`sync_outbox`). Un protocole unique bi-transport garantit la continuité absolue du travail hors réseau et en ligne :
+
+```
+[ Éléments modifiés ] ➔ [ sync_outbox locale ]
+                               │
+            ┌──────────────────┴──────────────────┐
+            ▼                                     ▼
+   Transport 1 : Sans Serveur            Transport 2 : Serveur Externe
+   (Drives virtuels / Android SAF)       (Serveur PHP / MySQL optionnel)
+   - Snapshots consolidés (.pack)        - Script unifié api_sync.php
+   - Fichiers de Deltas par appareil     - Authentification sécurisée
+     (deltas/dev_<id>.jsonl)             - En-têtes CORS autorisant Pages
+```
+
+### 3.1. Transport 1 : Sans serveur (Drives virtuels / Android SAF)
+- Adapté aux utilisateurs sans hébergement web (Google Drive, OneDrive, dossier partagé local, carte SD).
+- **Zéro conflit multi-appareils :** chaque appareil écrit exclusivement dans son propre fichier de deltas incrémental (`deltas/dev_<id_appareil>.jsonl` en mode append-only).
+- **Snapshots consolidés :** création périodique d'archives compactes (`base_active.pack` et `archive_YYYY.pack`) permettant de restaurer l'intégralité d'un agenda sur un nouvel appareil sans rejouer des millions de deltas.
+- **Compatibilité Android SAF :** utilisation exclusive des primitives défensives de `src/storageEngine.ts` (`readSafCompatibleBytes`, `openSafCompatibleWritable`) surmontant les limitations du framework SAF d'Android.
+
+### 3.2. Transport 2 : Serveur externe optionnel (`PHP / MySQL`)
+- Pour les utilisateurs disposant d'un hébergement mutualisé ou dédié.
+- Script d'API unifié `api_sync.php` branché sur la même table de deltas avec schéma MySQL symétrique.
+- En-têtes CORS stricts autorisant le domaine GitHub Pages de l'utilisateur.
+
+---
+
+## 4. Double Distribution 100 % Autonome Hors Réseau
+
+L'application garantit une utilisation et une réinstallation complètes même en mode avion sans connexion :
+
+### 4.1. Progressive Web App (PWA)
+- Fichier Service Worker pré-mis en cache (`public/sw.js`) couvrant 100 % des assets compilés dans `dist/`.
+- Manifeste PWA complet (`manifest.webmanifest`) permettant l'installation sur smartphone et PC.
+- Chemins strictement relatifs (`base: './'` dans `vite.config.ts`) assurant le fonctionnement direct dans un sous-dossier GitHub Pages (`https://<user>.github.io/<repo>/`).
+
+### 4.2. Encapsulation Android `.apk` autonome (`Capacitor`)
+- Protection anti-désinstallation accidentelle : drapeau `android:hasFragileUserData="true"` dans le manifeste Android pour conserver les données internes en cas de manipulation involontaire.
+- Stockage externe visible : copies de sauvegarde automatiques dans `Documents/Mes-agendas_autonomes`.
+- Double chaîne de compilation avec clé de signature unique (`keystore.jks`) partagée :
+  1. *Automatique en ligne :* workflow gratuit GitHub Actions (`.github/workflows/build-android-apk.yml`) publiant l'`.apk` signé dans GitHub Releases.
+  2. *Sur votre PC en 1 commande :* script `npm run build:apk` (`scripts/buildAndroidApk.ts`) générant le fichier `.apk` dans `dist_apk/` (exclu de Git).
+
+---
+
+## 5. Stratégie d'Économie CPU, RAM & Batterie sur Petits Appareils
+
+1. **Virtualisation DOM :** seules les lignes ou cartes visibles dans le viewport de l'utilisateur sont injectées dans le DOM ; les listes de milliers d'éléments ne surchargent jamais le moteur de rendu.
+2. **Gouverneur d'énergie (`powerGovernor.ts`) :** détection du niveau de batterie et du profil de l'appareil (`navigator.getBattery()`, mémoire matérielle) pour réduire automatiquement les animations et espacer les cycles de vérification de synchro.
+3. **Miniatures légères dans l'OPFS :** les photos et documents attachés sont compressés localement et stockés sous forme binaire brute dans l'OPFS (`~10 Ko` par miniature), sans alourdir la base de données SQL.
+4. **Registre unique vectoriel :** factorisation de tous les symboles d'icônes SVG dans un registre `<symbol>` unique, évitant la duplication de nœuds DOM.

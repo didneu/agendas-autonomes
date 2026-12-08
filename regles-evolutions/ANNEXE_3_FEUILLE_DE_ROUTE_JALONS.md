@@ -1,0 +1,94 @@
+# Annexe 3 — Feuille de Route Détaillée des Jalons & Découpage
+
+> **RÔLE DE CE FICHIER (ANNEXE DU FICHIER MAÎTRE `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`) :**
+> Ce document définit la séquence logique stricte de réalisation des grands jalons cohérents (Phase 1 d'assainissement préalable et Jalons d'évolution E.1 à E.6 de la Phase 5), leurs livrables associés et les règles de calibrage des lots.
+> **Plafond strict de volumétrie :** ce document doit demeurer sous le plafond de **350 lignes**.
+
+---
+
+## 1. Phase 1 — Jalons d'Assainissement Préalable (« Socle Sain »)
+
+Avant de lancer le développement des nouveaux archétypes d'agendas, le socle existant est audité et allégé :
+
+### Jalon S.1 : Audit & Assainissement du Domaine Métier Pur (`src/domain/`)
+- **Objectifs :** Détection et résolution des bogues résiduels sur les calculs de dates, récurrences et arborescences WBS.
+- **Livrables :**
+  - Correction des cas limites identifiés sur les fins de mois et années bissextiles.
+  - Couverture systématique par tests automatisés de non-régression dans `src/__tests__/`.
+- **Statut :** `⏳ En attente de démarrage Phase 1`.
+
+### Jalon S.2 : Audit Stockage, Synchronisation & Robustesse Virtual SAF
+- **Objectifs :** Vérification des écritures atomiques, gestion des conflits multi-appareils et résilience en cas de coupure réseau.
+- **Livrables :**
+  - Validation des flux FSA / SAF avec le test d'intégration `storageConnection.test.ts`.
+  - Contrôle de l'absence de régression sur le coffre-fort chiffré (`PBKDF2 / AES-GCM`).
+- **Statut :** `⏳ En attente de démarrage Phase 1`.
+
+### Jalon S.3 : Élagage des 9 Options Grisées & Factorisation Vectorielle
+- **Objectifs :** Élimination du code mort ou factice (« Zéro bouton grisé pour développement ultérieur »).
+- **Livrables :**
+  - Retrait du code et du DOM des 9 options grisées inutiles inventoriées en section 5.8.3 (Local Universel, Pomodoro, Multi-utilisateurs interne, WBS réflexif, Verrouillage manuel, Statistiques).
+  - Préservation en coulisses du socle Serveur PHP et du verrouillage PIN du coffre-fort.
+  - Factorisation des symboles vectoriels SVG via `<symbol>`.
+- **Statut :** `⏳ En attente de démarrage Phase 1` *(antérieur Lot S.3.3 exécuté par anticipation en v1.8.0.6)*.
+
+---
+
+## 2. Phase 5 — Feuille de Route des Jalons d'Évolution (Jalons E.1 à E.6)
+
+L'ordre logique de succession des jalons garantit que chaque brique repose sur des fondations préalablement testées et verrouillées :
+
+### Jalon E.1 : Socle Technique, Application Mère & Premier Module Satellite
+- **Prérequis :** Phase 1 verrouillée (`🔒`).
+- **Contenu :**
+  - Extraction de l'Application Mère ultra-légère (`< 20 %` du code au boot).
+  - Mise en place du mécanisme de chargement dynamique des modules satellites (`import()`).
+  - Implémentation du moteur de calcul financier exact aux centimes (`financialEngine.ts` sans dérive flottante).
+- **Mode IA conseillé :** `Mode Plan / Max` (criticité architecturale).
+
+### Jalon E.2 : Ergonomie Générale, Thème « Léger » & Gabarits d'Édition
+- **Contenu :**
+  - *Lot E.2.1 Thème « Léger » (`data-theme="leger"`) :* `✅ Accompli par anticipation en v1.8.0.8 (6/6 étapes validées)`.
+  - Intégration et validation du recueil d'ergonomie [`/regles-evolutions/REGLES_UI.md`](./REGLES_UI.md) (poignées de déplacement invisibles, modales avec croix `×`, contrastes WCAG AA).
+  - Nouveaux gabarits éditoriaux A4 aérés et économiques pour l'impression.
+- **Mode IA conseillé :** `Mode Défaut`.
+
+### Jalon E.3 : Régimes Temporels, Tables Partagées & Socle SQLite-Wasm
+- **Contenu :**
+  - Prise en charge universelle des 4 régimes temporels (horaire, journée, multi-jours, intemporel).
+  - Tables de référence personnalisées partagées inter-agendas (`SharedCatalogs`) et Annuaire des Acteurs.
+  - Intégration du moteur relationnel local `SQLite-Wasm + OPFS` (VFS `opfs-sahpool` sans `COOP/COEP`).
+  - Première version du connecteur différentiel `DeltaSync`.
+- **Mode IA conseillé :** `Mode Plan / Max`.
+
+### Jalon E.4 : Archétypes Documentaires, Prêts/Emprunts, Scan Caméra & Fusions
+- **Contenu :**
+  - Archétypes *Bibliothèque, Objets & Archives* et *Carnet d'Idées / Notes*.
+  - Module natif de Prêts & Emprunts connecté à l'Annuaire des Personnes.
+  - Scan de codes-barres ISBN/EAN hors-ligne via la caméra.
+  - Moteur de fusions virtuelles d'agendas avec coloration visuelle dynamique.
+- **Mode IA conseillé :** `Mode Défaut`.
+
+### Jalon E.5 : Nouvelles Vues Calendaires & Restructuration d'Affichage
+- **Contenu :**
+  - Vue Semaine par Colonnes avec affichage superposé des agendas fusionnés.
+  - Vue Planning multi-semaines et Vue Année thermique.
+  - Navigation temporelle réactive, zoom tactile et défilement virtualisé sans saccade.
+- **Mode IA conseillé :** `Mode Défaut`.
+
+### Jalon E.6 : Finances Personnelles, Amis, Alarmes & Encapsulation Android .apk
+- **Contenu :**
+  - Archétype *Livre des Comptes & Patrimoine* (4 axes, 4 poches, double prévisionnel).
+  - Archétype *Comptes Vacances entre Amis* (dettes à postériori, intérêts, apports en nature).
+  - Alarmes locales natives et gestionnaire de réveils programmables.
+  - Encapsulation Android `.apk` autonome (`Capacitor` + `android:hasFragileUserData="true"` + scripts de build PC et GitHub Actions).
+- **Mode IA conseillé :** `Mode Plan / Max`.
+
+---
+
+## 3. Règles de Calibrage Strict des Lots (Phase 6) et des Étapes (Phase 8)
+
+Pour éviter les compactions de contexte et les échecs de compilation sur modèle léger :
+- **1 seul axe et 1 seule couche DAG par lot :** Un lot cible soit le Domaine (`src/domain/`), soit le Stockage (`src/storage/`), soit l'UI (`src/ui/`).
+- **Plafond par Étape :** Chaque étape modifie au maximum **1 à 3 fichiers** et **<= 350 à 400 lignes**, laissant l'application saine et testable à chaque palier.
+- **Vérifications graduées :** Tests ciblés après chaque étape intermédiaire ; suite intégrale `npm test` + build PWA + push GitHub en fin de lot complet.

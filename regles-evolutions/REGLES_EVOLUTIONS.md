@@ -1,16 +1,20 @@
 # Règles Officielles du Mode d'Évolution du Projet — « Mes Agendas Autonomes »
 
 > **RÔLE DE CE FICHIER (APPELÉ DEPUIS `/REGLES_PROJET.md §5`) :**
-> Ce document constitue la source unique des règles méthodologiques et du Pipeline lorsque le **« Mode d'évolution du projet »** est actif. Dès son ouverture, **applique le protocole de lecture économique en 2 niveaux sur `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`** avant toute analyse, proposition, génération de prompts ou modification.
+> Ce document constitue la source unique des règles méthodologiques et du Pipeline lorsque le **« Mode d'évolution du projet »** est actif. Dès son ouverture, **applique le protocole de lecture économique en 2 niveaux sur le Fichier Maître `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` et ses annexes** avant toute analyse, proposition, génération de prompts ou modification.
+> **Plafond strict de volumétrie :** ce document doit demeurer sous le plafond de **220 lignes**.
 
 ---
 
 ## 1. Principes Cardinaux de Gouvernance et d'Hygiène Documentaire
 
-### 1.1. Lecture économique en 2 niveaux de `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` & Audit préalable
-Afin d'éviter de saturer la fenêtre de contexte et de gaspiller le quota du plan gratuit (`107+ Ko` de document complet), la reprise après compaction ou l'activation du Mode d'évolution obéit à une **lecture en 2 niveaux** :
-- **Niveau 1 (systématique et léger — 1 seul appel `view_file`) :** lire impérativement le **Bloc Exécutif de Reprise Rapide** en tête du fichier (`StartLine: 1, EndLine: 85`), qui contient à jour l'*État courant du Pipeline*, la synthèse des arbitrages verrouillés, la table d'orientation avec les numéros de lignes exacts et les questions en attente.
-- **Niveau 2 (ciblé à la demande) :** n'ouvrir ensuite **que la section précise** concernée par la phase ou le lot actif via `StartLine` / `EndLine`. La lecture complète du fichier reste réservée aux révisions globales de Phases 2–3 ou si vous signalez des annotations majeures hors en-tête.
+### 1.1. Lecture économique en 2 niveaux du dossier de réflexion & Audit préalable
+Afin d'économiser le quota journalier et la fenêtre de contexte de l'IA, le dossier de réflexion est scindé en un Fichier Maître et 3 annexes spécialisées :
+- **Niveau 1 (systématique et léger — 1 seul appel `view_file`) :** lire impérativement le **Bloc Exécutif de Reprise Rapide** en tête du Fichier Maître (`/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md §1`, `< 90 lignes`), qui contient à jour l'*État courant du Pipeline*, la synthèse des arbitrages verrouillés, l'index cartographique et les questions ouvertes.
+- **Niveau 2 (ciblé à la demande) :** n'ouvrir ensuite **que l'annexe ou la section précise** concernée par la phase ou le lot actif via `StartLine` / `EndLine` :
+  - *Annexe 1 (`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`)* : archétypes, régimes temporels, formules et cas d'usage (Voilier, Amis, Comptes) ;
+  - *Annexe 2 (`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`)* : App Mère, SQLite-Wasm + OPFS, DeltaSync, PWA/.apk, économie CPU/batterie ;
+  - *Annexe 3 (`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md`)* : Jalons d'assainissement S.1–S.3 et Jalons d'évolution E.1–E.6.
 - **Audit critique préalable universel :** Avant toute analyse, reformulation ou proposition d'évolution, appliquer obligatoirement l'audit critique et le devoir d'alerte universel défini dans **[`/REGLES_PROJET.md §2.1`](../REGLES_PROJET.md)**.
 
 ### 1.2. Porte de Validation & Verrouillage obligatoire à chaque Phase
@@ -21,7 +25,7 @@ Afin d'éviter de saturer la fenêtre de contexte et de gaspiller le quota du pl
 
 ### 1.3. Unicité absolue des règles et des fichiers de suivi (« Source unique de vérité », zéro redondance, zéro copie miroir)
 - **Lieu unique des règles et du Pipeline :** En vertu de **[`/REGLES_PROJET.md §2.0`](../REGLES_PROJET.md)**, chaque règle réside dans son document dédié : le présent fichier (`/regles-evolutions/REGLES_EVOLUTIONS.md`) héberge la définition intégrale du Pipeline en 10 Phases et les règles de calibrage d'évolution, tandis que les règles d'ergonomie et d'interface sont centralisées dans **`/regles-evolutions/REGLES_UI.md`**, évitant toute redondance inutile dans la fenêtre de contexte.
-- **Unicité du dossier d'étude et de suivi :** Chaque document de réflexion, de spécification ou de suivi d'évolution réside **en un seul et unique exemplaire canonique dans `/regles-evolutions/`** (`/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`, `/regles-evolutions/REGLES_UI.md`), sans doublon à la racine `/` ni copie miroir dans le répertoire d'artefacts système.
+- **Unicité du dossier d'étude et de suivi :** L'étude d'évolution réside exclusivement dans `/regles-evolutions/` au travers de son **Fichier Maître Cockpit** (`Reflexion_Generalisation_Agendas_Universels.md`) et de ses **3 annexes spécialisées** (`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`, `ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`, `ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md`), sans doublon à la racine `/` ni copie miroir dans le répertoire d'artefacts système.
 
 ### 1.4. Hiérarchie terminologique stricte et invariante (`Phases ➔ Jalons ➔ Lots ➔ Étapes`)
 Pour proscrire toute ambiguïté de vocabulaire dans les échanges, les plans et les prompts :
@@ -108,12 +112,22 @@ Génération et intégration chirurgicale du code d'**une seule étape** (ou du 
 ### 3.1. Calibrage strict « Free Tier & Modèle léger » des Lots (Phase 6) et des Étapes (Phase 8)
 - Cibler **1 seule couche cohérente** du graphe DAG (`src/domain/` *ou* `src/storage/` *ou* `src/ui/`), portant sur **1 à 3 fichiers** (et **`1 à 2 fichiers` / `<= 350–400 lignes modifiées` par Étape `1/N`**) afin de prévenir tout oubli, toute erreur de typage et toute saturation de contexte.
 - Privilégier systématiquement l'extraction ou la création de **nouveaux sous-modules courts (`< 400` lignes)** plutôt que de modifier en masse les contrôleurs historiques volumineux.
-- Garantir qu'à la fin de chaque **Étape** comme de chaque **Lot**, l'application compile proprement et passe les tests associés, tout en respectant les plafonds stricts de volumétrie (`/REGLES_PROJET.md < 160`, `/regles-evolutions/REGLES_EVOLUTIONS.md < 180`, `/regles-evolutions/REGLES_UI.md < 150`, `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md < 900`, `ARCHITECTURE_MAP.md <= 120`, `REPRISE_TRAVAIL.md < 25`, `index.html < 2 700`, `src/logic.ts` et `src/storageEngine.ts < 500`, `src/ui/bootstrapApp.ts < 600`, `src/ui/modals/*.ts < 3 500`, `src/**/*.ts < 4 200`).
+- Garantir qu'à la fin de chaque **Étape** comme de chaque **Lot**, l'application compile proprement et passe les tests associés, tout en respectant les plafonds stricts de volumétrie (`/REGLES_PROJET.md < 160`, `/regles-evolutions/REGLES_EVOLUTIONS.md < 220`, `/regles-evolutions/REGLES_UI.md < 150`, `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md < 250`, `ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md < 400`, `ANNEXE_2_ARCHITECTURE_TECHNIQUE.md < 400`, `ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md < 350`, `ARCHITECTURE_MAP.md <= 120`, `REPRISE_TRAVAIL.md < 25`, `index.html < 2 700`, `src/logic.ts` et `src/storageEngine.ts < 500`, `src/ui/bootstrapApp.ts < 600`, `src/ui/modals/*.ts < 3 500`, `src/**/*.ts < 4 200`).
 
 ### 3.2. Obligation de tenir à jour le « Bloc Exécutif » et `/REPRISE_TRAVAIL.md` contre les interruptions
-- Le fichier `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` comporte en tout début de fichier un **Bloc Exécutif de Reprise Rapide** (`lignes 1 à ~85`) incluant :
+- Le fichier `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` comporte en tout début de document un **Bloc Exécutif de Reprise Rapide** (`§1`, `< 90 lignes`) incluant :
   - l'encadré **« État courant du Pipeline »** (`En attente`, `En cours`, `🔒 Verrouillée`, Jalon/Lot/Étape actifs) ;
   - le rappel condensé des arbitrages verrouillés et des questions en attente ;
-  - l'**Index des sections avec plages de lignes exactes** permettant une lecture ciblée en 1 appel.
+  - l'**Index cartographique des sections avec plages de lignes exactes** permettant une lecture ciblée en 1 appel.
 - Ce bloc est relu à chaque reprise (Niveau 1) et mis à jour à chaque validation/verrouillage prononcé par l'utilisateur. Pour le suivi granulaire en cours d'intervention multi-étapes, `/REPRISE_TRAVAIL.md` (< 25 lignes) trace l'étape `[>]` active après chaque étape et repasse à `INACTIF` à la fin.
-- **Consignation et traitement incrémental des questions du développeur dans l'Arbitrage :** Toute nouvelle question, interrogation d'architecture ou besoin de clarification formulé par le développeur doit être consigné dans `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` au sein de la sous-section `### 7.1 Questions du développeur`, sous un nouveau sous-titre numéroté chronologiquement (`7.1.8`, `7.1.9`…) reprenant fidèlement les termes de la demande. L'IA produit son analyse technique et ses propositions d'arbitrage **exclusivement sous cette nouvelle entrée**, sans réécrire, répéter ni modifier les questions et réponses déjà actées (les points `7.1.1` à `7.1.7` demeurent figés). L'index et le résumé du Bloc Exécutif (`§0`) en tête de document sont simultanément mis à jour pour signaler cette nouvelle entrée.
+- **Consignation et traitement incrémental des questions du développeur dans l'Arbitrage :** Toute nouvelle question, interrogation d'architecture ou besoin de clarification formulé par le développeur doit être consigné dans `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` au sein de la sous-section `### 4.1 Questions du développeur`, sous un nouveau sous-titre numéroté chronologiquement (`4.1.8`, `4.1.9`…) reprenant fidèlement les termes de la demande. L'IA produit son analyse technique et ses propositions d'arbitrage **exclusivement sous cette nouvelle entrée**, sans réécrire, répéter ni modifier les questions et réponses déjà actées (les points `4.1.1` à `4.1.7` demeurent figés). L'index et le résumé du Bloc Exécutif (`§1`) en tête de document sont simultanément mis à jour pour signaler cette nouvelle entrée.
+
+### 3.3. Protocole de traitement, résolution et cycle de vie des questions de l'IA (Arbitrage)
+Lorsque le développeur soumet une réponse à l'une des questions d'arbitrage formulées par l'IA dans la sous-section `### 4.2 Questions de l'IA`, l'IA applique obligatoirement le workflow en 7 temps ci-dessous :
+1. **Analyse critique de la réponse :** L'IA analyse la réponse sous tous ses angles (faisabilité technique, respect des invariants DAG et hors-ligne, impact sur les performances des petits appareils et cohérence avec le modèle métier).
+2. **Formulation des remarques et suggestions :** L'IA présente au développeur son retour d'analyse, signale les éventuels cas limites ou arbitrages dérivés, et soumet ses propositions et suggestions d'ajustement concrètes.
+3. **Porte d'accord obligatoire :** L'IA suspend toute modification documentaire et attend formellement la validation explicite du développeur avant de poursuivre.
+4. **Intégration transversale après accord :** Une fois l'accord reçu, l'IA traduit la décision en enrichissant, complétant et adaptant l'ensemble des sections concernées du Fichier Maître (`Reflexion_Generalisation_Agendas_Universels.md`) et de ses annexes spécialisées (`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`, `ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`).
+5. **Validation de l'avancement dans la Feuille de route :** L'IA coche et valide formellement les éléments et critères d'acceptation résolus au sein de `ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md` ainsi que dans le Bloc Exécutif (`§1`) du Fichier Maître.
+6. **Purge de la question résolue :** La question arbitrée et sa réponse sont définitivement retirées de la sous-section `### 4.2 Questions de l'IA` de la Grille d'Arbitrage, afin de préserver la concision du Fichier Maître et de n'y maintenir en permanence que les sujets ouverts.
+7. **Consignation des nouvelles questions émergentes :** Si de nouvelles interrogations, choix techniques alternatifs ou suggestions sont apparus lors du traitement, l'IA les inscrit immédiatement dans la sous-section `### 4.2 Questions de l'IA` pour soumission au développeur.
