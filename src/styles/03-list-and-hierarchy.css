@@ -502,35 +502,10 @@ main.app-main {
   border-bottom: 3px solid var(--color-primary) !important;
 }
 
-.drag-handle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: grab;
-  color: var(--color-text-muted);
-  opacity: 0.55;
-  font-size: 13px;
-  line-height: 1;
-  letter-spacing: -1.5px;
-  padding: 2px 3px;
-  border-radius: 3px;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: pan-x pan-y;
-  flex-shrink: 0;
-  transition: opacity 0.14s ease, background-color 0.14s ease, color 0.14s ease;
-}
-.drag-handle:hover {
-  opacity: 0.95;
-  color: var(--color-primary);
-  background-color: rgba(148, 163, 184, 0.16);
-}
-.drag-handle:active {
-  cursor: grabbing;
-}
-.cal-drag-handle {
-  font-size: 10.5px;
-  padding: 1px 2px;
+.drag-handle,
+.cal-drag-handle,
+.element-drag-handle {
+  display: none !important;
 }
 
 .element-main-row {

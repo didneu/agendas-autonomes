@@ -4842,3 +4842,21 @@ test('Lot E.2.1 — Thème officiel « Léger » (CSS, HTML, UI Core et contrast
   }
 });
 
+test('Invisibilité permanente de toutes les poignées de déplacement des éléments et objets', () => {
+  const rootDir = process.cwd();
+  const css03 = fs.readFileSync(path.resolve(rootDir, 'src/styles/03-list-and-hierarchy.css'), 'utf8');
+  const css05 = fs.readFileSync(path.resolve(rootDir, 'src/styles/05-modals-forms-media.css'), 'utf8');
+
+  assert.match(
+    css03,
+    /\.drag-handle,\s*\.cal-drag-handle,\s*\.element-drag-handle\s*\{[\s\S]*?display:\s*none\s*!important;/,
+    'Les poignées de déplacement des éléments (.drag-handle, .cal-drag-handle, .element-drag-handle) doivent être invisibles (display: none !important)'
+  );
+  assert.match(
+    css05,
+    /\.param-ref-drag-handle\s*\{[\s\S]*?display:\s*none\s*!important;/,
+    'Les poignées de déplacement des objets/références (.param-ref-drag-handle) doivent être invisibles (display: none !important)'
+  );
+});
+
+

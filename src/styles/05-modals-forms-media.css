@@ -2309,26 +2309,7 @@ body.is-dnd-dragging * {
   box-shadow: inset 0 -3px 0 0 var(--color-primary);
 }
 .param-ref-drag-handle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-  font-size: 14px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-.param-ref-drag-handle:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text);
-}
-.param-ref-drag-handle:active {
-  cursor: grabbing;
+  display: none !important;
 }
 .param-ref-move-btns {
   display: inline-flex;

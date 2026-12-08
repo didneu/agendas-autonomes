@@ -935,7 +935,7 @@ export function renderParamRefTablesManager(): void {
       .map(({ entry, checked, favIndex }) => {
         return `
           <div class="param-menu-fav-row ${checked ? 'is-fav-checked' : ''}" data-menu-fav-row="${escapeHtml(entry.id)}" ${checked ? 'draggable="true"' : ''}>
-            ${checked ? `<span class="param-ref-drag-handle" data-menu-fav-drag="${escapeHtml(entry.id)}" title="Glisser-déposer pour changer la position de « ${escapeHtml(entry.label)} »" aria-hidden="true">⋮⋮</span>` : `<span style="width: 14px; flex-shrink: 0;" aria-hidden="true"></span>`}
+            ${checked ? `<span class="param-ref-drag-handle" data-menu-fav-drag="${escapeHtml(entry.id)}" title="Glisser-déposer pour changer la position de « ${escapeHtml(entry.label)} »" aria-hidden="true">⋮⋮</span>` : `<span class="param-ref-drag-handle" aria-hidden="true"></span>`}
             <label class="param-menu-fav-label">
               <input type="checkbox" class="param-menu-fav-checkbox" data-menu-fav-id="${escapeHtml(entry.id)}" ${checked ? 'checked' : ''} aria-label="Afficher ${escapeHtml(entry.label)} dans les favoris du Menu Principal" />
               <span class="param-menu-fav-title">${entry.id === 'menu-purge-trash' ? TRASH_ICON_SVG_HTML : clayIconSvg(MENU_FAV_CLAY_ICON_BY_ID[entry.id] || '45B', { size: 18 })} ${escapeHtml(entry.label)}</span>
