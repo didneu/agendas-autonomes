@@ -1,6 +1,6 @@
 # Carte d'Architecture — Mes Agendas Autonomes
 
-> **RÈGLE IMPÉRATIVE PRÉALABLE :** Avant toute analyse, planification, génération de prompts (`Nouveaux_Prompts.md`) ou modification de fichier, **tu dois obligatoirement ouvrir et lire le contenu intégral de `/REGLES_PROJET.md`** (`view_file`), qui consigne les règles système personnalisées permanentes du projet et les conditions strictes de lecture seule du Mode Génération de Prompts — **ainsi que `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le Mode d'évolution du projet est actif** *(lecture économique de l'index de `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` d'abord, puis section ciblée)*.
+> **RÈGLE IMPÉRATIVE PRÉALABLE :** Avant toute analyse, planification, génération de prompts (`Nouveaux_Prompts.md`) ou modification de fichier, **tu dois obligatoirement ouvrir et lire le contenu intégral de `/REGLES_PROJET.md`** (`view_file`), qui consigne les règles système personnalisées permanentes du projet et les conditions strictes de lecture seule du Mode Génération de Prompts — **ainsi que `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le Mode d'évolution du projet est actif** et **`/regles-evolutions/REGLES_UI.md` pour toute modification d'ergonomie, thèmes, modales ou styles**.
 
 Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le besoin fonctionnel, sans parcourir tout le projet.
 
@@ -22,7 +22,7 @@ Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le be
 | **Modèles TypeScript, tables de référence (Priorités, Statuts, Catégories), CSV, migration schéma, transfert inter-agendas** | `src/domain/referenceTablesAndSchema.ts` |
 | **Arborescence WBS illimitée (`parentId`), compteurs feuilles, ordres manuels `intra_day_order_map`, arbitrage sélection/DnD** | `src/domain/hierarchyAndSelection.ts` *(⚠)* |
 | **Filtres multicritères, recherche Regex contextuelle exclusive, doublons, tri personnalisé & fusion 3-voies** | `src/domain/filtersSearchAndSort.ts` *(⚠)* |
-| **Disposition de l'en-tête 5 lignes, thèmes, tailles par groupes, hauteur de cadre, polices système, favoris du menu** | `src/domain/uiLayoutAndTypography.ts` |
+| **Disposition de l'en-tête 5 lignes, thèmes (dont Léger), tailles par groupes, hauteur de cadre, polices système (`REGLES_UI.md`)** | `src/domain/uiLayoutAndTypography.ts`, `/regles-evolutions/REGLES_UI.md` |
 | **Façade publique rétrocompatible du domaine métier (`window.AgendaLogic`)** | `src/logic.ts` |
 | **Adaptateurs de stockage (Dossier local FSA + `FileSystemObserver`, PHP, WebDAV, Google Drive / OneDrive OAuth2, Worker & veille)** | `src/storage/connection/`, `googleDriveAccountSession.ts`, `oneDriveAccountSession.ts`, `googleWorkspaceAuth.ts`, `computeWorkerPool.ts`, `powerGovernor.ts`, `src/storageModeController.ts` |
 | **Coffre-fort chiffré (PBKDF2 / AES-GCM hors fil d'affichage), modes `none` / `quick` / `pin`, portabilité `.key.json`** | `src/storage/vault/` |
@@ -32,14 +32,14 @@ Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le be
 | **Export PDF vectoriel A4 des vues/fiches et génération du Mode d'emploi PDF** | `src/pdfExport.ts`, `src/userManualPdf.ts` |
 | **État réactif central `AppState`, icônes vectorielles Clay 3D Satiné (`1B`–`72B`), configurateur de récurrence UI, callbacks, toasts** | `src/ui/core/appStateStore.ts`, `src/ui/core/clay3dIcons.ts`, `src/ui/core/recurrenceBuilderUi.ts` |
 | **Persistance locale, mode avion PWA (`sw.js`), indicateurs d'en-tête & installation hors-ligne, brouillons, révision** | `src/ui/core/persistenceAndSyncUi.ts`, `src/pwaManager.ts`, `public/sw.js`, `src/ui/core/formDraftPersistenceUi.ts`, `src/activityTracker.ts`, `src/revisionMonitor.ts` |
-| **Application DOM des thèmes, couleurs, tailles par groupes, hauteurs de cadre et polices locales (`queryLocalFonts`)** | `src/ui/core/themeAndTypographyUi.ts` |
+| **Application DOM des thèmes, couleurs, contrastes, tailles par groupes et polices locales (`REGLES_UI.md`)** | `src/ui/core/themeAndTypographyUi.ts`, `/regles-evolutions/REGLES_UI.md` |
 | **Orchestration UI des imports/exports ZIP unitaires & par lot** | `src/ui/core/backupImportExportUi.ts` |
 | **Aperçu d'impression A4, export HTML/PDF et modales d'import/mappage Excel & Google Sheets** | `src/ui/core/printAndSpreadsheetUi.ts` *(⚠)* |
 | **En-tête 5 lignes repliables, glisser-déposer inter-lignes, menus déroulants multicritères, compteurs d'en-tête** | `src/ui/views/headerController.ts` |
 | **Feuille de route (Liste WBS), rendu progressif/chirurgical, Vue de la Journée, glisser-déposer hiérarchique & sélection** | `src/ui/views/listAndDailyViews.ts` *(⚠)*, `src/ui/views/surgicalAndProgressiveView.ts` |
 | **Vues Calendriers (Semaine, Mois, Année) et navigation temporelle** | `src/ui/views/calendarViews.ts` |
 | **Zooms calendriers (pincement tactile / molette), infobulles tactiles et gestion du clavier virtuel** | `src/ui/views/calendarZoomAndTouchTooltips.ts` |
-| **Ouverture/fermeture des modales, pile `Échap` et confirmation de suppression ou réinitialisation** | `src/ui/modals/modalManager.ts` |
+| **Ouverture/fermeture des modales, pile `Échap`, confirmation et croix systématique `×` (`REGLES_UI.md §3`)** | `src/ui/modals/modalManager.ts`, `/regles-evolutions/REGLES_UI.md` |
 | **Modale dédiée des tailles d'affichage par groupes (menu, boutons/badges des éléments, cases, pliage/dépliage)** | `src/ui/modals/displaySizesModal.ts` |
 | **Gestionnaire multi-agendas, création/renommage, transfert inter-agendas, dossier local & quitter/sauvegarder** | `src/ui/modals/agendasManagerModal.ts` |
 | **Modale Stockage, Hébergement & Sécurité, déverrouillage PIN et arbitrage des conflits multi-appareils** | `src/ui/modals/storageVaultAndConflictModals.ts` *(⚠)* |
@@ -47,7 +47,7 @@ Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le be
 | **Paramètres de l'agenda, éditeur des 3 tables de référence (Priorités, Statuts, Catégories), annuaire des acteurs & tri personnalisé** | `src/ui/modals/settingsAndRefTablesModal.ts` *(⚠)* |
 | **Menu Principal Hybride (Favoris + Accordéons), Filtres / Regex exclusive, impression fiches/période** | `src/ui/modals/mainMenuAndPrintModals.ts` |
 | **Séquence de démarrage `initApp()` / `bootAgendaApp()`** | `src/ui/bootstrapApp.ts` |
-| **Feuilles de styles CSS modulaires (thèmes, en-tête, arborescence, calendriers, modales, impression/responsive)** | `src/styles/01-themes-and-base.css` … `src/styles/06-print-touch-responsive.css` |
+| **Feuilles de styles CSS modulaires (thèmes, en-tête, arborescence, calendriers, modales, poignées invisibles `REGLES_UI.md`)** | `src/styles/01-themes-and-base.css` … `src/styles/06-print-touch-responsive.css`, `/regles-evolutions/REGLES_UI.md` |
 
 ## 3. Protocole d'économie de contexte, Hygiène GitHub & Tests ciblés
 

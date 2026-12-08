@@ -256,6 +256,25 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
     'REGLES_PROJET.md doit consigner les règles du Mode Génération de Prompts'
   );
 
+  // 6. Plafonds stricts sur les fichiers de règles et de suivi
+  const ruleCeilings: Array<{ rel: string; max: number }> = [
+    { rel: 'REGLES_PROJET.md', max: 160 },
+    { rel: 'regles-evolutions/REGLES_EVOLUTIONS.md', max: 180 },
+    { rel: 'regles-evolutions/REGLES_UI.md', max: 150 },
+    { rel: 'regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md', max: 900 },
+    { rel: 'REPRISE_TRAVAIL.md', max: 25 },
+  ];
+  for (const { rel, max } of ruleCeilings) {
+    const fileAbs = path.join(rootDir, rel);
+    assert.equal(fs.existsSync(fileAbs), true, `Le fichier de règles ${rel} doit exister`);
+    const lineCount = fs.readFileSync(fileAbs, 'utf8').split('\n').length;
+    assert.equal(
+      lineCount < max,
+      true,
+      `${rel} doit rester strictement sous son plafond de ${max} lignes (actuel : ${lineCount} lignes)`
+    );
+  }
+
   const storageFacadeContent = fs.readFileSync(path.join(rootDir, 'src', 'storageEngine.ts'), 'utf8');
   for (const requiredSafSymbol of [
     'isAndroidSafWriteBlockedError',

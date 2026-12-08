@@ -1,19 +1,19 @@
 # Étude Stratégique, Fonctionnelle & Architecturale — Généralisation vers des « Agendas Universels Multi-Usages »
 
-> **Emplacement canonique unique :** `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` *(régi par `/regles-evolutions/REGLES_EVOLUTIONS.md` — aucune copie miroir)*.
+> **Emplacement canonique unique :** `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` *(régi par `/REGLES_PROJET.md §2.0` et `/regles-evolutions/REGLES_EVOLUTIONS.md` — plafond strict `< 900 lignes`)*.
 > **Application concernée :** *Mes Agendas Autonomes* (`v1.8.0.8` — générateur `.html` autonome purgé en `v1.8.0.6`, déploiement GitHub Pages configuré).
-> **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 exécuté par anticipation en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » ✅ accompli par anticipation en v1.8.0.8 (6/6 étapes)` · `Phases 2–5 : 📝 En réflexion amont (attente de vos réponses en Section 7.1)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
+> **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 exécuté par anticipation en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » ✅ accompli par anticipation en v1.8.0.8 (6/6 étapes) + REGLES_UI.md activé` · `Phases 2–5 : 📝 En réflexion amont (attente de vos réponses en Section 7.2)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
 
 ---
 
-## 0. Bloc Exécutif de Reprise Rapide *(Lecture Économique Niveau 1 — Plan Gratuit)*
+## 0. Bloc Exécutif de Reprise Rapide *(Lecture Économique Niveau 1 — Plan Gratuit < 90 lignes)*
 
 - **Arbitrages déjà validés (`🔒`) :**
   1. **Phase 1 préalable (« Socle sain ») :** audit & correction des bogues (`S.1`–`S.2`), puis élagage des 9 options grisées et factorisation `<symbol>` (`S.3`).
   2. **Abandon définitif du `.html` unique autonome (`✅ fait en v1.8.0.6`)** au profit de la **PWA 100 % hors-ligne (`sw.js`)** + **`.apk` Android autonome (`Capacitor` + `hasFragileUserData="true"` + clé `keystore.jks` partagée GitHub Actions & `npm run build:apk`)**.
   3. **Stockage & Légèreté mobile :** architecture **Application Mère (< 20 %) + Modules Satellites (`import()`)**, base locale **`SQLite-Wasm + OPFS`** (`opfs-sahpool` sans `COOP/COEP`, `Web Locks`, `navigator.storage.persist()`, archives à vie `100k–1M+` pour `~15–25 Mo` RAM) et moteur unique **`DeltaSync` (`sync_outbox`)** bi-transport (*Drives virtuels/SAF `Snapshots + Deltas` par appareil* **ou** serveur optionnel `PHP/MySQL`).
-  4. **Invariants métier validés :** lignes système **Option B** (`id`/`systemCode`/`nom`/présence verrouillés ; `couleur`/`ordre` modifiables) ; tables personnalisées & **Table des Ressources / Annuaire** partageables inter-agendas (`SharedCatalogs`) ; **Thème « Léger » (`✅ Accompli en v1.8.0.8`)** ; Livre des comptes (4 axes analytiques, Patrimoine 4 poches, Double Prévisionnel) ; Comptes entre amis (apports en nature, parts fixes, solidarité vs dettes avec/sans intérêts).
-- **En attente de votre validation :** réponses groupées aux **7 questions d'arbitrage de la Section 7.1** *(avant verrouillage de la Phase 2 Cadrage)* + choix final sur les **9 options grisées (Section 5.8.3)**.
+  4. **Invariants métier validés :** lignes système **Option B** (`id`/`systemCode`/`nom`/présence verrouillés ; `couleur`/`ordre` modifiables) ; tables personnalisées & **Table des Ressources / Annuaire** partageables inter-agendas (`SharedCatalogs`) ; **Thème « Léger » (`✅ Accompli en v1.8.0.8`) & Recueil d'Ergonomie ([`/regles-evolutions/REGLES_UI.md`](./REGLES_UI.md) activé)** ; Livre des comptes (4 axes analytiques, Patrimoine 4 poches, Double Prévisionnel) ; Comptes entre amis (apports en nature, parts fixes, solidarité vs dettes avec/sans intérêts).
+- **En attente de votre validation :** réponses groupées aux **7 questions d'arbitrage de la Section 7.2** *(avant verrouillage de la Phase 2 Cadrage)* + choix final sur les **9 options grisées (Section 5.8.3)**.
 - **Stratégie Free Tier / Modèle léger :**
   - **Mode `Plan` (ou `Max` si disponible)** : Phases 2–6 et 4 zones critiques (`S.2.1`, `E.1.3`, `E.1.4`, `E.3.4`, `E.6.1`–`E.6.4`).
   - **Mode `Défaut`** : Phase 1 (`S.1`, `S.3`) et tous les lots UI/vues/exports bien bornés.
@@ -28,7 +28,7 @@
   - `§4` Fondations préalables (`4.1` à `4.12`) : **lignes 233–276**
   - `§5` Analyses approfondies (`5.1` à `5.11` : Voilier, Amis, Bogues/9 grisées, App Mère/`.apk`, `SQLite+OPFS`/`DeltaSync`, Thème Léger) : **lignes 277–502**
   - `§6` Planification générale (`S.1`–`S.3`, Phases `2–4`, Jalons `E.1`–`E.6` & calibrage Free Tier/GitHub) : **lignes 503–593**
-  - `§7` Grille d'arbitrage (`§7.1` **7 questions en attente** / `§7.2` réponses déjà traitées) : **lignes 594–702**
+  - `§7` Grille d'arbitrage (`§7.1` Questions du développeur / `§7.2` **7 questions de l'IA en attente**) : **lignes 594–705**
 
 ---
 
@@ -591,9 +591,88 @@ Troisième thème équilibré à mi-chemin entre *Sombre* et *Clair* (**Pierre d
 
 ---
 
-## 7 Grille d'arbitrage rapide (Questions en attente & Réponses détaillées à vos nouvelles questions et remarques)
+## 7 Grille d'arbitrage
 
-### 7.1 Questions d'arbitrage précédemment posées *(conservées intactes pour votre lecture à venir)*
+### 7.1 Questions du développeur
+*(Questions posées par le développeur, chacune suivie de la réponse détaillée et des propositions de l'IA. Conformément à `/regles-evolutions/REGLES_EVOLUTIONS.md §3.2`, toute nouvelle question est ajoutée de façon incrémentale à la suite — 7.1.8, 7.1.9… — sans modifier ni répéter les points 7.1.1 à 7.1.7 déjà actés)*
+
+#### 7.1.1 Repérage et correction préalable des bogues existants
+> *« Des bogues (logiques code et métiers) persistent certainement, il faudra les repérer etr les régler avant toutes choses. »*
+
+- **Ma réponse :**
+  **100 % d'accord, et cela constitue la Phase 1 (« Socle sain ») de la planification (détaillée en sections 5.8.1 et 6.1).**
+  Nous procèderons d'abord à un **audit méthodique en 3 jalons d'assainissement** (*Jalon S.1 : Domaine métier pur `src/domain/`*, *Jalon S.2 : Stockage, SAF/Cloud & Interface `src/storage/` + `src/ui/`*, *Jalon S.3 : Élagage des options grisées & factorisation DOM/SVG*), en commençant par un lot diagnostique en lecture seule et en posant un **test automatisé de non-régression sur chaque bogue corrigé** avant d'entamer les évolutions.
+
+---
+
+#### 7.1.2 Poids sur smartphones / petits ordinateurs, découpage en « Application Mère + Modules Satellites » et autres solutions d'allègement
+> *« L'application ne risque t elle pas de devenir trop lourde pour smartphone Et petits ordinateurs ? Si c'est le cas, est-il possible de diviser la future application évoluée en plusieurs plus petites aplication, travaillant sur les meme données et étant appelées par un application mêre centralisant tout le système ?. Quels sont les autres solution pour alléger en fonction du peu de puissance et de mémoire et de batterie des petits appareils ? »*
+
+- **Ma réponse :**
+  1. **Le risque existe-t-il ?** **Oui**, si l'on gardait une grosse application monolithique chargeant tout son code, ses 14 vues et toutes ses archives simultanément dans la RAM d'un petit smartphone.
+  2. **Peut-on diviser le système autour d'une « Application Mère » appelant de plus petites applications travaillant sur les mêmes données ?** **OUI, absolument !** Grâce à l'abandon validé du fichier `.html` unique au profit de la **PWA installable hors-ligne (`sw.js`)** (section 5.9.2), une **Application Mère centrale ultra-légère** (`< 20 %` du code chargé au démarrage) appelle à la volée des **Modules Satellites indépendants** (*Satellite Rendez-vous*, *Satellite Collections*, *Satellite Livre des comptes*, *Satellite Vacances entre amis*, *Satellite Impressions/PDF*) mis en cache hors-ligne par le Service Worker mais **chargés en mémoire vive uniquement quand vous ouvrez un agenda de ce type**, tout en interrogeant la même base locale **`SQLite-Wasm + OPFS`** (y compris pour les fusions virtuelles).
+  3. **Les 7 autres solutions d'allègement CPU, RAM et Batterie (section 5.9.3) :** stockage sur mémoire flash `SQLite-Wasm + OPFS` ne consommant que `~15 à 25 Mo` de RAM quel que soit le volume d'archives, packs d'archives froides (`archive_YYYY.pack`) par millésime, montage DOM d'une seule vue virtualisée à la fois, miniatures photos binaires dans l'`OPFS` (`~10 Ko`), registre unique de symboles SVG (`<symbol>`), **Mode « Éco / Petit Appareil » automatique** (`powerGovernor.ts`) et exécution SQL/calculs hors fil principal dans un `Web Worker` dédié.
+
+---
+
+#### 7.1.3 Faut-il passer en PHP / MySQL, rester en pur JavaScript / JSON, ou adopter un Mix relationnel unifié ?
+> *« Faut il envisager un développement web PHP my SQL plutôt que javascript JSON, Pour fluidifier le travail Face à Une structure plus complexe et un plus gros Volume de données, ou faut il plutôt Rester En pur javascript json, Ou faut il plutôt envisager un mix des 2 Afin d'avoir à la fois Rapidité fluidité Du système Standard PFP My SQL en ligne en gardant Sécurité Et poursuite du travail (persistance et continuité ininterrompue) Avec le système Javascript JSON En cas de coupure de réseau ? »*
+
+- **Ma réponse (consolidée avec votre arbitrage validé en 7.1.6) :**
+  **La solution idéale — désormais retenue et validée (section 5.10) — va encore plus loin que le simple mix JS/JSON + MySQL : c'est l'unification relationnelle complète « `SQLite-Wasm + OPFS` en local + Moteur `DeltaSync` bi-transport » :**
+  - **En local et hors-ligne :** chaque appareil exécute un véritable moteur **SQLite en WebAssembly sur l'`OPFS`** (`0 ms` de latence réseau, **continuité totale sans aucune interruption hors réseau**, schéma SQL quasi identique à `MySQL`).
+  - **En ligne :** un **unique moteur de deltas (`sync_outbox`)** fonctionne aussi bien **sans aucun serveur** via un **Drive virtuel / SAF** (`Snapshots + Deltas par appareil`) qu'avec un **serveur optionnel `PHP / MySQL`** (`api_sync.php`), tout en préservant à tout instant des sauvegardes ouvertes `.zip` (`.sqlite` + `.json` + `.xlsx` + `medias/`).
+
+---
+
+#### 7.1.4 Simplifier et aérer l'UI, créer le thème « Léger », s'inspirer de l'existant et repenser impressions & exports
+> *« Affinner et simplifier l'interface utilisateur. Introduire un nouveau thème dit "léger", c'est à dire ni trop sombre ni trop clair. Redéfinir les écrans en s'inspirant éventuellement D'autres applications existantes (Pour ne pas réinventer la roue comme on dit). "Aérer" la présentation visuelle des écrans. Repenser tous les affichages, mais aussi tous les rapports d'impressions et toutes les exportations de fichiers. »*
+
+- **Ma réponse :**
+  Intégré intégralement en **section 5.11** et dans le **Jalon E.2 (section 6.3.2)** dédié :
+  1. **Nouveau Thème « Léger » (`data-theme="leger"`) `[✅ Accompli en v1.8.0.8 — 6/6 étapes]`** : palette tempérée pierre douce / ardoise claire (`#dfe5ee` / `#edf1f7`, zéro blanc pur éblouissant, texte anthracite `#1e293b`).
+  2. **Aération visuelle et divulgation progressive** : en-tête ramené à 1–2 barres respirantes par défaut, tiroir repliable propre pour les filtres/outils secondaires, et formulaires n'exposant en premier plan que les 3 à 5 champs utiles au type d'agenda ouvert.
+  3. **Inspiration des meilleures références existantes** : *Google/Apple Calendar*, *Things 3 / Todoist / Notion*, *Calibre*, *HomeBank / Actual Budget / Finary*, *Tricount / Splitwise*.
+  4. **Refonte des impressions A4 et des exportations** : gabarits éditoriaux A4 aérés, paginés et économes en encre (`ReportTemplateEngine`) + gamme cohérente d'exports (`.zip`, `.json`, `.xlsx` multi-onglets typé, `.csv`, `.ics`, `.pdf` vectoriel).
+
+---
+
+#### 7.1.5 Rester léger, simple et efficace (UI, code, données), purger l'inutile et trancher le sort des parties grisées dans les menus
+> *« A la fois pour l'interface utilisateur et pour la structure du code et pour la structure des données : Restez léger simple et efficace. Simplifier Le code de l'application. Éliminer toutes les parties inutiles ou jamais utilisées. Eliminer éventuellement (ou pas si elle doivent servir) les parties qui ont été grisées grisées dans les menus pour développement ultérieur. »*
+
+- **Ma réponse :**
+  L'inventaire complet des **9 parties actuellement grisées** dans le code figure en **section 5.8.3** :
+  - **Proposition soumise à votre validation :** supprimer définitivement du code et du HTML *Local Universel*, *Pomodoro*, *Multi-utilisateurs interne*, *Dépendances réflexives WBS*, *Verrouillage manuel*, *Statistiques & Vélocité* (ainsi que *Google Sheets* et *WebDAV* si vous n'en avez pas besoin), et conserver uniquement en coulisses (masqués tant que non finalisés) le socle **Serveur PHP** (pour le futur connecteur optionnel `PHP/MySQL`) et le **verrouillage PIN du coffre-fort** (pour protéger le *Livre des comptes* et le *Patrimoine*).
+
+---
+
+#### 7.1.6 Arbitrages validés : Abandon du `.html` autonome, adoption de `SQLite-Wasm + OPFS`, capacité d'archives à vie sur Smartphone et synchronisation sans serveur sur Drives virtuels
+> *« 1- on pourrait totalement laissé tomber la règle du fichier .html 100% autonome et ne plus le produire du tout, puisque en mode PWA installé, l'application reste fonctionnelle hors réseau. 2- [...] il y à beaucoup de données d'archives qui restent dans la base de données, juste pour référence [...] php/my sql en ligne est une option non obligatoire, car tout le monde ne dispose pas d'un accès serveur. que devient notre nouvelle solution dans ce cas (données devant rester accessible via drive virtuels par d'autres appareils et/ou utilisateurs) ? [...] Quel est le volume Maximum que l'on pourrait obtenir de données sur Smartphone ? »*
+
+- **Synthèse des décisions actées et validées (détaillées en section 5.10) :**
+  1. **Abandon définitif du fichier `.html` unique autonome (`file://`) *(appliqué dès la `v1.8.0.6`)* :** la PWA installable (`sw.js`) garantissant déjà 100 % d'autonomie hors réseau, toute l'usine complexe de génération et de téléchargement du `.html` unique ainsi que l'obligation associée dans les règles de projet ont été purgées, ce qui allège massivement le code et débloque le découpage natif en satellites ainsi que `SQLite-Wasm + OPFS`.
+  2. **Base relationnelle locale `SQLite-Wasm + OPFS` sur chaque appareil :** exécutée dans un `Web Worker` dédié via le VFS **`opfs-sahpool` sans `COOP/COEP`** (préservant OAuth2 Google Drive / OneDrive), coordonnée par `Web Locks` et verrouillée par `navigator.storage.persist()`.
+  3. **Volume maximal sur smartphone largement supérieur à toute une vie d'archives :** avec un quota allant jusqu'à `60 %` de l'espace libre sur Android (`~5 Go à 35+ Go`) et plusieurs Go persistants sur iOS 17+, même **`1 000 000` d'éléments conservés à vie** n'occupent que `~700 Mo à 1 Go` sur flash, ne consomment que **`~15 à 25 Mo` de RAM** et répondent en **`< 5 à 15 ms`** grâce aux index SQL. Vous n'aurez donc jamais besoin d'effacer vos éléments terminés.
+  4. **100 % des données sécurisées en ligne même sans serveur `PHP/MySQL` :** sur un Drive virtuel (*Google Drive, OneDrive, NAS, Android SAF*), chaque agenda (`agendas/agenda_<uid>/`) combine des **`Snapshots` consolidés** (`base_active.pack` + `archive_YYYY.pack` + `medias/`, permettant de tout reconstruire si tous vos appareils sont perdus) et des **fichiers de `Deltas` séparés par appareil** (`deltas/dev_<id_appareil>.jsonl`, éliminant tout conflit multi-utilisateurs et tout blocage d'écriture Android SAF), tandis qu'un serveur **`PHP / MySQL`** optionnel branche simplement `api_sync.php` sur ce même flux de deltas.
+
+---
+
+#### 7.1.7 Arbitrage validé : Encapsulation `.apk` réinstallable 100 % hors-ligne + Génération automatique gratuite via GitHub Actions + Compilation locale en une commande sur votre PC
+> *« Il est très facile de désinstaller 1PWA même par simple accident En glissant et déplaçant L'icône au mauvais endroit Et elle se désinstalle sans rien demander. Autrement dit un utilisateur hors ré Pourrait se retrouver par accident Dans l'impossibilité de consulter ces données. YAT il moyen d'encapsuler L'application dans 1APK Qu'il pourrait réinstaller Même en étant totalement hors ligne? »*
+> *« Oui. Ainsi que la génération du fichier APK automatiquement et gratuitement via un petit script GitHub Action à chaque nouvelle version. Et aussi la mise en place sur mon PC des moyens de le faire moi-même en une commande. »*
+
+- **Synthèse des décisions actées et intégrées (détaillées en sections 4.12, 5.9.4 et Lot E.6.6) :**
+  1. **Encapsulation `.apk` autonome hors-ligne (`Capacitor`, `~5–10 Mo`) :** embarque `100 %` du build compilé `dist/` dans l'`.apk` (sans dépendre d'aucun réseau à la réinstallation, contrairement à une coquille `TWA`), tout en partageant la même base de code unique que la PWA.
+  2. **Triple protection des données contre toute désinstallation accidentelle :** drapeau `android:hasFragileUserData="true"` dans `AndroidManifest.xml` (proposant de conserver les données internes à la désinstallation) + persistance des `Snapshots + Deltas` et des sauvegardes `.zip` dans un dossier visible choisi sur le téléphone (`Documents/Mes-agendas_autonomes`), jamais supprimé par Android et permettant une reconstruction hors-ligne immédiate après réinstallation de l'`.apk`.
+  3. **Clé de signature unique (`keystore.jks`) partagée :** garantit qu'un `.apk` généré sur GitHub Actions et un `.apk` généré sur votre PC peuvent se mettre à jour l'un par-dessus l'autre sur le téléphone sans jamais exiger de désinstallation.
+  4. **Double chaîne de production clé en main :**
+     - **En ligne (automatique & gratuit) :** workflow `.github/workflows/build-android-apk.yml` générant, signant et publiant automatiquement l'`.apk` dans *GitHub Releases* à chaque nouvelle version ;
+     - **Sur votre PC (en 1 commande) :** installation légère documentée en Phase 7 (*JDK 21 + Android SDK Command-Line Tools*, sans lourdeur inutile) et commande unique **`npm run build:apk`** (`scripts/buildAndroidApk.ts`) produisant directement `dist_apk/mes-agendas-autonomes-v<APP_VERSION>.apk`.
+
+---
+
+### 7.2 Questions de l'IA
+*(Questions d'arbitrage et de cadrage soumises par l'IA au développeur, en attente de sa validation)*
 
 1. **Clarté de la solution aux « 4 facettes analytiques » (Section 5.4.2 — cas du Voilier) :**
    La séparation entre **1. Nature économique** (*Assurance, Taxes, Travaux, Achat d'actif…*), **2. Bien rattaché** (*Voilier*) et **3. Domaines de vie hérités automatiquement du Bien** (*Loisirs + Véhicules*, avec anti-double comptage dans le total général) résout-elle clairement le casse-tête que vous souleviez, ou voyez-vous un autre cas tordu que nous devrions tester contre ce modèle ?
@@ -622,81 +701,4 @@ Troisième thème équilibré à mi-chemin entre *Sombre* et *Clair* (**Pierre d
 
 7. **Validation ou ajustement de l'ordre des Jalons dans la Feuille de route (Section 6.3) :**
    L'enchaînement proposé des jalons d'évolution (**Jalon E.1** Socle & App Mère/Satellites ➔ **Jalon E.2** Ergonomie, Thème « Léger » & Impressions/Exports ➔ **Jalon E.3** Temps, Tables personnalisées, Ressources & Mode hybride PHP/MySQL ➔ **Jalon E.4** Archétypes documentaires, Prêts, Scan & Fusions ➔ **Jalon E.5** Nouvelles vues calendaires/documentaires ➔ **Jalon E.6** Livre des comptes, Patrimoine, Prévisions, Comptes entre amis & Alarmes) vous convient-il dans cet ordre, ou préférez-vous remonter le **Jalon E.6 financier** plus tôt ?
-
----
-
-### 7.2 Vos propres questions et remarques, chacune suivie de ma réponse détaillée
-
-#### 7.2.1 Repérage et correction préalable des bogues existants
-> *« Des bogues (logiques code et métiers) persistent certainement, il faudra les repérer etr les régler avant toutes choses. »*
-
-- **Ma réponse :**
-  **100 % d'accord, et cela constitue la Phase 1 (« Socle sain ») de la planification (détaillée en sections 5.8.1 et 6.1).**
-  Nous procèderons d'abord à un **audit méthodique en 3 jalons d'assainissement** (*Jalon S.1 : Domaine métier pur `src/domain/`*, *Jalon S.2 : Stockage, SAF/Cloud & Interface `src/storage/` + `src/ui/`*, *Jalon S.3 : Élagage des options grisées & factorisation DOM/SVG*), en commençant par un lot diagnostique en lecture seule et en posant un **test automatisé de non-régression sur chaque bogue corrigé** avant d'entamer les évolutions.
-
----
-
-#### 7.2.2 Poids sur smartphones / petits ordinateurs, découpage en « Application Mère + Modules Satellites » et autres solutions d'allègement
-> *« L'application ne risque t elle pas de devenir trop lourde pour smartphone Et petits ordinateurs ? Si c'est le cas, est-il possible de diviser la future application évoluée en plusieurs plus petites aplication, travaillant sur les meme données et étant appelées par un application mêre centralisant tout le système ?. Quels sont les autres solution pour alléger en fonction du peu de puissance et de mémoire et de batterie des petits appareils ? »*
-
-- **Ma réponse :**
-  1. **Le risque existe-t-il ?** **Oui**, si l'on gardait une grosse application monolithique chargeant tout son code, ses 14 vues et toutes ses archives simultanément dans la RAM d'un petit smartphone.
-  2. **Peut-on diviser le système autour d'une « Application Mère » appelant de plus petites applications travaillant sur les mêmes données ?** **OUI, absolument !** Grâce à l'abandon validé du fichier `.html` unique au profit de la **PWA installable hors-ligne (`sw.js`)** (section 5.9.2), une **Application Mère centrale ultra-légère** (`< 20 %` du code chargé au démarrage) appelle à la volée des **Modules Satellites indépendants** (*Satellite Rendez-vous*, *Satellite Collections*, *Satellite Livre des comptes*, *Satellite Vacances entre amis*, *Satellite Impressions/PDF*) mis en cache hors-ligne par le Service Worker mais **chargés en mémoire vive uniquement quand vous ouvrez un agenda de ce type**, tout en interrogeant la même base locale **`SQLite-Wasm + OPFS`** (y compris pour les fusions virtuelles).
-  3. **Les 7 autres solutions d'allègement CPU, RAM et Batterie (section 5.9.3) :** stockage sur mémoire flash `SQLite-Wasm + OPFS` ne consommant que `~15 à 25 Mo` de RAM quel que soit le volume d'archives, packs d'archives froides (`archive_YYYY.pack`) par millésime, montage DOM d'une seule vue virtualisée à la fois, miniatures photos binaires dans l'`OPFS` (`~10 Ko`), registre unique de symboles SVG (`<symbol>`), **Mode « Éco / Petit Appareil » automatique** (`powerGovernor.ts`) et exécution SQL/calculs hors fil principal dans un `Web Worker` dédié.
-
----
-
-#### 7.2.3 Faut-il passer en PHP / MySQL, rester en pur JavaScript / JSON, ou adopter un Mix relationnel unifié ?
-> *« Faut il envisager un développement web PHP my SQL plutôt que javascript JSON, Pour fluidifier le travail Face à Une structure plus complexe et un plus gros Volume de données, ou faut il plutôt Rester En pur javascript json, Ou faut il plutôt envisager un mix des 2 Afin d'avoir à la fois Rapidité fluidité Du système Standard PFP My SQL en ligne en gardant Sécurité Et poursuite du travail (persistance et continuité ininterrompue) Avec le système Javascript JSON En cas de coupure de réseau ? »*
-
-- **Ma réponse (consolidée avec votre arbitrage validé en 7.2.6) :**
-  **La solution idéale — désormais retenue et validée (section 5.10) — va encore plus loin que le simple mix JS/JSON + MySQL : c'est l'unification relationnelle complète « `SQLite-Wasm + OPFS` en local + Moteur `DeltaSync` bi-transport » :**
-  - **En local et hors-ligne :** chaque appareil exécute un véritable moteur **SQLite en WebAssembly sur l'`OPFS`** (`0 ms` de latence réseau, **continuité totale sans aucune interruption hors réseau**, schéma SQL quasi identique à `MySQL`).
-  - **En ligne :** un **unique moteur de deltas (`sync_outbox`)** fonctionne aussi bien **sans aucun serveur** via un **Drive virtuel / SAF** (`Snapshots + Deltas par appareil`) qu'avec un **serveur optionnel `PHP / MySQL`** (`api_sync.php`), tout en préservant à tout instant des sauvegardes ouvertes `.zip` (`.sqlite` + `.json` + `.xlsx` + `medias/`).
-
----
-
-#### 7.2.4 Simplifier et aérer l'UI, créer le thème « Léger », s'inspirer de l'existant et repenser impressions & exports
-> *« Affinner et simplifier l'interface utilisateur. Introduire un nouveau thème dit "léger", c'est à dire ni trop sombre ni trop clair. Redéfinir les écrans en s'inspirant éventuellement D'autres applications existantes (Pour ne pas réinventer la roue comme on dit). "Aérer" la présentation visuelle des écrans. Repenser tous les affichages, mais aussi tous les rapports d'impressions et toutes les exportations de fichiers. »*
-
-- **Ma réponse :**
-  Intégré intégralement en **section 5.11** et dans le **Jalon E.2 (section 6.3.2)** dédié :
-  1. **Nouveau Thème « Léger » (`data-theme="leger"`) `[✅ Accompli en v1.8.0.8 — 6/6 étapes]`** : palette tempérée pierre douce / ardoise claire (`#dfe5ee` / `#edf1f7`, zéro blanc pur éblouissant, texte anthracite `#1e293b`).
-  2. **Aération visuelle et divulgation progressive** : en-tête ramené à 1–2 barres respirantes par défaut, tiroir repliable propre pour les filtres/outils secondaires, et formulaires n'exposant en premier plan que les 3 à 5 champs utiles au type d'agenda ouvert.
-  3. **Inspiration des meilleures références existantes** : *Google/Apple Calendar*, *Things 3 / Todoist / Notion*, *Calibre*, *HomeBank / Actual Budget / Finary*, *Tricount / Splitwise*.
-  4. **Refonte des impressions A4 et des exportations** : gabarits éditoriaux A4 aérés, paginés et économes en encre (`ReportTemplateEngine`) + gamme cohérente d'exports (`.zip`, `.json`, `.xlsx` multi-onglets typé, `.csv`, `.ics`, `.pdf` vectoriel).
-
----
-
-#### 7.2.5 Rester léger, simple et efficace (UI, code, données), purger l'inutile et trancher le sort des parties grisées dans les menus
-> *« A la fois pour l'interface utilisateur et pour la structure du code et pour la structure des données : Restez léger simple et efficace. Simplifier Le code de l'application. Éliminer toutes les parties inutiles ou jamais utilisées. Eliminer éventuellement (ou pas si elle doivent servir) les parties qui ont été grisées grisées dans les menus pour développement ultérieur. »*
-
-- **Ma réponse :**
-  L'inventaire complet des **9 parties actuellement grisées** dans le code figure en **section 5.8.3** :
-  - **Proposition soumise à votre validation :** supprimer définitivement du code et du HTML *Local Universel*, *Pomodoro*, *Multi-utilisateurs interne*, *Dépendances réflexives WBS*, *Verrouillage manuel*, *Statistiques & Vélocité* (ainsi que *Google Sheets* et *WebDAV* si vous n'en avez pas besoin), et conserver uniquement en coulisses (masqués tant que non finalisés) le socle **Serveur PHP** (pour le futur connecteur optionnel `PHP/MySQL`) et le **verrouillage PIN du coffre-fort** (pour protéger le *Livre des comptes* et le *Patrimoine*).
-
----
-
-#### 7.2.6 Arbitrages validés : Abandon du `.html` autonome, adoption de `SQLite-Wasm + OPFS`, capacité d'archives à vie sur Smartphone et synchronisation sans serveur sur Drives virtuels
-> *« 1- on pourrait totalement laissé tomber la règle du fichier .html 100% autonome et ne plus le produire du tout, puisque en mode PWA installé, l'application reste fonctionnelle hors réseau. 2- [...] il y à beaucoup de données d'archives qui restent dans la base de données, juste pour référence [...] php/my sql en ligne est une option non obligatoire, car tout le monde ne dispose pas d'un accès serveur. que devient notre nouvelle solution dans ce cas (données devant rester accessible via drive virtuels par d'autres appareils et/ou utilisateurs) ? [...] Quel est le volume Maximum que l'on pourrait obtenir de données sur Smartphone ? »*
-
-- **Synthèse des décisions actées et validées (détaillées en section 5.10) :**
-  1. **Abandon définitif du fichier `.html` unique autonome (`file://`) *(appliqué dès la `v1.8.0.6`)* :** la PWA installable (`sw.js`) garantissant déjà 100 % d'autonomie hors réseau, toute l'usine complexe de génération et de téléchargement du `.html` unique ainsi que l'obligation associée dans les règles de projet ont été purgées, ce qui allège massivement le code et débloque le découpage natif en satellites ainsi que `SQLite-Wasm + OPFS`.
-  2. **Base relationnelle locale `SQLite-Wasm + OPFS` sur chaque appareil :** exécutée dans un `Web Worker` dédié via le VFS **`opfs-sahpool` sans `COOP/COEP`** (préservant OAuth2 Google Drive / OneDrive), coordonnée par `Web Locks` et verrouillée par `navigator.storage.persist()`.
-  3. **Volume maximal sur smartphone largement supérieur à toute une vie d'archives :** avec un quota allant jusqu'à `60 %` de l'espace libre sur Android (`~5 Go à 35+ Go`) et plusieurs Go persistants sur iOS 17+, même **`1 000 000` d'éléments conservés à vie** n'occupent que `~700 Mo à 1 Go` sur flash, ne consomment que **`~15 à 25 Mo` de RAM** et répondent en **`< 5 à 15 ms`** grâce aux index SQL. Vous n'aurez donc jamais besoin d'effacer vos éléments terminés.
-  4. **100 % des données sécurisées en ligne même sans serveur `PHP/MySQL` :** sur un Drive virtuel (*Google Drive, OneDrive, NAS, Android SAF*), chaque agenda (`agendas/agenda_<uid>/`) combine des **`Snapshots` consolidés** (`base_active.pack` + `archive_YYYY.pack` + `medias/`, permettant de tout reconstruire si tous vos appareils sont perdus) et des **fichiers de `Deltas` séparés par appareil** (`deltas/dev_<id_appareil>.jsonl`, éliminant tout conflit multi-utilisateurs et tout blocage d'écriture Android SAF), tandis qu'un serveur **`PHP / MySQL`** optionnel branche simplement `api_sync.php` sur ce même flux de deltas.
-
----
-
-#### 7.2.7 Arbitrage validé : Encapsulation `.apk` réinstallable 100 % hors-ligne + Génération automatique gratuite via GitHub Actions + Compilation locale en une commande sur votre PC
-> *« Il est très facile de désinstaller 1PWA même par simple accident En glissant et déplaçant L'icône au mauvais endroit Et elle se désinstalle sans rien demander. Autrement dit un utilisateur hors ré Pourrait se retrouver par accident Dans l'impossibilité de consulter ces données. YAT il moyen d'encapsuler L'application dans 1APK Qu'il pourrait réinstaller Même en étant totalement hors ligne? »*
-> *« Oui. Ainsi que la génération du fichier APK automatiquement et gratuitement via un petit script GitHub Action à chaque nouvelle version. Et aussi la mise en place sur mon PC des moyens de le faire moi-même en une commande. »*
-
-- **Synthèse des décisions actées et intégrées (détaillées en sections 4.12, 5.9.4 et Lot E.6.6) :**
-  1. **Encapsulation `.apk` autonome hors-ligne (`Capacitor`, `~5–10 Mo`) :** embarque `100 %` du build compilé `dist/` dans l'`.apk` (sans dépendre d'aucun réseau à la réinstallation, contrairement à une coquille `TWA`), tout en partageant la même base de code unique que la PWA.
-  2. **Triple protection des données contre toute désinstallation accidentelle :** drapeau `android:hasFragileUserData="true"` dans `AndroidManifest.xml` (proposant de conserver les données internes à la désinstallation) + persistance des `Snapshots + Deltas` et des sauvegardes `.zip` dans un dossier visible choisi sur le téléphone (`Documents/Mes-agendas_autonomes`), jamais supprimé par Android et permettant une reconstruction hors-ligne immédiate après réinstallation de l'`.apk`.
-  3. **Clé de signature unique (`keystore.jks`) partagée :** garantit qu'un `.apk` généré sur GitHub Actions et un `.apk` généré sur votre PC peuvent se mettre à jour l'un par-dessus l'autre sur le téléphone sans jamais exiger de désinstallation.
-  4. **Double chaîne de production clé en main :**
-     - **En ligne (automatique & gratuit) :** workflow `.github/workflows/build-android-apk.yml` générant, signant et publiant automatiquement l'`.apk` dans *GitHub Releases* à chaque nouvelle version ;
-     - **Sur votre PC (en 1 commande) :** installation légère documentée en Phase 7 (*JDK 21 + Android SDK Command-Line Tools*, sans lourdeur inutile) et commande unique **`npm run build:apk`** (`scripts/buildAndroidApk.ts`) produisant directement `dist_apk/mes-agendas-autonomes-v<APP_VERSION>.apk`.
 

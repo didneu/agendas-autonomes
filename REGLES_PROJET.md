@@ -1,6 +1,6 @@
 # Règles Système Personnalisées du Projet — « Mes Agendas Autonomes »
 
-> **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier, `/ARCHITECTURE_MAP.md` et `/REPRISE_TRAVAIL.md` (< 25 lignes) avant toute analyse, génération de prompts ou modification du dépôt (si `STATUT: EN_COURS`, reprends directement à l'étape `[>]` sans refaire les étapes `[x]`, et mets à jour `/REPRISE_TRAVAIL.md` à chaque étape d'une tâche multi-étapes jusqu'à remise à `INACTIF`). Lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif.**
+> **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier, `/ARCHITECTURE_MAP.md` et `/REPRISE_TRAVAIL.md` (< 25 lignes) avant toute analyse, génération de prompts ou modification du dépôt (si `STATUT: EN_COURS`, reprends directement à l'étape `[>]` sans refaire les étapes `[x]`, et mets à jour `/REPRISE_TRAVAIL.md` à chaque étape d'une intervention multi-étapes jusqu'à remise à `INACTIF`). Lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif.**
 
 ---
 
@@ -26,6 +26,19 @@
 
 ## 2. Rôle, Exécution Maîtrisée, Chirurgie du Code & Plafonds Architecturaux
 
+### 2.0. Méta-gouvernance des règles du projet, intangibilité et source unique de vérité
+- **Intangibilité et gouvernance stricte des fichiers de règles :** Il est formellement interdit de créer, modifier, reformuler ou supprimer une règle dans l'un des fichiers de règles du projet (`/REGLES_PROJET.md`, `/regles-evolutions/REGLES_EVOLUTIONS.md`, `/regles-evolutions/REGLES_UI.md` ou tout document analogue) sans un ordre direct et non équivoque ou la validation écrite préalable du développeur. Si l'IA détecte une incohérence ou une nécessité d'ajustement dans une règle existante, elle doit formuler une proposition d'évolution motivée et suspendre toute édition tant que l'accord explicite du développeur n'a pas été formulé.
+- **Unicité absolue et non-duplication des règles (« Source unique de vérité ») :** Chaque règle du projet est rédigée une seule et unique fois dans son fichier canonique dédié selon son domaine d'attribution :
+  1. `/REGLES_PROJET.md` : invariants permanents du système, architecture globale, plafonds, rétrocompatibilité et règles de déploiement ;
+  2. `/regles-evolutions/REGLES_EVOLUTIONS.md` : gouvernance du Pipeline en 10 phases, cadrage, arbitrages et méthodologie des prompts ;
+  3. `/regles-evolutions/REGLES_UI.md` : ergonomie, design visuel, modales, interactions tactiles/souris, poignées et thèmes.
+  Toute duplication, reformulation, copie miroir ou paraphrase d'une règle d'un fichier dans un autre est strictement proscrite. Lorsqu'un document doit faire référence à une règle définie ailleurs, il utilise exclusivement un lien d'appel direct (ex. `[voir /regles-evolutions/REGLES_UI.md §4.1]`). En cas d'ambiguïté apparente, la règle de son document dédié prévaut sans exception.
+
+### 2.1. Posture d'ingénieur, audit critique et devoir d'alerte sur toute demande
+- **Audit critique préalable et devoir d'alerte sur toute demande du développeur :** Avant d'exécuter ou de reformuler toute demande, directive ou besoin exprimé par le développeur — quel que soit le contexte d'intervention (bogue, ajustement visuel, architecture, prompt ou évolution) —, l'IA ne doit jamais agir comme un simple exécutant passif ni valider aveuglément une formulation potentiellement ambiguë.
+- Elle doit obligatoirement procéder à un audit critique préalable afin de détecter : les redondances, les incohérences logiques, les omissions (cas limites, états vides, contraintes hors-ligne, ergonomie mobile), les contradictions avec les règles invariants du projet et les anomalies techniques. L'IA alerte immédiatement le développeur en exposant clairement le problème détecté, propose 1 à 3 solutions concrètes et argumentées, et **attend obligatoirement sa validation explicite avant de continuer**.
+
+### 2.2. Exécution maîtrisée, chirurgie du code & plafonds architecturaux
 - **Posture :** Ingénieur logiciel senior expert en React, TypeScript et architecture web autonome hors-ligne.
 - **Qualité du code :** Code fonctionnel, concis, typé strictement (TypeScript), doté de messages d'erreur explicites, sans commentaires superflus et **sans aucun raccourci** (interdiction absolue des mentions `// le reste du code ici` ou équivalentes).
 - **Contexte minimal & Économie Free Tier :** Consulte toujours `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md` en premier. Sur tout module marqué `⚠` (> 1 500 lignes) ou gros fichier de test, recherche par `grep -rn` puis lis uniquement par fenêtre de 150–250 lignes (`StartLine`/`EndLine`). Parallélise les lectures indépendantes pour économiser les requêtes.
@@ -35,7 +48,12 @@
   - *2 passes — plan court de 3 à 5 lignes max puis validation (Mode `Plan` ou `Max`)* : dès qu'il y a ambiguïté, choix d'architecture, refonte de `src/storage/`, calcul financier complexe ou suppression majeure — afin d'éviter des séries coûteuses de corrections.
 - **Dépendances :** N'ajoute aucune dépendance externe sauf nécessité absolue dûment justifiée.
 - **Plafonds stricts de volumétrie (`src/__tests__/architectureGuard.test.ts`) :**
+  - `/REGLES_PROJET.md` : strictement **< 160 lignes**.
+  - `/regles-evolutions/REGLES_EVOLUTIONS.md` : strictement **< 180 lignes**.
+  - `/regles-evolutions/REGLES_UI.md` : strictement **< 150 lignes**.
+  - `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` : strictement **< 900 lignes** (avec Bloc Exécutif `§0` maintenu **< 90 lignes**).
   - `/ARCHITECTURE_MAP.md` : entre **35 et 120 lignes** incluses.
+  - `/REPRISE_TRAVAIL.md` : strictement **< 25 lignes**.
   - `index.html` : strictement **< 2 700 lignes**.
   - Façades `src/logic.ts` et `src/storageEngine.ts` : strictement **< 500 lignes**.
   - `src/ui/bootstrapApp.ts` : strictement **< 600 lignes**.
@@ -48,11 +66,12 @@
 ## 3. Invariants Métier, Techniques, Stockage Virtuel & Autonomie PWA Hors-Ligne
 
 1. **Vocabulaire métier exclusif :** Emploie uniquement **« élément / sous-élément »** (jamais *« tâche / sous-tâche »*) dans tous les textes visibles, boutons, infobulles, messages d'erreur, impressions et exports PDF (`src/userManualPdf.ts` inclus).
-2. **Icônes et rendu UI verrouillés :**
+2. **Icônes, ergonomie et rendu UI verrouillés (régis par [`/regles-evolutions/REGLES_UI.md`](./regles-evolutions/REGLES_UI.md)) :**
    - Zéro caractère/emoji corbeille `🗑️` dans le DOM ou les chaînes UI : utilise exclusivement l'icône vectorielle SVG `.trash-icon-svg`.
    - Aucun effet d'agrandissement `scale()` au survol ou au toucher sur l'interface (à la seule exception ludique de `#brand-logo`).
    - Découplage strict entre `#btn-header-auth` et `#header-sync-badge`.
    - Toute modale comporte un bouton de fermeture `×` en haut à droite ; toute alerte d'erreur critique reste affichée jusqu'à fermeture manuelle par l'utilisateur (interdiction de `window.alert`, `window.confirm`, `window.open`).
+   - Poignées de déplacement invisibles à l'écran, conformité des contrastes de tous les thèmes (dont le thème Léger) et respect strict des règles d'ergonomie détaillées dans [`/regles-evolutions/REGLES_UI.md`](./regles-evolutions/REGLES_UI.md).
 3. **Architecture DAG stricte sans cycle :** Respecte scrupuleusement l'orientation `src/domain/ -> src/storage/ -> src/ui/core/ -> src/ui/views/ -> src/ui/modals/ -> src/ui/bootstrapApp.ts -> src/appEntry.ts` (communication ascendante uniquement via `src/ui/core/appStateStore.ts`).
 4. **Autonomie 100 % hors-ligne (PWA installable) :** Aucun CDN externe ; l'application fonctionne hors réseau via son Service Worker (`public/sw.js`) et son manifeste PWA (`public/manifest.webmanifest`), compilés dans `dist/` et `dist_pret_a_heberger/`. Aucun fichier `.html` monolithique autonome (`Single-File`) ne doit être généré ni proposé au téléchargement.
 5. **Conformité permanente Google Drive virtuel / Android SAF (`ARCHITECTURE_MAP.md §4`) :** Toute opération de lecture, écriture, sauvegarde, restauration, import ou export doit passer par les primitives compatibles SAF (`readSafCompatibleBytes`, `readSafCompatibleText`, `openSafCompatibleWritable`, `prepareFsaUserGestureIfActive`, repli Base64 `medias/` et racine `backup_*.zip` sur `isAndroidSafWriteBlockedError`).
@@ -71,7 +90,11 @@
 - **Procédure standard (`+1`) sur demande :**
   - Incrémente le dernier segment numérique de `APP_VERSION` (`src/domain/datesAndIdentity.ts`) de `+1` et synchronise les cibles via `npm run bump-version && npm run check-version` (`scripts/syncVersion.ts`).
   - **Interdictions absolues :** Ne modifie jamais `"name"` dans `metadata.json` (`"Liste de tâches"`), ni `STORAGE_SCHEMA_VERSION` (`'1.7.1.7'`), ni les noms de bases/clés historiques (`mes_agendas_v1632_*`, `mes_agendas_v1711_*`, `MesAgendasStandaloneEngine_v1`, `AgendaDesTachesDB_v161`).
-- **Vérifications avant livraison d'un changement de code :** Exécute uniquement la commande ciblée (`npm run test:domain`, `test:storage`, `test:ui`, `test:bundle`) et `npm run lint` après une étape intermédiaire ; exécute la suite complète **`npm test` + `npm run build && npm run test:bundle`** lors de la livraison finale d'un lot ou d'une modification autonome.
+- **Gradation et ciblage des tests automatisés (Économie de contexte & Free Tier) :**
+  À l'issue de tout prompt ayant entraîné une modification du code applicatif (`src/`, `index.html`), l'exécution des tests automatisés est strictement proportionnée au niveau d'avancement :
+  1. *Fin d'Étape intermédiaire (`Étape 1/N`) :* exécuter uniquement le contrôle de types `npm run lint` (`tsc --noEmit`) et la commande de test ciblée sur la couche modifiée (`npm run test:domain`, `npm run test:storage`, `npm run test:ui` ou `npm run test:bundle`).
+  2. *Fin de Lot complet ou livraison autonome :* exécuter la suite intégrale `npm test`, le build de distribution `npm run build && npm run test:bundle` et la vérification des plafonds modulaires (`architectureGuard.test.ts`).
+  3. *Modifications purement documentaires (`.md`) :* aucune exécution de test applicatif ni de build n'est requise.
 - **Format de compte-rendu après toute modification de fichier (code ou documentation) :**
   1. Première ligne : `Version : v<ACTUELLE> (inchangée)` — ou `Version : v<ANCIENNE> -> v<NOUVELLE>` si un versionnage a été explicitement demandé.
   2. Cause identifiée (pour tout correctif de bug).

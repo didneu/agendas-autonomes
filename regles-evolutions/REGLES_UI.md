@@ -1,0 +1,83 @@
+# Règles Officielles d'Ergonomie et d'Interface Utilisateur (UI / UX) — « Mes Agendas Autonomes »
+
+> **RÔLE DE CE FICHIER (APPELÉ DEPUIS `/REGLES_PROJET.md §2.0` ET `/regles-evolutions/REGLES_EVOLUTIONS.md §1.3`) :**
+> Ce document rassemble et formalise en source unique l'ensemble des règles d'ergonomie, de design visuel, de chartes graphiques, de gestion des modales, des menus, des poignées invisibles et des interactions tactiles/souris du projet *Mes Agendas Autonomes*.
+> **Plafond strict de volumétrie :** ce fichier doit demeurer synthétique et strictement **< 150 lignes**.
+
+---
+
+## 1. Principes Cardinaux d'Ergonomie & Sobriété Visuelle
+
+### 1.1. Règle absolue de vocabulaire métier
+- Emploie exclusivement les termes **« élément / sous-élément »** (jamais *« tâche / sous-tâche »*) dans l'intégralité des textes visibles de l'interface : libellés, boutons, titres de modales, infobulles, messages de confirmation, impressions et exports.
+
+### 1.2. Aération visuelle et divulgation progressive
+- Les écrans doivent être aérés, épurés et respirants, sans surcharge d'informations ou de commandes secondaires.
+- **Divulgation progressive :** les vues et formulaires présentent en premier plan les champs et actions essentiels (3 à 5 champs principaux adaptés au type d'agenda) ; les options avancées sont accessibles via des sections dépliables fluides ou des tiroirs dédiés.
+
+### 1.3. Interdiction des options et boutons grisés (« Zéro élément factice »)
+- **Règle stricte :** interdiction absolue de livrer à l'utilisateur des boutons, icônes, options ou entrées de menu grisées avec mention « réservé pour développement ultérieur ».
+- Toute commande affichée à l'écran doit être pleinement implémentée, testée et fonctionnelle. Une fonctionnalité en cours de conception ou non finalisée ne doit pas apparaître dans le DOM.
+
+### 1.4. Invariants graphiques et vectoriels
+- **Zéro caractère ou emoji corbeille `🗑️` :** utilise exclusivement l'icône vectorielle SVG `.trash-icon-svg`.
+- **Aucun effet de grossissement `scale()` :** interdiction de tout effet d'agrandissement `scale()` au survol (`:hover`) ou au toucher sur les boutons, cartes ou éléments interactifs (à la seule exception ludique du logo `#brand-logo`).
+- Les retours visuels d'interaction s'effectuent par de légères variations de teinte d'arrière-plan, de bordure ou d'élévation d'ombre douce.
+
+---
+
+## 2. Thèmes Graphiques, Couleurs & Contrastes
+
+### 2.1. Thèmes officiels supportés
+L'application supporte 4 thèmes officiels commutables via l'attribut racine `data-theme` :
+1. **Sombre (`data-theme="dark"`) :** fond sombre profond, texte blanc/gris clair, contrastes reposants pour faible luminosité.
+2. **Clair (`data-theme="light"`) :** fond blanc/gris très clair classique, texte sombre.
+3. **Forêt (`data-theme="forest"`) :** tonalités végétales équilibrées, ardoise et verts doux.
+4. **Léger (`data-theme="leger"`) :** thème intermédiaire tempéré (« ni trop sombre, ni trop clair »).
+
+### 2.2. Spécifications du Thème « Léger »
+- **Fonds tempérés :** palette pierre douce, lin et ardoise claire (`#dfe5ee` / `#edf1f7`) évitant l'éblouissement d'un fond blanc pur `#ffffff`.
+- **Contrastes et lisibilité des textes :** interdiction stricte des textes en blanc, jaune clair ou teintes délavées sur les fonds clairs. Tous les textes, libellés, compteurs et icônes textuelles doivent s'assombrir automatiquement (anthracite `#1e293b` ou ardoise soutenue `#334155`) pour assurer une lisibilité immédiate.
+- **Conformité aux contrastes WCAG AA :** ratio minimal de contraste de 4.5:1 pour le texte courant et de 3:1 pour les titres, grands textes et composants interactifs.
+
+### 2.3. Accès unifié aux thèmes
+- Tous les thèmes officiels doivent être accessibles de manière parfaitement homogène dans le sélecteur de thème de la modale de configuration générale, sans omission.
+
+---
+
+## 3. Modales, Formulaires & Notifications
+
+### 3.1. Structure standardisée des modales
+- Toute modale comporte un bandeau d'en-tête clair avec un titre explicite et un bouton de fermeture croix `×` (`.btn-modal-close`) positionné en haut à droite.
+- Fermeture fluide au clic sur l'arrière-plan translucide (`backdrop`) ou par appui sur la touche `Échap`, en préservant les données en cours ou en demandant confirmation si une saisie importante est non enregistrée.
+
+### 3.2. Proscription des boîtes système bloquantes
+- **Interdiction formelle** de `window.alert()`, `window.confirm()` et `window.open()`.
+- Les erreurs et alertes critiques doivent être affichées sous forme de bannières ou de toasts visibles dans l'interface, et rester affichées jusqu'à leur fermeture manuelle par l'utilisateur.
+
+### 3.3. Ergonomie des formulaires
+- Les libellés sont positionnés de manière claire au-dessus ou à côté des champs.
+- Les états de focus, d'erreur et de validation sont visibles sans ambiguïté (bordure de couleur distincte, message d'explication textuel clair).
+
+---
+
+## 4. Interactions Tactiles, Souris & Déplacement d'Éléments
+
+### 4.1. Poignées de déplacement invisibles
+- **Invisibilité des poignées à l'écran :** afin de préserver une interface propre, sobre et non encombrée, toutes les poignées visuelles de déplacement (drag handle, picots, icônes de drag) des éléments et objets doivent être rendues **invisibles**.
+- Le déplacement (glisser-déposer / réordonnancement) reste pleinement opérationnel et fluide, déclenché directement par la zone de l'élément au clic/toucher prolongé ou au glissement naturel, sans encombrer l'œil d'artefacts visuels permanents.
+
+### 4.2. Cibles tactiles et usage mobile
+- Les boutons, zones d'action et éléments cliquables doivent présenter une zone d'interaction minimale confortable (taille cible recommandée d'au moins `44 × 44 px` sur écran tactile) afin d'éviter tout clic accidentel sur smartphone.
+- Prévention des déclenchements intempestifs lors du défilement tactile : gestion propre des seuils de mouvement (`touchmove` vs `tap`).
+
+---
+
+## 5. Menus, En-Tête & Tiroirs de Navigation
+
+### 5.1. En-tête respirant et découpé
+- L'en-tête principal de l'application est conçu pour rester discret et aéré (1 à 2 lignes de commandes au maximum au repos).
+- **Découplage strict :** séparation technique et visuelle totale entre le bouton d'authentification utilisateur (`#btn-header-auth`) et l'indicateur d'état de synchronisation (`#header-sync-badge`).
+
+### 5.2. Tiroirs et panneaux repliables
+- Les filtres avancés, les critères de tri secondaires et les panneaux d'outils contextuels se logent dans des tiroirs repliables ou des volets latéraux qui ne s'ouvrent que sur sollicitation explicite de l'utilisateur, libérant ainsi l'espace central pour la vue principale.
