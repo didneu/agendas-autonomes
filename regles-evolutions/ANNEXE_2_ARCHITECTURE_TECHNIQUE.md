@@ -95,3 +95,16 @@ L'application garantit une utilisation et une réinstallation complètes même e
 2. **Gouverneur d'énergie (`powerGovernor.ts`) :** détection du niveau de batterie et du profil de l'appareil (`navigator.getBattery()`, mémoire matérielle) pour réduire automatiquement les animations et espacer les cycles de vérification de synchro.
 3. **Miniatures légères dans l'OPFS :** les photos et documents attachés sont compressés localement et stockés sous forme binaire brute dans l'OPFS (`~10 Ko` par miniature), sans alourdir la base de données SQL.
 4. **Registre unique vectoriel :** factorisation de tous les symboles d'icônes SVG dans un registre `<symbol>` unique, évitant la duplication de nœuds DOM.
+
+---
+
+## 6. Briques Archétypales Composables & Factorisation du Badge de Transaction
+
+Afin de préserver la légèreté du code et éviter toute duplication, les 12 archétypes d'agendas ne constituent pas des modules séparés mais des **combinaisons de briques transversales réutilisables** :
+
+- **Principe de composition :** Chaque archétype active un sous-ensemble de briques (Régime temporel, WBS hiérarchique, Annuaire/Acteurs, Calcul financier, Coffre chiffré, Cycle de transaction).
+- **Factorisation de la brique « Statut de Transaction » :**
+  - *Modèle de données (`AgendaElement`) :* champs normalisés optionnels `transaction_step?: string`, `transaction_solde_du?: number`, `transaction_gratuit?: boolean`. L'absence de champ garantit un coût nul en mémoire et une rétrocompatibilité ascendante/descendante 100 % étanche.
+  - *Rendu UI vectoriel pur :* helper `renderTransactionStatusBadgeHtml(element)` partagé entre les vues Liste, Journalière et Calendrier, produisant un badge `.badge-transaction-step` accessible (WCAG AA) sans alourdir le DOM.
+  - *Sélecteur de création d'agenda :* lors de la création ou personnalisation d'un agenda, la brique « Cycle de transaction » est sélectionnable en 1 clic pour activer l'entonnoir d'étapes adapté (Achats/Ventes, Locations, Prêts, Dettes, Abonnements).
+

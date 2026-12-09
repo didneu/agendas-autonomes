@@ -1,311 +1,185 @@
-# Plan d'Exécution en 6 Étapes Séquentielles — Implémentation du 3e Thème Officiel « Léger » (`data-theme="leger"`)
+# Plan d'Exécution en 3 Étapes Séquentielles — Implémentation du « Badge de Statut de Transaction » Factorisé
 
-> **Mode d'emploi & Conformité aux règles :** Ce plan met en œuvre le **Lot E.2.1** décrit dans `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` (§5.11.1, §6.3.2 et §7.2.4) en suivant le découpage strict `1 couche DAG / 1 à 3 fichiers max par étape` adapté au **Mode `Défaut`** et au plan gratuit. Copiez-collez chaque prompt dans l'ordre (`Prompt 1` à `Prompt 6`), attendez la validation des tests ciblés de l'étape en cours avant de passer à la suivante, et appliquez les rappels GitHub entre étapes. *(Note : le pipeline global des Phases 1–7 reste en attente de vos arbitrages ; cette génération de prompts porte exclusivement sur le Thème « Léger » demandé.)*
+> **Mode d'emploi & Conformité aux règles :** Ce plan d'exécution met en œuvre la brique archétypale factorisée du **« Badge de statut de transaction visible immédiatement »** telle que spécifiée dans `/regles-evolutions/ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md §3.6` et `/regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md §6`.
+> Chaque prompt est strictement borné à **1 couche DAG et 1 à 3 fichiers max**, respecte le **Mode `Défaut`**, la rétrocompatibilité 100 % descendante (coût nul en mémoire et zéro impact visuel pour les éléments sans transaction) et les plafonds de `/src/__tests__/architectureGuard.test.ts`.
+> **Protocole d'exécution :** Copiez-collez chaque prompt dans l'ordre (`Prompt 1` à `Prompt 3`) dans une nouvelle session ou un nouvel échange, attendez la validation des tests de l'étape avant de passer à la suivante, et appliquez les rappels de commit GitHub entre les étapes.
 
 ---
 
-## Prompt 1 : Étape 1 / 6 — Domaine & Tests Unitaires (`AppTheme`, `normalizeAppTheme`) [Mode Défaut]
+## Prompt 1 : Étape 1 / 3 — Domaine, Schéma & Normalisation Défensive (`AgendaElement`, `transaction_step`) [Mode Défaut]
 
 ````
-CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 1 / 6 — COUCHE DOMAINE)
+CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 1 / 3 — COUCHE DOMAINE)
 =================================================================================
 
-▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 2 fichiers, 1 seule couche DAG).
+▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 3 fichiers du domaine, 1 seule couche DAG).
 
 ▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
   • Avant toute modification, lis intégralement `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`.
   • Respecte strictement le graphe DAG (`src/domain/` uniquement à cette étape), le vocabulaire exclusif « élément / sous-élément » (jamais « tâche / sous-tâche »), la rétrocompatibilité 100 % descendante et les plafonds de `src/__tests__/architectureGuard.test.ts`.
   • NE MODIFIE PAS `src/styles/*`, `src/ui/*` ni `index.html` dans cette Étape 1.
-  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4` : uniquement sur demande explicite).
+  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4` : uniquement sur demande explicite de l'utilisateur).
 
-1. PERIMETRE TECHNIQUE DE L'ETAPE 1 (2 FICHIERS)
+1. PERIMETRE TECHNIQUE DE L'ETAPE 1 (3 FICHIERS)
 ================================================
 
 ▸ FICHIERS CIBLES A LIRE PAR PLAGE DE LIGNES ET MODIFIER :
-  • `src/domain/datesAndIdentity.ts` (lignes 85 à 120 uniquement).
-  • `src/__tests__/datesAndRecurrence.test.ts` (lignes 1020 à 1050 uniquement — fichier volumineux, ne pas lire en entier).
+  • `src/domain/datesAndIdentity.ts` (lignes 220 à 260 : interfaces et types).
+  • `src/domain/referenceTablesAndSchema.ts` (lignes 40 à 80 : interface AgendaElement).
+  • `src/domain/filtersSearchAndSort.ts` (lignes 3550 à 3650 : normalisation défensive).
+  • `src/__tests__/datesAndRecurrence.test.ts` (fin de fichier : ajout des tests unitaires).
 
 2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
 ===============================================
 
-▸ 2.1. EXTENSION DU TYPE `AppTheme` ET DE `normalizeAppTheme` (`src/domain/datesAndIdentity.ts`, lignes 92–111) :
-  • Étends `export type AppTheme = 'sombre' | 'clair' | 'leger';` tout en conservant `export const DEFAULT_APP_THEME: AppTheme = 'sombre';`.
-  • Dans `normalizeAppTheme(raw: unknown): AppTheme` :
-    - Normalise la chaîne (`String(raw ?? '').trim().toLowerCase()`).
-    - Retourne `'leger'` pour `'leger'`, `'léger'`, `'soft'`, `'soft_light'`, `'soft-light'`.
-    - Conserve à l'identique la rétrocompatibilité de `'clair'` (`'clair'`, `'classique'`, `'emeraude'`, `'monochrome'`, `'minimaliste'`, `'light'`).
-    - Conserve `'sombre'` en valeur de repli par défaut pour toute autre valeur (`undefined`, `null`, `''`, `'ardoise'`, `'dark_glass'`, `'star_trek'`, inconnue).
-  • Vérifie que `src/logic.ts`, `src/domain/filtersSearchAndSort.ts`, `src/offlineStorage.ts`, `src/zipLocalSync.ts`, `src/autonomousEngines.ts` et `src/excelSync.ts` ré-exportent ou consomment déjà `AppTheme` / `normalizeAppTheme` sans nécessiter de duplication.
+▸ 2.1. EXTENSION DU SCHÉMA ET DES TYPES DU CYCLE DE TRANSACTION :
+  • Dans `src/domain/datesAndIdentity.ts` et `src/domain/referenceTablesAndSchema.ts` :
+    - Définis les types TypeScript purs :
+      ```ts
+      export type TransactionLifecycleKind = 'vente' | 'location' | 'pret' | 'dette' | 'contrat' | 'projet' | 'generique';
 
-3. TESTS UNITAIRES ET VERIFICATION DE L'ETAPE 1
-===============================================
+      export interface TransactionStepItem {
+        id: string;
+        nom: string;
+        couleur: string;
+        ordre: number;
+        isClosing?: boolean;
+      }
+      ```
+    - Définis le catalogue d'étapes standard par défaut `DEFAULT_TRANSACTION_STEPS` (adapté à chaque usage : Achats/Ventes LeBonCoin/Vinted, Locations/Prêts, Dettes, Abonnements, Travaux) :
+      - Ventes/Achats : `annonce` (Recherche/Mise en ligne), `contact` (Contact établi), `accord` (Accord & Paiement), `expedie` (Colis expédié), `cloture` (Réceptionné & Clôturé).
+      - Locations/Prêts : `reservation` (Réservation), `acompte` (Acompte versé/reçu), `en_cours` (En cours / Remise des clés), `restitue` (Restitué / État des lieux retour), `cloture` (Clôturé & Caution libérée).
+      - Gratuit : support du prêt gracieux entre proches.
+    - Étends l'interface `AgendaElement` avec 3 champs optionnels rétrocompatibles :
+      ```ts
+      transaction_step?: string;        // Identifiant de l'étape active (ex. 'expedie', 'acompte')
+      transaction_solde_du?: number;    // Montant restant dû éventuel (au centime près)
+      transaction_gratuit?: boolean;    // true si prêt gracieux / gratuité totale
+      ```
 
-  • Dans `src/__tests__/datesAndRecurrence.test.ts` (lignes 1028–1038) :
-    - Mets à jour le libellé et les assertions du test `normalizeAppTheme` pour vérifier :
-      1. `DEFAULT_APP_THEME === 'sombre'` et `normalizeAppTheme(undefined) === 'sombre'`,
-      2. Tous les alias historiques `'sombre'` et `'clair'` restent inchangés (rétrocompatibilité 100 %),
-      3. `normalizeAppTheme('leger') === 'leger'`, `normalizeAppTheme('léger') === 'leger'`, `normalizeAppTheme(' LÉGER ') === 'leger'`, `normalizeAppTheme('soft') === 'leger'`.
+▸ 2.2. FONCTIONS DE NORMALISATION DEFENSIVE DANS `src/domain/filtersSearchAndSort.ts` :
+  • Crée et exporte :
+    - `normalizeTransactionStep(raw: unknown): string | null` : nettoie la chaîne, retourne l'id d'étape valide ou `null` si non défini/vide.
+    - `normalizeTransactionSolde(raw: unknown): number | null` : retourne le nombre positif arrondi à 2 décimales ou `null`.
+    - `normalizeTransactionGratuit(raw: unknown): boolean` : retourne `Boolean(raw)`.
+  • Intègre cette normalisation dans le parseur d'éléments afin que les anciens fichiers JSON/ZIP conservent `undefined` sans surcoût.
+
+3. TESTS UNITAIRES ET VERIFICATION TECHNIQUE DE L'ETAPE 1
+=========================================================
+
+  • Dans `src/__tests__/datesAndRecurrence.test.ts` :
+    - Ajoute une suite de tests unitaires vérifiant :
+      1. La validité des étapes par défaut et la détection d'étapes de clôture.
+      2. Le comportement défensif de `normalizeTransactionStep`, `normalizeTransactionSolde` et `normalizeTransactionGratuit`.
+      3. L'étanchéité totale : un `AgendaElement` historique sans aucun champ de transaction reste 100 % valide.
   • Exécute uniquement les tests rapides ciblés :
     `npm run lint && npm run test:domain`
-  • Respecte strictement le format de compte-rendu de `/REGLES_PROJET.md §4` (incluant `Version : v1.8.0.8 (inchangée)` et un message de commit prêt à copier pour le push GitHub).
+  • Respecte strictement le format de compte-rendu de `/REGLES_PROJET.md §4` (incluant `Version : v1.8.0.8 (inchangée)` et le message de commit GitHub prêt à copier).
 ````
 
 ---
 
-## Prompt 2 : Étape 2 / 6 — Palette CSS Principale `[data-theme="leger"]` (`01-themes-and-base.css`) [Mode Défaut]
+## Prompt 2 : Étape 2 / 3 — Composant Visuel & Intégration Vues Liste et Calendrier (`src/styles/` & `src/ui/views/`) [Mode Défaut]
 
 ````
-CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 2 / 6 — STYLES BASE)
-==============================================================================
+CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 2 / 3 — STYLES & RENDU UI)
+======================================================================================
 
-▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 1 seul fichier CSS).
+▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 2-3 fichiers, couche Styles & Vues).
 
 ▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
-  • Avant toute modification, lis intégralement `/REGLES_PROJET.md`, `/ARCHITECTURE_MAP.md` et `/src/styles/01-themes-and-base.css` (387 lignes).
-  • Respecte strictement les invariants UI : zéro `scale()` au survol/toucher, zéro CDN externe, contraste WCAG élevé.
-  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4`).
+  • Avant toute modification, lis intégralement `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`.
+  • Respecte scrupuleusement [`/regles-evolutions/REGLES_UI.md`](./regles-evolutions/REGLES_UI.md) : poignées invisibles, zéro emoji corbeille dans le DOM, contrastes WCAG AA garantis sur les 3 thèmes (Sombre, Clair et Léger `data-theme="leger"`).
+  • Ne modifie pas `src/ui/modals/` dans cette étape (réservé à l'Étape 3).
+  • N'INCRÉMENTE PAS `APP_VERSION`.
 
-1. PERIMETRE TECHNIQUE DE L'ETAPE 2 (1 FICHIER)
+1. PERIMETRE TECHNIQUE DE L'ETAPE 2 (3 FICHIERS)
+================================================
+
+▸ FICHIERS CIBLES :
+  • `src/styles/02-components.css` (fin de fichier : règles CSS du badge).
+  • `src/ui/core/themeAndTypographyUi.ts` (helper de rendu pur du badge).
+  • `src/ui/views/listAndDailyViews.ts` (injection dans le rendu des cartes).
+
+2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
 ===============================================
 
-▸ FICHIER CIBLE :
-  • `src/styles/01-themes-and-base.css` (blocs `[data-theme="clair"]` lignes 140–254 et `@media (max-width: 640px)` lignes 371–377).
+▸ 2.1. STYLES CSS DU BADGE DE TRANSACTION (`src/styles/02-components.css`) :
+  • Définis les classes CSS pour `.badge-transaction-step` :
+    - Format compact, respirant, bordure semi-transparente, pastille colorée `.badge-transaction-dot` (6px).
+    - Variantes de statut adaptées avec bon contraste texte/fond sur sombre, clair et léger (`data-theme="leger"`).
+    - Pastille spécifique pour le solde restant dû : `.badge-transaction-solde` (ex. `Reste : 45,00 €`).
+    - Pastille spécifique pour la gratuité : `.badge-transaction-gratuit` (ex. `Prêt gratuit`).
+    - Infobulle native (`title`) descriptive au survol/toucher.
 
-2. SPECIFICATIONS VISUELLES DU THEME « LEGER » (`[data-theme="leger"]`)
-========================================================================
+▸ 2.2. HELPER DE RENDU PUR (`src/ui/core/themeAndTypographyUi.ts`) :
+  • Exporte la fonction pure :
+    ```ts
+    export function renderTransactionStatusBadgeHtml(element: AgendaElement): string
+    ```
+  • Si l'élément ne possède ni `transaction_step`, ni `transaction_solde_du`, ni `transaction_gratuit`, retourne immédiatement `''` (coût DOM nul).
+  • Si présent, génère le conteneur `<span class="badge-transaction-step ...">` avec pastille de couleur, nom de l'étape, et mention éventuelle du solde restant dû ou du prêt gracieux.
 
-▸ 2.1. DEFINITION DE LA PALETTE « PIERRE DOUCE & ARDOISE CLAIRE » (NI SOMBRE, NI EBLOUISSANT) :
-  • Ajoute un bloc dédié `[data-theme="leger"]` juste après `[data-theme="clair"]` avec :
-    - `color-scheme: light;`
-    - **Zéro blanc pur `#ffffff` en fond principal, surface de carte ou branche d'arbre** (objectif anti-fatigue oculaire) :
-      • `--color-bg: #dfe5ee;`
-      • `--color-surface: #edf1f7;`
-      • `--color-surface-hover: #e2e8f0;`
-      • `--color-border: #b9c4d4;`
-      • `--color-border-dark: #94a3b8;`
-      • `--color-primary: #2563eb;` (ou `#1d4ed8` / `#2563eb` adouci), `--color-primary-hover: #1d4ed8;`, `--color-primary-light: #dbeafe;`
-      • `--color-text: #1e293b;`, `--color-text-muted: #475569;`, `--color-text-subtle: #64748b;`, `--color-element-title-auto: #1e293b;`
-    - **Variables de mise en page des boutons et contrôles :** reprends les métriques d'ergonomie de `[data-theme="clair"]` (`--menu-btn-*`, `--elem-btn-*`, `--elem-badge-*`, `--ctrl-box-2x`, `--ctrl-chevron-size`).
-    - **Icône du sélecteur de date (`input[type="date"]`) :** contraste foncé `#1e293b` (`--date-picker-icon-fg: #1e293b;`, `--date-picker-icon-bg: rgba(30, 41, 59, 0.08);`, `--date-picker-icon-bg-hover: rgba(37, 99, 235, 0.16);`, `--date-picker-icon-border: #64748b;`, `--date-picker-icon-border-hover: #2563eb;`, et `--date-picker-icon-svg` avec stroke/fill `%231e293b`).
-    - **Arborescence WBS & Calendriers :**
-      • `--cal-header-bg: #334155;`, `--cal-day-num-bg: #475569;`
-      • `--tree-branch-bg: #d3dbe7;`, `--tree-branch-bg-hover: #c8d2e0;`, `--tree-sub-branch-bg: #cdd6e3;`, `--tree-branch-border: #9fb0c7;`, `--tree-branch-border-bottom: #7e94b3;`, `--tree-branch-text: #1e293b;`
-      • `--tree-leaf-bg: #edf1f7;`, `--tree-leaf-bg-hover: #e4eaf3;`, `--tree-sub-leaf-bg: #e9eef6;`, `--tree-leaf-border: #c2cddc;`, `--tree-leaf-text: #334155;`
-    - **Badges priorités, statut Nouveau, boutons 3D & icônes critiques :**
-      • Fonds doux assortis à `#edf1f7` / `#dfe5ee` (zéro `#ffffff` pur sur les boutons neutres : `--btn-neutral-bg: linear-gradient(180deg, #f1f5f9 0%, #cfd9e7 100%);`, `--btn-neutral-fg: #1e293b;`),
-      • Conserve impérativement `--trash-icon-color: #dc2626;`, `--active-icon-border: #ea580c;`, `--active-icon-ring: #c2410c;`, `--color-overload-red: #dc2626;` et `--color-status-nouveau: #b45309;`.
-  • Dans `@media (max-width: 640px)` (lignes 371–377), ajoute `[data-theme="leger"]` à côté de `[data-theme="sombre"]` et `[data-theme="clair"]` pour `--ui-chrome-font-size: 12.5px;`.
+▸ 2.3. INJECTION DANS LES CARTES D'ÉLÉMENTS (`src/ui/views/listAndDailyViews.ts`) :
+  • Dans le gabarit de rendu des cartes d'éléments de la Vue Liste succincte, de la Vue Liste étendue et de la Vue Journalière :
+    - Insère l'appel à `renderTransactionStatusBadgeHtml(t)` à côté ou dans la ligne d'en-tête de la carte (près des badges de statut/priorité), avec alignement flex fluide.
 
-3. VERIFICATION DE L'ETAPE 2
-=============================
+3. TESTS ET VERIFICATION TECHNIQUE DE L'ETAPE 2
+===============================================
 
-  • Exécute uniquement :
+  • Exécute uniquement les tests ciblés :
     `npm run lint && npm run test:ui`
-  • Respecte le format de compte-rendu `/REGLES_PROJET.md §4` (`Version : v1.8.0.8 (inchangée)` + message de commit prêt à copier).
+  • Vérifie visuellement que l'affichage reste strictement inchangé pour tous les éléments existants n'ayant pas d'étape de transaction, et que les badges s'affichent nettement avec les 3 thèmes.
+  • Respecte strictement le format de compte-rendu de `/REGLES_PROJET.md §4`.
 ````
 
 ---
 
-## Prompt 3 : Étape 3 / 6 — Déclinaisons CSS Spécifiques (`02-header`, `03-list`, `05-modals`) [Mode Défaut]
+## Prompt 3 : Étape 3 / 3 — Modale d'Édition (`elementEditorAndMediaModal.ts`), Solde Restant Dû, Gratuité & Tests [Mode Défaut]
 
 ````
-CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 3 / 6 — STYLES COMPOSANTS)
-====================================================================================
+CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE FINALE (ETAPE 3 / 3 — MODALES & VALIDATION COMPLETE)
+===========================================================================================
 
-▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 3 fichiers CSS complémentaires).
+▸ MODE IA RECOMMANDE : Défaut (étape bornée sur la modale d'édition et les tests globaux).
 
 ▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
-  • Avant toute modification, lis `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`, puis inspecte uniquement par fenêtre de lignes les sélecteurs `[data-theme="clair"]` des 3 fichiers CSS ci-dessous (afin d'éviter que ces composants ne retombent sur les couleurs sombres par défaut `:root` lorsque `data-theme="leger"` est actif).
-  • Respecte strictement : zéro `scale()` au survol/toucher, zéro style inline ajouté dans le TS/HTML.
-  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4`).
+  • Avant toute modification, lis `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`.
+  • Respecte le plafond de lignes de `src/ui/modals/elementEditorAndMediaModal.ts` (< 3 500 lignes).
+  • N'ajoute aucune dépendance externe.
+  • N'INCRÉMENTE PAS `APP_VERSION` sauf demande explicite de l'utilisateur.
 
 1. PERIMETRE TECHNIQUE DE L'ETAPE 3 (3 FICHIERS)
 ================================================
 
-▸ FICHIERS CIBLES ET PLAGES DE LIGNES A INSPECTER :
-  • `src/styles/02-header-and-popovers.css` : lignes 540–745, 968–995, 1310–1560 et 2398–2425.
-  • `src/styles/03-list-and-hierarchy.css` : lignes 1700–1730.
-  • `src/styles/05-modals-forms-media.css` : lignes 570–590, 1135–1355, 3315–3400 et 3630–3740.
+▸ FICHIERS CIBLES :
+  • `src/ui/modals/elementEditorAndMediaModal.ts` (lignes 400 à 700 et 1100 à 1300 : formulaire d'édition).
+  • `src/__tests__/hierarchyAndFilters.test.ts` (test d'intégration).
+  • `src/__tests__/architectureGuard.test.ts` (garde-fous architecturaux).
 
 2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
 ===============================================
 
-▸ 2.1. `src/styles/02-header-and-popovers.css` :
-  • Étends à `[data-theme="leger"]` tous les sélecteurs `[data-theme="clair"]` listés ci-dessus :
-    - Pastilles d'état connexion/synchro (`.header-connection-box.*`, `.header-sync-badge.*`, `.btn-vault-quick-lock`),
-    - Sur-lignes responsive `@media` autour des lignes 972–987,
-    - Sélecteur de vues (`.header-select.select-views`), boutons actifs d'en-tête (`#btn-header-regex.is-regex-active`, `#btn-header-custom-sort.is-custom-sort-active`, `#btn-header-dnd-nesting.*`, `#btn-header-succinct-tree.is-succinct-expanded`, `#btn-header-toggle-expand-all.is-all-expanded`, `.multifilter-trigger-btn.is-filter-active`),
-    - Alertes de recherche inline (`.search-inline-alert.is-regex-error`, `.search-inline-alert.is-syntax-warning`).
-  • Si l'une de ces règles `[data-theme="clair"]` utilise un fond blanc pur `#ffffff` trop vif, ajoute une variante dédiée `[data-theme="leger"]` avec surface douce `#edf1f7` / `#e2e8f0` et encre `#1e293b`.
+▸ 2.1. SECTIONS DE TRANSACTION DANS L'ÉDITEUR D'ÉLÉMENT :
+  • Dans `src/ui/modals/elementEditorAndMediaModal.ts` :
+    - Ajoute un bloc épuré « Cycle & Statut de Transaction » dans le formulaire d'édition (rétractable ou discret) :
+      1. Sélecteur d'étape : liste déroulante ou boutons pas à pas affichant les étapes standard (*Non défini*, *Proposition/Recherche*, *Contact établi*, *Accord/Réservé*, *En cours*, *Expédié*, *Restitué*, *Clôturé & Validé*).
+      2. Case à cocher : *« Prêt gracieux / Gratuit (0 €) »* (id: `element-transaction-gratuit`).
+      3. Champ numérique : *« Solde restant dû (€) »* (id: `element-transaction-solde`, masqué ou désactivé si la case Gratuit est cochée).
+    - À l'ouverture de l'éditeur (`openElementEditor`) : pré-remplis les champs à partir de `element.transaction_step`, `element.transaction_solde_du`, `element.transaction_gratuit`.
+    - À l'enregistrement de l'élément : récupère proprement ces valeurs avec normalisation et enregistre-les dans l'objet `AgendaElement`.
 
-▸ 2.2. `src/styles/03-list-and-hierarchy.css` :
-  • Étends aux lignes 1708–1713 les sélecteurs `.is-search-context-ancestor` (cartes liste, vue du jour, colonnes hebdomadaires et cellules mensuelles) à `[data-theme="leger"]` afin que les ancêtres de recherche conservent une lisibilité optimale sur fond pierre douce.
+▸ 2.2. TESTS D'INTÉGRATION ET GARDE-FOUS ARCHITECTURAUX :
+  • Dans `src/__tests__/hierarchyAndFilters.test.ts` :
+    - Ajoute un test validant le cycle complet : création d'un élément, assignation d'une étape `expedie`, solde restant dû `25.50`, persistance et présence du badge dans le rendu HTML généré.
+    - Vérifie que la case « Gratuit » neutralise correctement le solde.
+  • Dans `src/__tests__/architectureGuard.test.ts` :
+    - Vérifie qu'aucun plafond de modularité ni de lignes n'est dépassé.
 
-▸ 2.3. `src/styles/05-modals-forms-media.css` :
-  • Étends à `[data-theme="leger"]` tous les sélecteurs `[data-theme="clair"]` suivants :
-    - `.btn-quick-voice.is-listening` (ligne 579),
-    - Panneau Favoris du Menu Principal (`.mm-acc-panel.mm-acc-favorites*`, `.mm-icon-cmd-label.mm-danger-label`, `.mm-fav-pin-btn.is-pinned` — lignes 1144–1340),
-    - Badges tableur (`.spreadsheet-badge.is-ok` / `.is-fk` / `.is-warn` / `.is-err`, lignes 3321–3348),
-    - Titres de la modale d'erreur démarrage (`#modal-startup-storage-error-title`, lignes 3385–3391),
-    - Champ regex invalide (`#regex-pattern-input.is-regex-invalid`, lignes 3635–3636) et pilules PWA hors-ligne (`.pwa-offline-pill.is-ready` / `.is-offline`, lignes 3722–3730).
+3. VALIDATION COMPLETE ET DEPLOIEMENT DU LOT
+============================================
 
-3. VERIFICATION DE L'ETAPE 3
-=============================
-
-  • Vérifie par `grep -rn '\[data-theme="clair"\]' src/styles/` qu'aucun sélecteur clair important n'a été oublié pour `[data-theme="leger"]`.
-  • Exécute uniquement :
-    `npm run lint && npm run test:ui`
-  • Respecte le format de compte-rendu `/REGLES_PROJET.md §4` (`Version : v1.8.0.8 (inchangée)` + message de commit prêt à copier).
-````
-
----
-
-## Prompt 4 : Étape 4 / 6 — Couche UI Core (`appStateStore`, `themeAndTypographyUi`, `printAndSpreadsheetUi`) [Mode Défaut]
-
-````
-CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 4 / 6 — COUCHE UI CORE)
-===================================================================================
-
-▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 3 fichiers de `src/ui/core/`).
-
-▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
-  • Avant toute modification, lis `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`, puis inspecte uniquement les plages de lignes cibles des 3 fichiers `src/ui/core/` ci-dessous.
-  • Respecte strictement le DAG (`ui/core/` ne doit jamais importer `ui/views/` ni `ui/modals/`).
-  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4`).
-
-1. PERIMETRE TECHNIQUE DE L'ETAPE 4 (3 FICHIERS)
-================================================
-
-▸ FICHIERS CIBLES ET PLAGES DE LIGNES :
-  • `src/ui/core/appStateStore.ts` : lignes 190–212 et 1985–2000 (importer `type AppTheme` depuis `../../logic.ts` si absent).
-  • `src/ui/core/themeAndTypographyUi.ts` : lignes 1–167.
-  • `src/ui/core/printAndSpreadsheetUi.ts` : lignes 820–845 (fichier marqué `⚠`, ne lire que cette plage).
-
-2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
-===============================================
-
-▸ 2.1. `src/ui/core/appStateStore.ts` :
-  • Mets à jour le type de callback `normalizeAppThemeLocal?: (raw: unknown) => AppTheme;` (ligne 198).
-  • Aux lignes 1988–1992, mets à jour le repli sans callback pour préserver `'leger'` (y compris `'léger'`) en plus de `'clair'` et `'sombre'`.
-
-▸ 2.2. `src/ui/core/themeAndTypographyUi.ts` (lignes 72–165) :
-  • Mets à jour la signature `normalizeAppThemeLocal(raw: unknown): AppTheme` (`'sombre' | 'clair' | 'leger'`, en important `type AppTheme` depuis `../../logic.ts`).
-  • Conserve `isDarkThemeActive()` retournant `normalizeAppThemeLocal(currentTheme) === 'sombre'` (important : `'leger'` utilise un fond pierre douce `#dfe5ee` / `#edf1f7`, il doit donc recevoir le contraste d'encre foncée `isDark = false` pour les titres, priorités et badges d'éléments !).
-  • Dans `syncDocumentColorSchemeFromTheme(cleanTheme: AppTheme): 'dark' | 'light'` (ligne 118) :
-    - Initialise `scheme = cleanTheme === 'clair' || cleanTheme === 'leger' ? 'light' : 'dark';` (en conservant la vérification dynamique via luminance `--color-bg`).
-  • Dans `applyTheme(themeName: unknown, shouldSave = true)` (lignes 142–165) :
-    - Mets à jour `meta[name="theme-color"]` : `'#475569'` lorsque `cleanTheme === 'leger'`, `'#2563eb'` lorsque `cleanTheme === 'clair'`, et `'#0b1120'` lorsque `cleanTheme === 'sombre'`.
-
-▸ 2.3. `src/ui/core/printAndSpreadsheetUi.ts` (ligne 829) :
-  • Remplace le ternaire binaire `themeLabel` par :
-    `const normTheme = normalizeAppThemeLocal(p.theme);`
-    `const themeLabel = normTheme === 'clair' ? 'Clair' : normTheme === 'leger' ? 'Léger' : 'Sombre';`
-
-3. VERIFICATION DE L'ETAPE 4
-=============================
-
-  • Exécute uniquement :
-    `npm run lint && npm run test:ui`
-  • Respecte le format de compte-rendu `/REGLES_PROJET.md §4` (`Version : v1.8.0.8 (inchangée)` + message de commit prêt à copier).
-````
-
----
-
-## Prompt 5 : Étape 5 / 6 — HTML & Modales de Thèmes / Paramètres (`index.html`, `mainMenuAndPrintModals`, `settingsAndRefTablesModal`) [Mode Défaut]
-
-````
-CONTEXTE OBLIGATOIRE ET REGLES D'ETAPE INTERMEDIAIRE (ETAPE 5 / 6 — UI MODALES & HTML)
-======================================================================================
-
-▸ MODE IA RECOMMANDE : Défaut (étape bornée sur 3 fichiers UI).
-
-▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
-  • Avant toute modification, lis `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`, puis inspecte uniquement les plages de lignes cibles ci-dessous.
-  • ATTENTION PLAFONDS DE LIGNES (`architectureGuard.test.ts`) :
-    - `index.html` est actuellement à 2 583 lignes pour un plafond strict `< 2 700` lignes (116 lignes de marge) : ajoute un balisage compact (~12–15 lignes max).
-    - `src/ui/modals/settingsAndRefTablesModal.ts` doit rester `< 3 500` lignes.
-  • Respecte le vocabulaire « élément / sous-élément », zéro `scale()` au survol/toucher, zéro `window.alert`.
-  • N'INCRÉMENTE PAS `APP_VERSION` (`REGLES_PROJET.md §4`).
-
-1. PERIMETRE TECHNIQUE DE L'ETAPE 5 (3 FICHIERS)
-================================================
-
-▸ FICHIERS CIBLES ET PLAGES DE LIGNES :
-  • `index.html` : lignes 788–829 (`#modal-theme`) et lignes 1126–1139 (`#param-form-theme`).
-  • `src/ui/modals/mainMenuAndPrintModals.ts` : lignes 1538–1555.
-  • `src/ui/modals/settingsAndRefTablesModal.ts` : lignes 329–344, 1940–1957 et 2110–2118 (fichier marqué `⚠`, ne lire que ces plages).
-
-2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
-===============================================
-
-▸ 2.1. `index.html` :
-  • Dans `#modal-theme` (`#themes-colors-container`, lignes 791–822) :
-    - Passe `max-width: 520px` de `.modal-card` à `max-width: 640px` et mets `.themes-grid` sur `grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));` pour afficher proprement les 3 cartes côte à côte sur desktop et en pile propre sur smartphone.
-    - Ajoute la 3e carte après `clair` :
-      • `class="theme-card-option" data-theme-name="leger"`
-      • 3 pastilles d'aperçu : `#dfe5ee`, `#edf1f7`, `#334155`
-      • Titre : `🌤️ Léger`
-      • Sous-titre : `Pierre douce & ardoise claire (reposant)`
-  • Dans `#param-form-theme` (ligne 1132), ajoute `<option value="leger">Léger (pierre douce &amp; ardoise claire)</option>` après `<option value="clair">Clair</option>`.
-
-▸ 2.2. `src/ui/modals/mainMenuAndPrintModals.ts` (lignes 1540–1545) :
-  • Ajoute `leger: 'Léger',` dans `THEME_LABELS` pour que le toast confirme `Thème "Léger" appliqué !`.
-
-▸ 2.3. `src/ui/modals/settingsAndRefTablesModal.ts` :
-  • Dans `previewThemeOnDOMOnly` (ligne 337), aligne `meta[name="theme-color"]` sur `applyTheme` (`'leger' ? '#475569' : 'clair' ? '#2563eb' : '#0b1120'`).
-  • Aux lignes 1946 et 2113, ajoute `&& rawTheme !== 'leger'` (resp. `&& rawThemeVal !== 'leger'`) afin que `'leger'` soit reconnu comme thème officiel dans `#param-form-theme` et ne soit jamais traité comme un thème personnalisé inconnu.
-
-3. VERIFICATION DE L'ETAPE 5
-=============================
-
-  • Exécute uniquement :
-    `npm run lint && npm run test:ui`
-  • Respecte le format de compte-rendu `/REGLES_PROJET.md §4` (`Version : v1.8.0.8 (inchangée)` + message de commit prêt à copier).
-````
-
----
-
-## Prompt 6 : Étape 6 / 6 — Contraste Stockage/Conflits, Tests UI & Validation Finale [Mode Défaut]
-
-````
-CONTEXTE OBLIGATOIRE ET CLOTURE DU LOT (ETAPE 6 / 6 — MODALE STOCKAGE, TESTS & BUILD)
-=====================================================================================
-
-▸ MODE IA RECOMMANDE : Défaut (étape finale bornée sur 2 fichiers + recette complète).
-
-▸ LECTURE PREALABLE ET INVARIANTS IMPERATIFS :
-  • Avant toute modification, lis `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`, puis inspecte uniquement les plages de lignes cibles des 2 fichiers ci-dessous.
-  • Vérifie que `src/__tests__/standaloneBundleAndUiAudit.test.ts` reste strictement `< 5 000` lignes (actuellement 4 805 lignes).
-  • N'INCRÉMENTE PAS `APP_VERSION` sauf demande explicite de l'utilisateur (`/REGLES_PROJET.md §4`).
-
-1. PERIMETRE TECHNIQUE DE L'ETAPE 6 (2 FICHIERS)
-================================================
-
-▸ FICHIERS CIBLES ET PLAGES DE LIGNES :
-  • `src/ui/modals/storageVaultAndConflictModals.ts` : lignes 320–385 et 1258–1280 (fichier marqué `⚠`, ne lire que ces plages).
-  • `src/__tests__/standaloneBundleAndUiAudit.test.ts` : lignes 2065–2105, 2230–2250 et 2615–2660 (fichier marqué `⚠`, ne lire que ces plages).
-
-2. SPECIFICATIONS DETAILLEES A METTRE EN OEUVRE
-===============================================
-
-▸ 2.1. `src/ui/modals/storageVaultAndConflictModals.ts` :
-  • Aux lignes 326, 352, 376 et 1263, remplace les tests stricts `AppState.parametres?.theme === 'clair'` par `AppState.parametres?.theme === 'clair' || AppState.parametres?.theme === 'leger'` afin que les alertes et erreurs inline utilisent `#b91c1c` / `#b45309` (contraste foncé lisible) sur le fond pierre douce `#edf1f7` du thème Léger.
-
-▸ 2.2. `src/__tests__/standaloneBundleAndUiAudit.test.ts` :
-  • Ajoute les assertions d'audit CSS & HTML vérifiant :
-    1. La présence du bloc `[data-theme="leger"]` dans `01-themes-and-base.css` avec `color-scheme: light;`, `--color-bg: #dfe5ee;`, `--color-surface: #edf1f7;`, `--trash-icon-color: #dc2626;` et `--active-icon-border: #ea580c;`,
-    2. La présence dans `index.html` de la carte `.theme-card-option[data-theme-name="leger"]` et de `<option value="leger">` dans `#param-form-theme`,
-    3. La prise en compte de `'leger'` lors de l'application/prévisualisation dans `themeAndTypographyUi.ts` (`isDarkThemeActive() === false` et `syncDocumentColorSchemeFromTheme('leger') === 'light'`).
-  • Vérifie que `standaloneBundleAndUiAudit.test.ts` reste `< 5 000` lignes.
-
-3. VALIDATION FINALE INTEGRALE ET CONTROLE VISUEL
-=================================================
-
-  • Exécute la suite complète exigée en fin de lot (`/REGLES_PROJET.md §4`) :
-    1. `npm run lint`
-    2. `npm test`
-    3. `npm run build && npm run test:bundle`
-    4. `compile_applet` + `lint_applet` conjointement.
-  • Si disponible dans l'environnement, vérifie visuellement dans le navigateur (`playwright-cli`) le basculement entre **Sombre**, **Clair** et **Léger** (zéro erreur console, contraste lisible sur l'en-tête, la liste, le calendrier et les modales).
-  • Respecte strictement le format de compte-rendu `/REGLES_PROJET.md §4` (`Version : v1.8.0.8 (inchangée)` sauf demande contraire, synthèse factuelle, vérifications effectuées, et message de commit prêt à copier pour le push GitHub).
+  • Exécute la chaîne intégrale de validation :
+    `npm run lint && npm test && npx tsx --test src/__tests__/architectureGuard.test.ts`
+  • Fournis le compte-rendu complet conforme à `/REGLES_PROJET.md §4` et le message de commit GitHub pour débloquer le Push.
 ````

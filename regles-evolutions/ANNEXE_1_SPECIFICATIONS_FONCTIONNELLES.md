@@ -6,17 +6,22 @@
 
 ---
 
-## 1. Les 7 Archétypes d'Agendas Universels
+## 1. Les Archétypes d'Agendas Universels pour « Monsieur et Madame Tout le Monde »
 
-L'application évolue d'une structure uniforme vers 7 archétypes spécialisés partageant le même socle de données :
+Conformément à la règle cardinale de simplicité grand public (`REGLES_EVOLUTIONS.md §1.5`), chaque archétype est conçu pour être immédiatement compréhensible par un particulier ou une famille, sans aucun jargon technique ou commercial :
 
-1. **Agenda Rendez-vous & Événements :** gestion horaire fine (heure de début, heure de fin, durée), rappels programmables, alarme de début, détection de conflits horaires inter-agendas et vue journalière / hebdomadaire détaillée.
-2. **Agenda Bibliothèque, Objets & Archives :** gestion de collections (livres, disques, dossiers, pièces de collection, outillage), scan de codes-barres ISBN/EAN hors-ligne via la caméra, statut de disponibilité, et module natif de Prêts & Emprunts rattaché à l'Annuaire.
-3. **Carnet d'Idées, Notes & Veille :** capture rapide d'éléments textuels, mémos vocaux, liens documentaires, étiquettes libres, sans contrainte temporelle initiale, avec bouton de conversion immédiate vers un autre agenda (« Promouvoir vers Rendez-vous ou Projet »).
-4. **Agenda Projets & Suivi d'Actions :** décomposition hiérarchique WBS illimitée (`parentId`), dépendances antécédent/successeur légères, priorités, statuts configurables et jalons d'avancement.
-5. **Livre des Comptes & Patrimoine :** écritures financières en double prévisionnel (trésorerie vs résultat net), modèle des 4 axes analytiques, ventilation multi-poches de patrimoine et suivi de valeur des biens.
-6. **Comptes Vacances & Séjours entre Amis :** répartition équitable des dépenses partagées, gestion des apports matériels/nature, parts pondérées et calcul d'équité avec gestion des dettes à postériori avec/sans intérêts.
-7. **Agenda Santé & Suivi Périodique :** récurrences cycliques, suivi de constantes, prises de rendez-vous médicaux et archivage d'ordonnances/comptes-rendus médicaux chiffrés dans le coffre-fort local.
+1. **Rendez-vous & Événements Quotidiens :** gestion horaire claire (début, fin, durée), alertes douces de rappel, détection automatique des chevauchements inter-agendas et vue journalière / hebdomadaire aérée.
+2. **Bibliothèque, Objets & Collections Familiales :** inventaire de livres, disques, outillage ou collections, scan de codes-barres ISBN/EAN sans réseau par la caméra, et module de Prêts & Emprunts rattaché à l'Annuaire.
+3. **Carnet d'Idées, Notes & Pense-bête :** capture rapide de mémos texte, notes vocales et listes d'envies sans contrainte de date, convertible en 1 clic vers un rendez-vous ou une action.
+4. **Projets Personnels, Bricolage & Chantiers de la Maison :** découpage simple en sous-éléments hiérarchiques (`parentId`), étapes clés, photos d'avancement et suivi pas à pas des travaux.
+5. **Livre des Comptes du Foyer & Patrimoine Simple :** finances personnelles accessibles (trésorerie disponible, dépenses récurrentes, épargne, valeur estimée des biens du foyer).
+6. **Vacances, Sorties & Comptes entre Amis :** répartition équitable des dépenses partagées, valorisation simple des apports en nature (voiture, hébergement, matériel) et règlement des dettes amicales.
+7. **Santé & Suivi Médical Familial (Coffre Chiffré) :** prises médicamenteuses, renouvellement d'ordonnances, relevés de constantes (tension, poids) et stockage sécurisé des ordonnances.
+8. **Achats & Ventes en Ligne / Petites Annonces (LeBonCoin, Vinted, Brocante, Neuf/Occasion) :** cycle complet de bout en bout pour particuliers (*1. Annonce/Recherche ➔ 2. Contact acheteur/vendeur ➔ 3. Accord & Paiement ➔ 4. Colis expédié avec n° de suivi ➔ 5. Réception & Transaction validée*), prix convenu, frais de port et photos de l'état de l'objet.
+9. **Locations & Prêts de Biens entre Particuliers (Vacances, Véhicules, Matériel) :** suivi bi-directionnel immédiat (*« Je mets en location »* ou *« Je prends en location »*), option de gratuité totale (prêt gracieux entre proches), badge d'état de transaction visible immédiatement (*Proposition ➔ Réservé/Acompte ➔ En cours ➔ Restitué ➔ Clôturé & Validé*), dates de séjour multi-journées (`date_debut` ➔ `date_fin`), calcul automatique du solde restant dû (Loyer total − Acompte versé), suivi de la caution et photos de l'état des lieux d'entrée/sortie.
+10. **Carnet d'Entretien de la Maison & des Véhicules :** rappels hybrides temps / compteur (vidange auto à X km ou 12 mois, contrôle technique, révision chaudière, ramonage, factures d'artisans).
+11. **Abonnements & Contrats du Foyer :** suivi des charges fixes (téléphonie, streaming, assurances, énergie), coût annuel consolidé et alerte 1 mois avant la date limite de résiliation.
+12. **Fêtes, Cérémonies & Événements Familiaux :** compte à rebours jusqu'au jour J (mariage, anniversaire, cousinade), déroulé minute par minute du jour J et liste des intervenants/convives.
 
 ---
 
@@ -50,6 +55,11 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
 
 ### 3.5. Scan de codes-barres 100 % hors-ligne
 - Intégration de l'API navigateur native `BarcodeDetector` (avec repli local Wasm léger) pour lire les codes ISBN / EAN via la caméra sans connexion internet et pré-remplir les fiches d'inventaire.
+
+### 3.6. Brique transversale factorisée : « Badge de statut de transaction visible immédiatement »
+Composant visuel et métier factorisé, affiché directement sur les cartes des vues liste et calendrier sans nécessiter l'ouverture de la fiche :
+- **Archétypes concernés :** Achats & Ventes en ligne (*Annonce ➔ Contact ➔ Paiement ➔ Colis ➔ Réceptionné*), Locations & Prêts de biens (*Proposition ➔ Réservé/Acompte ➔ En cours ➔ Restitué ➔ Clôturé*), Prêts/Emprunts d'objets (*Disponible ➔ Prêté ➔ Restitué*), Dettes entre amis (*Avance ➔ Remboursement ➔ Soldé*), Abonnements (*Actif ➔ Préavis ➔ Résilié*) et Chantiers/Travaux (*Étude ➔ Approvisionnement ➔ En cours ➔ Réceptionné*).
+- **Indicateurs intégrés :** Pastille colorée et libellé d'étape explicite, case de gratuité totale (prêt gracieux à 0 €), et calcul automatique du solde restant dû (Loyer/Prix total − Acompte déjà versé).
 
 ---
 

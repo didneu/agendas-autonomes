@@ -26,12 +26,14 @@
   6. **Biens mixtes (Voilier / Locatif) :** calcul automatisé du rendement locatif net ($\text{Recettes} - \text{Charges}$) et indicateur de taux de couverture des charges annuelles (Annexe 1 §4.1).
   7. **Dettes entre amis avec intérêts :** calcul journalier exact au centime près ($C \times t \times \frac{j}{365}$), amortissement à mensualités fixes ou *in fine*, supplément forfaitaire, multi-prêteurs, recalcul immédiat sur remboursement anticipé et rappel doux d'échéance (Annexe 1 §4.3).
   8. **Apports en nature entre amis :** crédit direct, barèmes unitaires paramétrables (km, nuitée, matériel), abattement de quote-part et fiches modèles mémorisées dans l'Annuaire (Annexe 1 §4.3).
+  9. **Simplicité grand public pour « Monsieur et Madame tout le monde » :** rejet strict du public et du jargon professionnels ; tous les archétypes sont conçus pour les particuliers et le quotidien (achats/ventes d'occasion LeBonCoin/Vinted, petites locations, entretien maison, abonnements) [`REGLES_EVOLUTIONS.md §1.5`].
+  10. **Brique transversale du « Badge de statut de transaction » :** factorisation modulaire d'un composant visuel et métier partagé entre tous les archétypes pertinents (achats/ventes, locations, prêts, dettes, abonnements, travaux), sélectionnable à la création d'un agenda [Annexe 1 §3.6 & Annexe 2 §6].
 - **En attente de votre validation :** réponses d'arbitrage sur les **4 questions restantes en Section 4.2** (Voilier 4 facettes, Placements/quote-part %, Simulateur « Et si ? », Découplage vers `parametres`) pour clôture et verrouillage officiel de la **Phase 2 (Cadrage)** + décision finale sur les **9 options grisées** du Jalon S.3.
 - **Index des sections du Fichier Maître :**
-  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 17–37**
-  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 38–77**
-  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 78–87**
-  - `§4` Grille d'Arbitrage Vivante (`§4.1` Développeur / `§4.2` IA / `§4.3` Liste résumée faites/restantes) : **lignes 88–150**
+  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 17–38**
+  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 39–78**
+  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 79–88**
+  - `§4` Grille d'Arbitrage Vivante (`§4.1` Développeur / `§4.2` IA / `§4.3` Liste résumée faites/restantes) : **lignes 89–155**
 
 ---
 
@@ -114,6 +116,10 @@ Conformément à [`/REGLES_PROJET.md §2.1`](../REGLES_PROJET.md), toute nouvell
 #### 4.1.7 Encapsulation Android `.apk` autonome réinstallable hors réseau
 - **Question développeur :** Protection contre la désinstallation accidentelle de la PWA et compilation autonome d'un `.apk` hors-ligne.
 - **Réponse actée :** Solution validée : coquille native `Capacitor` avec `android:hasFragileUserData="true"`, sauvegardes visibles dans `Documents/`, clé `keystore.jks` partagée et double chaîne de compilation (workflow GitHub Actions en ligne + script local `npm run build:apk`). *[Annexe 2 §4]*
+
+#### 4.1.8 Simplicité grand public pour « Monsieur et Madame tout le monde » et rejet du public professionnel
+- **Question développeur :** Adapter tous les modèles pour que Monsieur et Madame tout le monde puissent s'en servir aisément, sans viser les professionnels qui ont déjà des outils payants dédiés.
+- **Réponse actée :** Règle officielle inscrite dans `REGLES_EVOLUTIONS.md §1.5` et déclinée sur les 12 archétypes de l'Annexe 1 §1 (achats/ventes d'occasion LeBonCoin/Vinted de bout en bout de l'annonce à la livraison, petites locations, entretien maison/auto, abonnements du foyer). Proscription totale du jargon B2B/commercial.
 
 ---
 
