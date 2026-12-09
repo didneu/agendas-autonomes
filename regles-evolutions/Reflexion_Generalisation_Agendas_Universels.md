@@ -7,6 +7,7 @@
 > - **[`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)** : Application Mère, SQLite-Wasm + OPFS, DeltaSync bi-transport, PWA & .apk Android, gouverneur d'énergie `[< 400 l.]`.
 > - **[`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md)** : Jalons d'assainissement S.1–S.3 et Jalons d'évolution E.1–E.6, règles de calibrage des lots `[< 350 l.]`.
 - **[`Resume_Sequentiel_Evolution_Agendas.md`](./Resume_Sequentiel_Evolution_Agendas.md)** : Synthèse séquentielle et exhaustive des actions prévues et des éléments manquants (en gras) `[< 150 l.]`.
+- **[`Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md`](./Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md)** : Inventaire des 26 éléments codés en dur / locaux à migrer dans `AppState.parametres` `[< 160 l.]`.
 - **[`REGLES_UI.md`](./REGLES_UI.md)** : Recueil d'ergonomie, thèmes (dont Léger), modales, poignées invisibles, WCAG AA `[< 150 l.]`.
 - **[`REGLES_EVOLUTIONS.md`](./REGLES_EVOLUTIONS.md)** : Méthodologie officielle du Pipeline en 10 phases et règles d'arbitrage `[< 220 l.]`.
 > **Plafond strict de volumétrie :** ce fichier maître doit demeurer strictement sous le plafond de **250 lignes**.
@@ -15,7 +16,7 @@
 
 ## 1. Bloc Exécutif de Reprise Rapide (Niveau 1 — Lecture Économique < 90 lignes)
 
-- **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 exécuté par anticipation en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » ✅ accompli par anticipation en v1.8.0.8 (6/6 étapes) + REGLES_UI.md activé` · `Phases 2–5 : 📝 En réflexion amont (3 questions restantes en Section 4.2 avant clôture Phase 2)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
+- **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 exécuté par anticipation en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » ✅ accompli par anticipation en v1.8.0.8 (6/6 étapes) + REGLES_UI.md activé` · `Phases 2–5 : 📝 En réflexion amont (4 questions restantes en Section 4.2 avant clôture Phase 2)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
 - **Arbitrages déjà validés (`🔒`) :**
   1. **Phase 1 préalable (« Socle sain ») :** audit & correction des bogues (`S.1`–`S.2`), puis élagage des 9 options grisées et factorisation `<symbol>` (`S.3`).
   2. **PWA 100 % hors-ligne (`sw.js`) + `.apk` Android autonome (`Capacitor` + `hasFragileUserData="true"`)** avec double chaîne de compilation (GitHub Actions & `npm run build:apk`). Abandon définitif du fichier `.html` unique autonome (`✅ fait en v1.8.0.6`).
@@ -25,12 +26,12 @@
   6. **Biens mixtes (Voilier / Locatif) :** calcul automatisé du rendement locatif net ($\text{Recettes} - \text{Charges}$) et indicateur de taux de couverture des charges annuelles (Annexe 1 §4.1).
   7. **Dettes entre amis avec intérêts :** calcul journalier exact au centime près ($C \times t \times \frac{j}{365}$), amortissement à mensualités fixes ou *in fine*, supplément forfaitaire, multi-prêteurs, recalcul immédiat sur remboursement anticipé et rappel doux d'échéance (Annexe 1 §4.3).
   8. **Apports en nature entre amis :** crédit direct, barèmes unitaires paramétrables (km, nuitée, matériel), abattement de quote-part et fiches modèles mémorisées dans l'Annuaire (Annexe 1 §4.3).
-- **En attente de votre validation :** réponses d'arbitrage sur les **3 questions restantes en Section 4.2** (Voilier 4 facettes, Placements/quote-part %, Simulateur « Et si ? ») pour clôture et verrouillage officiel de la **Phase 2 (Cadrage)** + décision finale sur les **9 options grisées** du Jalon S.3.
+- **En attente de votre validation :** réponses d'arbitrage sur les **4 questions restantes en Section 4.2** (Voilier 4 facettes, Placements/quote-part %, Simulateur « Et si ? », Découplage vers `parametres`) pour clôture et verrouillage officiel de la **Phase 2 (Cadrage)** + décision finale sur les **9 options grisées** du Jalon S.3.
 - **Index des sections du Fichier Maître :**
-  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 16–36**
-  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 37–76**
-  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 77–86**
-  - `§4` Grille d'Arbitrage Vivante (`§4.1` Développeur / `§4.2` IA / `§4.3` Liste résumée faites/restantes) : **lignes 87–145**
+  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 17–37**
+  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 38–77**
+  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 78–87**
+  - `§4` Grille d'Arbitrage Vivante (`§4.1` Développeur / `§4.2` IA / `§4.3` Liste résumée faites/restantes) : **lignes 88–150**
 
 ---
 
@@ -128,7 +129,10 @@ Conformément à [`/REGLES_PROJET.md §2.1`](../REGLES_PROJET.md), toute nouvell
 3. **Prévisions financières & Simulateur « Et si ? » (Annexe 1 §4.2) :**
    La dissociation entre Prévision de Trésorerie (liquidités immédiates) et Prévision de Résultat/Patrimoine Net (enrichissement/appauvrissement réel incluant décotes) correspond-elle à vos attentes ? Souhaitez-vous comparer des scénarios pluriannuels ?
 
-*(Note de suivi : Les 4 questions résolues d'arbitrage — dettes avec intérêts, apports en nature, rendement locatif net et ordonnancement E.1–E.6 — ont été intégrées dans les spécifications et purgées selon le protocole §3.3. Seules les 3 questions ci-dessus demeurent ouvertes pour clore la Phase 2).*
+4. **Validation et accord sur le découplage des éléments codés en dur vers la table `parametres` (`Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md`) :**
+   Donnez-vous votre accord pour intégrer progressivement dans `AppState.parametres` l'ensemble des 26 éléments identifiés dans l'inventaire dédié (valeurs par défaut à la création, quotas et résolutions de médias, vue d'ouverture, filtres initiaux de session, amplitudes horaires calendaires, formats papier A4/Letter/Paysage et marges d'impression, devises monétaires, base exacte 365j vs 360j et barèmes d'apports) avec maintien systématique de leurs valeurs actuelles comme valeur de repli défensive afin de préserver 100 % de rétrocompatibilité descendante ?
+
+*(Note de suivi : Les 4 questions résolues d'arbitrage — dettes avec intérêts, apports en nature, rendement locatif net et ordonnancement E.1–E.6 — ont été intégrées dans les spécifications et purgées selon le protocole §3.3. Seules les 4 questions ci-dessus demeurent ouvertes pour clore la Phase 2).*
 
 ---
 
