@@ -29,7 +29,7 @@
   1. *Socle sain préalable :* audit, correction et élagage des boutons grisés en Phase 1 ;
   2. *Distribution PWA + APK :* abandon définitif du fichier HTML unique monolithique ;
   3. *Architecture mobile Local-First :* Application Mère (< 20 %) + Satellites dynamiques, base SQLite-Wasm OPFS (`opfs-sahpool` sans en-têtes COOP/COEP) et DeltaSync bi-transport ;
-  4. *Invariants métier :* lignes système protégées Option B, tables de référence partagées et Table des Ressources / Annuaire (`SharedCatalogs`), Thème officiel « Léger » et poignées invisibles (`REGLES_UI.md`) ;
+  4. *Invariants métier :* **7 Statuts système verrouillés** (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`) + **1er module indépendant « États personnalisés »** (`Sélection de modules`), tables partagées (`SharedCatalogs`), Thème « Léger » et poignées invisibles (`REGLES_UI.md`) ;
   5. *Ordonnancement séquentiel des jalons :* enchaînement logique validé de E.1 à E.6 ;
   6. *Biens mixtes (Voilier / Locatif) :* calcul automatisé du rendement locatif net ($\text{Recettes} - \text{Charges}$) et indicateur de taux de couverture des charges annuelles ;
   7. *Dettes entre amis avec intérêts :* calcul journalier exact au centime ($C \times t \times \frac{j}{365}$), amortissement, supplément forfaitaire, multi-prêteurs, recalcul immédiat sur remboursement anticipé et rappel doux d'échéance ;

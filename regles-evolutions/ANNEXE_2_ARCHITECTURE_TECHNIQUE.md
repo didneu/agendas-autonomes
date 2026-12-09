@@ -98,13 +98,14 @@ L'application garantit une utilisation et une réinstallation complètes même e
 
 ---
 
-## 6. Briques Archétypales Composables & Factorisation du Badge de Transaction
+## 6. Briques Archétypales Sélectionnables & 1er Module Indépendant « États personnalisés »
 
-Afin de préserver la légèreté du code et éviter toute duplication, les 12 archétypes d'agendas ne constituent pas des modules séparés mais des **combinaisons de briques transversales réutilisables** :
+Afin de préserver la légèreté du code et de permettre à chaque utilisateur d'activer uniquement les outils utiles à son agenda, les fonctionnalités spécialisées deviennent des **modules archétypaux sélectionnables par agenda** via l'entrée **`Sélection de modules`** (*Menu Principal ➔ Configuration & Outils* ➔ modale `#modal-modules-selection`).
 
-- **Principe de composition :** Chaque archétype active un sous-ensemble de briques (Régime temporel, WBS hiérarchique, Annuaire/Acteurs, Calcul financier, Coffre chiffré, Cycle de transaction).
-- **Factorisation de la brique « Statut de Transaction » :**
-  - *Modèle de données (`AgendaElement`) :* champs normalisés optionnels `transaction_step?: string`, `transaction_solde_du?: number`, `transaction_gratuit?: boolean`. L'absence de champ garantit un coût nul en mémoire et une rétrocompatibilité ascendante/descendante 100 % étanche.
-  - *Rendu UI vectoriel pur :* helper `renderTransactionStatusBadgeHtml(element)` partagé entre les vues Liste, Journalière et Calendrier, produisant un badge `.badge-transaction-step` accessible (WCAG AA) sans alourdir le DOM.
-  - *Sélecteur de création d'agenda :* lors de la création ou personnalisation d'un agenda, la brique « Cycle de transaction » est sélectionnable en 1 clic pour activer l'entonnoir d'étapes adapté (Achats/Ventes, Locations, Prêts, Dettes, Abonnements).
-
+- **Séparation socle / module :**
+  - **Socle permanent (hors modules) :** les **7 Statuts système verrouillés** (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`), leur table `refTables.statuts`, leur gestion complète dans `#modal-parametres`, le critère de couleur et les statuts de départ/récurrence demeurent toujours actifs.
+  - **1er Module indépendant (`etats_personnalises`) :** gère exclusivement la table libre `refTables.etats` (modèles prêts à l'emploi + modèle `Vierge`), les champs optionnels `AgendaElement.etat` / `etatId`, les réglages `enabled_modules` / `etats_template_id`, le bouton dédié dans `#modal-parametres`, la nouvelle modale autonome `#modal-etats`, le sélecteur dans l'éditeur d'élément et le badge `.badge-element-etat` affiché juste à gauche de `.badge-element-status`.
+- **Cycle de vie et rétrocompatibilité :**
+  - *Agendas existants :* migration douce vers `Activé`/`Bloqué` sans doublon ; module activé si des libellés non système existaient déjà (migrés vers `refTables.etats`), désactivé sinon.
+  - *Désactivation / Changement de modèle :* **double confirmation** obligatoire avant purge complète des données d'états (`etats`, `etat`, `etatId`) ou fusion/écrasement d'un modèle existant.
+  - *Propriétés financières :* `solde_du`, `gratuit`, acomptes et intérêts restent portés par les briques financières des archétypes concernés, totalement découplés de ce module.

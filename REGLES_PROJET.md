@@ -65,6 +65,10 @@
   - Tout module `src/**/*.ts` (hors tests) : strictement **< 4 200 lignes**.
   - Tout fichier de test `src/__tests__/*.test.ts` : strictement **< 5 000 lignes**.
 
+### 2.3. Protocole de Questions-Réponses Cyclique vs Bloc d'Arbitrage
+- **Cas par défaut (aucune directive contraire du développeur) — Boucle cyclique stricte :** lorsqu'une série de questions est nécessaire, l'IA applique obligatoirement le cycle : `Première question` ➔ `Attendre la réponse` *(sans traiter ni modifier quoi que ce soit pendant le cycle)* ➔ `Question suivante` ➔ `Attendre la réponse` ➔ … ➔ `Dernière question` ➔ `Attendre la dernière réponse` ➔ `Présenter un résumé complet de tout ce qui a été compris durant le cycle` ➔ `Attendre l'accord explicite du développeur avant de continuer` ➔ `Seulement après accord obtenu : traiter toutes les réponses`.
+- **Cas explicite — Bloc d'arbitrage :** uniquement si le développeur demande explicitement de placer les questions dans le bloc d'arbitrage, l'IA les consigne dans `### 4.2 Questions de l'IA` de `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` pour réponse ultérieure.
+
 ---
 
 ## 3. Invariants Métier, Techniques, Stockage Virtuel & Autonomie PWA Hors-Ligne
@@ -85,6 +89,9 @@
    - *Déblocage UI AI Studio (action utilisateur obligatoire) :* l'assistant ne pouvant pas pousser directement sur GitHub, AI Studio verrouille le bouton **Push** (`rond rouge barré`) tant que le champ **Commit message** est vide (champ réinitialisé après chaque envoi) ou si la branche distante est en avance (**Pull** préalable requis, sinon `Ctrl + F5` / reconnexion OAuth GitHub, ou repli ZIP + GitHub Desktop).
    - *Compatibilité GitHub Pages (statique, sous-dossier `/<repo>/`, sans en-têtes `COOP/COEP`) :* conserver `base: './'` dans `vite.config.ts` et des chemins relatifs (`./`) pour `sw.js`, `manifest.webmanifest` et tout chunk dynamique ; proscrire `SharedArrayBuffer` / en-têtes `COOP/COEP` afin de préserver les popups OAuth2 ; tout pont PHP optionnel (`storage_bridge.php`) reste hébergé à part avec CORS configuré.
    - *CI & dépendances :* conserver `package-lock.json` et l'option `--legacy-peer-deps` dans les workflows `.github/workflows/`. Ne jamais écrire de secret, jeton ou clé de signature en clair dans le dépôt.
+8. **Séparation stricte « Statuts » (système) vs « États » (libres, modulaires) :**
+   - **Statuts (`statuts`) :** permanents dans chaque agenda hors modules, avec **7 libellés système verrouillés** (`Activé` ex-`Active`, `Nouveau`, `En attente`, `Bloqué` ex-`Blocage`, `Reporté`, `Terminé`, `Supprimé`) conservant leurs fonctionnalités, départs (`Nouveau` micro / `Activé` autre), gestion dans Paramètres et récurrences (statut présent juste avant cochage, sans repli si créé à `Terminé`/`Supprimé`).
+   - **États (`etats`) :** libellés libres utilisateur (avancement ou matériel), aucun verrouillage, portés par le 1er module indépendant (`Sélection de modules`), avec badge affiché juste à gauche du badge de statut et double confirmation avant changement de modèle ou purge à la désactivation.
 
 ---
 

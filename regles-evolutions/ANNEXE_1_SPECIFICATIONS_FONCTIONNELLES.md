@@ -18,7 +18,7 @@ Conformément à la règle cardinale de simplicité grand public (`REGLES_EVOLUT
 6. **Vacances, Sorties & Comptes entre Amis :** répartition équitable des dépenses partagées, valorisation simple des apports en nature (voiture, hébergement, matériel) et règlement des dettes amicales.
 7. **Santé & Suivi Médical Familial (Coffre Chiffré) :** prises médicamenteuses, renouvellement d'ordonnances, relevés de constantes (tension, poids) et stockage sécurisé des ordonnances.
 8. **Achats & Ventes en Ligne / Petites Annonces (LeBonCoin, Vinted, Brocante, Neuf/Occasion) :** cycle complet de bout en bout pour particuliers (*1. Annonce/Recherche ➔ 2. Contact acheteur/vendeur ➔ 3. Accord & Paiement ➔ 4. Colis expédié avec n° de suivi ➔ 5. Réception & Transaction validée*), prix convenu, frais de port et photos de l'état de l'objet.
-9. **Locations & Prêts de Biens entre Particuliers (Vacances, Véhicules, Matériel) :** suivi bi-directionnel immédiat (*« Je mets en location »* ou *« Je prends en location »*), option de gratuité totale (prêt gracieux entre proches), badge d'état de transaction visible immédiatement (*Proposition ➔ Réservé/Acompte ➔ En cours ➔ Restitué ➔ Clôturé & Validé*), dates de séjour multi-journées (`date_debut` ➔ `date_fin`), calcul automatique du solde restant dû (Loyer total − Acompte versé), suivi de la caution et photos de l'état des lieux d'entrée/sortie.
+9. **Locations & Prêts de Biens entre Particuliers (Vacances, Véhicules, Matériel) :** suivi bi-directionnel immédiat (*« Je mets en location »* ou *« Je prends en location »*), option de gratuité totale (prêt gracieux entre proches), module d'**États** adapté (*Proposition ➔ Réservé ➔ En cours ➔ Restitué ➔ Clôturé*), dates de séjour multi-journées (`date_debut` ➔ `date_fin`), calcul automatique du solde restant dû (Loyer total − Acompte versé), suivi de la caution et photos de l'état des lieux d'entrée/sortie.
 10. **Carnet d'Entretien de la Maison & des Véhicules :** rappels hybrides temps / compteur (vidange auto à X km ou 12 mois, contrôle technique, révision chaudière, ramonage, factures d'artisans).
 11. **Abonnements & Contrats du Foyer :** suivi des charges fixes (téléphonie, streaming, assurances, énergie), coût annuel consolidé et alerte 1 mois avant la date limite de résiliation.
 12. **Fêtes, Cérémonies & Événements Familiaux :** compte à rebours jusqu'au jour J (mariage, anniversaire, cousinade), déroulé minute par minute du jour J et liste des intervenants/convives.
@@ -56,10 +56,14 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
 ### 3.5. Scan de codes-barres 100 % hors-ligne
 - Intégration de l'API navigateur native `BarcodeDetector` (avec repli local Wasm léger) pour lire les codes ISBN / EAN via la caméra sans connexion internet et pré-remplir les fiches d'inventaire.
 
-### 3.6. Brique transversale factorisée : « Badge de statut de transaction visible immédiatement »
-Composant visuel et métier factorisé, affiché directement sur les cartes des vues liste et calendrier sans nécessiter l'ouverture de la fiche :
-- **Archétypes concernés :** Achats & Ventes en ligne (*Annonce ➔ Contact ➔ Paiement ➔ Colis ➔ Réceptionné*), Locations & Prêts de biens (*Proposition ➔ Réservé/Acompte ➔ En cours ➔ Restitué ➔ Clôturé*), Prêts/Emprunts d'objets (*Disponible ➔ Prêté ➔ Restitué*), Dettes entre amis (*Avance ➔ Remboursement ➔ Soldé*), Abonnements (*Actif ➔ Préavis ➔ Résilié*) et Chantiers/Travaux (*Étude ➔ Approvisionnement ➔ En cours ➔ Réceptionné*).
-- **Indicateurs intégrés :** Pastille colorée et libellé d'étape explicite, case de gratuité totale (prêt gracieux à 0 €), et calcul automatique du solde restant dû (Loyer/Prix total − Acompte déjà versé).
+### 3.6. Séparation « Statuts système » / 1er Module indépendant « États personnalisés »
+- **Socle permanent des 7 Statuts système (hors modules) :** présents en permanence dans tous les agendas avec gestion complète conservée dans `#modal-parametres` : **`Activé`** *(ex-`Active`)*, **`Nouveau`** *(création vocale micro)*, **`En attente`**, **`Bloqué`** *(ex-`Blocage`)*, **`Reporté`**, **`Terminé`**, **`Supprimé`**. Aucun repli si un élément est créé directement à `Terminé` ou `Supprimé` ; les occurrences récurrentes conservent toujours le statut présent de l'élément source (statut avant cochage lors de la complétion).
+- **1er Module indépendant sélectionnable « États personnalisés » (`Sélection de modules`) :**
+  - *Usage universel et liberté totale :* étapes d'avancement ou états matériels (`cassé`, `réparable`, `disparu`, `neuf`, `emballé`, etc.) — **aucun état n'est verrouillé**.
+  - *Modèles prêts à l'emploi + Modèle `Vierge` :* Standard, Achats & Ventes entre particuliers, Prêts & Locations, État matériel & Entretien, et un modèle **`Vierge`** enrichissable de zéro ; double confirmation avant modification/fusion/suppression si un modèle existait déjà.
+  - *Affichage sobre :* badge d'état affiché **juste à gauche du badge de statut** (zéro encombrement de la ligne 1, zéro interaction rapide tactile/clic sur le badge).
+  - *Cycle de vie par agenda :* sur agendas existants, activé automatiquement si l'agenda disposait déjà de libellés personnalisés et désactivé sinon ; à la désélection, **double confirmation** puis purge propre des données d'états sans toucher aux Statuts système.
+  - *Propriétés financières :* les notions de *solde restant dû* et de *gratuité totale* restent propres aux archétypes financiers/transactionnels (§1 points 5, 6, 8, 9) et ne font pas partie de ce module.
 
 ---
 
