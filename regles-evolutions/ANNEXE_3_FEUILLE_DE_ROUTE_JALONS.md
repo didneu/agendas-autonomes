@@ -77,9 +77,10 @@ L'ordre logique de succession des jalons garantit que chaque brique repose sur d
 - **Mode IA conseillé :** `Mode Défaut`.
 
 ### Jalon E.6 : Finances Personnelles, Amis, Alarmes & Encapsulation Android .apk
+- **Statut de cadrage :** `🔒 Ordonnancement séquentiel E.1 ➔ E.6 validé et verrouillé par l'utilisateur`.
 - **Contenu :**
-  - Archétype *Livre des Comptes & Patrimoine* (4 axes, 4 poches, double prévisionnel).
-  - Archétype *Comptes Vacances entre Amis* (dettes à postériori, intérêts, apports en nature).
+  - Archétype *Livre des Comptes & Patrimoine* (4 axes, 4 poches, double prévisionnel trésorerie vs enrichissement, calcul automatique du rendement net $Recettes - Charges$ des biens mixtes et taux de couverture des charges).
+  - Archétype *Comptes Vacances entre Amis* (dettes avec calcul journalier exact $C \times t \times \frac{j}{365}$, amortissement, supplément forfaitaire, multi-prêteurs, recalcul immédiat sur remboursement anticipé, rappel doux d'échéance et apports en nature avec modèles d'équipements/véhicules/hébergements réutilisables dans l'Annuaire).
   - Alarmes locales natives et gestionnaire de réveils programmables.
   - Encapsulation Android `.apk` autonome (`Capacitor` + `android:hasFragileUserData="true"` + scripts de build PC et GitHub Actions).
 - **Mode IA conseillé :** `Mode Plan / Max`.
@@ -91,4 +92,5 @@ L'ordre logique de succession des jalons garantit que chaque brique repose sur d
 Pour éviter les compactions de contexte et les échecs de compilation sur modèle léger :
 - **1 seul axe et 1 seule couche DAG par lot :** Un lot cible soit le Domaine (`src/domain/`), soit le Stockage (`src/storage/`), soit l'UI (`src/ui/`).
 - **Plafond par Étape :** Chaque étape modifie au maximum **1 à 3 fichiers** et **<= 350 à 400 lignes**, laissant l'application saine et testable à chaque palier.
-- **Vérifications graduées :** Tests ciblés après chaque étape intermédiaire ; suite intégrale `npm test` + build PWA + push GitHub en fin de lot complet.
+- **Interdiction formelle de modifier plusieurs modules `⚠` (> 1 500 lignes) dans une même étape :** si une intervention concerne deux gros modules, la scinder obligatoirement en étapes séquentielles distinctes.
+- **Ordre systématique des vérifications techniques :** exécuter obligatoirement le contrôle de types `npm run lint` (`tsc --noEmit`) en premier pour valider l'intégrité du typage avant de lancer la commande de test ciblée (`npm run test:domain`, `test:storage`, `test:ui` ou `test:bundle`). Suite intégrale `npm test` + build PWA + push GitHub en fin de lot complet.

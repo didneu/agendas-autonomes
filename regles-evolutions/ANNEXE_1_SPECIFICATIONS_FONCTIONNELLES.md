@@ -60,7 +60,7 @@ Pour résoudre les interrogations de rattachement multicritères soulevées par 
 1. **Nature économique de l'écriture :** nature intrinsèque de l'opération (*Entretien, Assurance, Carburant, Amortissement, Achat d'actif, Taxe portuaire*).
 2. **Bien / Actif rattaché :** lien direct avec l'objet physique (*Voilier « Éole »*).
 3. **Domaines de vie hérités du bien :** le bien porte en lui-même ses rattachements (*Loisirs* + *Transports maritimes*). Les rapports globaux évitent le double comptage en consolidant par Nature ou par Bien.
-4. **Régime fiscal / finalité :** marquage *Usage Privé pur* vs *Mise en location / Activité rémunératrice* pour dégager le rendement net du bien (*Recettes locatives − Charges du bien*).
+4. **Régime fiscal / finalité & Rendement net :** marquage *Usage Privé pur* vs *Mise en location / Activité rémunératrice* avec calcul automatisé du rendement locatif net ($\text{Rendement Net} = \text{Recettes locatives perçues} - \text{Charges réelles directes}$ incluant entretien, assurance, port/frais, amortissement) et indicateur du taux de couverture des charges annuelles ($\frac{\text{Recettes}}{\text{Charges}} \times 100$) pour évaluer si l'exploitation locative compense les coûts sans altérer l'usage plaisir.
 
 ### 4.2. Livre des Comptes & Patrimoine
 - **Modèle en double prévisionnel :**
@@ -70,11 +70,18 @@ Pour résoudre les interrogations de rattachement multicritères soulevées par 
 
 ### 4.3. Comptes Vacances & Séjours entre Amis
 - **Solidarité et parts pondérées :** chaque participant dispose d'un coefficient ou d'une part personnalisée (adulte, enfant, présence partielle en jours).
-- **Gestion des Dettes à postériori :** lorsqu'une avance génère une dette remboursable à terme, le système supporte :
-  - *Taux d'intérêt annuel simple* calculé au prorata des jours réels écoulés ;
-  - *Supplément forfaitaire convenu d'avance* ;
-  - *Répartition libre de l'avance entre plusieurs prêteurs*.
-- **Valorisation des apports en nature :** crédit forfaitaire en euros, barème kilométrique/nuitée, ou exonération partielle de coefficient pour l'hôte mettant à disposition son logement ou son véhicule.
+- **Gestion des Dettes à postériori avec intérêts (multi-modalités) :**
+  - *Calcul journalier exact au centime près :* formule $\text{Intérêts} = C \times t \times \frac{j}{365}$ ($C$ capital restant, $t$ taux annuel, $j$ jours réels écoulés) sans dérive flottante.
+  - *Modalités d'amortissement flexibles :* mensualités fixes d'amortissement ou remboursement *in fine*.
+  - *Supplément forfaitaire fixe :* montant forfaitaire convenu d'avance en substitution ou complément des intérêts.
+  - *Avance multi-prêteurs :* dette unique ventilée solidairement entre plusieurs amis prêteurs avec montant/part nominative par prêteur.
+  - *Remboursement anticipé partiel ou total :* recalcul instantané du capital restant dû et des intérêts futurs sans pénalité.
+  - *Rappel doux d'échéance :* inscription automatique discrète de la date convenue dans l'agenda sans alerte agressive.
+- **Valorisation des apports en nature réutilisables :**
+  - *Crédit direct en euros :* valorisation brute injectée au pot commun comme une dépense avancée par l'apporteur.
+  - *Barème unitaire paramétrable :* calcul automatique à l'unité (indemnité kilométrique pour trajet partagé, forfait par nuitée pour logement, forfait par jour pour matériel/véhicule).
+  - *Abattement de coefficient de participation :* réduction ou exonération ciblée de la quote-part de l'hôte sur le poste concerné (ex. part hébergement = 0).
+  - *Fiches modèles réutilisables (Annuaire des Ressources) :* mémorisation dans l'Annuaire d'équipements ou logements avec leur barème par défaut, réutilisables pour tout futur séjour.
 
 ---
 

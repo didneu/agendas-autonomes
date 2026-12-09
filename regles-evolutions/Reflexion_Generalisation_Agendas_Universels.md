@@ -14,18 +14,22 @@
 
 ## 1. Bloc Exécutif de Reprise Rapide (Niveau 1 — Lecture Économique < 90 lignes)
 
-- **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 exécuté par anticipation en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » ✅ accompli par anticipation en v1.8.0.8 (6/6 étapes) + REGLES_UI.md activé` · `Phases 2–5 : 📝 En réflexion amont (attente de vos arbitrages en Section 4.2)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
+- **État courant du Pipeline :** `Phase 1 : ⏳ Non démarrée (Lot S.3.3 exécuté par anticipation en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » ✅ accompli par anticipation en v1.8.0.8 (6/6 étapes) + REGLES_UI.md activé` · `Phases 2–5 : 📝 En réflexion amont (3 questions restantes en Section 4.2 avant clôture Phase 2)` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
 - **Arbitrages déjà validés (`🔒`) :**
   1. **Phase 1 préalable (« Socle sain ») :** audit & correction des bogues (`S.1`–`S.2`), puis élagage des 9 options grisées et factorisation `<symbol>` (`S.3`).
   2. **PWA 100 % hors-ligne (`sw.js`) + `.apk` Android autonome (`Capacitor` + `hasFragileUserData="true"`)** avec double chaîne de compilation (GitHub Actions & `npm run build:apk`). Abandon définitif du fichier `.html` unique autonome (`✅ fait en v1.8.0.6`).
   3. **Stockage & Légèreté mobile :** architecture **Application Mère (< 20 %) + Modules Satellites (`import()`)**, base locale **`SQLite-Wasm + OPFS`** (`opfs-sahpool` sans `COOP/COEP`, archives à vie `1M+` d'éléments pour `~15–25 Mo` RAM) et moteur unique **`DeltaSync` (`sync_outbox`)** bi-transport (*Drives virtuels/SAF `Snapshots + Deltas` par appareil* **ou** serveur optionnel `PHP/MySQL`).
-  4. **Invariants métier validés :** lignes système **Option B** (`id`/`systemCode`/`nom`/présence verrouillés) ; tables personnalisées & **Table des Ressources / Annuaire** partageables inter-agendas (`SharedCatalogs`) ; **Thème « Léger » (`data-theme="leger"`)** et poignées invisibles (`REGLES_UI.md`) ; Livre des comptes (4 axes, Patrimoine 4 poches, Double Prévisionnel) ; Comptes entre amis (apports en nature, parts fixes, solidarité vs dettes avec/sans intérêts).
-- **En attente de votre validation :** réponses groupées aux **7 questions d'arbitrage de la Section 4.2** *(avant verrouillage de la Phase 2 Cadrage)* + choix final sur les **9 options grisées**.
+  4. **Invariants métier validés :** lignes système **Option B** (`id`/`systemCode`/`nom`/présence verrouillés) ; tables personnalisées & **Table des Ressources / Annuaire** partageables inter-agendas (`SharedCatalogs`) ; **Thème « Léger » (`data-theme="leger"`)** et poignées invisibles (`REGLES_UI.md`) ; Livre des comptes (4 axes, Patrimoine 4 poches, Double Prévisionnel) ; Comptes entre amis (apports en nature, parts fixes, solidarité).
+  5. **Ordonnancement des Jalons E.1 à E.6 :** séquence logique validée (`E.1` Socle ➔ `E.2` Ergonomie ➔ `E.3` Temps/SQLite ➔ `E.4` Collections ➔ `E.5` Vues ➔ `E.6` Comptes/Amis/.apk).
+  6. **Biens mixtes (Voilier / Locatif) :** calcul automatisé du rendement locatif net ($\text{Recettes} - \text{Charges}$) et indicateur de taux de couverture des charges annuelles (Annexe 1 §4.1).
+  7. **Dettes entre amis avec intérêts :** calcul journalier exact au centime près ($C \times t \times \frac{j}{365}$), amortissement à mensualités fixes ou *in fine*, supplément forfaitaire, multi-prêteurs, recalcul immédiat sur remboursement anticipé et rappel doux d'échéance (Annexe 1 §4.3).
+  8. **Apports en nature entre amis :** crédit direct, barèmes unitaires paramétrables (km, nuitée, matériel), abattement de quote-part et fiches modèles mémorisées dans l'Annuaire (Annexe 1 §4.3).
+- **En attente de votre validation :** réponses d'arbitrage sur les **3 questions restantes en Section 4.2** (Voilier 4 facettes, Placements/quote-part %, Simulateur « Et si ? ») pour clôture et verrouillage officiel de la **Phase 2 (Cadrage)** + décision finale sur les **9 options grisées** du Jalon S.3.
 - **Index des sections du Fichier Maître :**
-  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 20–45**
-  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 46–125**
-  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 126–145**
-  - `§4` Grille d'Arbitrage Vivante (`§4.1` Questions Développeur / `§4.2` Questions IA) : **lignes 146–245**
+  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 15–35**
+  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 36–75**
+  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 76–85**
+  - `§4` Grille d'Arbitrage Vivante (`§4.1` Questions Développeur / `§4.2` Questions IA) : **lignes 86–135**
 
 ---
 
@@ -123,14 +127,4 @@ Conformément à [`/REGLES_PROJET.md §2.1`](../REGLES_PROJET.md), toute nouvell
 3. **Prévisions financières & Simulateur « Et si ? » (Annexe 1 §4.2) :**
    La dissociation entre Prévision de Trésorerie (liquidités immédiates) et Prévision de Résultat/Patrimoine Net (enrichissement/appauvrissement réel incluant décotes) correspond-elle à vos attentes ? Souhaitez-vous comparer des scénarios pluriannuels ?
 
-4. **Modalités des intérêts sur les dettes dans les Comptes entre amis (Annexe 1 §4.3) :**
-   Lorsqu'une avance génère une dette remboursable à postériori, confirmez-vous les options retenues : taux annuel simple au prorata des jours, mensualités fixes, supplément forfaitaire, et choix de répartition libre de l'avance entre plusieurs prêteurs ?
-
-5. **Valorisation des apports en nature entre amis (Annexe 1 §4.3) :**
-   Confirmez-vous la flexibilité combinant crédit forfaitaire en euros, barème kilométrique/nuitée ou abattement de coefficient de participation pour l'hôte mettant à disposition son logement ou son véhicule ?
-
-6. **Usage mixte « Perso vs Pro/Locatif » (Annexe 1 §4.1) :**
-   Souhaitez-vous que le Livre des comptes dégage automatiquement le rendement net d'un bien mixte occasionnellement loué (*Recettes locatives du bien − Charges réelles du bien*) ?
-
-7. **Validation de l'enchaînement des Jalons dans la Feuille de route (Annexe 3 §2) :**
-   L'ordonnancement séquentiel proposé (`E.1` Socle/Satellites ➔ `E.2` Ergonomie/Thème Léger ➔ `E.3` Temps/SQLite ➔ `E.4` Collections/Scan ➔ `E.5` Vues Calendriers ➔ `E.6` Livre des comptes/Amis/.apk) vous convient-il dans cet ordre ?
+*(Note de suivi : Les 4 questions résolues d'arbitrage — dettes avec intérêts, apports en nature, rendement locatif net et ordonnancement E.1–E.6 — ont été intégrées dans les spécifications et purgées selon le protocole §3.3. Seules les 3 questions ci-dessus demeurent ouvertes pour clore la Phase 2).*

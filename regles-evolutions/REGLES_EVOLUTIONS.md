@@ -96,7 +96,7 @@ Génération et intégration chirurgicale du code d'**une seule étape** (ou du 
 
 ### 2.10. Phase 10 — Validation, Verrouillage & Boucles de progression
 - **2.10.1. Contrôles techniques automatisés (conformes à [`/REGLES_PROJET.md §4`](../REGLES_PROJET.md)) :**
-  - *Fin d'Étape intermédiaire (`Étape 1/N`) :* exécuter uniquement le contrôle de types `npm run lint` (`tsc --noEmit`) et la commande de test ciblée sur la couche modifiée (`npm run test:domain`, `npm run test:storage`, `npm run test:ui` ou `npm run test:bundle`).
+  - *Fin d'Étape intermédiaire (`Étape 1/N`) :* ordre de vérification systématique : exécuter **`npm run lint` (`tsc --noEmit`) en premier** pour valider l'intégrité du typage, puis la commande de test ciblée sur la couche modifiée (`npm run test:domain`, `npm run test:storage`, `npm run test:ui` ou `npm run test:bundle`).
   - *Fin de Lot complet ou livraison autonome :* exécuter la suite intégrale `npm test`, le build de distribution `npm run build && npm run test:bundle` et la vérification des plafonds modulaires (`architectureGuard.test.ts`).
   - *Modifications purement documentaires (`.md`) :* aucune exécution de test applicatif ni de build n'est requise.
 - **2.10.2. Recette humaine, documentation & sauvegarde :** relecture et **validation explicite par l'utilisateur**, mise à jour documentaire si nécessaire (`/ARCHITECTURE_MAP.md` et **Bloc Exécutif** de `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`), sauvegarde (**commit / push GitHub systématique**) et **verrouillage officiel** de l'étape, du lot ou du jalon.
@@ -111,6 +111,7 @@ Génération et intégration chirurgicale du code d'**une seule étape** (ou du 
 
 ### 3.1. Calibrage strict « Free Tier & Modèle léger » des Lots (Phase 6) et des Étapes (Phase 8)
 - Cibler **1 seule couche cohérente** du graphe DAG (`src/domain/` *ou* `src/storage/` *ou* `src/ui/`), portant sur **1 à 3 fichiers** (et **`1 à 2 fichiers` / `<= 350–400 lignes modifiées` par Étape `1/N`**) afin de prévenir tout oubli, toute erreur de typage et toute saturation de contexte.
+- **Interdiction formelle de modifier plusieurs modules marqués `⚠` (> 1 500 lignes) au cours d'une même étape :** si une évolution traverse deux gros modules, la scinder obligatoirement en étapes séquentielles distinctes.
 - Privilégier systématiquement l'extraction ou la création de **nouveaux sous-modules courts (`< 400` lignes)** plutôt que de modifier en masse les contrôleurs historiques volumineux.
 - Garantir qu'à la fin de chaque **Étape** comme de chaque **Lot**, l'application compile proprement et passe les tests associés, tout en respectant les plafonds stricts de volumétrie (`/REGLES_PROJET.md < 160`, `/regles-evolutions/REGLES_EVOLUTIONS.md < 220`, `/regles-evolutions/REGLES_UI.md < 150`, `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md < 250`, `ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md < 400`, `ANNEXE_2_ARCHITECTURE_TECHNIQUE.md < 400`, `ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md < 350`, `ARCHITECTURE_MAP.md <= 120`, `REPRISE_TRAVAIL.md < 25`, `index.html < 2 700`, `src/logic.ts` et `src/storageEngine.ts < 500`, `src/ui/bootstrapApp.ts < 600`, `src/ui/modals/*.ts < 3 500`, `src/**/*.ts < 4 200`).
 
