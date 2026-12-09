@@ -99,8 +99,8 @@ export function adaptElementColorForActiveTheme(
   const normalized = sanitizeHexColorLocal(hex, isDark ? '#cbd5e1' : '#334155').toLowerCase();
   if (isDark) return normalized;
   const isLeger = isLegerThemeActive();
-  if (normalized === '#06b6d4') {
-    return isLeger ? '#155e75' : '#0e7490';
+  if (normalized === '#06b6d4' || normalized === '#0e7490') {
+    return '#0e7490';
   }
   if (normalized === '#888888') {
     return isLeger ? '#475569' : '#52525b';

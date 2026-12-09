@@ -265,6 +265,7 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
     { rel: 'regles-evolutions/ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md', max: 400 },
     { rel: 'regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md', max: 400 },
     { rel: 'regles-evolutions/ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md', max: 350 },
+    { rel: 'regles-evolutions/Resume_Sequentiel_Evolution_Agendas.md', max: 150 },
     { rel: 'REPRISE_TRAVAIL.md', max: 25 },
   ];
   for (const { rel, max } of ruleCeilings) {

@@ -6,8 +6,9 @@
 > - **[`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md)** : 7 archétypes, 4 régimes temporels, cas complexes (Voilier, Vacances entre amis, Livre des comptes, Prêts/Emprunts, 9 vues UI) `[< 400 l.]`.
 > - **[`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)** : Application Mère, SQLite-Wasm + OPFS, DeltaSync bi-transport, PWA & .apk Android, gouverneur d'énergie `[< 400 l.]`.
 > - **[`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md)** : Jalons d'assainissement S.1–S.3 et Jalons d'évolution E.1–E.6, règles de calibrage des lots `[< 350 l.]`.
-> - **[`REGLES_UI.md`](./REGLES_UI.md)** : Recueil d'ergonomie, thèmes (dont Léger), modales, poignées invisibles, WCAG AA `[< 150 l.]`.
-> - **[`REGLES_EVOLUTIONS.md`](./REGLES_EVOLUTIONS.md)** : Méthodologie officielle du Pipeline en 10 phases et règles d'arbitrage `[< 220 l.]`.
+- **[`Resume_Sequentiel_Evolution_Agendas.md`](./Resume_Sequentiel_Evolution_Agendas.md)** : Synthèse séquentielle et exhaustive des actions prévues et des éléments manquants (en gras) `[< 150 l.]`.
+- **[`REGLES_UI.md`](./REGLES_UI.md)** : Recueil d'ergonomie, thèmes (dont Léger), modales, poignées invisibles, WCAG AA `[< 150 l.]`.
+- **[`REGLES_EVOLUTIONS.md`](./REGLES_EVOLUTIONS.md)** : Méthodologie officielle du Pipeline en 10 phases et règles d'arbitrage `[< 220 l.]`.
 > **Plafond strict de volumétrie :** ce fichier maître doit demeurer strictement sous le plafond de **250 lignes**.
 
 ---
@@ -26,10 +27,10 @@
   8. **Apports en nature entre amis :** crédit direct, barèmes unitaires paramétrables (km, nuitée, matériel), abattement de quote-part et fiches modèles mémorisées dans l'Annuaire (Annexe 1 §4.3).
 - **En attente de votre validation :** réponses d'arbitrage sur les **3 questions restantes en Section 4.2** (Voilier 4 facettes, Placements/quote-part %, Simulateur « Et si ? ») pour clôture et verrouillage officiel de la **Phase 2 (Cadrage)** + décision finale sur les **9 options grisées** du Jalon S.3.
 - **Index des sections du Fichier Maître :**
-  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 15–35**
-  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 36–75**
-  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 76–85**
-  - `§4` Grille d'Arbitrage Vivante (`§4.1` Questions Développeur / `§4.2` Questions IA) : **lignes 86–135**
+  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 16–36**
+  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 37–76**
+  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 77–86**
+  - `§4` Grille d'Arbitrage Vivante (`§4.1` Développeur / `§4.2` IA / `§4.3` Liste résumée faites/restantes) : **lignes 87–145**
 
 ---
 
@@ -128,3 +129,11 @@ Conformément à [`/REGLES_PROJET.md §2.1`](../REGLES_PROJET.md), toute nouvell
    La dissociation entre Prévision de Trésorerie (liquidités immédiates) et Prévision de Résultat/Patrimoine Net (enrichissement/appauvrissement réel incluant décotes) correspond-elle à vos attentes ? Souhaitez-vous comparer des scénarios pluriannuels ?
 
 *(Note de suivi : Les 4 questions résolues d'arbitrage — dettes avec intérêts, apports en nature, rendement locatif net et ordonnancement E.1–E.6 — ont été intégrées dans les spécifications et purgées selon le protocole §3.3. Seules les 3 questions ci-dessus demeurent ouvertes pour clore la Phase 2).*
+
+---
+
+### 4.3. Liste résumée des choses faites et restantes à faire
+*(Redirection vers l'inventaire séquentiel et exhaustif des actions du Pipeline)*
+
+Pour consulter l'inventaire séquentiel, simple et exhaustif des actions déjà prévues au plan de développement ainsi que les éléments manquants intercalés en gras à chaque étape pour finaliser l'évolution globale de l'application, se référer au document dédié :
+➔ **[`Resume_Sequentiel_Evolution_Agendas.md`](./Resume_Sequentiel_Evolution_Agendas.md)** *(Synthèse séquentielle et exhaustive des évolutions prévues et restantes)*.

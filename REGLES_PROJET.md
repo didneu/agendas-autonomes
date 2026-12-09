@@ -55,6 +55,7 @@
   - `/regles-evolutions/ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md` : strictement **< 400 lignes**.
   - `/regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md` : strictement **< 400 lignes**.
   - `/regles-evolutions/ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md` : strictement **< 350 lignes**.
+  - `/regles-evolutions/Resume_Sequentiel_Evolution_Agendas.md` : strictement **< 150 lignes**.
   - `/ARCHITECTURE_MAP.md` : entre **35 et 120 lignes** incluses.
   - `/REPRISE_TRAVAIL.md` : strictement **< 25 lignes**.
   - `index.html` : strictement **< 2 700 lignes**.

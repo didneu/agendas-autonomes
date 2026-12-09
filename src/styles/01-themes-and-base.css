@@ -383,9 +383,9 @@
   --color-warning-border: #b45309;
   --color-danger-text: #991b1b;
   --color-success-text: #14532d;
-  --color-recurrence-text: #155e75;
-  --color-recurrence-border: #0e7490;
-  --color-recurrence-bg: rgba(21, 94, 117, 0.14);
+  --color-recurrence-text: #0e7490;
+  --color-recurrence-border: #0891b2;
+  --color-recurrence-bg: rgba(8, 145, 178, 0.14);
 }
 
 *, *::before, *::after {
