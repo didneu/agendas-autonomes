@@ -136,3 +136,19 @@ Afin de préserver la légèreté du code et de permettre à chaque utilisateur 
 - **Annuaire de connecteurs configurables (zéro dépendance figée) :** les sources en ligne pour les propositions de recettes (`Cuisine`) et l'identification/pré-remplissage botanique par nom ou photo (`Plantes`) sont décrites dans un registre éditable par l'utilisateur (ordre de priorité, bascule automatique sur source suivante si une API change ou disparaît, cache local SQLite/OPFS des fiches importées).
 - **Flux inter-agendas `Cuisine ⇄ Courses` :** échanges atomiques par lot (détection par rayon alimentaire configurable) sans duplication de code entre templates.
 - **Notices particulières de templates :** contenus embarqués hors-ligne pour la modale de 1ʳᵉ ouverture et générés en fichiers HTML 100 % autonomes (`docs/*.html`, à l'image de `docs/mode-d-emploi.html`), mis à jour uniquement si modifié au build, précachés par `sw.js` et ouverts dans un nouvel onglet depuis `Menu Principal ➔ Documentation`.
+
+---
+
+## 9. Architecture Technique — Passerelle Universelle `.ics` & Presets Destinataires
+
+Conformément au cadre modulaire (`§6`) et à la règle de légèreté du graphe DAG (`src/domain/ ➔ src/storage/ ➔ src/ui/`), la passerelle `.ics` est isolée en deux sous-modules courts (`< 400` lignes chacun) sans aucune dépendance externe :
+
+- **Domaine pur (`src/domain/calendarTransferGateway.ts`, `< 400 l.`) :**
+  - *Contrats TypeScript extensibles :* `CalendarTransferRecipientPreset` (`{ id, name, personIds, freeEmails }`) et `CalendarTransferConfig` (`{ defaultIncludeDescription, defaultIncludeNotes, savedRecipientPresets, futureMapping? }`) rattachés à `Parametres.calendar_transfer_config` (champ optionnel, **zéro changement de `STORAGE_SCHEMA_VERSION`** `'1.7.1.7'`). Le modèle est prêt à accueillir ultérieurement les champs personnalisés et les 4 régimes temporels (`E.3` : horaire strict, journée, multi-jours, intemporel) ainsi que `VTODO`/`VALARM` sans exposer aucun contrôle grisé prématuré dans l'UI actuelle.
+  - *Conformité stricte RFC 5545 :* fins de ligne `\r\n`, pliage à **75 octets UTF-8** (sûr sur accents et emojis), échappement `\\` / `\,` / `\;` / `\n`, `UID` déterministe (`${agendaId}-el-${id_element}` ou suffixe occurrence virtuelle pour éviter les doublons à la réimportation Google Calendar), `DTEND;VALUE=DATE` exclusif (`date + 1 jour`), `ATTENDEE;CN=...;RSVP=TRUE:mailto:...`.
+  - *Helpers purs testables :* parsing multi-emails (séparateur espace, tolérance virgule/point-virgule) avec validation et dédoublonnage insensible à la casse, concaténation avec séparateur `────────────────────`, CRUD immuable des presets de destinataires et parseur défensif 100 % rétrocompatible avec les anciens agendas JSON/ZIP.
+- **Interface & Câblage UI (`src/ui/modals/calendarTransferModal.ts`, `< 400 l.`) :**
+  - *Composant vectoriel dédié :* ajout de l'icône Clay 3D satinée `'73B'` dans `src/ui/core/clay3dIcons.ts` (carte cyan/turquoise + flèche diagonale d'envoi sortant, distincte de `'38B'`/`'42B'`, zéro emoji ni grille calendrier), rendue en bouton icône-seul (`>= 44×44 px`, `title` + `aria-label`, zéro `scale()`) dans `#selection-action-bar` et `#modal-element`.
+  - *Isolation & économie :* `#btn-element-calendar-transfer` et `#btn-bulk-calendar-transfer` sont câblés directement depuis `calendarTransferModal.ts` (en lisant les saisies courantes de `#modal-element` ou la sélection active `getSelectedElementsForBulkActionLocal()`), évitant toute modification du contrôleur volumineux `elementEditorAndMediaModal.ts` (`⚠`) et respectant strictement la limite `< 600` lignes de `src/ui/bootstrapApp.ts`.
+  - *Persistance synchronisée :* les listes enregistrées de destinataires sont conservées dans `AppState.parametres.calendar_transfer_config` et persistées via `saveStateToStorage()` (et donc sauvegardées automatiquement dans les exports JSON/ZIP et synchronisations Cloud/SAF, jamais en `localStorage` volatile).
+

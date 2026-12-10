@@ -136,3 +136,38 @@ Pour résoudre le rattachement multicritères sans jargon complexe ni double com
 - **Adaptation guidée des thèmes (`🎨 Thèmes de couleurs` / `menu-themes`) :** choix d'une **teinte d'accentuation / dominante** par thème (`Sombre`, `Clair`, `Léger`) avec dérivation automatique des fonds/bordures et garantie stricte de lisibilité WCAG AA (`REGLES_UI.md §2.2`), plus bouton *« Couleurs d'origine »*.
 - **Couleur des occurrences d'éléments récurrents :** personnalisation libre **mémorisée séparément pour chaque thème** (`--color-recurrence-text`, `-border`, `-bg`), avec adaptation du contraste et réinitialisation en un clic.
 - **Portée & Persistance durable :** réglage global à l'application (homogène entre agendas), conservé en table persistante et synchronisée (hors `localStorage` volatile) pour survivre aux mises à jour comme à la suppression/réinstallation de l'application.
+
+---
+
+## 7. Spécification Fonctionnelle — Annuaire Email (Lot A) & Passerelle Universelle `.ics` (Lot B)
+
+Conformément à la directive de simplicité et de fiabilité (`REGLES_EVOLUTIONS.md §1.5`) et dans l'attente du déploiement complet des 4 régimes temporels (`E.3`) et des connecteurs de `E.4`, un **lot précurseur prioritaire** couvre deux volets complémentaires :
+
+### 7.1. Volet A — Champ `Email` intégré en dur dans l'Annuaire des Personnes
+- **Périmètre :** ajout complet de la saisie, de l'affichage et de la conservation du champ `email` (déjà prévu dans le type `Personne` sans rupture de schéma `STORAGE_SCHEMA_VERSION`) :
+  - modale `#modal-personnes` : champ `<input type="email" id="personne-form-email">` avec validation douce non bloquante si format invalide, colonne **Email** dans le tableau des acteurs, réinitialisation propre sur « Vider » ;
+  - persistance des brouillons non enregistrés (`formDraftPersistenceUi.ts`) incluant `email` ;
+  - restitution lisible sur la fiche imprimable d'acteur (`generatePersonFicheInnerHtml`) lorsque l'email est renseigné.
+
+### 7.2. Volet B — Passerelle Universelle d'Éléments vers Agendas Externes (`.ics`)
+- **Principe sans API & compatibilité multi-fournisseurs :** génération 100 % locale et hors-ligne d'un fichier universel iCalendar (`.ics`, RFC 5545) importable dans Google Calendar, Apple Calendrier, Outlook, Thunderbird, Nextcloud, Proton Calendar, etc., **sans connexion API ni authentification supplémentaire**.
+- **Sémantique côté agenda récepteur (Google / Apple / Outlook) & Mode hors-ligne :**
+  - chaque élément exporté génère un événement `VEVENT` (compatible tous agendas externes, car Google Calendar importe les `.ics` uniquement comme événements et non dans Google Tasks) ;
+  - si des destinataires (`ATTENDEE`) sont inclus, l'agenda récepteur de l'utilisateur les détecte automatiquement lors de l'import ; en mode avion ou hors-ligne, l'import local dans l'agenda s'effectue normalement et l'envoi réel des courriels d'invitation aux tiers est différé/proposé par le client agenda dès le retour du réseau.
+- **Points d'entrée uniques (zéro texte visible, icône dédiée `73B`, `>= 44×44 px`, infobulle `title`) :**
+  1. barre collante bleue de sélection multiple (`#selection-action-bar`, bouton `#btn-bulk-calendar-transfer`, à l'exclusion de `#modal-bulk-edit`) ;
+  2. pied de la modale d'édition d'un élément (`#modal-element`, bouton `#btn-element-calendar-transfer`).
+- **Contenu & Ergonomie de la modale dédiée (`#modal-calendar-transfer`) :**
+  - *Résumé & éléments sans date :* décompte clair des éléments sélectionnés ; si certains n'ont pas de `date_prevue`, choix simple entre **Ignorer les éléments sans date** (par défaut) ou **Appliquer une date de repli**.
+  - *Options de texte séparées (**toutes deux décochées par défaut**) :*
+    - `[ ] Inclure la description` ;
+    - `[ ] Inclure les notes de suivi` ;
+    - *Règle de concaténation :* aucune cochée ➔ date + titre uniquement ; 1 cochée ➔ ce texte seul ; les 2 cochées ➔ `Description`, ligne de séparation `────────────────────`, `Notes de suivi`.
+  - *Destinataires & Listes enregistrées (optionnel) :*
+    - liste à cocher des contacts de l'Annuaire disposant d'un email (avec indication discrète si d'autres contacts n'ont pas encore d'email) ;
+    - champ libre multi-adresses (plusieurs emails séparés par un espace, tolérant virgule/point-virgule) ;
+    - **Listes enregistrées réutilisables et modifiables** (sélecteur + Enregistrer/Mettre à jour, Renommer, Supprimer) mémorisées dans `AppState.parametres` (sans écraser une liste tant que l'utilisateur ne valide pas la mise à jour).
+  - *Strictement 2 actions de sortie fiables (suppression des modes fragiles `mailto:` et écriture SAF) :*
+    1. **Télécharger le fichier (.ics)** *(bouton principal, toujours affiché, 100 % hors-ligne)* ;
+    2. **Partager le fichier (.ics)** *(bouton secondaire, affiché uniquement lorsque l'appareil supporte `navigator.canShare({ files })`, masqué sinon selon `REGLES_UI.md §1.3`)*.
+

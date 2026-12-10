@@ -1,235 +1,390 @@
 # Nouveaux Prompts d'Exécution — « Mes Agendas Autonomes »
 
-> **Objet de la séquence (11 étapes autonomes DAG) :** Implémenter la séparation stricte entre les **7 Statuts système verrouillés** (socle permanent hors modules, dont `Activé` ex-`Active`, `Bloqué` ex-`Blocage`, `En attente`, `Reporté`, et récurrences conservant le statut présent avant cochage), la nouvelle entrée de menu **`Sélection de modules`** (`#modal-modules-selection`), et le **1er module indépendant sélectionnable « États personnalisés »** (`#modal-etats`, modèles prêts à l'emploi + modèle **`Vierge`**, zéro état verrouillé, double confirmations, purge propre, badge d'état juste à gauche du badge de statut).
+> **Organisation de ce document :**
+> - **Section 1 (Priorité immédiate — 7 Étapes DAG) :** Lot Précurseur **Annuaire Email (`Lot A` en dur)** + **Passerelle Universelle d'Éléments vers Agendas `.ics` (`Lot B`, RFC 5545)**, conforme à la directive de simplicité et fiabilité (`REGLES_EVOLUTIONS.md §1.5`).
+> - **Section 2 (En attente après Section 1 — Étapes `5/11` à `11/11`) :** Suite du module indépendant **« États personnalisés » & « Sélection de modules »** *(les étapes Domaine `1/11` à `4/11` sont déjà intégrées dans `src/domain/`)*.
 >
-> **Ordre impératif d'exécution :** Exécuter les Prompts **1 à 11 dans l'ordre exact** (1 seule couche DAG et au maximum 1 module volumineux `> 1 500 l.` par étape). Ne pas incrémenter `APP_VERSION`.
+> **Ordre impératif d'exécution :** Exécuter les Prompts de la **Section 1 (`1/7` à `7/7`) dans l'ordre exact** (1 seule couche DAG et au maximum 1 module `⚠ > 1 500 l.` par étape). Ne pas incrémenter `APP_VERSION` (`v1.8.0.8` inchangée sauf demande explicite).
 
 ---
 
-## Prompt 1 : Étape 1/11 — Domaine 1/4 : Catalogue modulaire, Modèles d'États & Contrats TypeScript
+# Section 1 — Lot Prioritaire : Annuaire Email (Lot A) & Passerelle Universelle `.ics` (Lot B)
+
+## Prompt 1 : Étape 1/7 — Domaine pur (`Lot B`) : Moteur RFC 5545, Destinataires & Configuration
 
 ````
-MISSION (ÉTAPE 1/11 — COUCHE DOMAINE PUR : src/domain/)
-Mode IA recommandé : Plan (ou Défaut rigoureux) — Périmètre strict : 2 fichiers uniquement (1 nouveau sous-module court < 400 lignes + 1 fichier existant). Ne modifier aucun fichier d'UI, de stockage ou HTML. Ne pas modifier APP_VERSION.
+MISSION (ÉTAPE 1/7 — COUCHE DOMAINE PUR : src/domain/)
+Mode IA recommandé : Plan (ou Défaut rigoureux) — Périmètre strict : création de `src/domain/calendarTransferGateway.ts` (< 400 l.) + extension rétrocompatible de `Parametres` dans `src/domain/datesAndIdentity.ts` + ré-export dans `src/logic.ts` (< 500 l.). Ne modifier aucun fichier UI, Storage ou HTML. Ne pas modifier APP_VERSION.
 
 OBLIGATIONS PRÉALABLES
-1. Lire intégralement /REGLES_PROJET.md et /ARCHITECTURE_MAP.md.
-2. Respecter strictement le graphe DAG (aucun import depuis src/storage/ ou src/ui/).
+1. Lire intégralement `/REGLES_PROJET.md` et `/ARCHITECTURE_MAP.md`.
+2. Respecter strictement le graphe DAG (aucun import depuis `src/storage/` ou `src/ui/`).
 3. Vocabulaire métier exclusif : « élément / sous-élément » (jamais « tâche / sous-tâche »).
+4. Zéro écriture de la sous-chaîne `<script` dans les fichiers `.ts` et strict respect du plafond `src/logic.ts < 500` lignes (actuel : 493 l. — utiliser `export * from './domain/calendarTransferGateway.ts';`).
 
 FICHIERS CIBLES
-▸ 1) Créer src/domain/modulesAndStates.ts (< 400 lignes)
-▸ 2) Modifier src/domain/datesAndIdentity.ts (lignes 225 à 360 env.)
+▸ 1) Créer src/domain/calendarTransferGateway.ts (< 400 lignes)
+▸ 2) Modifier src/domain/datesAndIdentity.ts (interface `Parametres`, lignes 158–197 uniquement)
+▸ 3) Modifier src/logic.ts (1 ligne de ré-export en fin de fichier, garder total < 500 lignes)
 
 SPÉCIFICATIONS EXACTES
 
-A. Nouveau module src/domain/modulesAndStates.ts :
-• Catalogue officiel des modules archétypaux sélectionnables par agenda :
-  - Définir `ArchetypeModuleId = 'etats_personnalises'` et `ARCHETYPE_MODULES_CATALOG`.
-  - Premier module unique actif (zéro module grisé « à venir ») :
-    id: 'etats_personnalises',
-    titre: 'États personnalisés',
-    description: 'Ajoutez vos propres états libres (étapes de suivi ou états matériels : neuf, cassé, réparable, expédié...) avec modèles prêts à l’emploi ou modèle vierge.'
-• Constante des 7 Statuts système verrouillés (`SYSTEM_LOCKED_STATUS_SPECS`) :
-  - `Statuts` = socle système permanent hors modules (présence, `id`, `systemCode` et libellé exact verrouillés ; seule la couleur reste personnalisable) :
-    1. id: 'stat_active',    systemCode: 'active',     nom: 'Activé',     couleur: '#3b82f6'
-    2. id: 'stat_nouveau',   systemCode: 'nouveau',    nom: 'Nouveau',    couleur: '#eab308'
-    3. id: 'stat_en_attente',systemCode: 'en_attente', nom: 'En attente', couleur: '#f59e0b'
-    4. id: 'stat_blocage',   systemCode: 'blocage',    nom: 'Bloqué',     couleur: '#ef4444'
-    5. id: 'stat_reporte',   systemCode: 'reporte',    nom: 'Reporté',    couleur: '#8b5cf6'
-    6. id: 'stat_termine',   systemCode: 'termine',    nom: 'Terminé',    couleur: '#10b981'
-    7. id: 'stat_supprime',  systemCode: 'supprime',   nom: 'Supprimé',   couleur: '#6b7280'
-  - Helper `getSystemLockedStatusSpec(itemOrCodeOrId)` et `isSystemLockedStatusItem(item)` reconnaissant aussi les libellés historiques `'Active'` et `'Blocage'`.
-• Modèles d'États libres (`ETAT_CYCLE_TEMPLATES`) — AUCUN état verrouillé, ZÉRO propriété financière (aucun champ solde/gratuit ici) :
-  1. id: 'vierge',          nom: 'Vierge (liste vide à enrichir)', items: []
-  2. id: 'standard',        nom: 'Standard (Suivi simple)',        items: ['À vérifier', 'En attente de retour', 'Validé']
-  3. id: 'achats_ventes',   nom: 'Achats & Ventes (Particuliers)', items: ['Annonce', 'Contact', 'Paiement', 'Expédié', 'Réceptionné', 'Litige / Retour']
-  4. id: 'locations_prets', nom: 'Locations & Prêts simples',      items: ['Proposition', 'Réservé', 'En cours', 'Restitué', 'Abîmé / Perdu']
-  5. id: 'etat_materiel',   nom: 'État matériel & Entretien',      items: ['Neuf', 'Bon état', 'À réparer', 'Cassé', 'Disparu']
-  Chaque entrée génère des `RefTableItem` propres (`id` préfixé `etat_`, `nom`, `couleur` hexadécimale accessible WCAG AA, `ordre`, `customOrder: true`), SANS `systemCode` verrouillé.
-• Helpers purs de cycle de vie modulaire par agenda :
-  - `normalizeEnabledModuleIds(raw)`: retourne un tableau dédoublonné d'IDs valides présents dans le catalogue.
-  - `isArchetypeModuleEnabled(parametres, moduleId)`: retourne `true` uniquement si `moduleId` est dans `parametres?.enabled_modules`.
-  - `extractCustomLegacyStatusItems(rawStatuts, elements)`: détecte tous les statuts non-système présents dans une ancienne table `statuts` (ou portés uniquement par des `elements`) afin de savoir si un agenda existant disposait déjà de libellés personnalisés.
-  - `applyEtatTemplateToList(existingEtats, templateId, mode: 'replace' | 'merge')`:
-    * Si `mode === 'replace'` : remplace par les items du modèle (y compris `[]` si `templateId === 'vierge'`).
-    * Si `mode === 'merge'` : conserve les états existants et ajoute ceux du modèle sans doublon de libellé normalisé.
-  - `purgeEtatsModuleData(refTables, elements, parametres)`:
-    * Retourne de nouveaux objets immutables sans `refTables.etats` (ou `etats` supprimé), sans `etat` ni `etatId` sur chaque élément, sans `etats_template_id` dans `parametres`, et avec `'etats_personnalises'` retiré de `parametres.enabled_modules`.
-    * NE TOUCHE JAMAIS aux 7 Statuts système (`statuts`, `statut`, `statutId`).
+A. Nouveau module `src/domain/calendarTransferGateway.ts` (< 400 lignes) :
+• Contrats TypeScript rétrocompatibles & prêts pour futures évolutions (`E.3` / `E.4`) :
+  - `CalendarTransferRecipientPreset`:
+    `{ id: string; name: string; personIds: number[]; freeEmails: string[]; }`
+  - `CalendarTransferFutureMapping`:
+    `{ dateField?: string; titleField?: string; textFields?: string[]; defaultTargetType?: 'VEVENT' | 'VTODO'; }` (purement déclaratif en domaine, aucune UI grisée exposée aujourd'hui).
+  - `CalendarTransferConfig`:
+    `{ defaultIncludeDescription: false; defaultIncludeNotes: false; savedRecipientPresets: CalendarTransferRecipientPreset[]; futureMapping?: CalendarTransferFutureMapping; }`
+  - `DEFAULT_CALENDAR_TRANSFER_CONFIG` avec `defaultIncludeDescription: false`, `defaultIncludeNotes: false`, `savedRecipientPresets: []`.
+  - Normalisateur défensif `normalizeCalendarTransferConfig(raw)`: accepte `undefined`/`null`/ancien format sans erreur, garantit `defaultIncludeDescription` / `defaultIncludeNotes` booléens (false par défaut), dédoublonne et nettoie `savedRecipientPresets` (filtre IDs invalides, noms non vides, emails propres).
+  - Helpers purs CRUD immuables sur presets :
+    * `upsertRecipientPreset(config, { id?, name, personIds, freeEmails })`: crée ou met à jour sans jamais écraser un autre preset ni modifier silencieusement sans appel explicite ;
+    * `renameRecipientPreset(config, id, newName)` ;
+    * `deleteRecipientPreset(config, id)`.
+• Parsing et validation multi-emails :
+  - `CALENDAR_TEXT_SEPARATOR = '────────────────────'` (20 tirets box-drawing U+2500).
+  - `parseMultiEmailInput(raw: string): { validEmails: string[]; invalidTokens: string[] }`:
+    * Sépare sur les espaces (et tolère également `,` / `;` pour robustesse grand public).
+    * Valide une syntaxe email saine (`/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/`), dédoublonne insensiblement à la casse tout en préservant l'ordre.
+  - `resolveCalendarRecipients(selectedPersonIds, persons, freeEmailsRaw)`: résout `{ cn?: string; email: string }[]` à partir des fiches Annuaire sélectionnées ayant `person.email` valide + `parseMultiEmailInput(freeEmailsRaw)`, dédoublonné par email en minuscules.
+• Concaténation et préparation d'événements :
+  - `buildCalendarEventDescription(element, { includeDescription: boolean; includeNotes: boolean })`:
+    * les deux décochés (`false`, `false`) ➔ `''` ;
+    * description cochée seule ➔ `desc.trim()` ;
+    * notes cochées seules ➔ `notes.trim()` ;
+    * les deux cochés ➔ si les deux non vides : `${desc.trim()}\n${CALENDAR_TEXT_SEPARATOR}\n${notes.trim()}`, sinon celui qui est non vide.
+  - `prepareCalendarTransferEvents(elements, opts)`:
+    * Accepte `includeDescription` (défaut `false`), `includeNotes` (défaut `false`), `undatedMode: 'ignore' | 'fallback'`, `fallbackDateIso?: string`, `agendaId?: string`, `recipients?: Array<{ cn?: string; email: string }>`.
+    * Retourne `{ events, skippedUndatedElements, warnings }`.
+    * Dates en journée entière (`YYYY-MM-DD`) : `DTSTART;VALUE=DATE:YYYYMMDD`, `DTEND;VALUE=DATE:YYYYMMDD_PLUS_1` (date exclusive conforme RFC 5545 via calcul calendaire exact sans décalage fuseau horaire UTC !).
+    * `UID` déterministe (jamais aléatoire entre deux exports du même élément pour éviter les doublons lors d'une réimportation Google Calendar) : `${safeAgendaId}-${element.uid || 'el-' + element.id_element}${occurrenceSuffix}@mes-agendas-autonomes.local`.
+• Générateur strict RFC 5545 :
+  - `escapeIcsText(text)`: échappe `\` ➔ `\\`, `,` ➔ `\,`, `;` ➔ `\;`, sauts de ligne CRLF/LF ➔ `\n`.
+  - `foldIcsLine(line)`: découpe impérativement par **<= 75 octets UTF-8** (sans jamais couper un caractère multi-octets accentué ou emoji au milieu !) avec suite `\r\n ` (espace de continuation RFC 5545).
+  - `buildIcsCalendarDocument(events, options?)`: produit `BEGIN:VCALENDAR` (`VERSION:2.0`, `PRODID:-//Mes Agendas Autonomes//Passerelle ICS//FR`, `CALSCALE:GREGORIAN`, `METHOD:PUBLISH` ou `REQUEST` si `ATTENDEE` présents), chaque `VEVENT` (`UID`, `DTSTAMP`, `DTSTART;VALUE=DATE`, `DTEND;VALUE=DATE`, `SUMMARY`, `DESCRIPTION` si non vide, `ATTENDEE;CN=...;RSVP=TRUE:mailto:...`, `STATUS`), terminé par `END:VCALENDAR` avec **fins de ligne `\r\n` strictes**.
+  - Aucune génération de lien `mailto:` ni d'écriture SAF.
 
-B. Modification de src/domain/datesAndIdentity.ts (lignes 225 à 360 env.) :
-• Mettre à jour `ElementStatus` pour utiliser `'Activé'` et `'Bloqué'` tout en conservant `(string & {})` pour la rétrocompatibilité des anciens JSON contenant `'Active'` ou `'Blocage'`.
-• Dans `AgendaReferenceTables` : ajouter `etats?: RefTableItem[];` (optionnel : absent quand le module est désactivé).
-• Dans `AgendaElement` : ajouter `etat?: string; etatId?: string | null;` (optionnels).
-• Dans `Parametres` : ajouter `enabled_modules?: string[]; etats_template_id?: string;` (optionnels).
+B. Modification de `src/domain/datesAndIdentity.ts` (lignes 158–197) :
+• Ajouter `calendar_transfer_config?: CalendarTransferConfig;` à l'interface `Parametres` (en important le type depuis `./calendarTransferGateway.ts` — aucun cycle car `calendarTransferGateway.ts` peut importer uniquement les types `AgendaElement`/`Personne` ou définir des interfaces structurelles compatibles / importer depuis un sous-bloc sans cycle). ATTENTION : vérifier l'absence totale de cycle (`datesAndIdentity.ts <-> calendarTransferGateway.ts`) ! Solution la plus propre sans aucun cycle : `calendarTransferGateway.ts` n'importe PAS `datesAndIdentity.ts` (ou utilise `import type` ? Même avec `import type`, `architectureGuard.test.ts` analyse les regex `import ... from` y compris `import type` !). Donc `calendarTransferGateway.ts` définit des types structurels simples (`CalendarTransferElementInput`, `CalendarTransferPersonInput`) ou importe `parseIsoDateParts` depuis un utilitaire plus bas si besoin, et `datesAndIdentity.ts` importe `type { CalendarTransferConfig }` depuis `./calendarTransferGateway.ts` ➔ ZÉRO cycle garanti par construction !
+
+C. Modification de `src/logic.ts` :
+• Ajouter en fin de fichier : `export * from './domain/calendarTransferGateway.ts';` (total < 500 lignes).
 
 CAS LIMITES EXPLICITES
-• Si `parametres.enabled_modules` est `undefined` dans le helper pur `isArchetypeModuleEnabled`, renvoyer `false` par défaut (la détection rétrocompatible sur agendas existants est orchestrée dans `referenceTablesAndSchema.ts` à l'étape 2).
-• Un modèle `'vierge'` appliqué en `'replace'` doit produire `etats: []` sans erreur.
-• `purgeEtatsModuleData` ne doit jamais supprimer ou réinitialiser `statut`, `statutId`, `isTrash` ni `refTables.statuts`.
+• Éviter tout cycle dans `src/domain/` : `calendarTransferGateway.ts` NE DOIT PAS importer `datesAndIdentity.ts` ni `logic.ts` (`architectureGuard.test.ts` scanne aussi `import type`!). Implémenter directement le petit helper local `addDaysToIsoDate('YYYY-MM-DD', 1)` en arithmétique pure (sans `datesAndIdentity.ts`) afin que `calendarTransferGateway.ts` n'ait aucune dépendance sortante cyclique.
+• Titres/descriptions contenant accents (`é à ç œ`), emojis, virgules, points-virgules et retours à la ligne sur plus de 100 octets : pliage UTF-8 strict à <= 75 octets par ligne sans caractère corrompu.
 
 VÉRIFICATION TECHNIQUE OBLIGATOIRE (ORDRE STRICT)
 1. npm run lint
 2. npm run test:domain
 
 CHECKLIST D'ACCEPTATION
-[ ] `src/domain/modulesAndStates.ts` créé (< 400 lignes) sans import UI/Storage.
-[ ] 7 Statuts système définis avec `Activé` et `Bloqué` + 5 modèles d'États incluant `Vierge`.
-[ ] Types TypeScript `AgendaElement`, `AgendaReferenceTables` et `Parametres` mis à jour rétrocompatiblement.
+[ ] `src/domain/calendarTransferGateway.ts` créé (< 400 lignes) avec zéro import UI/Storage et zéro cycle DAG.
+[ ] `Parametres.calendar_transfer_config` ajouté rétrocompatiblement et ré-exporté via `src/logic.ts` (< 500 l.).
 [ ] `npm run lint` et `npm run test:domain` passent à 100 %.
 ````
 
 ---
 
-## Prompt 2 : Étape 2/11 — Domaine 2/4 : Verrouillage des 7 Statuts système, Migration `'Active'`/`'Blocage'` & Séparation vers `etats`
+## Prompt 2 : Étape 2/7 — Tests Unitaires Domaine (`Lot B`) : RFC 5545, Destinataires & Rétrocompatibilité
 
 ````
-MISSION (ÉTAPE 2/11 — COUCHE DOMAINE PUR : src/domain/referenceTablesAndSchema.ts)
-Mode IA recommandé : Défaut — Périmètre strict : 1 seul fichier volumineux (`src/domain/referenceTablesAndSchema.ts`). Ne pas modifier `filtersSearchAndSort.ts`, `recurrenceEngine.ts`, l'UI ou le stockage dans cette étape.
+MISSION (ÉTAPE 2/7 — TESTS DOMAINE PUR : src/__tests__/datesAndRecurrence.test.ts)
+Mode IA recommandé : Défaut — Périmètre strict : 1 seul fichier de test (`src/__tests__/datesAndRecurrence.test.ts`, actuellement 4 109 l. / plafond 5 000 l.). Ne modifier aucun code source ni UI dans cette étape.
 
 OBLIGATIONS PRÉALABLES
-1. Lire /REGLES_PROJET.md et inspecter uniquement les plages cibles de `src/domain/referenceTablesAndSchema.ts` (lignes 178–205, 350–450, 1625–1760, 2200–2375 et le parseur de `Parametres`).
-2. Respecter l'architecture DAG et 100 % de rétrocompatibilité descendante.
+1. Lire `/REGLES_PROJET.md §4` et inspecter les 60 dernières lignes de `src/__tests__/datesAndRecurrence.test.ts` (lignes 4050 à 4109).
+2. Vérifier que le total de `datesAndRecurrence.test.ts` reste confortablement sous `5 000` lignes.
 
 FICHIER CIBLE UNIQUE
-▸ src/domain/referenceTablesAndSchema.ts
+▸ src/__tests__/datesAndRecurrence.test.ts
 
 SPÉCIFICATIONS EXACTES
-1. `DEFAULT_STATUTS` (lignes 185–193) :
-   • Remplacer `nom: 'Active'` par `nom: 'Activé'` et `nom: 'Blocage'` par `nom: 'Bloqué'`, en conservant strictement les mêmes `id` (`stat_active`, `stat_blocage`) et `systemCode` (`active`, `blocage`) et tous les 7 statuts (`Activé`, `Bloqué`, `En attente`, `Nouveau`, `Reporté`, `Terminé`, `Supprimé`).
-2. Normalisation et Verrouillage des 7 Statuts système dans `normalizeRefTableItems` :
-   • Lorsque `kind === 'statuts'` :
-     - Normaliser automatiquement `'Active'` (id `stat_active` ou systemCode `active`) ➔ `'Activé'` et `'Blocage'` (id `stat_blocage` ou systemCode `blocage`) ➔ `'Bloqué'` sans créer de doublon.
-     - Injecter tout statut manquant parmi les 7 statuts système verrouillés (`SYSTEM_LOCKED_STATUS_SPECS`).
-     - Ne conserver dans `refTables.statuts` QUE les 7 Statuts système (tout ancien libellé personnalisé non-système est extrait/migré vers `refTables.etats` lors de la normalisation complète de l'agenda).
-   • Ajouter/normaliser le cas `kind === 'etats'` (ou fonction dédiée `normalizeEtatRefTableItems`) : AUCUN item verrouillé, liste vide autorisée (modèle `Vierge`), pas d'injection forcée de statuts système dans `etats`.
-3. Rétrocompatibilité des agendas existants dans `ensureReferenceTablesForElements` (+ migration optionnelle avec `parametres`) :
-   • Créer une fonction pure dédiée `migrateLegacyAgendaStatusesAndModules(rawRefTables, rawElements, rawParametres)` (ou étendre rétrocompatiblement `ensureReferenceTablesForElements`) qui :
-     - Si `rawParametres?.enabled_modules` est déjà un tableau défini : respecte le choix de l'utilisateur (`etats` conservée si module `etats_personnalises` activé, absente/ignorée sinon).
-     - Si `rawParametres?.enabled_modules` est absent (ancien agenda existant) :
-       * Inspecte `rawRefTables?.statuts` et les valeurs `statut` / `statutId` des `rawElements` (hors les 7 statuts système et hors `'Active'`/`'Blocage'`).
-       * S'il existe au moins un libellé personnalisé non-système : active `'etats_personnalises'` dans `enabled_modules`, crée `refTables.etats` avec ces libellés (sans doublon, couleurs préservées), attache `etatId`/`etat` aux éléments correspondants, et maintient sur ces éléments leur statut système valide (`stat_active` / `'Activé'` si le statut initial n'était qu'un libellé libre).
-       * S'il n'existe aucun libellé personnalisé : laisse `'etats_personnalises'` DÉSACTIVÉ (`enabled_modules: []`) sans créer de `refTables.etats`.
-   • Dans `ensureReferenceTablesForElements` : normaliser aussi `etatId`/`etat` des éléments si `refTables.etats` est fournie, SANS jamais créer d'état fictif si le module n'est pas actif et SANS écraser un élément créé directement à `Terminé` ou `Supprimé`.
-4. Verrouillage strict dans `updateReferenceTableItemAndSyncElements` et `deleteReferenceTableItemWithReassignment` :
-   • Pour `kind === 'statuts'` et un item système (`isSystemLockedStatusItem`) :
-     - `deleteReferenceTableItemWithReassignment` doit refuser la suppression (`ok: false, reason: 'system-status-locked'`).
-     - `updateReferenceTableItemAndSyncElements` doit interdire le renommage du libellé système (conserver le libellé système officiel exact `Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`, ou rejeter explicitement si une tentative change `nom` sur un statut système), tout en autorisant la modification de `couleur` et du réordonnancement.
-     - Interdire l'ajout d'un 8e statut libre dans `refTables.statuts` (les libellés libres vont dans le module `etats`).
-   • Pour `etats` (fonctions dédiées ou `kind` étendu) : création, renommage, couleur, ordre et suppression libre (avec réattribution optionnelle à `null` si utilisé par des éléments, même jusqu'à liste vide `[]`).
-
-CAS LIMITES EXPLICITES
-• Ancien JSON avec `{ statut: 'Active', statutId: 'stat_active' }` + `{ statut: 'Blocage', statutId: 'stat_blocage' }` ➔ migré vers `'Activé'` et `'Bloqué'`, `enabled_modules` reste `[]` (module États désactivé).
-• Ancien JSON avec `{ statut: 'Colis expédié', statutId: 'stat_colis_expedie' }` ➔ `'etats_personnalises'` activé automatiquement, `'Colis expédié'` migré dans `refTables.etats` et affecté à `element.etat`/`element.etatId`, `element.statut` normalisé à `'Activé'`.
-• Élément créé directement avec `statut: 'Terminé'` ou `'Supprimé'` ➔ conservé intact sans repli.
+Ajouter un bloc de tests unitaires complet couvrant `calendarTransferGateway.ts` (importé via `../logic.ts`) :
+1. Concaténation & Valeurs par défaut :
+   • Par défaut (`includeDescription: false, includeNotes: false`) : `DESCRIPTION` absente dans le `.ics`, seuls date et titre (`SUMMARY`) présents.
+   • Description seule ➔ texte de `desc` sans séparateur.
+   • Notes seules ➔ texte de `notes` sans séparateur.
+   • Description + Notes ➔ `desc`, puis ligne `────────────────────`, puis `notes`.
+2. Conformité RFC 5545 stricte :
+   • Fins de ligne exclusivement `\r\n`.
+   • `DTSTART;VALUE=DATE` et `DTEND;VALUE=DATE` au lendemain exact (y compris changement de mois `2026-02-28` ➔ `2026-03-01` et fin d'année `2026-12-31` ➔ `2027-01-01`).
+   • Échappement `\\`, `\,`, `\;`, `\n`.
+   • Pliage à `<= 75 octets` UTF-8 vérifié octet par octet sur une description longue riche en accents et emojis (zéro caractère UTF-8 cassé au repli).
+   • `UID` déterministe identique sur deux appels successifs pour le même élément, distinct pour deux occurrences virtuelles récurrentes de dates différentes.
+3. Éléments sans date :
+   • Mode `'ignore'` : exclus des `events` mais listés dans `skippedUndatedElements`.
+   • Mode `'fallback'` avec `fallbackDateIso` : inclus à la date de repli.
+4. Destinataires multi-emails & Presets sauvegardés :
+   • `parseMultiEmailInput('alice@ex.fr  bob@ex.fr, ALICE@EX.FR ; invalide')` ➔ dédoublonne sans casser la casse d'origine, isole `'invalide'` dans `invalidTokens`.
+   • `resolveCalendarRecipients` combine contacts Annuaire ayant `email` + emails libres sans doublon et génère `ATTENDEE;CN=...;RSVP=TRUE:mailto:...`.
+   • CRUD presets (`upsertRecipientPreset`, `renameRecipientPreset`, `deleteRecipientPreset`) immuable.
+5. Rétrocompatibilité descendante :
+   • `normalizeCalendarTransferConfig(undefined)` et ancien JSON sans `calendar_transfer_config` ni `Personne.email` ne lèvent aucune erreur et retournent les valeurs par défaut sûres.
 
 VÉRIFICATION TECHNIQUE OBLIGATOIRE (ORDRE STRICT)
 1. npm run lint
 2. npm run test:domain
 
 CHECKLIST D'ACCEPTATION
-[ ] Les 7 Statuts système ont exactement les libellés `Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`.
-[ ] Suppression et renommage des 7 Statuts système impossibles ; couleur modifiable.
-[ ] Anciens agendas migrés sans perte (module États activé uniquement si anciens libellés personnalisés présents).
-[ ] `npm run lint` et `npm run test:domain` passent.
-````
-
----
-
-## Prompt 3 : Étape 3/11 — Domaine 3/4 : Récurrences (Statut avant cochage), Catalogue Menu `menu-modules` & Façade `logic.ts`
-
-````
-MISSION (ÉTAPE 3/11 — COUCHE DOMAINE PUR : Récurrences, Catalogue Menu & Façade)
-Mode IA recommandé : Défaut — Périmètre strict : 3 fichiers (`recurrenceEngine.ts` < 1 500 l., `uiLayoutAndTypography.ts` seul > 1 500 l., et façade `src/logic.ts`).
-
-OBLIGATIONS PRÉALABLES
-1. Lire /REGLES_PROJET.md et inspecter uniquement :
-   - `src/domain/recurrenceEngine.ts` (lignes 140 à 275)
-   - `src/domain/uiLayoutAndTypography.ts` (lignes 2000 à 2060 et 2135 à 2175)
-   - `src/logic.ts` (lignes 180 à 230)
-   - `src/__tests__/hierarchyAndFilters.test.ts` (ligne 4012 uniquement, car il vérifie la longueur exacte de `ALL_UNLOCKED_MAIN_MENU_ITEM_IDS`)
-
-FICHIERS CIBLES
-▸ 1) src/domain/recurrenceEngine.ts
-▸ 2) src/domain/uiLayoutAndTypography.ts
-▸ 3) src/logic.ts (+ ajustement compteur ligne 4012 de `src/__tests__/hierarchyAndFilters.test.ts` si nécessaire pour garder `test:domain` vert à la fin de l'étape)
-
-SPÉCIFICATIONS EXACTES
-1. `src/domain/recurrenceEngine.ts` (lignes 140–275, `toggleElementCompleteWithRecurrence`) :
-   • Lorsqu'un élément récurrent actif (ex. statut `Activé`, `Nouveau`, `En attente`, `Bloqué` ou `Reporté` juste avant le cochage) passe à `Terminé` :
-     - La nouvelle occurrence générée (`newOccurrence`) doit conserver **le statut présent qu'avait `target` juste avant l'action de cochage** (`statut: targetStatItem.nom`, `statutId: targetStatItem.id` avec normalisation `'Active'`➔`'Activé'` / `'Blocage'`➔`'Bloqué'`), au lieu de forcer aveuglément `stat_active` / `'Activé'`.
-     - Elle conserve également `etat` et `etatId` de `target` s'ils existent (`...target` préservé).
-   • Si un élément récurrent a été créé directement à `Terminé` ou `Supprimé`, ne jamais appliquer de repli automatique à la création ou au chargement ; uniquement lorsqu'on le **décoche** (`reactivated: true`), il repasse à `Activé` (`stat_active`).
-   • Les occurrences virtuelles projetées (`generateVirtualRecurrences`) continuent d'afficher le statut présent (et l'état présent) de l'élément source.
-2. `src/domain/uiLayoutAndTypography.ts` :
-   • Ajouter `'menu-modules'` dans `ALL_UNLOCKED_MAIN_MENU_ITEM_IDS` (juste après `'menu-parametres'`).
-   • Ajouter `{ id: 'menu-modules', icon: '🧩', label: 'Sélection de modules', sectionLabel: 'Configuration & Outils' }` dans `MAIN_MENU_FAVORITE_CATALOG` à la même position relative.
-   • Mettre à jour l'assertion de longueur de `ALL_UNLOCKED_MAIN_MENU_ITEM_IDS` dans `src/__tests__/hierarchyAndFilters.test.ts` (passer de `25` à `26`) afin que le test reste passant.
-3. `src/logic.ts` :
-   • Ré-exporter proprement tous les types, constantes (`ARCHETYPE_MODULES_CATALOG`, `ETAT_CYCLE_TEMPLATES`, `SYSTEM_LOCKED_STATUS_SPECS`) et helpers publics de `src/domain/modulesAndStates.ts` et les éventuels helpers ajoutés à `referenceTablesAndSchema.ts`.
-
-CAS LIMITES EXPLICITES
-• Élément récurrent au statut `En attente` + état `Expédié` ➔ l'utilisateur coche la case pour le terminer ➔ l'élément terminé passe à `Terminé` (et garde son historique), la nouvelle occurrence suivante naît au statut `En attente` et à l'état `Expédié`.
-• Élément récurrent au statut `Nouveau` (dicté au micro) ➔ coché ➔ la nouvelle occurrence suivante naît au statut `Nouveau`.
-
-VÉRIFICATION TECHNIQUE OBLIGATOIRE (ORDRE STRICT)
-1. npm run lint
-2. npm run test:domain
-
-CHECKLIST D'ACCEPTATION
-[ ] `newOccurrence` dans `toggleElementCompleteWithRecurrence` conserve le statut présent avant cochage + `etat`/`etatId`.
-[ ] `'menu-modules'` (« Sélection de modules ») présent dans `ALL_UNLOCKED_MAIN_MENU_ITEM_IDS` et `MAIN_MENU_FAVORITE_CATALOG`.
-[ ] `src/logic.ts` exporte les nouveaux symboles sans cycle d'imports.
+[ ] Tous les cas limites RFC 5545, multi-emails, presets et rétrocompatibilité couverts.
+[ ] `datesAndRecurrence.test.ts` reste < 5 000 lignes.
 [ ] `npm run lint` et `npm run test:domain` passent à 100 %.
 ````
 
 ---
 
-## Prompt 4 : Étape 4/11 — Domaine 4/4 : Filtres/Tris `'Activé'`/`'Bloqué'` & États + Tests unitaires Domaine
+## Prompt 3 : Étape 3/7 — Couche UI Core (`Lot A` 1/2 & Config) : État `AppState` & Brouillons Email
 
 ````
-MISSION (ÉTAPE 4/11 — COUCHE DOMAINE PUR & TESTS : Filtres/Tris + Suite Domaine)
-Mode IA recommandé : Défaut — Périmètre strict : 1 seul fichier `⚠` (`src/domain/filtersSearchAndSort.ts`) + les 2 suites de tests Domaine (`datesAndRecurrence.test.ts`, `hierarchyAndFilters.test.ts`).
+MISSION (ÉTAPE 3/7 — COUCHE UI CORE : appStateStore.ts `⚠` + formDraftPersistenceUi.ts)
+Mode IA recommandé : Défaut — Périmètre strict : 1 seule couche (`src/ui/core/`), 2 fichiers uniquement (`appStateStore.ts` seul `⚠` + `formDraftPersistenceUi.ts` 533 l.). Ne toucher ni à `index.html`, ni aux modales, ni aux vues.
 
 OBLIGATIONS PRÉALABLES
-1. Sur `src/domain/filtersSearchAndSort.ts` (`⚠`), localiser via `grep -n` les occurrences de `'Active'`, `'Blocage'`, `statut`, `getEffectiveStatusSystemCode`, `refTables.statuts` et des clés de filtre/tri.
-2. Vérifier que les tris et filtres par `etat` / `etatId` restent 100 % neutres/inactifs quand le module `etats_personnalises` est désactivé.
+1. Lire `/ARCHITECTURE_MAP.md` et vérifier le DAG strict (`src/ui/core/` n'importe jamais `views/`, `modals/` ou `bootstrapApp.ts`).
+2. Inspecter uniquement par fenêtres de lignes :
+   - `src/ui/core/appStateStore.ts` (lignes 1–105 et 2245–2320) ;
+   - `src/ui/core/formDraftPersistenceUi.ts` (lignes 48–60, 194–270, 495–533).
 
 FICHIERS CIBLES
-▸ 1) src/domain/filtersSearchAndSort.ts (`⚠`)
-▸ 2) src/__tests__/datesAndRecurrence.test.ts
-▸ 3) src/__tests__/hierarchyAndFilters.test.ts
+▸ 1) src/ui/core/appStateStore.ts (`⚠`)
+▸ 2) src/ui/core/formDraftPersistenceUi.ts
 
 SPÉCIFICATIONS EXACTES
-1. `src/domain/filtersSearchAndSort.ts` :
-   • Remplacer les fallbacks `'Active'` par `'Activé'` tout en continuant de reconnaître `'Active'` et `'Blocage'` dans la résolution rétrocompatible des critères de filtres/recherche textuelle.
-   • Ajouter la prise en charge optionnelle du filtre par état (`etatId` / clé `etat:<id>` ou `filter_etats`) uniquement lorsque l'agenda active le module `etats_personnalises` (si le module est désactivé, aucun élément n'est bloqué par un résidu de filtre d'état).
-2. `src/__tests__/datesAndRecurrence.test.ts` :
-   • Mettre à jour les assertions qui attendaient `'Active'` ou `'Blocage'` vers `'Activé'` et `'Bloqué'`, tout en conservant des cas de test explicites sur l'import d'anciens éléments `'Active'` et `'Blocage'`.
-   • Ajouter un test unitaire complet vérifiant que `toggleElementCompleteWithRecurrence` :
-     - conserve le statut présent avant cochage (`Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Activé`) ainsi que `etat` / `etatId` sur la nouvelle occurrence ;
-     - ne force aucun repli si un élément est créé directement à `Terminé` ou `Supprimé`.
-3. `src/__tests__/hierarchyAndFilters.test.ts` :
-   • Ajouter des tests couvrant :
-     - le verrouillage strict des 7 Statuts système (suppression refusée, renommage refusé, modification de couleur autorisée) ;
-     - l'absence totale de verrouillage sur `etats` (création, renommage, suppression jusqu'à liste vide `Vierge`) ;
-     - la migration rétrocompatible : agenda existant avec libellés non système ➔ module activé + migration vers `etats` ; agenda existant sans libellés personnalisés ➔ module désactivé ;
-     - `purgeEtatsModuleData` : suppression totale de `etats`, `etat`, `etatId`, `etats_template_id` sans altérer aucun des 7 Statuts système.
+1. Dans `src/ui/core/appStateStore.ts` :
+   • Importer `normalizeCalendarTransferConfig` et `DEFAULT_CALENDAR_TRANSFER_CONFIG` depuis `../../logic.ts`.
+   • Dans `INITIAL_PARAMETRES` (vérifier par `grep -n "INITIAL_PARAMETRES"`), initialiser `calendar_transfer_config: { ...DEFAULT_CALENDAR_TRANSFER_CONFIG, savedRecipientPresets: [] }`.
+   • Dans `applyAgendaRecordToAppState` (lignes ~2253–2310), ajouter :
+     `calendar_transfer_config: normalizeCalendarTransferConfig(rawParams.calendar_transfer_config),`
+     afin de garantir qu'aucun chargement d'ancien agenda ou fusion multi-appareils n'écrase la configuration ni les listes enregistrées par `undefined` ou `null`.
+2. Dans `src/ui/core/formDraftPersistenceUi.ts` :
+   • Étendre `PersonFormDraftPayload` (lignes 48–55) avec `email?: string;` (optionnel pour 100 % rétrocompatibilité avec un brouillon déjà stocké avant mise à jour).
+   • Dans `captureCurrentPersonFormPayload()` (lignes 194–206) : lire `email: readInputValue('personne-form-email')`.
+   • Dans `buildComparablePersonDraftSignature()` (lignes 208–217) : inclure `email: payload.email || ''`.
+   • Dans `captureAndPersistPersonDraftNow()` (lignes 255–260) : inclure `!String(payload.email || '').trim()` dans la condition `isBlankNewPerson`.
+   • Dans `restorePendingFormDraftsAfterBoot()` (lignes 509–516) : restaurer `writeInputValue('personne-form-email', p.email || '');`.
+
+CAS LIMITES EXPLICITES
+• Ancien brouillon `PersonFormDraftPayload` persisté en IndexedDB sans propriété `email` ➔ restauré sans `undefined` dans l'input et sans exception.
+• Ancien agenda sans `calendar_transfer_config` ➔ normalisé proprement avec `savedRecipientPresets: []`.
 
 VÉRIFICATION TECHNIQUE OBLIGATOIRE (ORDRE STRICT)
 1. npm run lint
-2. npm run test:domain
+2. npm run test:ui
 
 CHECKLIST D'ACCEPTATION
-[ ] Filtres et recherche reconnaissent `'Activé'`/`'Active'` et `'Bloqué'`/`'Blocage'`, plus filtre optionnel `etat`.
-[ ] Tests unitaires complets verts sans aucune régression de hiérarchie, récurrence ou catalogue menu.
-[ ] `npm run lint` et `npm run test:domain` passent à 100 %.
+[ ] `AppState.parametres.calendar_transfer_config` normalisé et préservé au chargement sans fuite `undefined`/`null`.
+[ ] Champ `personne-form-email` capturé, comparé et restauré dans `formDraftPersistenceUi.ts`.
+[ ] Zéro violation DAG ; `npm run lint` et `npm run test:ui` passent.
 ````
 
 ---
 
-## Prompt 5 : Étape 5/11 — Couche Stockage & Exports : Préservation rétrocompatible de `etats`, `etatId` et `enabled_modules`
+## Prompt 4 : Étape 4/7 — Annuaire HTML & Contrôleur (`Lot A` 2/2) : Champ `Email` dans `#modal-personnes`
+
+````
+MISSION (ÉTAPE 4/7 — ANNUAIRE DES PERSONNES : index.html + settingsAndRefTablesModal.ts `⚠`)
+Mode IA recommandé : Défaut — Périmètre strict : `index.html` (section `#modal-personnes` uniquement) + `src/ui/modals/settingsAndRefTablesModal.ts` (seul `⚠`). Ne modifier aucune autre modale ni `printAndSpreadsheetUi.ts` dans cette étape.
+
+OBLIGATIONS PRÉALABLES
+1. Lire `/regles-evolutions/REGLES_UI.md` et `/REGLES_PROJET.md`.
+2. Lire uniquement :
+   - `index.html` lignes 1015–1087 (`#modal-personnes`) ;
+   - `src/ui/modals/settingsAndRefTablesModal.ts` lignes 520–580, 670–736 et 2414–2425.
+
+FICHIERS CIBLES
+▸ 1) index.html
+▸ 2) src/ui/modals/settingsAndRefTablesModal.ts (`⚠`)
+
+SPÉCIFICATIONS EXACTES
+1. Dans `index.html` (`#modal-personnes`, lignes 1015–1087) :
+   • Ajouter le champ `<input type="email" id="personne-form-email" class="form-input" placeholder="exemple@domaine.fr" autocomplete="email" />` avec son `<label class="form-label" for="personne-form-email">Email</label>` proprement aligné dans `#form-personne` (ex. juste avant « Médias (max 3) »).
+   • Dans le tableau `#modal-personnes table thead tr` (lignes 1070–1077), ajouter `<th style="padding: 4px;">Email</th>` (entre `Entreprise` et `Rôle`, ou juste après `Rôle`).
+2. Dans `src/ui/modals/settingsAndRefTablesModal.ts` :
+   • Dans `renderPersonnesTable()` (lignes 527–540) : ajouter la cellule `<td>` correspondante affichant `escapeHtml(p.email || '—')` (ou lien sobre/texte lisible sans débordement, `word-break: break-word`).
+   • Dans le handler `.btn-edit-p` (lignes 556–577) : lire `const emailInp = document.getElementById('personne-form-email') as HTMLInputElement | null;` et assigner `if (emailInp) emailInp.value = p.email || '';`.
+   • Dans `handlePersonneFormSubmit()` (lignes 670–736) :
+     - Lire `const rawEmail = emailInp?.value?.trim() || '';`
+     - Si `rawEmail` est non vide et ne respecte pas le format email basique (`!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail)`), afficher un `showToast("Format d'adresse email invalide.", 'warning')` et interrompre la soumission (avec `emailInp?.focus()`, sans `window.alert`) — tout en laissant la saisie vide totalement facultative !
+     - Inclure `email: rawEmail` dans `pData`.
+     - S'assurer que le reset du formulaire remet bien `#personne-form-email` à `''` (y compris sur `#btn-cancel-personne`, lignes 2415–2423).
+
+CAS LIMITES EXPLICITES
+• Champ Email laissé vide ➔ autorisé (beaucoup de contacts de l'Annuaire peuvent rester sans email).
+• Adresse invalide saisie (`jean@`) ➔ toast clair + focus sur le champ sans effacer les autres saisies déjà remplies.
+
+VÉRIFICATION TECHNIQUE OBLIGATOIRE (ORDRE STRICT)
+1. npm run lint
+2. npm run test:ui
+
+CHECKLIST D'ACCEPTATION
+[ ] `#personne-form-email` présent dans `#modal-personnes`, éditable, validé doucement si non vide et sauvegardé sur `Personne`.
+[ ] Colonne Email visible dans le tableau des acteurs sans décalage de colonnes (`thead`/`tbody`).
+[ ] `index.html` reste < 2 700 lignes ; `npm run lint` et `npm run test:ui` passent.
+````
+
+---
+
+## Prompt 5 : Étape 5/7 — UI Core (`Lot A` Impression + `Lot B` Icône `73B`)
+
+````
+MISSION (ÉTAPE 5/7 — COUCHE UI CORE : printAndSpreadsheetUi.ts `⚠` + clay3dIcons.ts)
+Mode IA recommandé : Défaut — Périmètre strict : 1 seule couche (`src/ui/core/`), 2 fichiers uniquement (`printAndSpreadsheetUi.ts` seul `⚠` + `clay3dIcons.ts` 481 l.). Ne toucher ni à `index.html` ni aux modales.
+
+OBLIGATIONS PRÉALABLES
+1. Lire `/regles-evolutions/REGLES_UI.md §1–§2` et vérifier l'interdiction absolue d'écrire `<script` en littéral dans les `.ts`.
+2. Lire uniquement :
+   - `src/ui/core/printAndSpreadsheetUi.ts` lignes 854–892 (`generatePersonFicheInnerHtml`) ;
+   - `src/ui/core/clay3dIcons.ts` lignes 1–105 et 425–482.
+
+FICHIERS CIBLES
+▸ 1) src/ui/core/printAndSpreadsheetUi.ts (`⚠`)
+▸ 2) src/ui/core/clay3dIcons.ts
+
+SPÉCIFICATIONS EXACTES
+1. Dans `src/ui/core/printAndSpreadsheetUi.ts` (`generatePersonFicheInnerHtml`, lignes 854–889) :
+   • Si `person.email && person.email.trim()` est renseigné, afficher proprement `<strong>Email :</strong> ${escapeHtml(person.email.trim())}` dans la fiche imprimable d'acteur (sinon afficher `—` ou ne rien ajouter d'encombrant). Vérifier par `grep -n "email" src/excelSync.ts src/zipLocalSync.ts` que l'export existant conserve déjà `person.email` (sans casser le schéma).
+2. Dans `src/ui/core/clay3dIcons.ts` :
+   • Ajouter `'73B'` à l'union `ClayIconCode` (ligne ~80).
+   • Définir `'73B'` dans `CLAY_ICON_SPECS` avec un motif **bien distinct** de `'38B'` (Copier/Déplacer entre agendas) et de `'42B'` (Déplacer la date) :
+     - fond `bg: 'teal'` ou `'cyan'`, accent `acc: 'amber'` ou `'blue'` ;
+     - motif vectoriel satiné Clay 3D de **passerelle / export de fiche vers l'extérieur** : une fiche blanche/argentée épurée (sans grille calendrier, sans spirale, zéro emoji) accompagnée d'une grande flèche diagonale sortante bien lisible en haut à droite vers un cadre cible ouvert.
+   • Mettre à jour le commentaire d'en-tête (`1B à 73B`).
+
+CAS LIMITES EXPLICITES
+• Aucune représentation de calendrier à spirales ou d'emoji dans l'icône `'73B'` (arbitrage utilisateur validé : icône dédiée de transfert de données bien distincte).
+• Respect strict du style Clay 3D Satiné existant (`#clayWhite`, `#clayAcc_*`) sans `scale()` CSS.
+
+VÉRIFICATION TECHNIQUE OBLIGATOIRE (ORDRE STRICT)
+1. npm run lint
+2. npm run test:ui
+
+CHECKLIST D'ACCEPTATION
+[ ] Fiche imprimable d'acteur affiche l'email lorsqu'il est présent.
+[ ] Icône `'73B'` ajoutée dans `ClayIconCode` et `CLAY_ICON_SPECS`, visuellement distincte de `'38B'` et `'42B'`.
+[ ] `npm run lint` et `npm run test:ui` passent à 100 %.
+````
+
+---
+
+## Prompt 6 : Étape 6/7 — Modale Passerelle `.ics` (`Lot B`) : HTML, Contrôleur court & CSS
+
+````
+MISSION (ÉTAPE 6/7 — UI MODALE PASSERELLE .ics : index.html + calendarTransferModal.ts + 05-modals-forms-media.css)
+Mode IA recommandé : Défaut — Périmètre strict : 3 fichiers (`index.html`, nouveau sous-module court `src/ui/modals/calendarTransferModal.ts` < 400 l., `src/styles/05-modals-forms-media.css`). ZÉRO fichier `⚠` dans cette étape ! Ne pas modifier `elementEditorAndMediaModal.ts` ni `listAndDailyViews.ts`.
+
+OBLIGATIONS PRÉALABLES
+1. Lire `/regles-evolutions/REGLES_UI.md` intégralement :
+   - Zéro bouton grisé/inactif (`§1.3`) ;
+   - Zéro effet `scale()` (`§1.4`) ;
+   - Cibles tactiles `>= 44×44 px` ;
+   - Modale standard avec bouton croix `×` `44B` `.modal-close-btn` (`§3`), fermeture Échap + clic extérieur ;
+   - Zéro `window.alert`/`window.confirm`/`window.open` ;
+   - Vocabulaire « élément / sous-élément » uniquement ;
+   - Zéro sous-chaîne `<script` dans le `.ts` ;
+   - `index.html` doit rester impérativement sous `2 700` lignes (actuel ~2 590 l. : garder les ajouts HTML concis <= 65 lignes au total !).
+2. Lire :
+   - `index.html` lignes 165–180 (`#selection-action-bar`) et 995–1007 (`#modal-element` footer) ;
+   - `src/styles/05-modals-forms-media.css` lignes 3850–3878.
+
+FICHIERS CIBLES
+▸ 1) index.html
+▸ 2) Créer src/ui/modals/calendarTransferModal.ts (< 400 lignes)
+▸ 3) src/styles/05-modals-forms-media.css
+
+SPÉCIFICATIONS EXACTES
+1. Dans `index.html` (ajouts concis <= 65 lignes, total < 2 700 l.) :
+   • Dans `#selection-action-bar .selection-actions-right` (NOT dans `#modal-bulk-edit` !), ajouter un bouton **icône seule (zéro texte visible)** `#btn-bulk-calendar-transfer` (`class="btn btn-sm btn-secondary menu-reorder-item btn-icon-only"`, `data-menu-item-id="sel-cal-ics"`, `title="Transférer la sélection vers un agenda externe (.ics)"`, `aria-label="Transférer la sélection vers un agenda externe (.ics)"`) contenant le SVG inline de l'icône Clay 3D `73B`.
+   • Dans le pied gauche de `#modal-element` (lignes 996–1001, à côté de `#btn-transfer-element-modal`), ajouter un bouton **icône seule (zéro texte visible)** `#btn-element-calendar-transfer` (`class="btn btn-secondary btn-icon-only"`, `title="Transférer cet élément vers un agenda externe (.ics)"`, `aria-label="Transférer cet élément vers un agenda externe (.ics)"`) contenant l'icône `73B`.
+   • Ajouter la modale `#modal-calendar-transfer` (`role="dialog"`, `aria-modal="true"`, `aria-labelledby="modal-calendar-transfer-title"`) comprenant :
+     - En-tête standard avec titre `Transférer vers un agenda (.ics)` et bouton croix `×` `44B` `.modal-close-btn` (`data-close-modal="modal-calendar-transfer"`).
+     - Résumé compact `#cal-transfer-summary` + bloc conditionnel `#cal-transfer-undated-box` (`Ignorer les éléments sans date` par défaut vs `Utiliser une date de repli` + `<input type="date" id="cal-transfer-fallback-date">`).
+     - Deux cases à cocher séparées (**TOUTES DEUX DÉCOCHÉES PAR DÉFAUT** — aucun attribut `checked`) :
+       * `<input type="checkbox" id="cal-transfer-include-desc">` *Inclure la description*
+       * `<input type="checkbox" id="cal-transfer-include-notes">` *Inclure les notes de suivi*
+     - Zone optionnelle « Destinataires / Autres agendas » :
+       * Sélecteur `#cal-transfer-preset-select` (« Listes enregistrées ») + boutons compacts « Enregistrer / Mettre à jour », « Renommer », « Supprimer » (sans `window.prompt`/`window.confirm` : petit panneau inline de nommage/suppression dans la modale si utilisé !).
+       * Liste `#cal-transfer-annuaire-list` (cases à cocher des contacts Annuaire ayant un email + mention discrète du nombre éventuel de contacts sans email).
+       * Champ texte `#cal-transfer-free-emails` pour plusieurs emails libres séparés par un espace (`placeholder="nom@exemple.fr autre@exemple.fr"`).
+     - Zone d'aide discrète `#cal-transfer-hint` (rappel hors-ligne + import Google Calendar / Apple / Outlook).
+     - Pied de modale avec bouton `Fermer` (`data-close-modal="modal-calendar-transfer"`) et **strictement 2 boutons de sortie** :
+       1. `#btn-cal-transfer-download` : **Télécharger le fichier (.ics)** *(bouton principal `btn-primary`, toujours visible)* ;
+       2. `#btn-cal-transfer-share` : **Partager le fichier (.ics)** *(bouton secondaire `btn-secondary`, masqué par défaut et affiché uniquement si `canNativeShareIcsFile()` est vrai)*.
+2. Dans `src/ui/modals/calendarTransferModal.ts` (< 400 lignes) :
+   • Importer uniquement depuis `../../logic.ts`, `../core/appStateStore.ts`, `../views/listAndDailyViews.ts` (`getSelectedElementsForBulkActionLocal`) et `./modalManager.ts` (`openModal`, `closeModal`) — zéro cycle DAG !
+   • `openCalendarTransferModalForElements(elements, contextLabel?)` : réinitialise systématiquement les deux cases description/notes à `false` (`checked = false`), affiche le résumé et le bloc sans date si applicable, peuple les presets et les contacts Annuaire avec email, détecte `navigator.canShare?.({ files: [new File(['BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n'], 'test.ics', { type: 'text/calendar' })] })` pour afficher/masquer `#btn-cal-transfer-share`.
+   • `openCalendarTransferModalFromElementEditor()` : lit directement les champs courants `#element-form-titre`, `#element-form-date`, `#element-form-desc`, `#element-form-notes`, `#element-form-id` (afin que même un élément non encore sauvegardé ou fraîchement modifié fonctionne sans toucher à `elementEditorAndMediaModal.ts` `⚠` !). Si le titre est vide, affiche un toast doux et bloque l'ouverture.
+   • `bindCalendarTransferModalEvents()` : branche `#btn-bulk-calendar-transfer` (via `getSelectedElementsForBulkActionLocal()`), `#btn-element-calendar-transfer`, les actions presets (persistées via `saveStateToStorage()` dans `AppState.parametres.calendar_transfer_config`), le téléchargement Blob `.ics` (`text/calendar;charset=utf-8`) et `navigator.share({ files: [icsFile], title })` avec gestion propre de `AbortError`.
+   • Zéro lien `mailto:`, zéro écriture SAF, zéro copier-coller texte brut.
+3. Dans `src/styles/05-modals-forms-media.css` :
+   • Garantir que `.btn-icon-only` (`#btn-bulk-calendar-transfer`, `#btn-element-calendar-transfer`) respecte `min-width: 44px; min-height: 44px; padding: 4px; display: inline-flex; align-items: center; justify-content: center; transform: none !important;` et styliser sobrement `#modal-calendar-transfer` (listes scrollables, champs, panneau inline preset) avec contrastes WCAG AA sur les 4 thèmes (`dark`, `light`, `forest`, `leger`).
+
+VÉRIFICATION TECHNIQUE OBLIGATOIRE (ORDRE STRICT)
+1. npm run lint
+2. npm run test:ui
+
+CHECKLIST D'ACCEPTATION
+[ ] Boutons `#btn-bulk-calendar-transfer` et `#btn-element-calendar-transfer` strictement icône-seul (`73B`, `>= 44×44 px`, infobulle, zéro texte).
+[ ] `#modal-calendar-transfer` : 2 cases description/notes décochées par défaut, multi-emails libres + Annuaire + presets enregistrés, uniquement Télécharger + Partager conditionnel.
+[ ] `index.html` < 2 700 lignes ; `calendarTransferModal.ts` < 400 lignes ; zéro `<script` dans le `.ts`.
+[ ] `npm run lint` et `npm run test:ui` passent.
+````
+
+---
+
+## Prompt 7 : Étape 7/7 — Câblage `bootstrapApp.ts`, Tests d'Audit UI, `ARCHITECTURE_MAP.md` & Recette Finale
+
+````
+MISSION (ÉTAPE 7/7 — CÂBLAGE FINAL, AUDIT UI/TESTS, CARTOGRAPHIE & RECETTE COMPLÈTE DU LOT)
+Mode IA recommandé : Défaut — Périmètre strict : `src/ui/bootstrapApp.ts` (< 600 l.), `src/__tests__/standaloneBundleAndUiAudit.test.ts` (< 5 000 l.) et `/ARCHITECTURE_MAP.md` (strictement entre 35 et 120 lignes). Ne pas incrémenter `APP_VERSION` (`v1.8.0.8` inchangée sauf demande explicite).
+
+OBLIGATIONS PRÉALABLES
+1. Lire `/REGLES_PROJET.md` (§2.2 plafonds + §4 vérifications finales).
+2. Inspecter :
+   - `src/ui/bootstrapApp.ts` (lignes 1–135 et 520–592 — attention : actuellement à 591 lignes / plafond `< 600` ! Regrouper 2 ou 3 imports multi-lignes existants sur moins de lignes pour libérer >= 15 lignes de marge sûre avant d'ajouter l'import + l'appel `bindCalendarTransferModalEvents()`);
+   - les dernières lignes de `src/__tests__/standaloneBundleAndUiAudit.test.ts` (lignes 4780–4845 — plafond `< 5 000` l.) ;
+   - `/ARCHITECTURE_MAP.md` intégral (71 lignes / plafond `<= 120` l.).
+
+FICHIERS CIBLES
+▸ 1) src/ui/bootstrapApp.ts (< 600 lignes impératif)
+▸ 2) src/__tests__/standaloneBundleAndUiAudit.test.ts (< 5 000 lignes impératif)
+▸ 3) /ARCHITECTURE_MAP.md (<= 120 lignes impératif)
+
+SPÉCIFICATIONS EXACTES
+1. `src/ui/bootstrapApp.ts` :
+   • Importer `bindCalendarTransferModalEvents` depuis `./modals/calendarTransferModal.ts`.
+   • Appeler `bindCalendarTransferModalEvents();` au même endroit que les autres modales dans `initApp()`.
+   • Compacter légèrement les imports multi-lignes existants si nécessaire afin de rester confortablement sous `600` lignes (ex. ~575–585 lignes).
+2. `src/__tests__/standaloneBundleAndUiAudit.test.ts` :
+   • Ajouter un test d'audit UI vérifiant dans `index.html` et les styles :
+     - présence de `#personne-form-email` et de l'en-tête `Email` dans `#modal-personnes` ;
+     - présence de `#btn-bulk-calendar-transfer` (dans `#selection-action-bar`) et `#btn-element-calendar-transfer` (dans `#modal-element`), utilisant tous deux `data-clay-icon="73B"`, avec attributs `title` et `aria-label` et **aucun texte visible** à l'intérieur du `<button>` hors SVG ;
+     - présence de `#modal-calendar-transfer` avec croix `×` `.modal-close-btn`, cases `#cal-transfer-include-desc` et `#cal-transfer-include-notes` **décochées par défaut** (sans attribut `checked`), bloc presets, `#btn-cal-transfer-download` et `#btn-cal-transfer-share`, et **zéro** lien `mailto:` ;
+     - respect de l'absence de `scale(` sur les nouveaux sélecteurs CSS et de la conservation de `AppState.parametres.calendar_transfer_config` dans `applyAgendaRecordToAppState`.
+3. `/ARCHITECTURE_MAP.md` :
+   • Mettre à jour la ligne de `clay3dIcons.ts` (`1B`–`73B`) et mentionner `src/domain/calendarTransferGateway.ts` ainsi que `src/ui/modals/calendarTransferModal.ts` dans la table d'orientation, en conservant le fichier strictement entre `35` et `120` lignes.
+
+VÉRIFICATION TECHNIQUE FINALE OBLIGATOIRE (ORDRE STRICT — FIN DE LOT COMPLET)
+1. npm run lint
+2. npm test
+3. npm run build && npm run test:bundle
+
+CHECKLIST D'ACCEPTATION FINALE
+[ ] `npm run lint` (`tsc --noEmit`) : 0 erreur.
+[ ] `npm test` (incluant `architectureGuard.test.ts` — DAG acyclique + tous plafonds de lignes dont `bootstrapApp.ts < 600`, `logic.ts < 500`, `index.html < 2 700`) : 100 % vert.
+[ ] `npm run build && npm run test:bundle` : PWA hors-ligne et chemins relatifs `./` valides, zéro balise `<script` parasite.
+[ ] Compte-rendu final conforme à `/REGLES_PROJET.md §4` avec `Version : v1.8.0.8 (inchangée)` et message de commit prêt à copier-coller.
+````
+
+---
+
+# Section 2 — Séquence en attente (À reprendre après validation complète du Lot Passerelle `.ics`)
+
+> **État d'avancement constaté sur le dépôt (`v1.8.0.8`) :** Les **Étapes `1/11` à `4/11`** (couche Domaine pur `modulesAndStates.ts`, `referenceTablesAndSchema.ts`, `recurrenceEngine.ts`, `filtersSearchAndSort.ts`) sont **déjà intégrées**. Une fois la **Section 1 (`1/7`–`7/7`)** terminée et validée, enchaîner directement avec les **Étapes `5/11` à `11/11`** ci-dessous.
+
+## Prompt 5/11 : Étape 5/11 — Couche Stockage & Exports : Préservation rétrocompatible de `etats`, `etatId` et `enabled_modules`
 
 ````
 MISSION (ÉTAPE 5/11 — COUCHE STOCKAGE & ARCHIVES ZIP/CSV)
@@ -266,7 +421,7 @@ CHECKLIST D'ACCEPTATION
 
 ---
 
-## Prompt 6 : Étape 6/11 — Couche UI Core : État réactif `AppState` & Helpers de cycle de vie du module
+## Prompt 6/11 : Étape 6/11 — Couche UI Core : État réactif `AppState` & Helpers de cycle de vie du module
 
 ````
 MISSION (ÉTAPE 6/11 — COUCHE UI CORE : src/ui/core/appStateStore.ts uniquement)
@@ -310,7 +465,7 @@ CHECKLIST D'ACCEPTATION
 
 ---
 
-## Prompt 7 : Étape 7/11 — HTML & Nouveaux Contrôleurs Courts : « Sélection de modules » & « Gestion des États »
+## Prompt 7/11 : Étape 7/11 — HTML & Nouveaux Contrôleurs Courts : « Sélection de modules » & « Gestion des États »
 
 ````
 MISSION (ÉTAPE 7/11 — STRUCTURE HTML & 2 NOUVEAUX CONTRÔLEURS DE MODALES COURTS)
@@ -364,7 +519,7 @@ CHECKLIST D'ACCEPTATION
 
 ---
 
-## Prompt 8 : Étape 8/11 — Modales Paramètres & Menu Principal (`settingsAndRefTablesModal.ts` + `mainMenuAndPrintModals.ts`)
+## Prompt 8/11 : Étape 8/11 — Modales Paramètres & Menu Principal (`settingsAndRefTablesModal.ts` + `mainMenuAndPrintModals.ts`)
 
 ````
 MISSION (ÉTAPE 8/11 — PARAMÈTRES, VERROUILLAGE VISUEL DES 7 STATUTS SYSTÈME & MENU PRINCIPAL)
@@ -410,7 +565,7 @@ CHECKLIST D'ACCEPTATION
 
 ---
 
-## Prompt 9 : Étape 9/11 — Modale Éditeur d'Élément & Actions en Lot (`elementEditorAndMediaModal.ts`)
+## Prompt 9/11 : Étape 9/11 — Modale Éditeur d'Élément & Actions en Lot (`elementEditorAndMediaModal.ts`)
 
 ````
 MISSION (ÉTAPE 9/11 — ÉDITEUR D'ÉLÉMENT, STATUTS DE DÉPART, RÉCURRENCES & CHAMP ÉTAT DYNAMIQUE)
@@ -456,11 +611,11 @@ CHECKLIST D'ACCEPTATION
 
 ---
 
-## Prompt 10 : Étape 10/11 — UI Vues & Styles : Badge d'État juste à gauche du badge de Statut
+## Prompt 10/11 : Étape 10/11 — UI Vues & Styles : Badge d'État juste à gauche du badge de Statut
 
 ````
 MISSION (ÉTAPE 10/11 — VUES PRINCIPALES & FEUILLES DE STYLES)
-Mode IA recommandé : Défaut — Périmètre strict : `src/ui/views/listAndDailyViews.ts` (seul `⚠`), `src/ui/views/surgicalAndProgressiveView.ts` (< 1 200 l.) et `src/styles/03-list-and-hierarchy.css` / `05-modals-forms-media.css` (choisir 1 seul fichier CSS si suffisant, sinon grouper avec parcimonie).
+Mode IA recommandé : Défaut — Périmètre strict : `src/ui/views/listAndDailyViews.ts` (seul `⚠`), `src/ui/views/surgicalAndProgressiveView.ts` (< 1 200 l.) et `src/styles/05-modals-forms-media.css`.
 
 OBLIGATIONS PRÉALABLES
 1. Lire `/regles-evolutions/REGLES_UI.md` (§1 sobriété, §2 contrastes WCAG AA des 4 thèmes dont `Léger`, §4 poignées invisibles).
@@ -506,7 +661,7 @@ CHECKLIST D'ACCEPTATION
 
 ---
 
-## Prompt 11 : Étape 11/11 — Câblage `bootstrapApp.ts`, Impressions/Tableurs & Recette Finale Complète
+## Prompt 11/11 : Étape 11/11 — Câblage `bootstrapApp.ts`, Impressions/Tableurs & Recette Finale Complète
 
 ````
 MISSION (ÉTAPE 11/11 — FINALISATION, CÂBLAGE BOOTSTRAP, IMPRESSIONS & VALIDATION GLOBALE)

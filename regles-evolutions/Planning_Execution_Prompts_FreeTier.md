@@ -2,41 +2,43 @@
 
 > **FICHIER DYNAMIQUE REMPLACÉ À CHAQUE NOUVELLE GÉNÉRATION DE `Nouveaux_Prompts.md` :**
 > Conformément à [`/REGLES_PROJET.md §1.2`](../REGLES_PROJET.md), ce fichier est **entièrement remplacé** après chaque création ou mise à jour de [`/Nouveaux_Prompts.md`](../Nouveaux_Prompts.md).
-> **Politique retenue :** calendrier prudent exclusif (aucune variante courte risquée), calibré sur **2 à 3 prompts/jour** en mode `Défaut` (et **1 à 2 prompts/jour** en cas d'utilisation de `Plan`/`Max` sur des modules `⚠` > 1 500 lignes) afin d'éviter la compaction de contexte et l'épuisement du quota quotidien.
+> **Politique retenue :** calendrier prudent exclusif (aucune variante courte risquée), calibré sur **2 prompts/jour** dès qu'un module `⚠` (> 1 500 l.) ou le mode `Plan` est mobilisé, avec ouverture d'un **nouveau chat vierge** entre les couches et avant chaque gros module afin d'éviter toute compaction de contexte et tout dépassement du quota Free Tier.
 
 ---
 
-## 1. Planning en cours : Module « États personnalisés » & « Sélection de modules » (11 Étapes)
+## 1. Planning prioritaire en cours : Annuaire Email (Lot A) & Passerelle Universelle `.ics` (Lot B) — 7 Étapes
 
-- **Source :** [`/Nouveaux_Prompts.md`](../Nouveaux_Prompts.md) (`Étape 1/11` à `Étape 11/11`)
-- **Durée prudente recommandée :** **4 jours** (5 jours si vous forcez le mode `Plan`/`Max` sur les gros modules `⚠`)
+- **Source :** [`/Nouveaux_Prompts.md`](../Nouveaux_Prompts.md) (`Section 1 : Étape 1/7` à `Étape 7/7`)
+- **Durée prudente recommandée :** **4 jours** *(puis reprise sur 2–3 jours des étapes `5/11` à `11/11` en attente en Section 2 pour le module « États personnalisés »)*
 
-### Jour 1 — Socle Domaine cœur (Prompts 1 à 3)
-1. **Prompt 1 (`Étape 1/11`)** — `Mode Plan` *(ou `Défaut` rigoureux)* : `src/domain/modulesAndStates.ts` + `src/domain/datesAndIdentity.ts` (contrats TypeScript et modèles d'États).
-2. *(Ouvrir un **nouveau chat vierge**, puis repasser en Mode `Défaut`)* **Prompt 2 (`Étape 2/11`)** — `Mode Défaut` : `src/domain/referenceTablesAndSchema.ts` (7 Statuts système verrouillés, migration `'Active'`/`'Blocage'`, séparation vers `etats`).
-3. **Prompt 3 (`Étape 3/11`)** — `Mode Défaut` : `recurrenceEngine.ts` (statut présent avant cochage), `uiLayoutAndTypography.ts` (entrée menu `menu-modules`), façade `src/logic.ts`. *(Ouvrir un nouveau chat si le contexte approche la compaction après le Prompt 2.)*
+### Jour 1 — Couche Domaine pur & Tests unitaires RFC 5545 (Prompts 1 à 2)
+1. **Prompt 1 (`Étape 1/7`)** — `Mode Plan` *(ou `Défaut` rigoureux)* : création de `src/domain/calendarTransferGateway.ts` (< 400 l.), extension rétrocompatible de `Parametres` dans `src/domain/datesAndIdentity.ts` et ré-export dans `src/logic.ts`.
+2. *(Ouvrir un **nouveau chat vierge**, repasser en Mode `Défaut`)* **Prompt 2 (`Étape 2/7`)** — `Mode Défaut` : couverture unitaire complète dans `src/__tests__/datesAndRecurrence.test.ts` (RFC 5545 CRLF/pliage UTF-8, `UID` déterministe, descriptions/notes décochées par défaut + séparateur, multi-emails, presets destinataires, rétrocompatibilité).
 
-### Jour 2 — Fin Domaine, Stockage & UI Core (Prompts 4 à 6)
-1. *(Ouvrir un **nouveau chat vierge**)* **Prompt 4 (`Étape 4/11`)** — `Mode Défaut` : `src/domain/filtersSearchAndSort.ts` (`⚠`) + tests Domaine (`datesAndRecurrence.test.ts`, `hierarchyAndFilters.test.ts`).
-2. *(Ouvrir un **nouveau chat vierge** pour libérer la couche Domaine du contexte)* **Prompt 5 (`Étape 5/11`)** — `Mode Défaut` : `src/zipLocalSync.ts` + contrôle `storageSyncEngine.ts` (`⚠`) + `importExportAndSecurity.test.ts`.
-3. **Prompt 6 (`Étape 6/11`)** — `Mode Défaut` : `src/ui/core/appStateStore.ts` (> 1 500 l., état réactif et cycle de vie du module). *(Ouvrir un nouveau chat avant le Prompt 6 si le Prompt 5 a nécessité plusieurs échanges.)*
+### Jour 2 — Lot A : Persistance Brouillons, Store `AppState` & Modale Annuaire (Prompts 3 à 4)
+> **Consigne critique :** les Prompts 3 et 4 modifient chacun un fichier `⚠` (`appStateStore.ts` puis `settingsAndRefTablesModal.ts`). Ouvrir impérativement un **nouveau chat vierge avant CHAQUE prompt**.
 
-### Jour 3 — Interface Modales (Prompts 7 à 9)
-> **Consigne critique :** les modules de modales dépassent 1 500 à 2 500 lignes (`⚠`). Ouvrir impérativement un **nouveau chat vierge avant CHAQUE prompt** ci-dessous.
+1. *(Nouveau chat vierge)* **Prompt 3 (`Étape 3/7`)** — `Mode Défaut` : `src/ui/core/appStateStore.ts` (`⚠`, normalisation sûre de `calendar_transfer_config`) + `src/ui/core/formDraftPersistenceUi.ts` (brouillon du champ `email` dans le formulaire d'acteur).
+2. *(Nouveau chat vierge)* **Prompt 4 (`Étape 4/7`)** — `Mode Défaut` : `index.html` (`#personne-form-email` + colonne Email dans `#modal-personnes`) + `src/ui/modals/settingsAndRefTablesModal.ts` (`⚠`, édition/enregistrement/tableau/validation douce d'email).
 
-1. *(Nouveau chat vierge)* **Prompt 7 (`Étape 7/11`)** — `Mode Défaut` : `index.html` + nouveaux contrôleurs courts `modulesSelectionModal.ts` et `etatsManagerModal.ts`.
-2. *(Nouveau chat vierge)* **Prompt 8 (`Étape 8/11`)** — `Mode Défaut` : `settingsAndRefTablesModal.ts` (`⚠`) + `mainMenuAndPrintModals.ts`.
-3. *(Nouveau chat vierge)* **Prompt 9 (`Étape 9/11`)** — `Mode Défaut` : `elementEditorAndMediaModal.ts` (`⚠`).
+### Jour 3 — Lot A Fiche Imprimable, Icône `73B` & Modale Passerelle `.ics` (Prompts 5 à 6)
+1. *(Nouveau chat vierge)* **Prompt 5 (`Étape 5/7`)** — `Mode Défaut` : `src/ui/core/printAndSpreadsheetUi.ts` (`⚠`, affichage `Email` dans `generatePersonFicheInnerHtml`) + `src/ui/core/clay3dIcons.ts` (ajout de l'icône dédiée `'73B'`).
+2. *(Nouveau chat vierge pour libérer le contexte de `printAndSpreadsheetUi.ts`)* **Prompt 6 (`Étape 6/7`)** — `Mode Défaut` : `index.html` (2 boutons icône-seul `73B` dans `#selection-action-bar` et `#modal-element`, plus `#modal-calendar-transfer`) + création de `src/ui/modals/calendarTransferModal.ts` (< 400 l.) + styles dans `src/styles/05-modals-forms-media.css`.
 
-### Jour 4 — Vues, Styles, Câblage & Recette Finale (Prompts 10 à 11)
-1. *(Nouveau chat vierge)* **Prompt 10 (`Étape 10/11`)** — `Mode Défaut` : `listAndDailyViews.ts` (`⚠`), `surgicalAndProgressiveView.ts`, CSS (badge d'État juste à gauche du badge de Statut).
-2. *(Nouveau chat vierge)* **Prompt 11 (`Étape 11/11`)** — `Mode Défaut` : `bootstrapApp.ts`, `printAndSpreadsheetUi.ts` (`⚠`), `standaloneBundleAndUiAudit.test.ts`, `/ARCHITECTURE_MAP.md`, puis validation intégrale (`npm test` et `npm run build && npm run test:bundle`).
-3. *(Fin de quota du Jour 4 réservée au contrôle visuel manuel de l'application et aux éventuels micro-correctifs.)*
+### Jour 4 — Câblage `bootstrapApp.ts`, Audit Tests & Recette Complète (Prompt 7)
+1. *(Nouveau chat vierge)* **Prompt 7 (`Étape 7/7`)** — `Mode Défaut` : câblage concis dans `src/ui/bootstrapApp.ts` (< 600 l.), assertions d'audit dans `src/__tests__/standaloneBundleAndUiAudit.test.ts`, mise à jour `/ARCHITECTURE_MAP.md` (`<= 120` l.), puis validation intégrale (`npm run lint`, `npm test`, `npm run build && npm run test:bundle`).
+2. *(Reste du quota du Jour 4 réservé à votre test réel dans l'application : saisie d'emails dans l'Annuaire, création d'une liste de destinataires, export `.ics` sur un élément et une sélection, import test dans Google Calendar et Mobile Share.)*
 
 ---
 
-## 2. Règles opérationnelles d'économie de quota & anti-compaction
+## 2. Suite planifiée après validation du Lot Passerelle `.ics`
 
-- **Garde-fou Mode `Max` / `Plan` :** si vous exécutez des prompts sur modules `⚠` en mode `Plan` ou `Max` plutôt qu'en mode `Défaut`, limitez la cadence à **1 à 2 prompts/jour** (étalement sur 5 jours) avec un **nouveau chat vierge** par prompt.
+- **Reprise du module « États personnalisés » (`Nouveaux_Prompts.md`, Section 2) :** les étapes Domaine `1/11` à `4/11` sont **déjà présentes** dans `src/domain/` ; il ne restera qu'à exécuter les **Étapes `5/11` à `11/11`** au rythme prudent de **2 prompts/jour** avec chat vierge entre chaque module `⚠`.
+
+---
+
+## 3. Règles opérationnelles d'économie de quota & anti-compaction
+
+- **Garde-fou Mode `Max` / `Plan` :** en dehors du Prompt 1, restez en **Mode `Défaut`** sur les Prompts 2 à 7 (leurs plages de lignes et contrats sont entièrement verrouillés). Si vous forcez `Plan`/`Max` sur un module `⚠`, limitez-vous à **1 prompt par jour**.
 - **Hygiène GitHub après chaque Étape validée :** effectuez un **Commit & Push GitHub** (avec `Pull` préalable si nécessaire) avant de fermer le chat et d'ouvrir le chat vierge du prompt suivant.
-- **Correctifs mineurs :** si un test échoue sur une étape, corrigez-le dans le même chat avant de passer à la suite ; si un chat se rapproche de sa limite de contexte, clôturez l'étape en cours puis repartez d'un chat vierge.
+- **Correctifs mineurs :** en cas de blocage sur un test lors d'une étape, corrigez-le dans le même chat avant de passer à l'étape suivante, puis ouvrez un nouveau chat vierge ensuite.

@@ -38,6 +38,13 @@ Avant de lancer le développement des nouveaux archétypes d'agendas, le socle e
 
 L'ordre logique de succession des jalons garantit que chaque brique repose sur des fondations préalablement testées et verrouillées :
 
+### Lot Précurseur Urgent (Priorité immédiate) : Annuaire Email (`Lot A`) & Passerelle Universelle `.ics` (`Lot B`)
+- **Positionnement :** livrable autonome sans changement de version de schéma (`1.7.1.7`), intercalé avant l'achèvement de la séquence `États personnalisés` (`Étapes 5/11–11/11`) et préparant les échanges externes du futur Jalon `E.4`.
+- **Contenu :**
+  - *Lot A (en dur dans l'Annuaire) :* saisie, validation douce, colonne tableau, persistance brouillon et fiche imprimable du champ `email` des acteurs (`#modal-personnes`).
+  - *Lot B (Passerelle `.ics` RFC 5545) :* module domaine `calendarTransferGateway.ts` + modale `calendarTransferModal.ts` + icône dédiée `73B` (`#selection-action-bar` et `#modal-element`), options description/notes décochées par défaut, destinataires multi-emails & listes enregistrées dans `AppState.parametres`, actions strictes Télécharger `.ics` + Partager `.ics` (si supporté).
+- **Découpage Free Tier (`Nouveaux_Prompts.md`) :** 7 étapes séquentielles (`1` couche DAG et max `1` module `⚠` par étape), en **Mode `Plan`** pour l'étape 1 (Domaine pur) puis **Mode `Défaut`** pour les étapes 2 à 7.
+
 ### Jalon E.1 : Socle Technique, Application Mère & Premier Module Satellite
 - **Prérequis :** Phase 1 verrouillée (`🔒`).
 - **Contenu :**

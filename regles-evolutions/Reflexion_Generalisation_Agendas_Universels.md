@@ -17,7 +17,7 @@
 
 ## 1. Bloc Exécutif de Reprise Rapide (Niveau 1 — Lecture Économique < 90 lignes)
 
-- **État courant du Pipeline :** `Phase 1 : ⏳ Prête à démarrer (Option 1 S.3 validée ; Lot S.3.3 fait en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » + Docs/Exports HTML autonomes ✅ faits en v1.8.0.8 + REGLES_UI.md activé` · `Phase 2 : 🔒 VERROUILLÉE` · `Phases 3–5 : 📝 Formalisation amont` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
+- **État courant du Pipeline :** `Phase 1 : ⏳ Prête à démarrer (Option 1 S.3 validée ; Lot S.3.3 fait en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » + Docs/Exports HTML autonomes ✅ faits en v1.8.0.8` · `Lot Précurseur Urgent (Annuaire Email + Passerelle .ics) : 📝 Spécifications consignées & Prompts 1–7/7 prêts dans /Nouveaux_Prompts.md` · `Phase 2 : 🔒 VERROUILLÉE` · `Phases 3–5 : 📝 Formalisation amont` · `Module États personnalisés : ⏸️ Étapes 5–11/11 en attente après Passerelle .ics`.
 - **Arbitrages déjà validés (`🔒`) :**
   1. **Phase 1 préalable (« Socle sain ») :** audit & correction des bogues (`S.1`–`S.2`), puis élagage des 9 options grisées et factorisation `<symbol>` (`S.3`).
   2. **PWA 100 % hors-ligne (`sw.js`) + `.apk` Android autonome (`Capacitor` + `hasFragileUserData="true"`)** avec double chaîne de compilation (GitHub Actions & `npm run build:apk`). Abandon définitif du monolithe `.html` unique de l'application entière (`✅ fait en v1.8.0.6`), tout en adoptant le **HTML 100 % autonome hors-ligne** pour la documentation (`docs/mode-d-emploi.html` precaché + nouvel onglet, futures notices) et les exports (`✅ v1.8.0.8`, suppression `jsPDF` et des 2 entrées PDF cassées, voir `§4.1.9`).
@@ -30,12 +30,13 @@
   9. **Simplicité grand public pour « Monsieur et Madame tout le monde » :** rejet strict du public et du jargon professionnels ; tous les archétypes sont conçus pour les particuliers et le quotidien (achats/ventes d'occasion LeBonCoin/Vinted, petites locations, entretien maison, abonnements) [`REGLES_EVOLUTIONS.md §1.5`].
   10. **1er Module indépendant « États personnalisés » & « Sélection de modules » :** séparation stricte entre **Statuts** (7 système permanents hors modules) et **États** (libres utilisateur, avancement ou matériel, zéro verrouillage, badge affiché juste à gauche du badge de statut, modèles + modèle `Vierge`, double confirmation sur changement de modèle ou purge). Les propriétés financières (*solde restant dû*, *gratuité totale*) restent rattachées à leurs archétypes d'agendas [Annexe 1 §1 & §3.6 ; Annexe 2 §6].
   11. **Comptabilité, Patrimoine & Paramétrage :** **Poste unique comptable** (balances exactes) + **Étiquettes/Biens héritées** sans double comptage (`Annexe 1 §4.1`) ; **quote-part `%`**, **suivi unitaire `Quantité × Valeur`** et **simulateur pluriannuel 1–10 ans non destructif** (`Annexe 1 §4.2`) ; **découplage progressif des 26 paramètres** vers `AppState.parametres` avec rétrocompatibilité 100 % descendante.
-- **En attente de votre validation :** clôture des exemples chiffrés d'entrée/sortie de la **Phase 3 (Spécifications fonctionnelles)** et exécution des lots de **Phase 1 (`S.1`–`S.3`)** (Phase 2 et Option 1 du Jalon S.3 déjà validées).
+  12. **Lot Précurseur Urgent — Annuaire Email (en dur) & Passerelle universelle d'éléments vers agendas (`.ics`) :** aucune API supplémentaire ; champ `email` câblé partout dans l'Annuaire ; déclenchement via icône Clay 3D dédiée (`73B`, sans libellé) dans `#selection-action-bar` et `#modal-element` ; description et notes de suivi **décochées par défaut** (séparateur `────────────────────`) ; destinataires (Annuaire + plusieurs emails libres séparés par espace + **listes enregistrées réutilisables/modifiables** en `AppState.parametres`) ; uniquement 2 sorties fiables : **Télécharger `.ics`** (toujours) + **Partager `.ics`** (`navigator.canShare`, masqué si non supporté) [`Annexe 1 §7` ; `Annexe 2 §9`].
+- **En attente de votre validation :** exécution des **Prompts 1 à 7/7** du lot prioritaire *Annuaire Email + Passerelle `.ics`* dans [`/Nouveaux_Prompts.md`](../Nouveaux_Prompts.md), puis reprise des étapes `5/11`–`11/11` (*États personnalisés*) et clôture de la **Phase 3** et de la **Phase 1 (`S.1`–`S.3`)**.
 - **Index des sections du Fichier Maître :**
-  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 18–40**
-  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 42–78**
-  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 79–88**
-  - `§4` Grille d'Arbitrage Vivante (`§4.1.1`–`§4.1.9` Développeur / `§4.2` IA / `§4.3` Liste résumée faites/restantes) : **lignes 89–142**
+  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 18–41**
+  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 43–79**
+  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 80–89**
+  - `§4` Grille d'Arbitrage Vivante (`§4.1.1`–`§4.1.10` Développeur / `§4.2` IA / `§4.3` Liste résumée) : **lignes 90–147**
 
 ---
 
@@ -126,6 +127,10 @@ Conformément à [`/REGLES_PROJET.md §2.1`](../REGLES_PROJET.md), toute nouvell
 #### 4.1.9 Remplacement intégral des PDF par du HTML 100 % autonome hors-ligne
 - **Question développeur :** Remplacer les documentations et exports PDF par des fichiers HTML entièrement autonomes en un seul fichier, pré-téléchargés et mis à jour (uniquement si nécessaire) en même temps que l'application, ouverts dans un nouvel onglet, et supprimer les deux entrées obsolètes (`Cahier des charges`, `Captures d'écran`).
 - **Réponse actée :** Évolution validée et réalisée en `v1.8.0.8` : suppression de `jsPDF`, de `src/userManualPdf.ts` et des 2 entrées PDF cassées ; génération incrémentale de `docs/mode-d-emploi.html` (88 Ko) et futur socle des notices d'archétypes en HTML 100 % autonome, précachés par `sw.js` lors des mises à jour de l'application et ouverts dans un nouvel onglet ; remplacement de l'export PDF par `Export HTML autonome (.html)` (impression/PDF natif navigateur conservé). *[Annexe 1 §3.8 & §5 ; Annexe 2 §1, §4.1 & §8]*
+
+#### 4.1.10 Annuaire Email en dur & Passerelle universelle d'éléments vers agendas externes (`.ics`)
+- **Question développeur :** Pouvoir transférer un élément ou une sélection d'éléments vers Google Calendar et autres agendas externes (standard `.ics`, zéro API supplémentaire), avec choix d'inclusion des descriptions/notes, envoi vers des destinataires (Annuaire doté d'adresses `email` en dur + plusieurs emails libres séparés par espace + listes enregistrées réutilisables/modifiables), en restant simple et fiable (`REGLES_EVOLUTIONS.md §1.5`) via un lot prioritaire découpé en prompts.
+- **Réponse actée :** Spécification complète consignée en [`Annexe 1 §7`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md), [`Annexe 2 §9`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md) et [`Annexe 3 §2`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md) : Lot A (`email` Annuaire dans `#modal-personnes`, brouillons et fiche A4) + Lot B (Passerelle `.ics` RFC 5545 sans `mailto:` ni SAF, icône dédiée `73B` dans `#selection-action-bar` et `#modal-element`, options notes/description décochées par défaut, presets destinataires dans `AppState.parametres`, actions strictes Télécharger `.ics` + Partager `.ics` si supporté), séquencés en 7 étapes dans [`/Nouveaux_Prompts.md`](../Nouveaux_Prompts.md).
 
 ---
 
