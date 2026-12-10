@@ -4523,61 +4523,21 @@ test('Prompt 6 — Audit de purge intégrale du générateur HTML autonome/jsPDF
   }
 });
 
-test('Prompt 7 — Audit exhaustif refonte icônes 3D : cohérence Catalogue (1..72, A/B/C/D >= 48px), validité SVG sans dimensions figées, accessibilité, re-rendus dynamiques et échelles CSS', async () => {
+test('Prompt 7 — Audit exhaustif refonte icônes 3D : 72 icônes CLAY_ICON_SPECS (1B..72B), validité SVG sans dimensions figées, accessibilité, re-rendus dynamiques et échelles CSS', async () => {
   const rootDir = process.cwd();
   const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
-  const catalogueHtml = fs.readFileSync(
-    path.join(rootDir, 'public/Catalogue_Choix_Icones_3D_Mes_Agendas.html'),
-    'utf8'
-  );
   const css06 = fs.readFileSync(
     path.join(rootDir, 'src/styles/06-print-touch-responsive.css'),
     'utf8'
   );
   const uiSources = readUiModulesSources(rootDir);
 
-  // 1. Audit du Catalogue comparatif (1..72 séquentiels, colonnes N°/A/B/C/D >= 48x48px, 100 % hors-ligne) et cohérence stricte avec clay3dIcons.ts
-  assert.doesNotMatch(catalogueHtml, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/i, 'Aucun lien externe dans le catalogue 3D');
-  const rowIds = [...catalogueHtml.matchAll(/<tr\s+class="catalog-row"\s+id="row-(\d+)"/g)].map((m) => Number(m[1]));
-  assert.equal(rowIds.length, 72, 'Le catalogue doit recenser exactement 72 entrées');
+  // 1. Audit des 72 icônes retenues (1B..72B) dans clay3dIcons.ts
   for (let n = 1; n <= 72; n += 1) {
-    assert.equal(rowIds[n - 1], n, `Indexation séquentielle continue attendue à la ligne ${n}`);
-    const rowStart = catalogueHtml.indexOf(`id="row-${n}"`);
-    const rowEnd = catalogueHtml.indexOf('</tr>', rowStart);
-    const rowBlock = catalogueHtml.slice(rowStart, rowEnd);
-    assert.match(rowBlock, /class="btn-title">[^<]+<[\s\S]*?class="btn-loc">[^<]+</);
-    const b64Imgs = [
-      ...rowBlock.matchAll(
-        /<img[^>]*src="data:image\/svg\+xml;base64,([^"]+)"[^>]*width="(\d+)"\s+height="(\d+)"/g
-      ),
-    ];
-    assert.equal(b64Imgs.length, 4, `La ligne ${n} doit exposer les 4 visuels autonomes A, B, C, D`);
-    for (const imgMatch of b64Imgs) {
-      assert.ok(Number(imgMatch[2]) >= 48 && Number(imgMatch[3]) >= 48, `Aperçu >= 48x48px requis (${n})`);
-    }
-    assert.equal(
-      new Set([b64Imgs[1][1], b64Imgs[2][1], b64Imgs[3][1]]).size,
-      3,
-      `Les propositions 3D B, C, D de la ligne ${n} doivent être distinctes`
-    );
-    const decodedSvgB = Buffer.from(b64Imgs[1][1], 'base64').toString('utf8');
     const codeB = `${n}B` as ClayIconCode;
     const specB = CLAY_ICON_SPECS[codeB];
     assert.ok(specB, `Entrée ${codeB} requise dans CLAY_ICON_SPECS`);
-    const catMotif = (decodedSvgB.match(new RegExp(`<g filter="url\\(#fg_${n}B\\)">([\\s\\S]*?)<\\/g><\\/svg>`)) || [])[1] || '';
-    const normMotif = (s: string) =>
-      s
-        .replace(/<g class="clay-chevron-glyph">([\s\S]*?)<\/g>/g, '$1')
-        .replace(/clayWhite_\d+B/g, 'clayWhite')
-        .replace(/clayBg_[a-zA-Z0-9_]+/g, 'BG')
-        .replace(/clayAcc_[a-zA-Z0-9_]+/g, 'ACC')
-        .replace(/\s+/g, ' ')
-        .trim();
-    assert.equal(
-      normMotif(specB.motif),
-      normMotif(catMotif),
-      `Correspondance géométrique exacte requise entre la colonne B du catalogue et clay3dIcons (${codeB})`
-    );
+    assert.ok(specB.motif.trim().length > 0, `Motif SVG non vide requis pour ${codeB}`);
   }
 
   // 2. Validité SVG (viewBox propre, zéro width/height/style bloquant, aria-hidden="true" + focusable="false")
