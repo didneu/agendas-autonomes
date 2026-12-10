@@ -27,7 +27,7 @@
 - Cadrage de la vision d'une plateforme d'Agendas Universels multi-usages 100 % autonomes hors réseau (18 archétypes d'agendas avec notices particulières, 4 régimes temporels transversaux, double distribution PWA installable + APK Android, base locale relationnelle `SQLite-Wasm + OPFS` et moteur de synchronisation différentielle `DeltaSync`).
 - Enregistrement de 9 arbitrages structurants déjà validés et verrouillés :
   1. *Socle sain préalable :* audit, correction et élagage des boutons grisés en Phase 1 ;
-  2. *Distribution PWA + APK :* abandon définitif du fichier HTML unique monolithique ;
+  2. *Distribution PWA + APK :* abandon définitif du monolithe HTML de l'application entière (les documentations et exports passent en HTML autonome hors-ligne précaché dans `docs/`) ;
   3. *Architecture mobile Local-First :* Application Mère (< 20 %) + Satellites dynamiques, base SQLite-Wasm OPFS (`opfs-sahpool` sans en-têtes COOP/COEP) et DeltaSync bi-transport ;
   4. *Invariants métier :* **7 Statuts système verrouillés** (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`) + **1er module indépendant « États personnalisés »** (`Sélection de modules`), tables partagées (`SharedCatalogs`), Thème « Léger » et poignées invisibles (`REGLES_UI.md`) ;
   5. *Ordonnancement séquentiel des jalons :* enchaînement logique validé de E.1 à E.6 ;
@@ -46,7 +46,7 @@
 ### Déjà prévu au plan d'action (Annexe 1 §1–§5)
 - Spécification des 18 archétypes d'agendas grand public (Rendez-vous, Objets, Notes, Projets, Comptes, Amis, Santé, Achats/Ventes, Locations, Entretien, Abonnements, Fêtes, Cuisine & Anti-Gaspi, Listes de Courses par types/magasins, Garanties/SAV, Jardin & Plantes, Habitudes, Valises/Checklists réutilisables).
 - Définition des 4 régimes temporels transversaux : Horaire strict, Journée entière, Multi-journées, Intemporel sans date.
-- Spécification des fonctionnalités transversales : boucle bidirectionnelle `Cuisine ⇄ Courses`, connecteurs Internet gratuits optionnels et non figés (recettes, plantes par nom/photo), notices particulières par template (1ʳᵉ ouverture + `Documentation PDF`), Prêts & Emprunts, chevauchements, références croisées, scan caméra hors-ligne, 9 vues et exports (`.zip`, `.xlsx`, `.ics`, `.pdf`).
+- Spécification des fonctionnalités transversales : boucle bidirectionnelle `Cuisine ⇄ Courses`, connecteurs Internet gratuits optionnels et non figés (recettes, plantes par nom/photo), notices particulières par template (1ʳᵉ ouverture + `Documentation` HTML hors-ligne dans un nouvel onglet), Prêts & Emprunts, chevauchements, références croisées, scan caméra hors-ligne, 9 vues et exports (`.zip`, `.xlsx`, `.ics`, `.html` autonome).
 
 ### Ce qu'il manque pour finaliser cette étape
 **Il manque la rédaction formelle des cas limites fonctionnels accompagnés de jeux d'exemples chiffrés d'entrée/sortie précis et vérifiés (exemples complets de balances d'équité entre amis avec arrondis au centime, simulation patrimoniale chiffrée, fiches santé chiffrées), puis votre validation formelle et le verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 3.**
@@ -71,9 +71,9 @@
 ### Déjà prévu au plan d'action (Annexe 3 §2)
 - Ordonnancement séquentiel formel des 6 grands jalons d'évolution :
   - *Jalon E.1 :* Socle technique, Application Mère et moteur financier exact aux centimes (`financialEngine.ts`).
-  - *Jalon E.2 :* Ergonomie générale, recueil `REGLES_UI.md`, gabarits A4 (Lot E.2.1 Thème Léger déjà accompli en v1.8.0.8 ; **Lot E.2.2 différé** : personnalisation guidée des couleurs de thèmes et occurrences récurrentes conservée en table persistante/synchronisée).
+  - *Jalon E.2 :* Ergonomie générale, recueil `REGLES_UI.md`, gabarits A4 + passage complet des docs/exports au HTML autonome hors-ligne (`v1.8.0.8`, retrait `jsPDF` et 2 entrées PDF obsolètes) ; **Lot E.2.2 différé** (personnalisation guidée des couleurs de thèmes et occurrences récurrentes conservée en table persistante/synchronisée).
   - *Jalon E.3 :* Régimes temporels, tables de référence partagées (`SharedCatalogs`), Annuaire, socle SQLite-Wasm + OPFS et connecteur DeltaSync.
-  - *Jalon E.4 :* 18 archétypes/templates (avec notices PDF dédiées et connecteurs gratuits non figés), Prêts & Emprunts, scan caméra et fusions virtuelles colorées.
+  - *Jalon E.4 :* 18 archétypes/templates (avec notices HTML autonomes dédiées et connecteurs gratuits non figés), Prêts & Emprunts, scan caméra et fusions virtuelles colorées.
   - *Jalon E.5 :* Nouvelles vues calendaires (Semaine par colonnes, Planning multi-semaines, Année thermique).
   - *Jalon E.6 :* Finances personnelles (Livre des comptes & Patrimoine), Comptes entre amis, alarmes locales et chaîne de compilation APK Android.
 

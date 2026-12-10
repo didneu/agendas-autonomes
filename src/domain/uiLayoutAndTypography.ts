@@ -2004,7 +2004,7 @@ export const ALL_UNLOCKED_MAIN_MENU_ITEM_IDS: readonly string[] = [
   'menu-filter',
   'menu-dnd-nesting',
   'menu-print',
-  'menu-export-pdf',
+  'menu-export-html',
   'menu-bulk-print',
   'menu-export-xlsx',
   'menu-import-xlsx',
@@ -2023,8 +2023,6 @@ export const ALL_UNLOCKED_MAIN_MENU_ITEM_IDS: readonly string[] = [
   'menu-check-revision',
   'menu-purge-trash',
   'menu-doc-mode',
-  'menu-doc-cdc',
-  'menu-doc-shots',
 ] as const;
 
 export const ALL_LOCKED_MAIN_MENU_ITEM_IDS: readonly string[] = [
@@ -2057,6 +2055,9 @@ export function remapLegacyMainMenuItemId(id: string): string {
   const clean = typeof id === 'string' ? id.trim() : '';
   if (clean === 'menu-search' || clean === 'menu-regex') {
     return 'menu-filter';
+  }
+  if (clean === 'menu-export-pdf') {
+    return 'menu-export-html';
   }
   return clean;
 }
@@ -2148,7 +2149,7 @@ export const MAIN_MENU_FAVORITE_CATALOG: readonly MainMenuFavoriteCatalogEntry[]
   { id: 'menu-filter', icon: '🔍', label: 'Filtres & Recherche', sectionLabel: 'Éléments, Tris, Filtres & Impression' },
   { id: 'menu-dnd-nesting', icon: '↳', label: 'Imbrication Glisser-Déposer', sectionLabel: 'Éléments, Tris, Filtres & Impression' },
   { id: 'menu-print', icon: '🖨️', label: 'Imprimer', sectionLabel: 'Éléments, Tris, Filtres & Impression' },
-  { id: 'menu-export-pdf', icon: '📄', label: 'Export PDF vectoriel & paginé', sectionLabel: 'Éléments, Tris, Filtres & Impression' },
+  { id: 'menu-export-html', icon: '🌐', label: 'Export HTML autonome (.html)', sectionLabel: 'Éléments, Tris, Filtres & Impression' },
   { id: 'menu-bulk-print', icon: '🖨️', label: 'Imprimer (période)', sectionLabel: 'Éléments, Tris, Filtres & Impression' },
   { id: 'menu-export-xlsx', icon: '📊', label: 'Exporter Excel (.xlsx)', sectionLabel: 'Import / Export & Synchro' },
   { id: 'menu-import-xlsx', icon: '📥', label: 'Importer Excel (.xlsx)', sectionLabel: 'Import / Export & Synchro' },
@@ -2166,9 +2167,7 @@ export const MAIN_MENU_FAVORITE_CATALOG: readonly MainMenuFavoriteCatalogEntry[]
   { id: 'menu-modules', icon: '🧩', label: 'Sélection de modules', sectionLabel: 'Configuration & Outils' },
   { id: 'menu-check-revision', icon: '🔍', label: "Révision & Mise à jour de l'App", sectionLabel: 'Configuration & Outils' },
   { id: 'menu-purge-trash', icon: '', label: 'Vider la corbeille', sectionLabel: 'Configuration & Outils' },
-  { id: 'menu-doc-mode', icon: '📘', label: "Mode d'emploi complet (.pdf)", sectionLabel: 'Documentation PDF' },
-  { id: 'menu-doc-cdc', icon: '📐', label: 'Cahier des charges complet (.pdf)', sectionLabel: 'Documentation PDF' },
-  { id: 'menu-doc-shots', icon: '📸', label: 'Captures des écrans (.pdf)', sectionLabel: 'Documentation PDF' },
+  { id: 'menu-doc-mode', icon: '📘', label: "Mode d'emploi complet (.html)", sectionLabel: 'Documentation' },
 ] as const;
 
 export function parseMainMenuFavoritesParam(raw: unknown): string[] | undefined {

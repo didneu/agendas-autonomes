@@ -652,6 +652,7 @@ function collectSameOriginWarmupUrls(): string[] {
     new URL('./', window.location.href).href,
     new URL('./index.html', window.location.href).href,
     new URL('./manifest.webmanifest', window.location.href).href,
+    new URL('./docs/mode-d-emploi.html', window.location.href).href,
   ]);
 
   try {

@@ -3,8 +3,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { APP_VERSION } from './src/domain/datesAndIdentity.ts';
+import { buildUserManualHtml, USER_MANUAL_HTML_FILENAME } from './src/userManualHtml.ts';
 
 const APP_REVISION_ID = `v${APP_VERSION}`;
+
+function syncGeneratedDocsIfNeeded(rootDir: string): void {
+  const docsDir = path.resolve(rootDir, 'public', 'docs');
+  const manualPath = path.join(docsDir, USER_MANUAL_HTML_FILENAME);
+  const { html } = buildUserManualHtml();
+  if (fs.existsSync(manualPath)) {
+    const prev = fs.readFileSync(manualPath, 'utf8');
+    if (prev === html) return;
+  } else {
+    fs.mkdirSync(docsDir, { recursive: true });
+  }
+  fs.writeFileSync(manualPath, html, 'utf8');
+}
 
 let cachedRevisionStamp: {
   signature: string;
@@ -49,6 +63,10 @@ function computeWorkspaceRevisionStamp(rootDir: string): {
     }
   };
   walkSrcDir(srcDir, 'src');
+  collectFile(
+    path.resolve(rootDir, 'public', 'docs', USER_MANUAL_HTML_FILENAME),
+    `public/docs/${USER_MANUAL_HTML_FILENAME}`
+  );
 
   const signature = trackedFiles
     .map((f) => `${f.relLabel}:${Math.trunc(f.mtimeMs)}:${f.size}`)
@@ -98,11 +116,15 @@ function pwaOfflineBuildPlugin(): Plugin {
   return {
     name: 'mes-agendas-autonomes-pwa',
     enforce: 'post',
+    buildStart() {
+      syncGeneratedDocsIfNeeded(rootDir);
+    },
     transformIndexHtml(html) {
       const stamp = computeWorkspaceRevisionStamp(rootDir);
       return injectRevisionMetaTag(html, stamp);
     },
     configureServer(server) {
+      syncGeneratedDocsIfNeeded(rootDir);
       let htmlProxyPrewarmPromise: Promise<void> | null = null;
       const ensureHtmlProxyWarmed = (): Promise<void> => {
         if (!htmlProxyPrewarmPromise) {
@@ -164,17 +186,6 @@ function pwaOfflineBuildPlugin(): Plugin {
         next();
       });
     },
-    generateBundle(_options, bundle) {
-      for (const item of Object.values(bundle)) {
-        if (item.type !== 'chunk') continue;
-        // Neutraliser uniquement le chemin de l'URL CDN morte pdfobject embarquée transitivement par jsPDF
-        // sans jamais consommer les délimiteurs de chaîne (", ' ou `)
-        item.code = item.code.replace(
-          /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdfobject\/[A-Za-z0-9._/-]+/g,
-          ''
-        );
-      }
-    },
     closeBundle() {
       const distDir = path.resolve(rootDir, 'dist');
       if (!fs.existsSync(distDir)) return;
@@ -182,6 +193,7 @@ function pwaOfflineBuildPlugin(): Plugin {
       const allowedDistEntries = new Set([
         'index.html',
         'assets',
+        'docs',
         'sw.js',
         'manifest.webmanifest',
         'pwa-192x192.png',
@@ -250,14 +262,13 @@ function pwaOfflineBuildPlugin(): Plugin {
   };
 }
 
-export default defineConfig(({ command }) => {
-  const emptyOptionalDepPath = path.resolve(import.meta.dirname, 'src/emptyOptionalDep.ts');
+export default defineConfig(() => {
   return {
     base: './',
     plugins: [pwaOfflineBuildPlugin()],
     optimizeDeps: {
       entries: [],
-      include: ['jspdf', 'jspdf-autotable', 'papaparse', 'rrule', 'xlsx'],
+      include: ['papaparse', 'rrule', 'xlsx'],
     },
     build: {
       target: 'es2022',
@@ -276,13 +287,6 @@ export default defineConfig(({ command }) => {
     resolve: {
       alias: [
         { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
-        {
-          find: /^jspdf$/,
-          replacement: path.resolve(import.meta.dirname, 'node_modules/jspdf/dist/jspdf.es.js'),
-        },
-        { find: 'html2canvas', replacement: emptyOptionalDepPath },
-        { find: 'dompurify', replacement: emptyOptionalDepPath },
-        { find: 'canvg', replacement: emptyOptionalDepPath },
       ],
     },
     server: {

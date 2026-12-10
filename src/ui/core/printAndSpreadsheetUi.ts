@@ -1,6 +1,6 @@
 /**
  * @file src/ui/core/printAndSpreadsheetUi.ts
- * @description Orchestrateurs d'impression A4, export PDF vectoriel unifié, export HTML d'impression,
+ * @description Orchestrateurs d'impression A4, export HTML 100 % autonome hors-ligne,
  * import/export Excel (.xlsx) avec mappage dynamique et connecteur hybride Google Sheets / Tableur local.
  */
 
@@ -87,7 +87,7 @@ import {
 } from './themeAndTypographyUi.ts';
 
 /* ==========================================================================
-   IMPRESSION MULTI-VUES, FICHES DÉTAILLÉES & EXPORT PDF VECTORIEL
+   IMPRESSION MULTI-VUES, FICHES DÉTAILLÉES & EXPORT HTML AUTONOME
    ========================================================================== */
 export interface FlattenedPrintNode {
   element: AgendaElement;
@@ -518,7 +518,8 @@ export function generatePrintDocumentHtml(): string {
 }
 
 let lastPrintDocumentHtml = '';
-let lastPrintPdfSpec: any = null;
+let lastPrintLandscape = false;
+let lastPrintExportTitle = '';
 
 export function getCurrentPrintViewMetadata() {
   const listName = AppState.parametres?.liste_nom || 'Travail';
@@ -546,268 +547,24 @@ export function getCurrentPrintViewMetadata() {
   };
 }
 
-export function buildCurrentViewPdfSpec(): any {
-  const cb = getUiCoreCallbacks();
-  const meta = getCurrentPrintViewMetadata();
-  const todayStr = getTodayISO();
-  const base = {
-    agendaName: meta.listName,
-    viewTitle: meta.currentViewTitle,
-    editedAt: meta.editedAt,
-    versionLabel: `Mes Agendas Autonomes v${APP_VERSION}`,
-  };
-
-  if (AppState.activeView === 'cal_monthly') {
-    const year = AppState.calDate.getFullYear();
-    const month = AppState.calDate.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const virtuals = generatePrintRecurrences(AppState.elements, firstDay, lastDay);
-    const allElements = filterPrintElements([...AppState.elements, ...virtuals]);
-    const startDay = AppState.parametres['1er_jour_semaine'] === 'Dimanche' ? 0 : 1;
-    const headers =
-      startDay === 1
-        ? ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
-        : ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
-    let startingOffset = firstDay.getDay() - startDay;
-    if (startingOffset < 0) startingOffset += 7;
-    let currentDay = 1;
-    const totalDays = lastDay.getDate();
-    const weeks: any[] = [];
-    for (let week = 0; week < 6; week++) {
-      if (currentDay > totalDays) break;
-      const rowCells: any[] = [];
-      for (let dow = 0; dow < 7; dow++) {
-        if ((week === 0 && dow < startingOffset) || currentDay > totalDays) {
-          rowCells.push({ dayNumber: null, elements: [] });
-        } else {
-          const dateIso = `${year}-${String(month + 1).padStart(2, '0')}-${String(currentDay).padStart(2, '0')}`;
-          const dayEntries = flattenNestedTreeForTable(
-            sortPrintElements(allElements.filter((t) => t.date_prevue === dateIso)),
-            false
-          );
-          const dayElements = dayEntries.map(({ element: t, indentedTitle, isBranch }) => ({
-            titre: indentedTitle || '',
-            priorityColor: getElementTitleColor(
-              t,
-              todayStr,
-              false,
-              isBranch ? 'branch' : 'leaf',
-              false
-            ),
-            isVirtual: Boolean(t.isVirtualRecurrence),
-            isNouveau: getElementStatusCode(t) === 'nouveau',
-          }));
-          rowCells.push({ dayNumber: currentDay, elements: dayElements });
-          currentDay++;
-        }
-      }
-      weeks.push(rowCells);
-    }
-    return { ...base, kind: 'cal_monthly', headers, weeks };
-  }
-
-  if (AppState.activeView === 'cal_weekly') {
-    const cur = new Date(
-      AppState.calDate.getFullYear(),
-      AppState.calDate.getMonth(),
-      AppState.calDate.getDate()
-    );
-    const dayOfWeek = cur.getDay();
-    const startDay = AppState.parametres['1er_jour_semaine'] === 'Dimanche' ? 0 : 1;
-    const diff = cur.getDate() - dayOfWeek + (startDay === 1 ? (dayOfWeek === 0 ? -6 : 1) : 0);
-    const startOfWeek = new Date(cur.getFullYear(), cur.getMonth(), diff);
-    const endOfWeek = new Date(
-      startOfWeek.getFullYear(),
-      startOfWeek.getMonth(),
-      startOfWeek.getDate() + 6
-    );
-    const virtuals = generatePrintRecurrences(AppState.elements, startOfWeek, endOfWeek);
-    const allElements = filterPrintElements([...AppState.elements, ...virtuals]);
-    const days: any[] = [];
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(
-        startOfWeek.getFullYear(),
-        startOfWeek.getMonth(),
-        startOfWeek.getDate() + i
-      );
-      const dIso = formatDateISO(d);
-      const dayLabel = `${FR_WEEKDAY_LONG[d.getDay()] || ''} ${formatDateFR(d)}`.trim();
-      const dayEntries = flattenNestedTreeForTable(
-        sortPrintElements(allElements.filter((t) => t.date_prevue === dIso)),
-        false
-      );
-      const dayElements = dayEntries.map(({ element: t, indentedTitle, isBranch }) => ({
-        titre: indentedTitle || '',
-        priorityLabel: getPriorityMeta(t, todayStr).label,
-        priorityColor: getElementTitleColor(
-          t,
-          todayStr,
-          false,
-          isBranch ? 'branch' : 'leaf',
-          false
-        ),
-        recurrence: getElementRecurrenceLabelLocal(t, true),
-        statut: t.statut || 'Active',
-        isVirtual: Boolean(t.isVirtualRecurrence),
-        isNouveau: getElementStatusCode(t) === 'nouveau',
-      }));
-      days.push({ dayLabel, elements: dayElements });
-    }
-    return { ...base, kind: 'cal_weekly', days };
-  }
-
-  if (AppState.activeView === 'cal_daily') {
-    const dailyEls =
-      typeof cb.getDailyElementsForDate === 'function'
-        ? cb.getDailyElementsForDate(AppState.calDate)
-        : [];
-    const entries = flattenNestedTreeForTable(dailyEls, true);
-    return {
-      ...base,
-      kind: 'cal_daily',
-      rows: entries.map(({ element: t, indentedTitle, isBranch }) => ({
-        statut: t.statut || 'Active',
-        priorityLabel: getPriorityMeta(t, todayStr).label,
-        priorityColor: getElementTitleColor(
-          t,
-          todayStr,
-          true,
-          isBranch ? 'branch' : 'leaf',
-          false
-        ),
-        titre: indentedTitle || '',
-        isVirtual: Boolean(t.isVirtualRecurrence),
-        desc: t.desc || '',
-        notes: t.notes || '',
-        responsable: formatPersonName(t.id_responsable),
-        isNouveau: getElementStatusCode(t) === 'nouveau',
-      })),
-    };
-  }
-
-  if (AppState.activeView === 'cal_annual') {
-    const year = AppState.calDate.getFullYear();
-    const yearStart = new Date(year, 0, 1);
-    const yearEnd = new Date(year, 11, 31);
-    const virtuals = generatePrintRecurrences(AppState.elements, yearStart, yearEnd);
-    const allElements = filterPrintElements([...AppState.elements, ...virtuals]).filter((t) =>
-      (t.date_prevue || '').startsWith(`${year}-`)
-    );
-    const months: any[] = [];
-    for (let m = 0; m < 12; m++) {
-      const monthName = FR_MONTH_LONG[m] || '';
-      const prefix = `${year}-${String(m + 1).padStart(2, '0')}-`;
-      const monthEntries = flattenNestedTreeForTable(
-        sortPrintElements(allElements.filter((t) => (t.date_prevue || '').startsWith(prefix))),
-        false
-      );
-      const monthElements = monthEntries.map(({ element: t, indentedTitle, isBranch }) => ({
-        date: formatDateFR(t.date_prevue),
-        titre: indentedTitle || '',
-        priorityLabel: getPriorityMeta(t, todayStr).label,
-        priorityColor: getElementTitleColor(
-          t,
-          todayStr,
-          false,
-          isBranch ? 'branch' : 'leaf',
-          false
-        ),
-        isVirtual: Boolean(t.isVirtualRecurrence),
-        isNouveau: getElementStatusCode(t) === 'nouveau',
-      }));
-      months.push({
-        monthName: monthName.charAt(0).toUpperCase() + monthName.slice(1),
-        elements: monthElements,
-      });
-    }
-    return { ...base, kind: 'cal_annual', year, months };
-  }
-
-  const rangeStart = new Date(meta.now.getFullYear(), meta.now.getMonth(), 1);
-  const rangeEnd = getRecurrenceHorizonEndDateLocal(meta.now);
-  const virtuals = generatePrintRecurrences(AppState.elements, rangeStart, rangeEnd);
-  const elements = filterPrintElements([...AppState.elements, ...virtuals]);
-  const entries = flattenNestedTreeForTable(elements, true);
-  return {
-    ...base,
-    kind: 'list',
-    rows: entries.map(({ element: t, indentedTitle, isBranch }) => ({
-      date: formatDateFR(t.date_prevue),
-      priorityLabel: getPriorityMeta(t, todayStr).label,
-      priorityColor: getElementTitleColor(
-        t,
-        todayStr,
-        false,
-        isBranch ? 'branch' : 'leaf',
-        false
-      ),
-      titre: indentedTitle || '',
-      isVirtual: Boolean(t.isVirtualRecurrence),
-      desc: t.desc || '',
-      recurrence: getElementRecurrenceLabelLocal(t, true),
-      responsable: formatPersonName(t.id_responsable),
-      statut: t.statut || 'Active',
-      isNouveau: getElementStatusCode(t) === 'nouveau',
-    })),
-  };
-}
-
-export function mapElementToPdfFiche(element: AgendaElement, todayStr: string) {
-  const pMeta = getPriorityMeta(element, todayStr);
-  const pColor = getElementTitleColor(element, todayStr, false, null, false);
-  const cats = getElementCategoriesMeta(element);
-  const parentElem = element.parentId
-    ? (AppState.elements || []).find((e) => e && Number(e.id_element) === Number(element.parentId))
-    : null;
-  return {
-    id: Number(element.id_element) || 0,
-    date_prevue: formatDateFR(element.date_prevue),
-    titre: getFormattedElementTitleLocal(element) || '',
-    statut: element.statut || 'Active',
-    priorityLabel: pMeta.label,
-    priorityColor: pColor,
-    recurrence: getElementRecurrenceLabelLocal(element, false),
-    categoriesLabel: cats.length > 0 ? cats.map((c) => c.nom).join(', ') : '',
-    parentLabel: parentElem
-      ? `#${parentElem.id_element} - ${parentElem.titre_element || ''}`
-      : element.parentId
-        ? `#${element.parentId}`
-        : '',
-    responsable: formatPersonName(element.id_responsable),
-    demandeur: element.id_demandeur ? formatPersonName(element.id_demandeur) : '-',
-    executant: element.id_executant ? formatPersonName(element.id_executant) : '-',
-    fournisseur: element.id_fournisseur ? formatPersonName(element.id_fournisseur) : '-',
-    sous_traitant: element.id_sous_traitant ? formatPersonName(element.id_sous_traitant) : '-',
-    duree_prevue: Number(element.duree_prevue) || 0,
-    duree_reelle: Number(element.duree_reelle) || 0,
-    desc: element.desc || '',
-    notes: element.notes || '',
-    photo: getPrimaryPhotoFromMediasLocal(element.medias, element.photo),
-  };
-}
-
-export function mapPersonToPdfFiche(person: Personne) {
-  const fullName =
-    `${person.prenom || ''} ${person.nom || ''}`.trim() || `Acteur #${person.id_personne}`;
-  const assignedCount = AppState.elements.filter(
-    (t) =>
-      !t.isTrash &&
-      getElementStatusCode(t) !== 'supprime' &&
-      (t.id_responsable === person.id_personne ||
-        t.id_demandeur === person.id_personne ||
-        t.id_executant === person.id_personne ||
-        t.id_fournisseur === person.id_personne ||
-        t.id_sous_traitant === person.id_personne)
-  ).length;
-  return {
-    id: Number(person.id_personne) || 0,
-    fullName,
-    role: person.role || 'Responsable',
-    entreprise: person.entreprise || '-',
-    assignedCount,
-    photo: getPrimaryPhotoFromMediasLocal(person.medias, person.photo),
-  };
+export function buildHtmlExportFilename(
+  agendaName: string,
+  viewTitle: string,
+  dateIso: string
+): string {
+  const slugify = (s: string): string =>
+    String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+  const aSlug = slugify(agendaName) || 'agenda';
+  const vSlug = slugify(viewTitle) || 'vue';
+  const dSlug = /^\d{4}-\d{2}-\d{2}$/.test(String(dateIso || '').trim())
+    ? String(dateIso).trim()
+    : getTodayISO();
+  return `agenda_${aSlug}_${vSlug}_${dSlug}.html`;
 }
 
 interface ParamFicheSectionGroup {
@@ -981,108 +738,6 @@ export function buildParamsRowsList(
     }
   }
   return flat;
-}
-
-export function buildElementFichePdfSpec(element: AgendaElement) {
-  const meta = getCurrentPrintViewMetadata();
-  return {
-    kind: 'element_fiche',
-    agendaName: meta.listName,
-    viewTitle: `Fiche détaillée - Élément #${element.id_element}`,
-    editedAt: meta.editedAt,
-    versionLabel: `Mes Agendas Autonomes v${APP_VERSION}`,
-    element: mapElementToPdfFiche(element, getTodayISO()),
-  };
-}
-
-export function buildPersonFichePdfSpec(person: Personne) {
-  const meta = getCurrentPrintViewMetadata();
-  const mapped = mapPersonToPdfFiche(person);
-  return {
-    kind: 'person_fiche',
-    agendaName: meta.listName,
-    viewTitle: `Fiche acteur - ${mapped.fullName}`,
-    editedAt: meta.editedAt,
-    versionLabel: `Mes Agendas Autonomes v${APP_VERSION}`,
-    person: mapped,
-  };
-}
-
-export function buildParametresFichePdfSpec(
-  params?: (Parametres & Record<string, any>) | null
-) {
-  const meta = getCurrentPrintViewMetadata();
-  return {
-    kind: 'params_fiche',
-    agendaName: meta.listName,
-    viewTitle: 'Fiche récapitulative des paramètres',
-    editedAt: meta.editedAt,
-    versionLabel: `Mes Agendas Autonomes v${APP_VERSION}`,
-    rows: buildParamsRowsList(params),
-  };
-}
-
-export function buildBulkPrintPdfSpec(startDate: string, endDate: string) {
-  const meta = getCurrentPrintViewMetadata();
-  const todayStr = getTodayISO();
-  const filteredElements = sortPrintElements(
-    filterElementsByDateRange(AppState.elements, startDate, endDate)
-  );
-  return {
-    kind: 'bulk_print',
-    agendaName: meta.listName,
-    viewTitle: `Impression groupée consolidée (${formatDateFR(startDate)} -> ${formatDateFR(endDate)})`,
-    editedAt: meta.editedAt,
-    versionLabel: `Mes Agendas Autonomes v${APP_VERSION}`,
-    startDate: formatDateFR(startDate),
-    endDate: formatDateFR(endDate),
-    paramsRows: buildParamsRowsList(AppState.parametres),
-    persons: AppState.personnes.map((p) => mapPersonToPdfFiche(p)),
-    elements: filteredElements.map((t) => mapElementToPdfFiche(t, todayStr)),
-  };
-}
-
-export async function exportCurrentPrintPreviewToPdf(): Promise<void> {
-  if (typeof document === 'undefined' || typeof window === 'undefined') return;
-  const win = window as any;
-  const btn = document.getElementById('btn-print-download-pdf') as HTMLButtonElement | null;
-  if (!win.PdfExportSync) {
-    for (let i = 0; i < 40 && !win.PdfExportSync; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 25));
-    }
-  }
-  if (!win.PdfExportSync) {
-    showToast("Module d'export PDF en cours de chargement, veuillez réessayer.", 'warning');
-    return;
-  }
-  const meta = getCurrentPrintViewMetadata();
-  const originalHtml = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = `${clayIconSvg('27B')} Génération PDF...`;
-  }
-  try {
-    win.AppActivityTracker?.pulseOperation('write', 'Génération du fichier PDF…');
-    const result = win.PdfExportSync.exportPrintPreviewToPdf({
-      spec: lastPrintPdfSpec,
-      previewElement: document.getElementById('print-preview-content'),
-      agendaName: meta.listName,
-      viewTitle: lastPrintPdfSpec?.viewTitle || meta.currentViewTitle,
-      editedAt: meta.editedAt,
-      dateIso: meta.dateIso || meta.dateStr,
-    });
-    showToast(
-      `PDF "${result.filename}" exporté (${result.pageCount} page${result.pageCount > 1 ? 's' : ''}) !`,
-      'success'
-    );
-  } catch (err: any) {
-    showToast('Erreur export PDF : ' + (err?.message || String(err)), 'danger');
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = originalHtml || `${clayIconSvg('47B')} Exporter en PDF`;
-    }
-  }
 }
 
 export function buildPrintHeaderBlock(subtitle: string): string {
@@ -1319,46 +974,83 @@ export function generateBulkPrintDocumentHtml(startDate: string, endDate: string
   `;
 }
 
-export function generateFullPrintHtmlPage(contentHtml: string): string {
+export interface FullPrintHtmlOptions {
+  title?: string;
+  landscape?: boolean;
+  autoPrint?: boolean;
+}
+
+export function generateFullPrintHtmlPage(
+  contentHtml: string,
+  opts: FullPrintHtmlOptions = {}
+): string {
   const lt = String.fromCharCode(60);
   const openScriptTag = [60, 115, 99, 114, 105, 112, 116, 62].map((c) => String.fromCharCode(c)).join('');
   const closeScriptTag = [60, 47, 115, 99, 114, 105, 112, 116, 62].map((c) => String.fromCharCode(c)).join('');
-  const openHtml = `${lt}!DOCTYPE html>\n${lt}html lang="fr">\n${lt}head>\n  ${lt}meta charset="UTF-8">\n  ${lt}title>Impression - Mes Agendas Autonomes${lt}/title>`;
+  const pageTitle = escapeHtml(opts.title || 'Impression — Mes Agendas Autonomes');
+  const pageSize = opts.landscape ? 'A4 landscape' : 'A4 portrait';
+  const openHtml = `${lt}!DOCTYPE html>\n${lt}html lang="fr">\n${lt}head>\n  ${lt}meta charset="UTF-8">\n  ${lt}meta name="viewport" content="width=device-width, initial-scale=1.0">\n  ${lt}title>${pageTitle}${lt}/title>`;
   const closeHeadOpenBody = `${lt}/head>\n${lt}body>`;
-  const scriptSnippet = `${openScriptTag}\n    window.onload = function() {\n      setTimeout(function() { window.print(); }, 250);\n    };\n  ${closeScriptTag}`;
+  const scriptSnippet = opts.autoPrint
+    ? `${openScriptTag}\n    window.onload = function() {\n      setTimeout(function() { window.print(); }, 250);\n    };\n  ${closeScriptTag}`
+    : '';
   const closeBodyHtml = `${lt}/body>\n${lt}/html>`;
   return `${openHtml}
   <style>
-    @page { size: A4 portrait; margin: 10mm; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; padding: 15px; color: #0f172a; background: #fff; }
+    @page { size: ${pageSize}; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 18px;
+      color: #0f172a;
+      background: #f8fafc;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-page-shell {
+      max-width: ${opts.landscape ? '1120px' : '860px'};
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
     table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid #94a3b8; padding: 5px 8px; font-size: 10pt; }
+    thead { display: table-header-group; }
+    th, td { border: 1px solid #94a3b8; padding: 5px 8px; font-size: 9.5pt; }
     th { background: #f1f5f9; }
-    .print-section-card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 12px; }
+    tr, .print-section-card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 12px; }
     .print-page-break { page-break-before: always; break-before: page; }
     @media print {
-      body { padding: 0; }
+      body { padding: 0; background: #ffffff; }
+      .print-page-shell { max-width: none; border: none; border-radius: 0; box-shadow: none; padding: 0; }
       .no-print { display: none !important; }
     }
   </style>
 ${closeHeadOpenBody}
-  <div class="no-print" style="margin-bottom: 15px; padding: 10px; background: #e2e8f0; border-radius: 4px; display: flex; gap: 10px; align-items: center;">
-    <button onclick="window.print()" title="Imprimer cette page" aria-label="Imprimer cette page" style="padding: 6px 14px; font-size: 13px; font-weight: bold; cursor: pointer; background: #2563eb; color: #fff; border: none; border-radius: 4px;">🖨️</button>
-    <span style="font-size: 12px; color: #475569;">Pour enregistrer en PDF, choisissez "Enregistrer au format PDF" dans la boîte de dialogue d'impression.</span>
+  <div class="no-print" style="max-width: ${opts.landscape ? '1120px' : '860px'}; margin: 0 auto 14px; padding: 10px 14px; background: #e2e8f0; border-radius: 6px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <button type="button" onclick="window.print()" title="Imprimer ou enregistrer en PDF" aria-label="Imprimer ou enregistrer en PDF" style="padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer; background: #2563eb; color: #fff; border: none; border-radius: 5px;">🖨️ Imprimer / PDF</button>
+      <span style="font-size: 12px; color: #334155;">Document HTML 100 % autonome hors-ligne. Pour créer un PDF, choisissez « Enregistrer au format PDF » dans la boîte d'impression.</span>
+    </div>
   </div>
-  ${contentHtml}
+  <main class="print-page-shell">
+    ${contentHtml}
+  </main>
   ${scriptSnippet}
 ${closeBodyHtml}`;
 }
 
 export function openPrintPreviewWithHtml(
   docHtml: string,
-  modalTitle = "🖨️ Document d'impression / Export PDF",
-  pdfSpec: any = null,
-  opts: { skipNativePrint?: boolean } = {}
+  modalTitle = "🖨️ Document d'impression / Export HTML",
+  opts: { skipNativePrint?: boolean; landscape?: boolean; exportTitle?: string } = {}
 ): void {
   lastPrintDocumentHtml = docHtml;
-  lastPrintPdfSpec = pdfSpec;
+  lastPrintLandscape = Boolean(opts?.landscape);
+  lastPrintExportTitle = opts?.exportTitle || modalTitle.replace(/^🖨️\s*/, '');
   const cb = getUiCoreCallbacks();
   if (typeof document !== 'undefined') {
     const titleEl = document.getElementById('modal-print-preview-title');
@@ -1380,18 +1072,27 @@ export function openPrintPreviewWithHtml(
 
 export function printCurrentView(): void {
   const cb = getUiCoreCallbacks();
+  const meta = getCurrentPrintViewMetadata();
   cb.closeModal?.('modal-main-menu');
   openPrintPreviewWithHtml(
     generatePrintDocumentHtml(),
-    "🖨️ Document d'impression / Export PDF",
-    buildCurrentViewPdfSpec()
+    "🖨️ Document d'impression / Export HTML",
+    {
+      landscape: AppState.activeView === 'cal_monthly',
+      exportTitle: meta.currentViewTitle,
+    }
   );
 }
 
 export function openPrintPreviewInNewTab(): void {
   if (typeof document === 'undefined') return;
+  const meta = getCurrentPrintViewMetadata();
   const printDoc = lastPrintDocumentHtml || generatePrintDocumentHtml();
-  const fullHtml = generateFullPrintHtmlPage(printDoc);
+  const fullHtml = generateFullPrintHtmlPage(printDoc, {
+    title: `${lastPrintExportTitle || meta.currentViewTitle} — Mes Agendas Autonomes`,
+    landscape: lastPrintLandscape,
+    autoPrint: true,
+  });
   const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1402,23 +1103,30 @@ export function openPrintPreviewInNewTab(): void {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 10000);
-  showToast('Document ouvert dans un nouvel onglet pour impression.', 'success');
+  showToast('Document HTML ouvert dans un nouvel onglet pour impression.', 'success');
 }
 
 export function downloadPrintPreviewHtml(): void {
   if (typeof document === 'undefined') return;
+  const meta = getCurrentPrintViewMetadata();
   const printDoc = lastPrintDocumentHtml || generatePrintDocumentHtml();
-  const fullHtml = generateFullPrintHtmlPage(printDoc);
+  const viewTitle = lastPrintExportTitle || meta.currentViewTitle;
+  const fullHtml = generateFullPrintHtmlPage(printDoc, {
+    title: `${viewTitle} — Mes Agendas Autonomes`,
+    landscape: lastPrintLandscape,
+    autoPrint: false,
+  });
+  const filename = buildHtmlExportFilename(meta.listName, viewTitle, meta.dateIso);
   const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `impression_${(AppState.parametres.liste_nom || 'agenda').toLowerCase()}_${getTodayISO()}.html`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-  showToast("Fichier HTML d'impression téléchargé.", 'success');
+  showToast(`Fichier HTML autonome "${filename}" téléchargé !`, 'success');
 }
 
 /* ==========================================================================

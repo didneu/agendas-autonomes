@@ -910,11 +910,11 @@ test('v1.7.1.10 : validité syntaxique stricte des balises <script>, sélecteur 
   const viteCfg = fs.readFileSync(path.resolve(rootDir, 'vite.config.ts'), 'utf8');
   const pwaManagerSrc = fs.readFileSync(path.resolve(rootDir, 'src/pwaManager.ts'), 'utf8');
 
-  // 1. Le nettoyage pdfobject dans vite.config.ts ne doit jamais dévorer les backticks (`) générés par le minificateur
+  // 1. Le hack regex pdfobject et jsPDF ont été intégralement supprimés de vite.config.ts
   assert.equal(
-    viteCfg.includes('pdfobject\\/[A-Za-z0-9._/-]+'),
-    true,
-    'La regex pdfobject de vite.config.ts doit être bornée aux caractères d’URL sans jamais consommer les backticks'
+    viteCfg.includes('pdfobject') || viteCfg.includes('jspdf'),
+    false,
+    'vite.config.ts ne doit plus référencer pdfobject ni jsPDF'
   );
 
   // Vérifie que tous les blocs <script> inline de index.html (et du build autonome dist/ s’il existe) se compilent sans aucune SyntaxError
@@ -1122,19 +1122,28 @@ test('v1.7.1.13 Phase 2 : refonte définitive hybride de #modal-main-menu (Accè
   assert.ok(idxToggleAll > idxResetFavs, '#btn-main-menu-toggle-all placé après #btn-mm-reset-favorites dans le pied du menu');
   assert.ok(idxCloseMenu > idxToggleAll, 'Fermer le menu placé après les 2 boutons centrés dans le pied du menu');
 
-  // Parité à 100 % des 32 commandes et des 25 étoiles d'épinglage actives (sans menu-download-app supprimé)
+  // Parité des 30 commandes et des 23 étoiles d'épinglage actives (sans menu-download-app, menu-doc-cdc ni menu-doc-shots)
   const htmlMenuIds: string[] = [];
   const itemRegex = /data-menu-item-id="(menu-[^"]+)"/g;
   let m: RegExpExecArray | null;
   while ((m = itemRegex.exec(mainMenuHtml)) !== null) {
     htmlMenuIds.push(m[1]);
   }
-  assert.equal(htmlMenuIds.length, 32, '#modal-main-menu doit exposer exactement ses 32 commandes');
+  assert.equal(htmlMenuIds.length, 30, '#modal-main-menu doit exposer exactement ses 30 commandes');
   assert.equal(htmlMenuIds.includes('menu-download-app'), false, 'La commande menu-download-app doit être absente du menu');
+  assert.equal(htmlMenuIds.includes('menu-doc-cdc'), false, 'La commande menu-doc-cdc doit être absente du menu');
+  assert.equal(htmlMenuIds.includes('menu-doc-shots'), false, 'La commande menu-doc-shots doit être absente du menu');
+  assert.equal(htmlMenuIds.includes('menu-export-pdf'), false, 'La commande menu-export-pdf doit être remplacée par menu-export-html');
+  assert.equal(htmlMenuIds.includes('menu-export-html'), true, 'La commande menu-export-html doit être présente dans le menu');
   assert.equal(
     mainMenuHtml.includes('<span id="mm-acc-count-config">6 commandes</span>'),
     true,
     'Le compteur #mm-acc-count-config doit afficher 6 commandes'
+  );
+  assert.equal(
+    mainMenuHtml.includes('<span id="mm-acc-count-docs">1 commande</span>'),
+    true,
+    'Le compteur #mm-acc-count-docs doit afficher 1 commande'
   );
 
   const pinIds: string[] = [];
@@ -1142,11 +1151,11 @@ test('v1.7.1.13 Phase 2 : refonte définitive hybride de #modal-main-menu (Accè
   while ((m = pinRegex.exec(mainMenuHtml)) !== null) {
     pinIds.push(m[1]);
   }
-  assert.equal(pinIds.length, 25, 'Les 25 commandes actives doivent disposer de leur étoile d’épinglage data-fav-pin');
+  assert.equal(pinIds.length, 23, 'Les 23 commandes actives doivent disposer de leur étoile d’épinglage data-fav-pin');
 
   const { ALL_MAIN_MENU_ITEM_IDS, ALL_UNLOCKED_MAIN_MENU_ITEM_IDS } = await import( '../logic');
-  assert.deepEqual([...htmlMenuIds].sort(), [...ALL_MAIN_MENU_ITEM_IDS].sort());
-  assert.deepEqual([...pinIds].sort(), [...ALL_UNLOCKED_MAIN_MENU_ITEM_IDS].sort());
+  assert.deepEqual([...htmlMenuIds].sort(), [...ALL_MAIN_MENU_ITEM_IDS.filter((id) => id !== 'menu-modules')].sort());
+  assert.deepEqual([...pinIds].sort(), [...ALL_UNLOCKED_MAIN_MENU_ITEM_IDS.filter((id) => id !== 'menu-modules')].sort());
 
   // Glisser-déposer et persistance des favoris dans Accès rapide (#main-menu-favorites-grid)
   const htmlAndUi = readIndexHtmlWithStylesAndUi(rootDir);
@@ -1813,7 +1822,7 @@ test('Phase 5 / 6 : extraction modulaire de l’en-tête 5 lignes, des 5 vues m�
 test('Phase 1 (n°01, n°11, n°12) : icône disquette Sauvegarder l’agenda en 1 clic sans modale ni mention Quitter, champ Chemin complet FSA et démarrage Nouvel Agenda', async () => {
   const rootDir = process.cwd();
   const rawIndexHtml = fs.readFileSync(path.resolve(rootDir, 'index.html'), 'utf8');
-  const manualSrc = fs.readFileSync(path.resolve(rootDir, 'src/userManualPdf.ts'), 'utf8');
+  const manualSrc = fs.readFileSync(path.resolve(rootDir, 'src/userManualHtml.ts'), 'utf8');
 
   // 1. En-tête initial sur « Nouvel Agenda », icône disquette sur #btn-exit-save et suppression totale de #modal-exit-save / « Quitter »
   assert.match(
@@ -1844,12 +1853,12 @@ test('Phase 1 (n°01, n°11, n°12) : icône disquette Sauvegarder l’agenda en
   assert.equal(
     /Quitter/i.test(manualSrc),
     false,
-    'Aucune mention « Quitter » ne doit subsister dans src/userManualPdf.ts'
+    'Aucune mention « Quitter » ne doit subsister dans src/userManualHtml.ts'
   );
   assert.equal(
     manualSrc.includes('Sauvegarder l’agenda'),
     true,
-    'src/userManualPdf.ts doit documenter « Sauvegarder l’agenda »'
+    'src/userManualHtml.ts doit documenter « Sauvegarder l’agenda »'
   );
 
   // 2. Champ facultatif « Chemin complet (aide-mémoire) » dans #storage-mode-panel-fsa
@@ -2217,7 +2226,7 @@ test('Audit Lot 8 demandes : rotation synchrone #header-sync-badge (400 ms + ver
   const listDailySrc = fs.readFileSync(path.resolve(rootDir, 'src/ui/views/listAndDailyViews.ts'), 'utf8');
   const settingsSrc = fs.readFileSync(path.resolve(rootDir, 'src/ui/modals/settingsAndRefTablesModal.ts'), 'utf8');
   const mainMenuSrc = fs.readFileSync(path.resolve(rootDir, 'src/ui/modals/mainMenuAndPrintModals.ts'), 'utf8');
-  const manualPdfSrc = fs.readFileSync(path.resolve(rootDir, 'src/userManualPdf.ts'), 'utf8');
+  const manualHtmlSrc = fs.readFileSync(path.resolve(rootDir, 'src/userManualHtml.ts'), 'utf8');
 
   // 1.1 #header-sync-badge : pointerdown + touchstart + click clavier, .is-io-active synchrone, isManualSyncInFlight, 400 ms, try/finally
   assert.equal(storageModalSrc.includes('isManualSyncInFlight'), true, 'Verrou synchrone isManualSyncInFlight requis');
@@ -2288,9 +2297,9 @@ test('Audit Lot 8 demandes : rotation synchrone #header-sync-badge (400 ms + ver
     'Les réinitialisations séparées par groupe doivent être exposées et protégées par confirmation modale interne'
   );
   assert.equal(
-    /recherche\s+par\s+mots[- ]clés/i.test(manualPdfSrc),
+    /recherche\s+par\s+mots[- ]clés/i.test(manualHtmlSrc),
     false,
-    'Aucune mention fonctionnelle de la recherche par mots-clés ne doit subsister dans userManualPdf.ts'
+    'Aucune mention fonctionnelle de la recherche par mots-clés ne doit subsister dans userManualHtml.ts'
   );
 
   // Option 5 tactile : appui long 1 doigt restauré sur mobile + déverrouillage texte par appui court simultané à 2 doigts
@@ -2408,15 +2417,15 @@ test('v1.7.2.8 Sections 3 & 4 — Audit exhaustif des 34 clés dans #modal-param
     true,
     'openElementModal doit décoder les identifiants virtuels négatifs sans collision (/ 100000)'
   );
-  const manualPdfSrc = fs.readFileSync(path.resolve(rootDir, 'src/userManualPdf.ts'), 'utf8');
+  const manualHtmlSrc = fs.readFileSync(path.resolve(rootDir, 'src/userManualHtml.ts'), 'utf8');
   assert.equal(
-    manualPdfSrc.includes('Périodicité hiérarchique, occurrences intra-journalières et dissociation') &&
-      manualPdfSrc.includes('Prochaine occurrence active'),
+    manualHtmlSrc.includes('Périodicité hiérarchique, occurrences intra-journalières et dissociation') &&
+      manualHtmlSrc.includes('Prochaine occurrence active'),
     true,
-    'userManualPdf.ts doit documenter le configurateur hiérarchique, les occurrences (2) et le tri par Prochaine occurrence active'
+    'userManualHtml.ts doit documenter le configurateur hiérarchique, les occurrences (2) et le tri par Prochaine occurrence active'
   );
   assert.equal(/\bsous-t[aâ]ches?\b|\bt[aâ]ches?\b/i.test(recBuilderSrc), false, 'Zéro vocabulaire tâche/sous-tâche dans recurrenceBuilderUi.ts');
-  assert.equal(/\bsous-t[aâ]ches?\b|\bt[aâ]ches?\b/i.test(manualPdfSrc), false, 'Zéro vocabulaire tâche/sous-tâche dans userManualPdf.ts');
+  assert.equal(/\bsous-t[aâ]ches?\b|\bt[aâ]ches?\b/i.test(manualHtmlSrc), false, 'Zéro vocabulaire tâche/sous-tâche dans userManualHtml.ts');
 });
 
 test('Prompt 3 — Exhaustivité 34/34 de PARAMETRES_MODAL_CONTROL_REGISTRY, transactionnalité Annuler/Échap vs Enregistrer et fiche récapitulative 6 sections', async () => {
@@ -3817,7 +3826,6 @@ test('Prompt 4 — Imbrication Glisser-Déposer désactivée par défaut au dém
     ZipLocalSync: { isFileSystemAccessSupported: () => false },
     ExcelSync: {},
     GoogleSheetsSync: {},
-    PdfExportSync: {},
     AppActivityTracker: { subscribe: () => () => {}, getSnapshot: () => ({ active: false }) },
     AppRevisionMonitor: {
       getCurrentStampFromDOM: () => ({ revisionId: 'v1.8.0.8' }),
@@ -4402,23 +4410,31 @@ test('Audit UI Édition multiple de dates (#modal-bulk-date & #modal-bulk-edit) 
   }
 });
 
-test('Prompt 6 — Audit de purge intégrale du générateur HTML autonome et d’intégrité du build PWA hors-ligne (zéro minification, zéro CDN externe, sw.js + dist_pret_a_heberger)', () => {
+test('Prompt 6 — Audit de purge intégrale du générateur HTML autonome/jsPDF et d’intégrité du build PWA hors-ligne (zéro minification, zéro CDN externe, sw.js + docs HTML + dist_pret_a_heberger)', () => {
   const rootDir = process.cwd();
   const viteCfgSrc = fs.readFileSync(path.resolve(rootDir, 'vite.config.ts'), 'utf8');
   const rawIndexHtml = fs.readFileSync(path.resolve(rootDir, 'index.html'), 'utf8');
   const swSrc = fs.readFileSync(path.resolve(rootDir, 'public/sw.js'), 'utf8');
+  const pkgJson = JSON.parse(fs.readFileSync(path.resolve(rootDir, 'package.json'), 'utf8')) as {
+    dependencies?: Record<string, string>;
+  };
 
-  // 1. Interdiction de minification et résolution jspdf non minifiée conservées dans vite.config.ts + absence de standaloneCodeFormatter
+  // 1. Interdiction de minification conservée + suppression totale de jsPDF/pdfExport/userManualPdf + synchronisation documentaire HTML
   assert.match(viteCfgSrc, /\bminify:\s*false\b/);
   assert.match(viteCfgSrc, /\bcssMinify:\s*false\b/);
   assert.match(viteCfgSrc, /\bcompact:\s*false\b/);
   assert.match(viteCfgSrc, /\bindent:\s*['"] {2}['"]/);
-  assert.match(viteCfgSrc, /node_modules\/jspdf\/dist\/jspdf\.es\.js/);
-  assert.doesNotMatch(viteCfgSrc, /jspdf\.es\.min\.js/);
   assert.equal(viteCfgSrc.includes('standaloneCodeFormatter'), false);
   assert.equal(viteCfgSrc.includes('mes_agendas_autonomes_v'), false);
+  assert.equal(viteCfgSrc.includes('jspdf'), false, 'jsPDF ne doit plus être référencé dans vite.config.ts');
+  assert.equal(Boolean(pkgJson.dependencies?.jspdf), false, 'jspdf doit être retiré de package.json');
+  assert.equal(Boolean(pkgJson.dependencies?.['jspdf-autotable']), false, 'jspdf-autotable doit être retiré de package.json');
+  assert.equal(fs.existsSync(path.resolve(rootDir, 'src/pdfExport.ts')), false, 'src/pdfExport.ts doit être supprimé');
+  assert.equal(fs.existsSync(path.resolve(rootDir, 'src/userManualPdf.ts')), false, 'src/userManualPdf.ts doit être supprimé');
+  assert.equal(fs.existsSync(path.resolve(rootDir, 'src/emptyOptionalDep.ts')), false, 'src/emptyOptionalDep.ts doit être supprimé');
+  assert.equal(viteCfgSrc.includes('syncGeneratedDocsIfNeeded'), true, 'vite.config.ts doit synchroniser docs/mode-d-emploi.html');
 
-  // 2. Suppression physique complète du module mort standaloneCodeFormatter.ts et de tous les symboles/boutons HTML autonomes
+  // 2. Suppression physique complète du module mort standaloneCodeFormatter.ts et de tous les symboles/boutons obsolètes
   assert.equal(
     fs.existsSync(path.resolve(rootDir, 'src/domain/standaloneCodeFormatter.ts')),
     false,
@@ -4437,6 +4453,7 @@ test('Prompt 6 — Audit de purge intégrale du générateur HTML autonome et d�
     'menu-btn-download-app',
     '__STANDALONE_SINGLEFILE__',
     '__INITIAL_STANDALONE_HTML__',
+    'btn-print-download-pdf',
   ];
 
   for (const token of forbiddenTokens) {
@@ -4446,6 +4463,7 @@ test('Prompt 6 — Audit de purge intégrale du générateur HTML autonome et d�
       `Jeton obsolète "${token}" interdit dans index.html`
     );
   }
+  assert.match(rawIndexHtml, /href="\.\/docs\/mode-d-emploi\.html"[^>]*target="_blank"/);
 
   for (const srcFile of collectNonTestSrcFiles(path.resolve(rootDir, 'src'), ['.ts', '.tsx'])) {
     const rel = path.relative(rootDir, srcFile).split(path.sep).join('/');
@@ -4457,20 +4475,25 @@ test('Prompt 6 — Audit de purge intégrale du générateur HTML autonome et d�
         `Jeton obsolète "${token}" interdit dans ${rel}`
       );
     }
-    if (rel === 'src/userManualPdf.ts') {
+    if (rel === 'src/userManualHtml.ts') {
       assert.equal(
         content.includes('mes_agendas_autonomes_v') || content.includes("Télécharger l'App (HTML autonome)"),
         false,
-        'src/userManualPdf.ts ne doit plus mentionner le téléchargement ni le fichier HTML autonome'
+        'src/userManualHtml.ts ne doit plus mentionner le téléchargement ni le fichier HTML autonome de l’app'
       );
     }
   }
 
-  // 3. Le Service Worker PWA découvre aussi les imports ESM relatifs (./ et ../) des bundles compilés dans dist/assets/
+  // 3. Le Service Worker PWA pré-met en cache ./docs/mode-d-emploi.html et découvre les imports ESM relatifs (./ et ../)
   assert.equal(
     swSrc.includes('\\.\\.?\\/') && swSrc.includes('discoverSameOriginModuleAndAssetUrls'),
     true,
     'public/sw.js doit découvrir les imports ESM relatifs (./ et ../) pour pré-mettre en cache les chunks hors-ligne'
+  );
+  assert.equal(
+    swSrc.includes('./docs/mode-d-emploi.html'),
+    true,
+    'public/sw.js doit pré-mettre en cache ./docs/mode-d-emploi.html pour mise à jour synchrone avec l’application'
   );
 
   // 4. Contrôle du build PWA hors-ligne (dist/ et dist_pret_a_heberger/) lorsqu’il est présent
@@ -4482,6 +4505,7 @@ test('Prompt 6 — Audit de purge intégrale du générateur HTML autonome et d�
       assert.equal(fs.existsSync(path.join(targetDir, 'sw.js')), true);
       assert.equal(fs.existsSync(path.join(targetDir, 'manifest.webmanifest')), true);
       assert.equal(fs.existsSync(path.join(targetDir, 'assets')), true);
+      assert.equal(fs.existsSync(path.join(targetDir, 'docs', 'mode-d-emploi.html')), true);
       const htmlFiles = fs.readdirSync(targetDir).filter((f) => /^mes_agendas_autonomes_.*\.html$/i.test(f));
       assert.deepEqual(htmlFiles, [], `Aucun fichier mes_agendas_autonomes_*.html ne doit figurer dans ${path.basename(targetDir)}/`);
     }
@@ -4493,7 +4517,7 @@ test('Prompt 6 — Audit de purge intégrale du générateur HTML autonome et d�
       assert.doesNotMatch(
         jsChunk,
         /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdfobject\//i,
-        `L'URL CDN morte pdfobject doit être neutralisée dans dist/assets/${assetName}`
+        `L'URL CDN morte pdfobject doit être absente de dist/assets/${assetName}`
       );
     }
   }
@@ -4669,7 +4693,6 @@ test('Prompt 7 — Audit exhaustif refonte icônes 3D : cohérence Catalogue (1.
   // 4. Zéro emoji 🗑️ dans l'UI/DOM et maintien strict du rendu original (A) sur les boutons non remplacés
   assert.equal(indexHtml.includes('🗑️'), false);
   for (const filePath of collectNonTestSrcFiles(path.join(rootDir, 'src'), ['.ts', '.tsx', '.css'])) {
-    if (path.basename(filePath) === 'userManualPdf.ts') continue;
     assert.equal(fs.readFileSync(filePath, 'utf8').includes('🗑️'), false, `Zéro emoji 🗑️ dans ${path.basename(filePath)}`);
   }
   for (const unreplacedId of ['btn-batch-zip-confirm', 'btn-media-zoom-reset', 'btn-gsheet-google-login', 'btn-day-today', 'btn-week-today', 'btn-month-today', 'btn-year-today']) {

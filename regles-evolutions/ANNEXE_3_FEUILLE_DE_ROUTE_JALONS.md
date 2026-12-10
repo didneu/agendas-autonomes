@@ -29,7 +29,7 @@ Avant de lancer le développement des nouveaux archétypes d'agendas, le socle e
 - **Livrables :**
   - Retrait du code et du DOM des boutons/onglets grisés non actifs (*Statistiques & Vélocité*, *Multi-utilisateurs*, *Pomodoro*, *WBS réflexif*, *Verrouillage collaboratif*, *Local Universel*, *WebDAV* et boutons *Google Sheets · En validation*).
   - Masquage propre de l'UI (sans bouton grisé) avec préservation en coulisses du socle **Serveur PHP** et du **Coffre-fort chiffré PIN (`PBKDF2 / AES-GCM`)**.
-  - Factorisation des symboles vectoriels SVG via `<symbol>` (`✅ fait en v1.8.0.6`).
+  - Factorisation des symboles vectoriels SVG via `<symbol>` (`✅ fait en v1.8.0.6`) et suppression de `jsPDF` + des 2 entrées PDF obsolètes (`menu-doc-cdc`, `menu-doc-shots`, `✅ fait en v1.8.0.8`).
 - **Statut :** `⏳ Option 1 validée par le développeur — prêt pour implémentation Phase 1`.
 
 ---
@@ -51,7 +51,7 @@ L'ordre logique de succession des jalons garantit que chaque brique repose sur d
   - *Lot E.2.1 Thème « Léger » (`data-theme="leger"`) :* `✅ Accompli par anticipation en v1.8.0.8 (6/6 étapes validées)`.
   - *Lot E.2.2 Personnalisation guidée des couleurs de thèmes & occurrences récurrentes (différé après validation des 11 étapes de `Nouveaux_Prompts.md`) :* adaptation par teinte d'accentuation + nuances auto-contrastées WCAG AA, couleur des occurrences d'éléments récurrents mémorisée par thème et conservée en table persistante/synchronisée (résistante aux mises à jour et réinstallations).
   - Intégration et validation du recueil d'ergonomie [`/regles-evolutions/REGLES_UI.md`](./REGLES_UI.md) (poignées de déplacement invisibles, modales avec croix `×`, contrastes WCAG AA).
-  - Nouveaux gabarits éditoriaux A4 aérés et économiques pour l'impression.
+  - Nouveaux gabarits éditoriaux A4 aérés et remplacement intégral des documentations/exports PDF par du **HTML 100 % autonome hors-ligne** (`docs/mode-d-emploi.html` précaché par `sw.js` + nouvel onglet, `Export HTML autonome (.html)` — `✅ fait en v1.8.0.8`).
 - **Mode IA conseillé :** `Mode Défaut`.
 
 ### Jalon E.3 : Régimes Temporels, Tables Partagées, Paramètres & Socle SQLite-Wasm
@@ -65,7 +65,7 @@ L'ordre logique de succession des jalons garantit que chaque brique repose sur d
 ### Jalon E.4 : Archétypes Documentaires, Vie Quotidienne (18 Templates), Prêts, Scan & Fusions
 - **Contenu :**
   - Déploiement complet des templates grand public (dont *Bibliothèque/Objets*, *Carnet d'Idées*, *Cuisine & Anti-Gaspi ⇄ Listes de Courses par types/magasins*, *Garanties/SAV*, *Jardin & Plantes*, *Habitudes* et *Valises/Checklists réutilisables*).
-  - Notices explicatives particulières embarquées par template (affichage à la 1ʳᵉ ouverture + catalogue complet des notices dans `Menu Principal ➔ Documentation PDF`).
+  - Notices explicatives particulières embarquées par template (affichage à la 1ʳᵉ ouverture + catalogue complet des notices HTML autonomes précachées dans `Menu Principal ➔ Documentation`).
   - Connecteurs Internet gratuits, optionnels et non figés (propositions de recettes depuis le stock frigo, pré-remplissage plante par nom ou photo) avec repli hors-ligne et cache local.
   - Module natif de Prêts & Emprunts connecté à l'Annuaire des Personnes, scan de codes-barres ISBN/EAN hors-ligne via la caméra et moteur de fusions virtuelles d'agendas.
 - **Mode IA conseillé :** `Mode Défaut`.

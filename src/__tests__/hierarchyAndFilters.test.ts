@@ -4009,10 +4009,10 @@ test('v1.7.1.13 Phase 2 : Menu Principal hybride (Accès rapide favoris épingla
   assert.equal(MAIN_MENU_FAVORITES_STORAGE_KEY, 'mes_agendas_v1632_main_menu_favorites_v1');
   assert.deepEqual(MAIN_MENU_ACCORDION_IDS, ['favorites', 'elements', 'sync', 'config', 'docs', 'future']);
   assert.deepEqual(DEFAULT_MAIN_MENU_OPEN_ACCORDIONS, ['favorites']);
-  assert.equal(ALL_UNLOCKED_MAIN_MENU_ITEM_IDS.length, 26);
+  assert.equal(ALL_UNLOCKED_MAIN_MENU_ITEM_IDS.length, 24);
   assert.equal(ALL_LOCKED_MAIN_MENU_ITEM_IDS.length, 7);
-  assert.equal(ALL_MAIN_MENU_ITEM_IDS.length, 33);
-  assert.equal(new Set(ALL_MAIN_MENU_ITEM_IDS).size, 33);
+  assert.equal(ALL_MAIN_MENU_ITEM_IDS.length, 31);
+  assert.equal(new Set(ALL_MAIN_MENU_ITEM_IDS).size, 31);
 
   // Premier lancement (null) -> retourne les 6 commandes favorites par défaut
   assert.deepEqual(normalizeMainMenuFavoriteIds(null, true), [...DEFAULT_MAIN_MENU_FAVORITE_IDS]);
@@ -4021,12 +4021,12 @@ test('v1.7.1.13 Phase 2 : Menu Principal hybride (Accès rapide favoris épingla
   // Liste vide explicitement sauvegardée par l'utilisateur ("[]") -> respectée sans réimposer les défauts
   assert.deepEqual(normalizeMainMenuFavoriteIds('[]', true), []);
 
-  // Filtrage des doublons, anciens identifiants retirés (menu-download-app), identifiants inconnus et options verrouillées
+  // Filtrage des doublons, anciens identifiants retirés (menu-download-app, menu-doc-cdc, menu-doc-shots), remappage menu-export-pdf -> menu-export-html, identifiants inconnus et options verrouillées
   const sanitized = normalizeMainMenuFavoriteIds(
-    JSON.stringify(['menu-themes', 'menu-themes', 'menu-download-app', 'menu-future-stats', 'menu-export-gsheet', 'inconnu', 'menu-doc-cdc']),
+    JSON.stringify(['menu-themes', 'menu-themes', 'menu-download-app', 'menu-doc-cdc', 'menu-doc-shots', 'menu-export-pdf', 'menu-future-stats', 'menu-export-gsheet', 'inconnu']),
     true
   );
-  assert.deepEqual(sanitized, ['menu-themes', 'menu-doc-cdc']);
+  assert.deepEqual(sanitized, ['menu-themes', 'menu-export-html']);
 
   // Épinglage / désépinglage par étoile ☆/★
   const added = toggleMainMenuFavoriteId(['menu-new-element', 'menu-filter'], 'menu-themes');

@@ -19,7 +19,7 @@ Afin de préserver une empreinte mémoire minimale sur smartphone et petits ordi
   - *Satellite Collections, Bibliothèque & Scan caméra :* embarquant le moteur de décodage de codes-barres.
   - *Satellite Livre des Comptes & Prévisionnels :* moteur de calcul financier exact aux centimes (`financialEngine.ts`).
   - *Satellite Vacances entre Amis :* algorithme de balance et de compensation de dettes.
-  - *Satellite Impression & Moteur PDF vectoriel :* modules d'exportation A4 et tableurs volumineux (`xlsx`, `jspdf`).
+  - *Satellite Impression & Exports :* gabarits A4 épurés, exports `.html` autonomes hors-ligne et tableurs volumineux (`xlsx`) — suppression de `jspdf`.
 - **Isolation stricte et orientation DAG :**
   - `src/domain/` ➔ `src/storage/` ➔ `src/ui/core/` ➔ `src/ui/views/` ➔ `src/ui/modals/` ➔ `src/appEntry.ts`. Zéro dépendance circulaire.
 
@@ -76,7 +76,7 @@ Le moteur de synchronisation s'appuie sur une table locale de journalisation des
 L'application garantit une utilisation et une réinstallation complètes même en mode avion sans connexion :
 
 ### 4.1. Progressive Web App (PWA)
-- Fichier Service Worker pré-mis en cache (`public/sw.js`) couvrant 100 % des assets compilés dans `dist/`.
+- Fichier Service Worker pré-mis en cache (`public/sw.js`) couvrant 100 % des assets compilés dans `dist/` ainsi que les documentations HTML autonomes (`docs/mode-d-emploi.html` et futures notices), téléchargées et mises à jour automatiquement uniquement si nécessaire lors des mises à jour de l'application.
 - Manifeste PWA complet (`manifest.webmanifest`) permettant l'installation sur smartphone et PC.
 - Chemins strictement relatifs (`base: './'` dans `vite.config.ts`) assurant le fonctionnement direct dans un sous-dossier GitHub Pages (`https://<user>.github.io/<repo>/`).
 
@@ -111,7 +111,7 @@ Afin de préserver la légèreté du code et de permettre à chaque utilisateur 
 ### 6.2. Règles générales de création de tout futur Template d'Archétype
 - **Unicité métier :** chaque nouvel archétype doit apporter une mécanique ou un cycle de vie réellement distinct des existants (zéro clone cosmétique) ; en cas d'échange inter-agendas (ex. `Cuisine ⇄ Courses`), frontières et flux bidirectionnels sont explicités sans doublon.
 - **Audit de briques & Assemblage déclaratif :** pour chaque fonctionnalité attendue du template, vérifier d'abord si une brique existante existe déjà (et l'adapter/étendre proprement au besoin) avant d'en concevoir une nouvelle ; le template combine par configuration un régime temporel par défaut, des briques pré-cochées réversibles, des modèles de listes/états et des paramètres d'ouverture (`AppState.parametres`).
-- **Notice particulière obligatoire :** chaque template embarque sa propre notice (présentée automatiquement à la **1ʳᵉ ouverture** avec case *« Ne plus afficher »* et intégrée au catalogue complet hors-ligne dans `Menu Principal ➔ Documentation PDF`).
+- **Notice particulière obligatoire :** chaque template embarque sa propre notice (présentée automatiquement à la **1ʳᵉ ouverture** avec case *« Ne plus afficher »* et intégrée au catalogue complet HTML autonome précaché dans `Menu Principal ➔ Documentation`).
 
 ### 6.3. Application au 1er Module Indépendant (« États personnalisés »)
 - **Séparation socle / module :**
@@ -131,8 +131,8 @@ Afin de préserver la légèreté du code et de permettre à chaque utilisateur 
 
 ---
 
-## 8. Connecteurs Web Gratuits Non Figés & Notices PDF par Archétype
+## 8. Connecteurs Web Gratuits Non Figés & Notices HTML Autonomes par Archétype
 
 - **Annuaire de connecteurs configurables (zéro dépendance figée) :** les sources en ligne pour les propositions de recettes (`Cuisine`) et l'identification/pré-remplissage botanique par nom ou photo (`Plantes`) sont décrites dans un registre éditable par l'utilisateur (ordre de priorité, bascule automatique sur source suivante si une API change ou disparaît, cache local SQLite/OPFS des fiches importées).
 - **Flux inter-agendas `Cuisine ⇄ Courses` :** échanges atomiques par lot (détection par rayon alimentaire configurable) sans duplication de code entre templates.
-- **Notices particulières de templates :** contenus embarqués hors-ligne pour la modale de 1ʳᵉ ouverture et compilés à la volée dans le générateur PDF vectoriel depuis une entrée dédiée dans `Menu Principal ➔ Documentation PDF` (exposant toutes les notices d'archétypes disponibles).
+- **Notices particulières de templates :** contenus embarqués hors-ligne pour la modale de 1ʳᵉ ouverture et générés en fichiers HTML 100 % autonomes (`docs/*.html`, à l'image de `docs/mode-d-emploi.html`), mis à jour uniquement si modifié au build, précachés par `sw.js` et ouverts dans un nouvel onglet depuis `Menu Principal ➔ Documentation`.

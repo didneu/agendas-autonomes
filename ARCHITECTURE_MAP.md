@@ -29,12 +29,12 @@ Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le be
 | **Écritures atomiques `.tmp`/`.bak`, `SHA-256`, médias, `.ops.json`, Cloud REST (`createUploadSession`), WAL & conflits** | `src/storage/ioAndSync/storageSyncEngine.ts` *(⚠)*, `localAdapters.ts` *(⚠)*, `cloudRestAdapter.ts`, `cloudAccountSessionBridge.ts`, `mediaAndFastOpsLog.ts`, `tabLockAndWal.ts`, `src/offlineStorage.ts` *(⚠)* |
 | **Façade publique rétrocompatible du moteur de stockage** | `src/storageEngine.ts`, `src/standaloneBridge.ts` |
 | **Moteur ZIP natif (`DeflateRaw`), sauvegardes `/backups/`, connecteur Excel (`.xlsx`) et Google Sheets** | `src/autonomousEngines.ts`, `src/zipLocalSync.ts`, `src/excelSync.ts`, `src/googleSheetsSync.ts` |
-| **Export PDF vectoriel A4 des vues/fiches et génération du Mode d'emploi PDF** | `src/pdfExport.ts`, `src/userManualPdf.ts` |
+| **Génération du Mode d'emploi HTML 100 % autonome hors-ligne (`docs/mode-d-emploi.html`)** | `src/userManualHtml.ts` |
 | **État réactif central `AppState`, icônes vectorielles Clay 3D Satiné (`1B`–`72B`), configurateur de récurrence UI, callbacks, toasts** | `src/ui/core/appStateStore.ts`, `src/ui/core/clay3dIcons.ts`, `src/ui/core/recurrenceBuilderUi.ts` |
 | **Persistance locale, mode avion PWA (`sw.js`), indicateurs d'en-tête & installation hors-ligne, brouillons, révision** | `src/ui/core/persistenceAndSyncUi.ts`, `src/pwaManager.ts`, `public/sw.js`, `src/ui/core/formDraftPersistenceUi.ts`, `src/activityTracker.ts`, `src/revisionMonitor.ts` |
 | **Application DOM des thèmes, couleurs, contrastes, tailles par groupes et polices locales (`REGLES_UI.md`)** | `src/ui/core/themeAndTypographyUi.ts`, `/regles-evolutions/REGLES_UI.md` |
 | **Orchestration UI des imports/exports ZIP unitaires & par lot** | `src/ui/core/backupImportExportUi.ts` |
-| **Aperçu d'impression A4, export HTML/PDF et modales d'import/mappage Excel & Google Sheets** | `src/ui/core/printAndSpreadsheetUi.ts` *(⚠)* |
+| **Aperçu d'impression A4, export HTML 100 % autonome et modales d'import/mappage Excel & Google Sheets** | `src/ui/core/printAndSpreadsheetUi.ts` *(⚠)* |
 | **En-tête 5 lignes repliables, glisser-déposer inter-lignes, menus déroulants multicritères, compteurs d'en-tête** | `src/ui/views/headerController.ts` |
 | **Feuille de route (Liste WBS), rendu progressif/chirurgical, Vue de la Journée, glisser-déposer hiérarchique & sélection** | `src/ui/views/listAndDailyViews.ts` *(⚠)*, `src/ui/views/surgicalAndProgressiveView.ts` |
 | **Vues Calendriers (Semaine, Mois, Année) et navigation temporelle** | `src/ui/views/calendarViews.ts` |

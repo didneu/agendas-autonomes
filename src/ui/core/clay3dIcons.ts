@@ -442,7 +442,7 @@ export const MENU_FAV_CLAY_ICON_BY_ID: Record<string, ClayIconCode> = {
   'menu-filter': '17B',
   'menu-dnd-nesting': '11B',
   'menu-print': '29B',
-  'menu-export-pdf': '47B',
+  'menu-export-html': '49B',
   'menu-bulk-print': '29B',
   'menu-export-xlsx': '48B',
   'menu-import-xlsx': '49B',
@@ -460,8 +460,6 @@ export const MENU_FAV_CLAY_ICON_BY_ID: Record<string, ClayIconCode> = {
   'menu-check-revision': '61B',
   'menu-purge-trash': '43B',
   'menu-doc-mode': '62B',
-  'menu-doc-cdc': '63B',
-  'menu-doc-shots': '64B',
 };
 
 export function ensureClaySharedDefsMounted(doc: Document | undefined = typeof document !== 'undefined' ? document : undefined): void {

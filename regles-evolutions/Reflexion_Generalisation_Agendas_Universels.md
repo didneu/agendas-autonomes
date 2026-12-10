@@ -17,10 +17,10 @@
 
 ## 1. Bloc Exécutif de Reprise Rapide (Niveau 1 — Lecture Économique < 90 lignes)
 
-- **État courant du Pipeline :** `Phase 1 : ⏳ Prête à démarrer (Option 1 S.3 validée ; Lot S.3.3 fait en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » ✅ fait en v1.8.0.8 + REGLES_UI.md activé` · `Phase 2 : 🔒 VERROUILLÉE` · `Phases 3–5 : 📝 Formalisation amont` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
+- **État courant du Pipeline :** `Phase 1 : ⏳ Prête à démarrer (Option 1 S.3 validée ; Lot S.3.3 fait en v1.8.0.6)` · `Jalon E.2 : Lot E.2.1 Thème « Léger » + Docs/Exports HTML autonomes ✅ faits en v1.8.0.8 + REGLES_UI.md activé` · `Phase 2 : 🔒 VERROUILLÉE` · `Phases 3–5 : 📝 Formalisation amont` · `Phases 6–10 : ⏸️ En attente` · `Jalon / Lot / Étape actifs : Aucun`.
 - **Arbitrages déjà validés (`🔒`) :**
   1. **Phase 1 préalable (« Socle sain ») :** audit & correction des bogues (`S.1`–`S.2`), puis élagage des 9 options grisées et factorisation `<symbol>` (`S.3`).
-  2. **PWA 100 % hors-ligne (`sw.js`) + `.apk` Android autonome (`Capacitor` + `hasFragileUserData="true"`)** avec double chaîne de compilation (GitHub Actions & `npm run build:apk`). Abandon définitif du fichier `.html` unique autonome (`✅ fait en v1.8.0.6`).
+  2. **PWA 100 % hors-ligne (`sw.js`) + `.apk` Android autonome (`Capacitor` + `hasFragileUserData="true"`)** avec double chaîne de compilation (GitHub Actions & `npm run build:apk`). Abandon définitif du monolithe `.html` unique de l'application entière (`✅ fait en v1.8.0.6`), tout en adoptant le **HTML 100 % autonome hors-ligne** pour la documentation (`docs/mode-d-emploi.html` precaché + nouvel onglet, futures notices) et les exports (`✅ v1.8.0.8`, suppression `jsPDF` et des 2 entrées PDF cassées, voir `§4.1.9`).
   3. **Stockage & Légèreté mobile :** architecture **Application Mère (< 20 %) + Modules Satellites (`import()`)**, base locale **`SQLite-Wasm + OPFS`** (`opfs-sahpool` sans `COOP/COEP`, archives à vie `1M+` d'éléments pour `~15–25 Mo` RAM) et moteur unique **`DeltaSync` (`sync_outbox`)** bi-transport (*Drives virtuels/SAF `Snapshots + Deltas` par appareil* **ou** serveur optionnel `PHP/MySQL`).
   4. **Invariants métier validés :** **7 Statuts système verrouillés** (`Activé` ex-`Active`, `Nouveau`, `En attente`, `Bloqué` ex-`Blocage`, `Reporté`, `Terminé`, `Supprimé`, hors modules ; récurrences conservant le statut présent avant cochage sans repli) ; tables personnalisées & Annuaire (`SharedCatalogs`) ; **Thème « Léger »** et poignées invisibles (`REGLES_UI.md`) ; Livre des comptes (4 axes, Patrimoine 4 poches, Double Prévisionnel) ; Comptes entre amis (apports en nature, parts fixes, solidarité).
   5. **Ordonnancement des Jalons E.1 à E.6 :** séquence logique validée (`E.1` Socle ➔ `E.2` Ergonomie ➔ `E.3` Temps/SQLite ➔ `E.4` Collections ➔ `E.5` Vues ➔ `E.6` Comptes/Amis/.apk).
@@ -35,7 +35,7 @@
   - `§1` Bloc Exécutif de Reprise Rapide : **lignes 18–40**
   - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 42–78**
   - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 79–88**
-  - `§4` Grille d'Arbitrage Vivante (`§4.1` Développeur / `§4.2` IA / `§4.3` Liste résumée faites/restantes) : **lignes 89–138**
+  - `§4` Grille d'Arbitrage Vivante (`§4.1.1`–`§4.1.9` Développeur / `§4.2` IA / `§4.3` Liste résumée faites/restantes) : **lignes 89–142**
 
 ---
 
@@ -122,6 +122,10 @@ Conformément à [`/REGLES_PROJET.md §2.1`](../REGLES_PROJET.md), toute nouvell
 #### 4.1.8 Simplicité grand public pour « Monsieur et Madame tout le monde » et rejet du public professionnel
 - **Question développeur :** Adapter tous les modèles pour que Monsieur et Madame tout le monde puissent s'en servir aisément, sans viser les professionnels qui ont déjà des outils payants dédiés.
 - **Réponse actée :** Règle officielle inscrite dans `REGLES_EVOLUTIONS.md §1.5` et déclinée sur les 12 archétypes de l'Annexe 1 §1 (achats/ventes d'occasion LeBonCoin/Vinted de bout en bout de l'annonce à la livraison, petites locations, entretien maison/auto, abonnements du foyer). Proscription totale du jargon B2B/commercial.
+
+#### 4.1.9 Remplacement intégral des PDF par du HTML 100 % autonome hors-ligne
+- **Question développeur :** Remplacer les documentations et exports PDF par des fichiers HTML entièrement autonomes en un seul fichier, pré-téléchargés et mis à jour (uniquement si nécessaire) en même temps que l'application, ouverts dans un nouvel onglet, et supprimer les deux entrées obsolètes (`Cahier des charges`, `Captures d'écran`).
+- **Réponse actée :** Évolution validée et réalisée en `v1.8.0.8` : suppression de `jsPDF`, de `src/userManualPdf.ts` et des 2 entrées PDF cassées ; génération incrémentale de `docs/mode-d-emploi.html` (88 Ko) et futur socle des notices d'archétypes en HTML 100 % autonome, précachés par `sw.js` lors des mises à jour de l'application et ouverts dans un nouvel onglet ; remplacement de l'export PDF par `Export HTML autonome (.html)` (impression/PDF natif navigateur conservé). *[Annexe 1 §3.8 & §5 ; Annexe 2 §1, §4.1 & §8]*
 
 ---
 

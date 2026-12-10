@@ -77,7 +77,7 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
 
 ### 3.8. Notice explicative particulière de chaque template d'archétype
 - Tout archétype proposé sous forme de template embarque sa propre notice claire présentée automatiquement à la **1ʳᵉ ouverture** (avec option *« Ne plus afficher automatiquement »*).
-- Dans le **Menu Principal ➔ section `Documentation PDF`** (au même endroit et dans le même esprit que `Mode d'emploi complet (.pdf)`), l'utilisateur accède à l'**ensemble des notices PDF de tous les archétypes disponibles** (avec mise en avant de l'archétype actif) pour découvrir librement toutes les possibilités de l'application.
+- Dans le **Menu Principal ➔ section `Documentation`** (au même endroit que `Mode d'emploi complet (HTML)`, précaché hors-ligne et ouvert dans un nouvel onglet), l'utilisateur accède à l'**ensemble des notices HTML autonomes de tous les archétypes disponibles** (avec mise en avant de l'archétype actif) pour découvrir librement toutes les possibilités de l'application.
 
 ---
 
@@ -126,7 +126,7 @@ Pour résoudre le rattachement multicritères sans jargon complexe ni double com
 8. **Vue Balance & Équité Financière :** matrice des soldes *« Qui doit quoi à qui »* et graphiques de dépenses.
 9. **Vue Fusions Virtuelles Multi-Agendas :** superposition temporaire d'agendas choisis avec coloration personnalisée.
 - **Rapports d'impression A4 :** paginés, aérés, conformes aux styles épurés de `REGLES_UI.md`.
-- **Exports universels :** `.zip` (base locale + médias), `.xlsx` multi-onglets typé, `.csv`, `.ics` (iCalendar standard) et `.pdf` vectoriel.
+- **Exports universels :** `.zip` (base locale + médias), `.xlsx` multi-onglets typé, `.csv`, `.ics` (iCalendar standard) et `.html` autonome 100 % hors-ligne (impression/PDF natif navigateur conservé).
 
 ---
 

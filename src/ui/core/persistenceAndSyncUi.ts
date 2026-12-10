@@ -264,7 +264,6 @@ export async function waitForBridgeModules(): Promise<void> {
       win.ZipLocalSync &&
       win.ExcelSync &&
       win.GoogleSheetsSync &&
-      win.PdfExportSync &&
       win.AppActivityTracker &&
       win.AppRevisionMonitor
     ) {

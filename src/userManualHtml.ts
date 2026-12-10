@@ -1,27 +1,33 @@
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import { APP_NAME, APP_VERSION } from './logic.ts';
-import { sanitizePdfText } from './pdfExport.ts';
+/**
+ * @file src/userManualHtml.ts
+ * @description Générateur autonome 100 % hors-ligne du Mode d'emploi complet au format HTML
+ * (1 seul fichier autonome avec CSS, barre de recherche instantanée, sommaire cliquable,
+ * index alphabétique interactif, thème clair/sombre et feuille @media print A4).
+ */
 
-export const USER_MANUAL_PDF_FILENAME = `Mode_d_emploi_Mes_Agendas_Autonomes_v${APP_VERSION}.pdf`;
+import { APP_NAME, APP_VERSION } from './domain/datesAndIdentity.ts';
+
+export const USER_MANUAL_HTML_ROUTE = './docs/mode-d-emploi.html';
+export const USER_MANUAL_HTML_FILENAME = 'mode-d-emploi.html';
+export const USER_MANUAL_DOWNLOAD_FILENAME = `Mode_d_emploi_Mes_Agendas_Autonomes_v${APP_VERSION}.html`;
 
 export interface ManualTocEntry {
   id: string;
   num: string;
   title: string;
   level: 1 | 2;
-  page: number;
 }
 
 export interface ManualIndexEntry {
   keyword: string;
-  pages: number[];
+  sectionIds: string[];
+  sectionLabels: string[];
 }
 
-export interface UserManualBuildResult {
-  doc: jsPDF;
+export interface UserManualHtmlBuildResult {
+  html: string;
   filename: string;
-  pageCount: number;
+  downloadFilename: string;
   toc: ManualTocEntry[];
   index: ManualIndexEntry[];
 }
@@ -34,7 +40,6 @@ interface SectionBlock {
   calloutTone?: 'info' | 'tip' | 'warn';
   headers?: string[];
   rows?: string[][];
-  colWidths?: number[];
   keywords?: string[];
 }
 
@@ -74,7 +79,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
         kind: 'callout',
         calloutTone: 'info',
         title: 'Philosophie « Zéro dépendance externe & Liberté des données »',
-        text: `L'application fonctionne en totale autonomie sous forme d'Application Web Progressive (PWA) installable hors-ligne grâce à son Service Worker intégré (sw.js), sans aucun CDN tiers. Vos données vous appartiennent à 100 % sous forme de fichiers JSON et d'archives ZIP standards.`,
+        text: `L'application fonctionne en totale autonomie sous forme d'Application Web Progressive (PWA) installable hors-ligne grâce à son Service Worker intégré (sw.js), sans aucun CDN tiers. Vos données vous appartiennent à 100 % sous forme de fichiers JSON et d'archives ZIP standards, et toute sa documentation comme ses exports imprimables sont générés en HTML autonome 100 % hors-ligne.`,
         keywords: ['PWA installable hors-ligne', 'Autonomie (Zéro dépendance)', 'JSON (Fichiers de données)'],
       },
       {
@@ -92,7 +97,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           "Annuaire d'acteurs et multimédia intégré : associez un Responsable, un Demandeur, un Exécutant, un Fournisseur et un Sous-traitant à chaque élément, et joignez photos ou courtes vidéos prises en direct.",
           "5 modes de stockage et synchronisation multi-appareils : Navigateur local universel (IndexedDB), Dossier local PC/Mac, Serveur Web PHP personnel (storage_bridge.php sans MySQL), Serveur WebDAV (Nextcloud, Synology, kDrive...) et Cloud distant direct (Google Drive ou Microsoft OneDrive).",
           "Sécurité cryptographique intégrée : coffre-fort d'identifiants chiffré en AES-GCM (256 bits) avec option de verrouillage au démarrage par Code PIN maître (dérivation PBKDF2 à 100 000 itérations).",
-          "Sauvegardes ZIP, tableurs et impression A4/PDF : sauvegardes individuelles ou globales (.zip) avec purge automatique sur serveur, échanges CSV / Excel (.xlsx) / Google Sheets hybride, aperçu d'impression A4 et export PDF vectoriel paginé.",
+          "Sauvegardes ZIP, tableurs et impression A4 / HTML autonome : sauvegardes individuelles ou globales (.zip) avec purge automatique sur serveur, échanges CSV / Excel (.xlsx) / Google Sheets hybride, aperçu d'impression A4, export HTML 100 % autonome et impression PDF native via le navigateur.",
         ],
         keywords: [
           'Multi-agendas',
@@ -111,7 +116,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           'ZIP (Sauvegardes et restaurations)',
           'Excel (.xlsx)',
           'Google Sheets (Mode hybride)',
-          'PDF (Export vectoriel)',
+          'Export HTML autonome',
         ],
       },
     ],
@@ -151,8 +156,8 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
       {
         kind: 'bullets',
         items: [
-          "Sur ordinateur (Windows, macOS, Linux) — Application Web Progressive (PWA) hors-ligne : ouvrez l'adresse https://... de l'application dans votre navigateur (Chrome, Edge, Brave, Firefox, Safari), puis cliquez sur « Installer l'application » dans la barre d'adresse ou dans le Menu Principal (bouton ☰). Une fois installée, l'application démarre depuis votre bureau ou menu Démarrer et reste 100 % fonctionnelle hors réseau.",
-          "Sur ordinateur — Hébergement personnel : déposez le contenu du dossier prêt à héberger (index.html, assets/, sw.js, manifest.webmanifest, storage_bridge.php) sur votre serveur web HTTPS ou votre NAS, puis ouvrez son adresse dans votre navigateur.",
+          "Sur ordinateur (Windows, macOS, Linux) — Application Web Progressive (PWA) hors-ligne : ouvrez l'adresse https://... de l'application dans votre navigateur (Chrome, Edge, Brave, Firefox, Safari), puis cliquez sur « Installer l'application » dans la barre d'adresse ou dans le Menu Principal (☰). Une fois installée, l'application démarre depuis votre bureau ou menu Démarrer et reste 100 % fonctionnelle hors réseau, y compris sa documentation HTML pré-mise en cache.",
+          "Sur ordinateur — Hébergement personnel : déposez le contenu du dossier prêt à héberger (index.html, assets/, docs/, sw.js, manifest.webmanifest, storage_bridge.php) sur votre serveur web HTTPS ou votre NAS, puis ouvrez son adresse dans votre navigateur.",
           "Sur smartphone et tablette Android : ouvrez l'adresse web de votre application dans Chrome, Edge, Firefox ou Brave, appuyez sur la bannière d'installation ou ouvrez le menu du navigateur (⋮) puis choisissez « Installer l'application » / « Ajouter à l'écran d'accueil » pour obtenir une icône dédiée plein écran fonctionnelle en mode avion.",
           "Sur iPhone et iPad (iOS / iPadOS) : ouvrez l'adresse https://... de votre application dans Safari, appuyez sur l'icône « Partager » (carré avec flèche vers le haut) puis sélectionnez « Sur l'écran d'accueil ». Une icône Mes Agendas Autonomes apparaît alors sur votre écran d'accueil avec fonctionnement hors-ligne complet.",
         ],
@@ -187,7 +192,6 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
       {
         kind: 'table',
         headers: ['Mode de stockage', 'Appareils compatibles', 'Principe & Cas d’usage idéal', 'Synchronisation multi-appareils'],
-        colWidths: [34, 34, 68, 44],
         rows: [
           [
             '1. Local Universel (IndexedDB)',
@@ -197,7 +201,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           ],
           [
             '2. Dossier PC/Mac (API FSA)',
-            'Chrome, Edge, Brave, Opera sur PC/Mac/Linux',
+            'Chrome, Edge, Brave, Opera sur PC/Mac/Linux (et répertoires virtuels Android SAF)',
             'Écrit directement index_agendas.json et agenda_[id].json dans un dossier réel de votre disque dur ou clé USB.',
             'Automatique si le dossier choisi est synchronisé par Nextcloud, Dropbox, OneDrive ou Google Drive PC.',
           ],
@@ -247,16 +251,15 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
     blocks: [
       {
         kind: 'paragraph',
-        text: "Aucun outil externe ni téléchargement tiers n'est requis : l'application embarque son propre cache hors-ligne PWA et génère elle-même tous les fichiers nécessaires à son hébergement et à ses sauvegardes.",
+        text: "Aucun outil externe ni téléchargement tiers n'est requis : l'application embarque son propre cache hors-ligne PWA (documentation HTML comprise) et génère elle-même tous les fichiers nécessaires à son hébergement et à ses sauvegardes.",
       },
       {
         kind: 'table',
         headers: ['Nom du fichier / dossier', 'Rôle exact', 'Obligatoire ?', 'Où le trouver / Comment l’obtenir ?'],
-        colWidths: [45, 55, 25, 55],
         rows: [
           [
-            'index.html, assets/, sw.js & manifest.webmanifest',
-            'Application Web Progressive (PWA) complète avec cache Service Worker hors-ligne.',
+            'index.html, assets/, docs/, sw.js & manifest.webmanifest',
+            'Application Web Progressive (PWA) complète avec cache Service Worker hors-ligne et documentation HTML synchronisée.',
             'Oui (dépôt web / PWA installée)',
             'Dossier dist_pret_a_heberger/ prêt à déposer sur tout hébergement HTTPS ou installable directement depuis le navigateur.',
           ],
@@ -285,10 +288,10 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
             'Créé automatiquement sur le stockage actif lors d’un archivage serveur ; consultable dans « Importer un agenda (.zip) ».',
           ],
           [
-            `Mode_d_emploi_Mes_Agendas_Autonomes_v${APP_VERSION}.pdf`,
-            'Présent guide utilisateur complet avec table des matières et index.',
-            'Optionnel (consultation hors-ligne)',
-            'Menu Principal (☰) > Documentation PDF > « Mode d’emploi complet (.pdf) » ou écran d’accueil.',
+            'docs/mode-d-emploi.html',
+            'Présent guide utilisateur complet autonome avec recherche instantanée, sommaire et index interactif (téléchargé et mis à jour en même temps que la PWA).',
+            'Inclus et pré-caché automatiquement',
+            'Menu Principal (☰) > Documentation > « Mode d’emploi complet (.html) » (ouvert dans un nouvel onglet, même hors-ligne).',
           ],
         ],
         keywords: [
@@ -352,7 +355,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
       {
         kind: 'bullets',
         items: [
-          "Pastille d'état dans l'en-tête (à droite de l'icône Nuage) : Verte = connecté et à jour ; Bleue = synchronisation en cours ; Orange = modification enregistrée en file d'attente hors-ligne (sera envoyée automatiquement dès le retour de la connexion) ; Rouge = erreur ou conflit nécessitant votre attention. Un clic sur cette pastille force une synchronisation immédiate.",
+          "Pastille d'état dans l'en-tête (à droite de l'icône Nuage) : Verte = connecté et à jour ; Orange = synchronisation ou écriture en cours ; Rouge = non synchronisé, modification en file d'attente hors-ligne ou conflit nécessitant votre attention. Un clic sur cette pastille force une synchronisation immédiate.",
           "Déverrouillage par Code PIN maître : au lancement, la fenêtre « Coffre-fort chiffré verrouillé » demande votre Code PIN. En cas d'oubli, le bouton « Code PIN oublié / Réinitialiser » efface uniquement les identifiants chiffrés sans supprimer vos agendas locaux.",
           "Arbitrage des conflits multi-appareils : si deux appareils modifient le même agenda hors-ligne avant de se reconnecter, la fenêtre « Conflit de synchronisation multi-appareils » affiche les numéros de révision et vous laisse choisir entre « Charger la version du serveur » ou « Écraser avec ma version locale ».",
         ],
@@ -468,7 +471,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
       {
         kind: 'bullets',
         items: [
-          "Fiche Élément complète : cliquez sur « Nouvel Élément » (ou sur un élément existant) pour renseigner le Titre, la Date prévue, le Statut (Nouveau, Actif, En cours, En attente, Terminé, Supprimé), la Priorité, une ou plusieurs Catégories, le configurateur dynamique de Périodicité (Aucune, Jour, Semaine, Mois, Année avec Fréquence, Intervalle, sous-sélections mois/semaines/jours et résumé temps réel), les Durées prévue/réelle, l'Élément parent, les 5 rôles d'acteurs et jusqu'à 3 pièces jointes multimédias.",
+          "Fiche Élément complète : cliquez sur « Nouvel Élément » (ou sur un élément existant) pour renseigner le Titre, la Date prévue, le Statut (Activé, Nouveau, En attente, Bloqué, Reporté, Terminé, Supprimé), la Priorité, une ou plusieurs Catégories, le configurateur dynamique de Périodicité (Aucune, Jour, Semaine, Mois, Année avec Fréquence, Intervalle, sous-sélections mois/semaines/jours et résumé temps réel), les Durées prévue/réelle, l'Élément parent, les 5 rôles d'acteurs et jusqu'à 3 pièces jointes multimédias.",
           "Créer et gérer des sous-éléments : vous pouvez soit choisir un « Élément parent » dans la fiche de l'élément, soit utiliser le bouton d'ajout de sous-élément sur une ligne existante, soit activer le bouton d'imbrication Glisser-Déposer dans la Ligne 3 puis faire glisser un élément au centre d'un autre élément (un badge flottant indique en direct s'il sera placé avant, après ou comme sous-élément).",
           "Règle d'intégrité parent / sous-élément : un élément parent ne peut pas être marqué comme « Terminé » ni envoyé à la corbeille tant qu'il possède au moins un sous-élément encore actif. Lors du déplacement de la date d'un parent, l'application peut décaler proportionnellement les dates de ses sous-éléments.",
           "Périodicité hiérarchique, occurrences intra-journalières et dissociation : choisissez l'unité (Aucune, Jour, Semaine, Mois de la 1re à la 5e/dernière semaine, ou Année par mois/semaines/jours), la Fréquence (répéter N fois par période ; au-delà d'une fois par jour, les occurrences suivantes s'affichent sous la forme « (2) Titre » sans modifier le titre brut) et l'Intervalle (« tous les X cycles »). Déplacer ou modifier une occurrence précise la dissocie proprement en exception ponctuelle sans altérer le reste de la série.",
@@ -519,7 +522,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
   {
     id: 'sec-4-5',
     num: '4.5',
-    title: "Messages d'erreur persistants, Paramètres, Tableurs et Impression/PDF",
+    title: "Messages d'erreur persistants, Paramètres, Tableurs et Impression / Export HTML",
     level: 2,
     keywords: [
       'Erreurs (Messages persistants et copie)',
@@ -529,7 +532,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
       'Excel (.xlsx)',
       'Google Sheets (Mode hybride)',
       'Impression A4 et groupée',
-      'PDF (Export vectoriel)',
+      'Export HTML autonome',
     ],
     blocks: [
       {
@@ -542,9 +545,9 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
       {
         kind: 'bullets',
         items: [
-          "Paramètres & Tables de référence (Menu Principal > Paramètres & Sauvegarde auto) : la modale regroupe l'intégralité des 34 paramètres en 6 sections thématiques (01. Identité, langue, fuseau horaire, rétention corbeille et notifications actives/muettes ; 02. Thème visuel, mode d'interface étendu/succinct, critère de coloration des éléments, hauteur des cadres, police et taille des vues, tailles par groupes des boutons/cases/pliage, mois mémorisé et zooms mensuel/hebdomadaire ; 03. 1er jour de la semaine, capacité journalière maximale et jours ouvrés/non travaillés ; 04. Unité, fréquence, intervalle par défaut des nouveaux éléments et horizon de projection des récurrences ; 05. Visibilité des 5 lignes d'en-tête, raccourcis favoris du menu, tri personnalisé, réinitialisations ciblées et éditeur des 3 tables de référence Priorités, Statuts et Catégories ; 06. Délai de sauvegarde automatique, quota /backups/ et import/export global .zip). Toute fermeture par « Annuler », « × » ou « Échap » restaure strictement l'état initial sans écriture prématurée, tandis que « Enregistrer les paramètres » applique immédiatement tous les réglages.",
+          "Paramètres & Tables de référence (Menu Principal > Paramètres & Sauvegarde auto) : la modale regroupe l'intégralité des 35 paramètres en 6 sections thématiques (01. Identité, langue, fuseau horaire, rétention corbeille et notifications actives/muettes ; 02. Thème visuel Sombre/Clair/Léger, mode d'interface étendu/succinct, critère de coloration des éléments, hauteur des cadres, police et taille des vues, tailles par groupes des boutons/cases/pliage, mois mémorisé et zooms mensuel/hebdomadaire ; 03. 1er jour de la semaine, capacité journalière maximale et jours ouvrés/non travaillés ; 04. Unité, fréquence, intervalle par défaut des nouveaux éléments et horizon de projection des récurrences ; 05. Visibilité des 5 lignes d'en-tête, raccourcis favoris du menu, tri personnalisé, réinitialisations ciblées et éditeur des 3 tables de référence Priorités, Statuts et Catégories ; 06. Délai de sauvegarde automatique, quota /backups/ et import/export global .zip). Toute fermeture par « Annuler », « × » ou « Échap » restaure strictement l'état initial sans écriture prématurée, tandis que « Enregistrer les paramètres » applique immédiatement tous les réglages.",
           "Import / Export Excel (.xlsx), CSV et Google Sheets hybride : exportez votre agenda en un clic vers un fichier Excel .xlsx multi-feuilles ou vers Google Sheets. À l'importation, un assistant de correspondance associe automatiquement les colonnes (avec sauvegarde possible de votre mappage JSON) et vous laisse choisir entre « Fusionner / Ajouter » ou « Remplacer ». Hors connexion réseau, la fenêtre Google Sheets bascule automatiquement en mode tableur local hors-ligne (.xlsx / .csv UTF-8 BOM).",
-          "Aperçu d'impression A4 et Export PDF vectoriel : cliquez sur l'icône imprimante 🖨️ de n'importe quelle vue (ou d'une fiche Élément / Personne, ou sur « Impression groupée par période » dans le Menu Principal) pour ouvrir l'aperçu A4, lancer l'impression navigateur, ouvrir dans un nouvel onglet ou générer un fichier PDF vectoriel multi-pages parfaitement paginé.",
+          "Aperçu d'impression A4, Export HTML autonome et PDF navigateur : cliquez sur l'icône imprimante 🖨️ de n'importe quelle vue (ou d'une fiche Élément / Personne, ou sur « Impression groupée par période » dans le Menu Principal) pour ouvrir l'aperçu A4, lancer l'impression navigateur (avec option « Enregistrer au format PDF » du système), ouvrir le document dans un nouvel onglet ou télécharger un fichier HTML 100 % autonome.",
         ],
         keywords: [
           'Paramètres',
@@ -555,7 +558,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           'CSV (Import et Export)',
           'Google Sheets (Mode hybride)',
           'Impression A4 et groupée',
-          'PDF (Export vectoriel)',
+          'Export HTML autonome',
         ],
       },
     ],
@@ -583,7 +586,6 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
       {
         kind: 'table',
         headers: ['Fonctionnalité', 'Position exacte dans l’en-tête', 'Action réalisée'],
-        colWidths: [48, 52, 80],
         rows: [
           [
             'Stockage, Hébergement & Sécurité',
@@ -593,7 +595,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           [
             'État & Synchronisation immédiate',
             'En-tête > Ligne 1 (gauche) > Pastille colorée',
-            'Affiche l’état (vert/bleu/orange/rouge) et lance une synchronisation immédiate au clic.',
+            'Affiche l’état (vert/orange/rouge) et lance une synchronisation immédiate au clic.',
           ],
           [
             'Changer ou gérer les agendas',
@@ -653,7 +655,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           [
             'Ordre de tri personnalisé',
             'En-tête > Ligne 3 (droite) > Icône Flèches haut/bas',
-            'Définit les critères de tri successifs (1er niveau, 2e niveau, etc.) croissant ou décroissant.',
+            'Définit les critères de tri successifs (1er niveau, 2e niveau, etc.) croissant ou décroissant (incluant Prochaine occurrence active).',
           ],
           [
             'Ouvrir le Menu Principal',
@@ -691,7 +693,6 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
       {
         kind: 'table',
         headers: ['Section du Menu Principal', 'Bouton / Commande', 'Description de la fonctionnalité'],
-        colWidths: [48, 52, 80],
         rows: [
           [
             '1. Éléments, Tris, Filtres & Impression',
@@ -701,7 +702,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           [
             '1. Éléments, Tris, Filtres & Impression',
             'Tri personnalisé',
-            'Configure l’ordre de tri multi-critères des éléments.',
+            'Configure l’ordre de tri multi-critères des éléments (dont Prochaine occurrence active).',
           ],
           [
             '1. Éléments, Tris, Filtres & Impression',
@@ -715,13 +716,13 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           ],
           [
             '1. Éléments, Tris, Filtres & Impression',
-            'Imprimer / Export PDF vectoriel',
-            'Ouvre l’aperçu A4 ou télécharge directement le PDF vectoriel paginé de la vue active.',
+            'Imprimer / Export HTML (.html)',
+            'Ouvre l’aperçu A4 ou télécharge directement le document HTML 100 % autonome de la vue active (imprimable en PDF via le navigateur).',
           ],
           [
             '1. Éléments, Tris, Filtres & Impression',
             'Impression groupée (Période)...',
-            'Imprime ou exporte en PDF tous les éléments compris entre deux dates choisies.',
+            'Imprime ou exporte en HTML autonome tous les éléments compris entre deux dates choisies.',
           ],
           [
             '2. Import / Export, ZIP & Synchro',
@@ -761,7 +762,12 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           [
             '3. Configuration & Outils',
             'Thèmes de couleurs',
-            'Bascule instantanément entre le thème Sombre (par défaut) et le thème Clair.',
+            'Bascule instantanément entre les thèmes Sombre (par défaut), Clair et Léger.',
+          ],
+          [
+            '3. Configuration & Outils',
+            'Tailles d’affichage par groupes',
+            'Ajuste séparément les boutons de menu, badges/actions des éléments, cases à cocher et boutons de pliage.',
           ],
           [
             '3. Configuration & Outils',
@@ -771,12 +777,12 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           [
             '3. Configuration & Outils',
             'Paramètres & Sauvegarde auto',
-            'Centralise les 34 paramètres en 6 sections thématiques (identité, affichage/tailles/zooms, jours ouvrés, récurrences par défaut, en-tête/favoris/tables de référence et sauvegarde auto) avec validation transactionnelle.',
+            'Centralise les 35 paramètres en 6 sections thématiques (identité, affichage/tailles/zooms, jours ouvrés, récurrences par défaut, en-tête/favoris/tables de référence et sauvegarde auto) avec validation transactionnelle.',
           ],
           [
             '3. Configuration & Outils',
             'Révision & Mise à jour de l’App',
-            'Vérifie l’intégrité de la révision courante et recherche les mises à jour de la PWA.',
+            'Vérifie l’intégrité de la révision courante et recherche les mises à jour de la PWA (incluant le cache HTML documentaire).',
           ],
           [
             '3. Configuration & Outils',
@@ -784,29 +790,30 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
             'Purge définitivement après confirmation tous les éléments présents dans la corbeille.',
           ],
           [
-            '4. Documentation PDF',
-            'Mode d’emploi complet (.pdf)',
-            'Génère et télécharge immédiatement le présent mode d’emploi utilisateur au format PDF.',
+            '4. Documentation',
+            'Mode d’emploi complet (.html)',
+            'Ouvre dans un nouvel onglet le présent mode d’emploi HTML 100 % autonome (pré-chargé et mis à jour avec la PWA).',
           ],
           [
             'Pied du Menu Principal',
-            'Réinitialiser la disposition',
-            'Rétablit l’ordre et la position par défaut de tous les boutons des menus et de l’en-tête.',
+            'Réinitialiser (Boutons / Ordre / Favoris)',
+            'Rétablit séparément la disposition du menu, l’ordre manuel des éléments ou les commandes favorites par défaut.',
           ],
         ],
         keywords: [
           'Menu Principal (☰)',
           'Regex (Expression régulière)',
           'Impression A4 et groupée',
-          'PDF (Export vectoriel)',
+          'Export HTML autonome',
           'Excel (.xlsx)',
           'Google Sheets (Mode hybride)',
           'ZIP (Sauvegardes et restaurations)',
-          'Thèmes (Sombre et Clair)',
+          'Thèmes (Sombre, Clair et Léger)',
           'Acteurs et Annuaire',
           'Paramètres',
           'PWA installable hors-ligne',
           'Corbeille (Afficher, restaurer, vider)',
+          'Prochaine occurrence active',
         ],
       },
       {
@@ -816,7 +823,6 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
       {
         kind: 'table',
         headers: ['Zone d’accès', 'Commande', 'Effet sur la sélection ou sur l’élément'],
-        colWidths: [48, 52, 80],
         rows: [
           [
             'Barre d’actions groupées (1+ coché)',
@@ -851,7 +857,7 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
           [
             'Fiche Élément / Fiche Personne',
             'Bouton Imprimer',
-            'Ouvre l’aperçu A4 individuel de la fiche avec export PDF dédié.',
+            'Ouvre l’aperçu A4 individuel de la fiche avec export HTML autonome et impression navigateur.',
           ],
           [
             'Bandeau / Notification d’erreur',
@@ -872,7 +878,6 @@ const MANUAL_SECTIONS: ManualSectionDef[] = [
   },
 ];
 
-// Liste enrichie de mots-clés pertinents orientés utilisateur (fusionnée avec les pages collectées)
 const BASE_INDEX_KEYWORDS: Array<{ keyword: string; fallbackSectionId: string }> = [
   { keyword: 'Acteurs et Annuaire', fallbackSectionId: 'sec-4-3' },
   { keyword: 'AES-GCM (Chiffrement)', fallbackSectionId: 'sec-3-4' },
@@ -902,6 +907,7 @@ const BASE_INDEX_KEYWORDS: Array<{ keyword: string; fallbackSectionId: string }>
   { keyword: 'En-tête personnalisable (5 lignes)', fallbackSectionId: 'sec-4-1' },
   { keyword: 'Erreurs (Messages persistants et copie)', fallbackSectionId: 'sec-4-5' },
   { keyword: 'Excel (.xlsx)', fallbackSectionId: 'sec-4-5' },
+  { keyword: 'Export HTML autonome', fallbackSectionId: 'sec-4-5' },
   { keyword: 'Fichiers nécessaires', fallbackSectionId: 'sec-3-3' },
   { keyword: 'Filtres multicritères', fallbackSectionId: 'sec-5' },
   { keyword: 'Fonctionnalités (Récapitulatif complet)', fallbackSectionId: 'sec-5' },
@@ -909,7 +915,6 @@ const BASE_INDEX_KEYWORDS: Array<{ keyword: string; fallbackSectionId: string }>
   { keyword: 'Google Drive', fallbackSectionId: 'sec-3-2' },
   { keyword: 'Google Sheets (Mode hybride)', fallbackSectionId: 'sec-4-5' },
   { keyword: 'Hors-ligne (Fonctionnement)', fallbackSectionId: 'sec-3-4' },
-  { keyword: 'PWA installable hors-ligne', fallbackSectionId: 'sec-3-1' },
   { keyword: 'Impression A4 et groupée', fallbackSectionId: 'sec-4-5' },
   { keyword: 'index_agendas.json', fallbackSectionId: 'sec-3-3' },
   { keyword: 'IndexedDB (Local Universel)', fallbackSectionId: 'sec-3-2' },
@@ -926,23 +931,25 @@ const BASE_INDEX_KEYWORDS: Array<{ keyword: string; fallbackSectionId: string }>
   { keyword: 'OneDrive (Microsoft)', fallbackSectionId: 'sec-3-2' },
   { keyword: 'Paramètres', fallbackSectionId: 'sec-4-5' },
   { keyword: 'Pastille de synchronisation', fallbackSectionId: 'sec-3-4' },
-  { keyword: 'PDF (Export vectoriel)', fallbackSectionId: 'sec-4-5' },
   { keyword: 'Périodicités et récurrences', fallbackSectionId: 'sec-4-3' },
   { keyword: 'PHP (storage_bridge.php)', fallbackSectionId: 'sec-3-3' },
   { keyword: 'Présentation générale', fallbackSectionId: 'sec-2' },
   { keyword: 'Priorités', fallbackSectionId: 'sec-4-3' },
+  { keyword: 'Prochaine occurrence active', fallbackSectionId: 'sec-2' },
   { keyword: 'Purge automatique des sauvegardes', fallbackSectionId: 'sec-4-5' },
+  { keyword: 'PWA installable hors-ligne', fallbackSectionId: 'sec-3-1' },
   { keyword: 'Regex (Expression régulière)', fallbackSectionId: 'sec-5' },
-  { keyword: 'Tailles d’affichage par groupes', fallbackSectionId: 'sec-4-1' },
   { keyword: 'Réinitialisation (Coffre-fort / Disposition)', fallbackSectionId: 'sec-3-4' },
   { keyword: 'Sauvegarder l’agenda', fallbackSectionId: 'sec-4-1' },
   { keyword: 'Sélection multiple', fallbackSectionId: 'sec-4-4' },
+  { keyword: 'Sous-traitant (Acteur)', fallbackSectionId: 'sec-4-3' },
   { keyword: 'Statuts', fallbackSectionId: 'sec-4-3' },
   { keyword: 'Stockage (5 modes)', fallbackSectionId: 'sec-3-2' },
   { keyword: 'Synchronisation multi-appareils', fallbackSectionId: 'sec-3-4' },
   { keyword: 'Tables de référence', fallbackSectionId: 'sec-4-5' },
+  { keyword: 'Tailles d’affichage par groupes', fallbackSectionId: 'sec-4-1' },
   { keyword: 'Tester la connexion', fallbackSectionId: 'sec-3-4' },
-  { keyword: 'Thèmes (Sombre et Clair)', fallbackSectionId: 'sec-5' },
+  { keyword: 'Thèmes (Sombre, Clair et Léger)', fallbackSectionId: 'sec-5' },
   { keyword: 'Transfert inter-agendas', fallbackSectionId: 'sec-4-4' },
   { keyword: 'Tri personnalisé', fallbackSectionId: 'sec-5' },
   { keyword: 'Vue de la Journée', fallbackSectionId: 'sec-4-2' },
@@ -953,611 +960,776 @@ const BASE_INDEX_KEYWORDS: Array<{ keyword: string; fallbackSectionId: string }>
   { keyword: 'Zoom (Hebdomadaire et Mensuel)', fallbackSectionId: 'sec-4-2' },
 ];
 
-const MARGIN_X = 15;
-const CONTENT_WIDTH = 180; // 210 - 2*15
-const TOP_Y = 22;
-const BOTTOM_LIMIT_Y = 277;
-
-function cleanManualText(str: string): string {
-  return sanitizePdfText(
-    str
-      .replace(/☰/g, '[Menu]')
-      .replace(/✏️/g, '[Editer]')
-      .replace(/🖨️/g, '[Imprimer]')
-      .replace(/🗑️/g, '[Corbeille]')
-      .replace(/🔁/g, '[Periodicite]')
-      .replace(/☑️/g, '[Selection]')
-      .replace(/✕/g, 'X')
-      .replace(/⋮/g, '...')
-      .replace(/’/g, "'")
-  );
+function escapeHtmlText(raw: string): string {
+  return String(raw ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function drawRunningHeader(doc: jsPDF, sectionLabel: string, drawnPages: Set<number>): void {
-  const pageNum = doc.getCurrentPageInfo().pageNumber;
-  if (pageNum === 1 || drawnPages.has(pageNum)) return;
-  drawnPages.add(pageNum);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.setTextColor(37, 99, 235);
-  doc.text(cleanManualText(`${APP_NAME} v${APP_VERSION} — Mode d'emploi utilisateur`), MARGIN_X, 12);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(100, 116, 139);
-  doc.text(cleanManualText(sectionLabel), 210 - MARGIN_X, 12, { align: 'right' });
-
-  doc.setDrawColor(203, 213, 225);
-  doc.setLineWidth(0.3);
-  doc.line(MARGIN_X, 14.5, 210 - MARGIN_X, 14.5);
-}
-
-function drawAllPageFooters(doc: jsPDF): void {
-  const total = doc.getNumberOfPages();
-  for (let p = 1; p <= total; p++) {
-    doc.setPage(p);
-    doc.setDrawColor(226, 232, 240);
-    doc.setLineWidth(0.25);
-    doc.line(MARGIN_X, 283, 210 - MARGIN_X, 283);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(100, 116, 139);
-    doc.text(
-      cleanManualText(`${APP_NAME} — Version ${APP_VERSION} (Guide complet de l'utilisateur)`),
-      MARGIN_X,
-      288
-    );
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(30, 41, 59);
-    doc.text(`Page ${p} / ${total}`, 210 - MARGIN_X, 288, { align: 'right' });
-  }
-}
-
-function getLastTableFinalY(doc: jsPDF, fallbackY: number): number {
-  const anyDoc = doc as unknown as { lastAutoTable?: { finalY?: number } };
-  return typeof anyDoc.lastAutoTable?.finalY === 'number' ? anyDoc.lastAutoTable.finalY : fallbackY;
-}
-
-function executeManualRenderPass(knownToc: ManualTocEntry[] | null): UserManualBuildResult {
-  const doc = new jsPDF({
-    orientation: 'portrait',
-    unit: 'mm',
-    format: 'a4',
-    compress: true,
-  });
-
-  const sectionPages = new Map<string, number>();
-  const keywordPages = new Map<string, Set<number>>();
-  const drawnHeaderPages = new Set<number>();
-
-  const recordKeywordsOnPage = (kws: string[] | undefined, pageNum: number): void => {
-    if (!kws || pageNum < 2) return;
-    for (const kw of kws) {
-      let set = keywordPages.get(kw);
-      if (!set) {
-        set = new Set<number>();
-        keywordPages.set(kw, set);
-      }
-      set.add(pageNum);
-    }
-  };
-
-  let currentRunningSection = '1. Table des matières';
-
-  const ensureSpace = (neededMm: number): number => {
-    const pageNum = doc.getCurrentPageInfo().pageNumber;
-    if (currentY + neededMm > BOTTOM_LIMIT_Y) {
-      doc.addPage();
-      drawRunningHeader(doc, currentRunningSection, drawnHeaderPages);
-      currentY = TOP_Y;
-      return doc.getCurrentPageInfo().pageNumber;
-    }
-    return pageNum;
-  };
-
-  // -------------------------------------------------------------------------
-  // BANDEAU DE COUVERTURE + CHAPITRE 1 : TABLE DES MATIÈRES
-  // -------------------------------------------------------------------------
-  doc.setFillColor(15, 23, 42);
-  doc.roundedRect(MARGIN_X, 14, CONTENT_WIDTH, 38, 3, 3, 'F');
-
-  doc.setFillColor(37, 99, 235);
-  doc.roundedRect(MARGIN_X + 5, 19, 52, 6.5, 1.5, 1.5, 'F');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.setTextColor(255, 255, 255);
-  doc.text(cleanManualText(`DOCUMENTATION OFFICIELLE v${APP_VERSION}`), MARGIN_X + 8, 23.5);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(19);
-  doc.setTextColor(248, 250, 252);
-  doc.text(cleanManualText(APP_NAME), MARGIN_X + 5, 34);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10.5);
-  doc.setTextColor(148, 163, 184);
-  doc.text(
-    cleanManualText(
-      "Mode d'emploi complet de l'utilisateur : installation multi-appareils, stockage, interface, menus et index"
-    ),
-    MARGIN_X + 5,
-    41.5
-  );
-  doc.setFontSize(8.5);
-  doc.setTextColor(56, 189, 248);
-  doc.text(
-    cleanManualText(
-      'Application PWA hors-ligne (Zéro dépendance externe) — Compatible Windows, macOS, Linux, Android, iPhone/iPad'
-    ),
-    MARGIN_X + 5,
-    47.5
-  );
-
-  let currentY = 61;
-  const tocPageStart = doc.getCurrentPageInfo().pageNumber;
-  sectionPages.set('sec-1', tocPageStart);
-
-  // Titre Chapitre 1 — Table des matières
-  doc.setFillColor(239, 246, 255);
-  doc.setDrawColor(37, 99, 235);
-  doc.setLineWidth(0.5);
-  doc.roundedRect(MARGIN_X, currentY, CONTENT_WIDTH, 9.5, 1.5, 1.5, 'FD');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.setTextColor(30, 58, 138);
-  doc.text(cleanManualText('1. Table des matières'), MARGIN_X + 4, currentY + 6.4);
-  currentY += 14;
-
-  // Construction de la liste des entrées de TDM (avec pages connues en passe 2, ou placeholders en passe 1)
-  const tocSeed: ManualTocEntry[] =
-    knownToc ??
-    [
-      { id: 'sec-1', num: '1', title: 'Table des matières', level: 1 as const, page: 1 },
-      ...MANUAL_SECTIONS.map((s) => ({
-        id: s.id,
-        num: s.num,
-        title: s.title,
-        level: s.level,
-        page: 1,
-      })),
-      {
-        id: 'sec-6',
-        num: '6',
-        title: 'Index alphabétique par mots-clés',
-        level: 1 as const,
-        page: 1,
-      },
-    ];
-
-  for (const entry of tocSeed) {
-    ensureSpace(7);
-    const isL1 = entry.level === 1;
-    const indentX = isL1 ? MARGIN_X + 2 : MARGIN_X + 9;
-    const rowY = currentY;
-
-    doc.setFont('helvetica', isL1 ? 'bold' : 'normal');
-    doc.setFontSize(isL1 ? 10 : 9.2);
-    doc.setTextColor(isL1 ? 15 : 51, isL1 ? 23 : 65, isL1 ? 42 : 85);
-
-    const label = cleanManualText(`${entry.num}. ${entry.title}`);
-    doc.text(label, indentX, rowY);
-
-    const pageStr = String(entry.page);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(37, 99, 235);
-    doc.text(pageStr, 210 - MARGIN_X - 2, rowY, { align: 'right' });
-
-    // Points de conduite entre le titre et le numéro de page
-    const labelWidth = doc.getTextWidth(label);
-    const pageWidth = doc.getTextWidth(pageStr);
-    const dotsStartX = indentX + labelWidth + 2.5;
-    const dotsEndX = 210 - MARGIN_X - 2 - pageWidth - 2.5;
-    if (dotsEndX > dotsStartX + 4) {
-      doc.setDrawColor(203, 213, 225);
-      doc.setLineDashPattern([0.6, 1.4], 0);
-      doc.setLineWidth(0.25);
-      doc.line(dotsStartX, rowY - 0.8, dotsEndX, rowY - 0.8);
-      doc.setLineDashPattern([], 0);
-    }
-
-    if (knownToc && entry.page >= 1) {
-      doc.link(indentX, rowY - 4, CONTENT_WIDTH - (indentX - MARGIN_X), 5.5, {
-        pageNumber: entry.page,
-      });
-    }
-
-    currentY += isL1 ? 6.6 : 5.6;
-  }
-
-  // -------------------------------------------------------------------------
-  // CHAPITRES 2 À 5
-  // -------------------------------------------------------------------------
+function buildSectionLabelMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  map.set('sec-1', '1. Table des matières');
   for (const sec of MANUAL_SECTIONS) {
-    currentRunningSection = `${sec.num}. ${sec.title}`;
-    if (sec.startOnNewPage) {
-      doc.addPage();
-      drawRunningHeader(doc, currentRunningSection, drawnHeaderPages);
-      currentY = TOP_Y;
-    } else {
-      ensureSpace(22);
-      currentY += 3;
-    }
-
-    const secPage = doc.getCurrentPageInfo().pageNumber;
-    sectionPages.set(sec.id, secPage);
-    recordKeywordsOnPage(sec.keywords, secPage);
-
-    if (sec.level === 1) {
-      doc.setFillColor(239, 246, 255);
-      doc.setDrawColor(37, 99, 235);
-      doc.setLineWidth(0.5);
-      doc.roundedRect(MARGIN_X, currentY, CONTENT_WIDTH, 10, 1.5, 1.5, 'FD');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(12);
-      doc.setTextColor(30, 58, 138);
-      doc.text(cleanManualText(`${sec.num}. ${sec.title}`), MARGIN_X + 4, currentY + 6.7);
-      currentY += 14.5;
-    } else {
-      doc.setFillColor(248, 250, 252);
-      doc.setDrawColor(148, 163, 184);
-      doc.setLineWidth(0.35);
-      doc.roundedRect(MARGIN_X, currentY, CONTENT_WIDTH, 8, 1, 1, 'FD');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10.5);
-      doc.setTextColor(15, 23, 42);
-      doc.text(cleanManualText(`${sec.num} ${sec.title}`), MARGIN_X + 3.5, currentY + 5.5);
-      currentY += 11.5;
-    }
-
-    for (const block of sec.blocks) {
-      if (block.kind === 'subhead' && block.title) {
-        const p = ensureSpace(10);
-        recordKeywordsOnPage(block.keywords, p);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9.8);
-        doc.setTextColor(37, 99, 235);
-        doc.text(cleanManualText(block.title), MARGIN_X, currentY + 3.5);
-        currentY += 6.5;
-      } else if (block.kind === 'paragraph' && block.text) {
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9.2);
-        doc.setTextColor(30, 41, 59);
-        const lines: string[] = doc.splitTextToSize(cleanManualText(block.text), CONTENT_WIDTH);
-        for (const line of lines) {
-          const p = ensureSpace(5);
-          recordKeywordsOnPage(block.keywords, p);
-          doc.text(line, MARGIN_X, currentY + 3.5);
-          currentY += 4.6;
-        }
-        currentY += 2.2;
-      } else if (block.kind === 'bullets' && block.items) {
-        doc.setFontSize(9);
-        for (const rawItem of block.items) {
-          const cleaned = cleanManualText(rawItem);
-          const colonIdx = cleaned.indexOf(' : ');
-          const lines: string[] = doc.splitTextToSize(cleaned, CONTENT_WIDTH - 5.5);
-          const neededFirst = Math.min(lines.length * 4.4 + 2, 14);
-          const pStart = ensureSpace(neededFirst);
-          recordKeywordsOnPage(block.keywords, pStart);
-
-          // Puce bleue
-          doc.setFillColor(37, 99, 235);
-          doc.circle(MARGIN_X + 1.8, currentY + 2.3, 0.9, 'F');
-
-          lines.forEach((ln, idx) => {
-            const pLine = ensureSpace(4.8);
-            recordKeywordsOnPage(block.keywords, pLine);
-            if (idx === 0 && colonIdx > 0 && colonIdx < 68) {
-              const boldPrefix = cleaned.slice(0, colonIdx + 2);
-              if (ln.startsWith(boldPrefix)) {
-                const restPart = ln.slice(boldPrefix.length).trimStart();
-                doc.setFont('helvetica', 'bold');
-                doc.setTextColor(15, 23, 42);
-                doc.text(boldPrefix, MARGIN_X + 5, currentY + 3.4);
-                const w = doc.getTextWidth(boldPrefix) + 1.5;
-                doc.setFont('helvetica', 'normal');
-                doc.setTextColor(30, 41, 59);
-                if (restPart) {
-                  doc.text(restPart, MARGIN_X + 5 + w, currentY + 3.4);
-                }
-              } else {
-                doc.setFont('helvetica', 'bold');
-                doc.setTextColor(15, 23, 42);
-                doc.text(ln, MARGIN_X + 5, currentY + 3.4);
-              }
-            } else {
-              doc.setFont('helvetica', 'normal');
-              doc.setTextColor(30, 41, 59);
-              doc.text(ln, MARGIN_X + 5, currentY + 3.4);
-            }
-            currentY += 4.4;
-          });
-          currentY += 1.5;
-        }
-        currentY += 1;
-      } else if (block.kind === 'callout' && block.text) {
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.9);
-        const bodyLines: string[] = doc.splitTextToSize(cleanManualText(block.text), CONTENT_WIDTH - 8);
-        const boxHeight = (block.title ? 6.5 : 0) + bodyLines.length * 4.3 + 5;
-        const p = ensureSpace(boxHeight + 3);
-        recordKeywordsOnPage(block.keywords, p);
-
-        const isWarn = block.calloutTone === 'warn';
-        doc.setFillColor(isWarn ? 254 : 240, isWarn ? 242 : 249, isWarn ? 242 : 255);
-        doc.setDrawColor(isWarn ? 220 : 2, isWarn ? 38 : 132, isWarn ? 38 : 199);
-        doc.setLineWidth(0.4);
-        doc.roundedRect(MARGIN_X, currentY, CONTENT_WIDTH, boxHeight, 1.5, 1.5, 'FD');
-
-        let innerY = currentY + 5;
-        if (block.title) {
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(9.2);
-          doc.setTextColor(isWarn ? 153 : 3, isWarn ? 27 : 105, isWarn ? 27 : 161);
-          doc.text(cleanManualText(block.title), MARGIN_X + 4, innerY);
-          innerY += 5.2;
-        }
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.8);
-        doc.setTextColor(30, 41, 59);
-        for (const ln of bodyLines) {
-          doc.text(ln, MARGIN_X + 4, innerY);
-          innerY += 4.3;
-        }
-        currentY += boxHeight + 3.5;
-      } else if (block.kind === 'table' && block.headers && block.rows) {
-        const pBefore = ensureSpace(24);
-        recordKeywordsOnPage(block.keywords, pBefore);
-
-        const colStyles: Record<number, { cellWidth?: number; fontStyle?: 'bold' | 'normal' }> = {
-          0: { fontStyle: 'bold' },
-        };
-        if (block.colWidths) {
-          block.colWidths.forEach((w, idx) => {
-            colStyles[idx] = { ...(colStyles[idx] || {}), cellWidth: w };
-          });
-        }
-
-        const sectionLabelSnapshot = currentRunningSection;
-        autoTable(doc, {
-          startY: currentY,
-          head: [block.headers.map(cleanManualText)],
-          body: block.rows.map((r) => r.map(cleanManualText)),
-          theme: 'grid',
-          margin: {
-            top: TOP_Y,
-            bottom: 21,
-            left: MARGIN_X,
-            right: MARGIN_X,
-          },
-          headStyles: {
-            fillColor: [30, 41, 59],
-            textColor: [248, 250, 252],
-            fontStyle: 'bold',
-            fontSize: 8.5,
-            cellPadding: 2.3,
-          },
-          styles: {
-            font: 'helvetica',
-            fontSize: 8.1,
-            cellPadding: 2.1,
-            textColor: [30, 41, 59],
-            lineColor: [203, 213, 225],
-            lineWidth: 0.2,
-            overflow: 'linebreak',
-          },
-          alternateRowStyles: {
-            fillColor: [248, 250, 252],
-          },
-          columnStyles: colStyles,
-          rowPageBreak: 'avoid',
-          didDrawPage: () => {
-            const actualPage = doc.getCurrentPageInfo().pageNumber;
-            drawRunningHeader(doc, sectionLabelSnapshot, drawnHeaderPages);
-            recordKeywordsOnPage(block.keywords, actualPage);
-          },
-        });
-        currentY = getLastTableFinalY(doc, currentY + 20) + 5;
-      }
-    }
+    map.set(sec.id, `§ ${sec.num}`);
   }
+  map.set('sec-6', '6. Index alphabétique');
+  return map;
+}
 
-  // -------------------------------------------------------------------------
-  // CHAPITRE 6 — INDEX ALPHABÉTIQUE PAR MOTS-CLÉS (2 COLONNES)
-  // -------------------------------------------------------------------------
-  currentRunningSection = '6. Index alphabétique par mots-clés';
-  doc.addPage();
-  drawRunningHeader(doc, currentRunningSection, drawnHeaderPages);
-  currentY = TOP_Y;
+function collectKeywordIndex(): ManualIndexEntry[] {
+  const sectionLabelMap = buildSectionLabelMap();
+  const keywordSections = new Map<string, Set<string>>();
 
-  const indexStartPage = doc.getCurrentPageInfo().pageNumber;
-  sectionPages.set('sec-6', indexStartPage);
-
-  doc.setFillColor(239, 246, 255);
-  doc.setDrawColor(37, 99, 235);
-  doc.setLineWidth(0.5);
-  doc.roundedRect(MARGIN_X, currentY, CONTENT_WIDTH, 10, 1.5, 1.5, 'FD');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.setTextColor(30, 58, 138);
-  doc.text(cleanManualText('6. Index alphabétique par mots-clés'), MARGIN_X + 4, currentY + 6.7);
-  currentY += 13.5;
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.8);
-  doc.setTextColor(71, 85, 105);
-  doc.text(
-    cleanManualText(
-      'Retrouvez rapidement chaque notion, mode de stockage, menu ou outil grâce aux numéros de pages correspondants :'
-    ),
-    MARGIN_X,
-    currentY + 2.5
-  );
-  currentY += 7.5;
-
-  // Fusionner et trier alphabétiquement tous les mots-clés (ordre lexicographique français)
-  const mergedKeywordsMap = new Map<string, Set<number>>();
-  for (const item of BASE_INDEX_KEYWORDS) {
-    const existing = keywordPages.get(item.keyword);
-    const set = new Set<number>(existing ? Array.from(existing) : []);
-    if (set.size === 0) {
-      const fallbackPage = sectionPages.get(item.fallbackSectionId) || 2;
-      set.add(fallbackPage);
+  const registerKw = (kw: string, sectionId: string) => {
+    const clean = kw.trim();
+    if (!clean) return;
+    let set = keywordSections.get(clean);
+    if (!set) {
+      set = new Set<string>();
+      keywordSections.set(clean, set);
     }
-    mergedKeywordsMap.set(item.keyword, set);
-  }
-  for (const [kw, pagesSet] of keywordPages.entries()) {
-    if (!mergedKeywordsMap.has(kw) && pagesSet.size > 0) {
-      mergedKeywordsMap.set(kw, new Set(pagesSet));
-    }
-  }
-
-  const sortedIndexEntries: ManualIndexEntry[] = Array.from(mergedKeywordsMap.entries())
-    .map(([keyword, set]) => ({
-      keyword,
-      pages: Array.from(set).sort((a, b) => a - b),
-    }))
-    .sort((a, b) => a.keyword.localeCompare(b.keyword, 'fr', { sensitivity: 'base' }));
-
-  // Rendu sur 2 colonnes équilibrées page par page avec lettres initiales
-  const colGap = 8;
-  const colWidth = (CONTENT_WIDTH - colGap) / 2;
-  let colIdx: 0 | 1 = 0;
-  let colTopY = currentY;
-  let colCurrentY = colTopY;
-  let currentLetter = '';
-
-  const advanceIndexSlot = (neededH: number): void => {
-    if (colCurrentY + neededH > BOTTOM_LIMIT_Y) {
-      if (colIdx === 0) {
-        colIdx = 1;
-        colCurrentY = colTopY;
-      } else {
-        doc.addPage();
-        drawRunningHeader(doc, currentRunningSection, drawnHeaderPages);
-        colIdx = 0;
-        colTopY = TOP_Y;
-        colCurrentY = colTopY;
-      }
-    }
+    set.add(sectionId);
   };
 
-  for (const entry of sortedIndexEntries) {
+  for (const sec of MANUAL_SECTIONS) {
+    for (const kw of sec.keywords) {
+      registerKw(kw, sec.id);
+    }
+    for (const block of sec.blocks) {
+      if (block.keywords) {
+        for (const kw of block.keywords) {
+          registerKw(kw, sec.id);
+        }
+      }
+    }
+  }
+
+  for (const item of BASE_INDEX_KEYWORDS) {
+    const existing = keywordSections.get(item.keyword);
+    if (!existing || existing.size === 0) {
+      registerKw(item.keyword, item.fallbackSectionId);
+    }
+  }
+
+  return Array.from(keywordSections.entries())
+    .map(([keyword, secSet]) => {
+      const sectionIds = Array.from(secSet);
+      const sectionLabels = sectionIds.map((id) => sectionLabelMap.get(id) || id);
+      return { keyword, sectionIds, sectionLabels };
+    })
+    .sort((a, b) => a.keyword.localeCompare(b.keyword, 'fr', { sensitivity: 'base' }));
+}
+
+function renderManualBlockHtml(block: SectionBlock): string {
+  if (block.kind === 'subhead') {
+    return `<h3 class="doc-subhead">${escapeHtmlText(block.title || '')}</h3>`;
+  }
+  if (block.kind === 'paragraph') {
+    return `<p class="doc-paragraph">${escapeHtmlText(block.text || '')}</p>`;
+  }
+  if (block.kind === 'bullets') {
+    const itemsHtml = (block.items || [])
+      .map((item) => {
+        const colonIdx = item.indexOf(' : ');
+        if (colonIdx > 0 && colonIdx < 80) {
+          const head = item.slice(0, colonIdx);
+          const rest = item.slice(colonIdx + 3);
+          return `<li><strong>${escapeHtmlText(head)}</strong> : ${escapeHtmlText(rest)}</li>`;
+        }
+        return `<li>${escapeHtmlText(item)}</li>`;
+      })
+      .join('');
+    return `<ul class="doc-bullets">${itemsHtml}</ul>`;
+  }
+  if (block.kind === 'callout') {
+    const tone = block.calloutTone || 'info';
+    return `
+      <aside class="doc-callout doc-callout-${tone}">
+        <div class="doc-callout-title">${escapeHtmlText(block.title || '')}</div>
+        <div class="doc-callout-body">${escapeHtmlText(block.text || '')}</div>
+      </aside>
+    `;
+  }
+  if (block.kind === 'table') {
+    const headers = block.headers || [];
+    const rows = block.rows || [];
+    return `
+      <div class="doc-table-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr>${headers.map((h) => `<th>${escapeHtmlText(h)}</th>`).join('')}</tr>
+          </thead>
+          <tbody>
+            ${rows
+              .map(
+                (r) =>
+                  `<tr>${r
+                    .map((cell, idx) =>
+                      idx === 0
+                        ? `<td><strong>${escapeHtmlText(cell)}</strong></td>`
+                        : `<td>${escapeHtmlText(cell)}</td>`
+                    )
+                    .join('')}</tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+  return '';
+}
+
+export function buildUserManualHtml(): UserManualHtmlBuildResult {
+  const toc: ManualTocEntry[] = [
+    { id: 'sec-1', num: '1', title: 'Table des matières', level: 1 },
+    ...MANUAL_SECTIONS.map((s) => ({
+      id: s.id,
+      num: s.num,
+      title: s.title,
+      level: s.level,
+    })),
+    { id: 'sec-6', num: '6', title: 'Index alphabétique par mots-clés', level: 1 },
+  ];
+
+  const indexEntries = collectKeywordIndex();
+
+  const tocItemsHtml = toc
+    .map(
+      (entry) => `
+      <li class="toc-item toc-level-${entry.level}">
+        <a href="#${escapeHtmlText(entry.id)}" class="toc-link">
+          <span class="toc-num">${escapeHtmlText(entry.num)}</span>
+          <span class="toc-title">${escapeHtmlText(entry.title)}</span>
+        </a>
+      </li>`
+    )
+    .join('');
+
+  const sectionsHtml = MANUAL_SECTIONS.map((sec) => {
+    const cls = sec.level === 1 ? 'doc-chapter' : 'doc-section';
+    const breakCls = sec.startOnNewPage ? ' print-break-before' : '';
+    const headingTag =
+      sec.level === 1
+        ? `<h2 class="chapter-heading"><span class="chapter-badge">Chapitre ${escapeHtmlText(sec.num)}</span> ${escapeHtmlText(sec.title)}</h2>`
+        : `<h3 class="section-heading"><span class="section-num">${escapeHtmlText(sec.num)}</span> ${escapeHtmlText(sec.title)}</h3>`;
+    const blocksHtml = sec.blocks.map(renderManualBlockHtml).join('\n');
+    return `
+      <section id="${escapeHtmlText(sec.id)}" class="${cls}${breakCls}" data-searchable="1">
+        ${headingTag}
+        ${blocksHtml}
+      </section>
+    `;
+  }).join('\n');
+
+  let currentLetter = '';
+  const indexGroups: string[] = [];
+  let currentGroupRows: string[] = [];
+
+  const flushIndexGroup = () => {
+    if (!currentLetter || currentGroupRows.length === 0) return;
+    indexGroups.push(`
+      <div class="index-letter-block" data-index-letter="${escapeHtmlText(currentLetter)}">
+        <div class="index-letter-header">${escapeHtmlText(currentLetter)}</div>
+        <ul class="index-list">
+          ${currentGroupRows.join('')}
+        </ul>
+      </div>
+    `);
+    currentGroupRows = [];
+  };
+
+  for (const entry of indexEntries) {
     const firstChar = entry.keyword
       .trim()
       .charAt(0)
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toUpperCase();
-
     if (firstChar && firstChar !== currentLetter) {
+      flushIndexGroup();
       currentLetter = firstChar;
-      advanceIndexSlot(11);
-      const xLetter = MARGIN_X + colIdx * (colWidth + colGap);
-      if (colCurrentY > colTopY) {
-        colCurrentY += 1.5;
-      }
-      doc.setFillColor(241, 245, 249);
-      doc.roundedRect(xLetter, colCurrentY, colWidth, 5.2, 1, 1, 'F');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9);
-      doc.setTextColor(37, 99, 235);
-      doc.text(currentLetter, xLetter + 2.5, colCurrentY + 3.8);
-      colCurrentY += 6.8;
     }
-
-    advanceIndexSlot(5.2);
-    const xCol = MARGIN_X + colIdx * (colWidth + colGap);
-    const pagesLabel = `p. ${entry.pages.join(', ')}`;
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.2);
-    const pagesW = doc.getTextWidth(pagesLabel);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.3);
-    doc.setTextColor(30, 41, 59);
-    const maxKwWidth = colWidth - pagesW - 4;
-    let kwText = cleanManualText(entry.keyword);
-    while (kwText.length > 6 && doc.getTextWidth(kwText) > maxKwWidth) {
-      kwText = kwText.slice(0, -2).trimEnd() + '.';
-    }
-    doc.text(kwText, xCol + 1.5, colCurrentY + 3.3);
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.1);
-    doc.setTextColor(37, 99, 235);
-    doc.text(pagesLabel, xCol + colWidth - 1, colCurrentY + 3.3, { align: 'right' });
-
-    if (entry.pages.length > 0) {
-      doc.link(xCol, colCurrentY - 0.5, colWidth, 4.8, { pageNumber: entry.pages[0] });
-    }
-
-    colCurrentY += 4.6;
+    const linksHtml = entry.sectionIds
+      .map((sid, idx) => {
+        const lbl = entry.sectionLabels[idx] || sid;
+        return `<a href="#${escapeHtmlText(sid)}" class="index-ref-link">${escapeHtmlText(lbl)}</a>`;
+      })
+      .join(' ');
+    currentGroupRows.push(
+      `<li class="index-entry" data-index-kw="${escapeHtmlText(entry.keyword.toLowerCase())}">
+        <span class="index-kw">${escapeHtmlText(entry.keyword)}</span>
+        <span class="index-refs">${linksHtml}</span>
+      </li>`
+    );
   }
+  flushIndexGroup();
 
-  drawAllPageFooters(doc);
+  const lt = String.fromCharCode(60);
+  const openScriptTag = [60, 115, 99, 114, 105, 112, 116, 62].map((c) => String.fromCharCode(c)).join('');
+  const closeScriptTag = [60, 47, 115, 99, 114, 105, 112, 116, 62].map((c) => String.fromCharCode(c)).join('');
 
-  const computedToc: ManualTocEntry[] = [
-    {
-      id: 'sec-1',
-      num: '1',
-      title: 'Table des matières',
-      level: 1,
-      page: sectionPages.get('sec-1') || 1,
-    },
-    ...MANUAL_SECTIONS.map((s) => ({
-      id: s.id,
-      num: s.num,
-      title: s.title,
-      level: s.level,
-      page: sectionPages.get(s.id) || 2,
-    })),
-    {
-      id: 'sec-6',
-      num: '6',
-      title: 'Index alphabétique par mots-clés',
-      level: 1,
-      page: sectionPages.get('sec-6') || doc.getNumberOfPages(),
-    },
-  ];
+  const inlineJs = `
+    (function () {
+      var searchInput = document.getElementById('doc-search-input');
+      var searchCount = document.getElementById('doc-search-count');
+      var clearBtn = document.getElementById('doc-search-clear');
+      var themeBtn = document.getElementById('doc-theme-toggle');
+      var printBtn = document.getElementById('doc-print-btn');
+      var downloadBtn = document.getElementById('doc-download-btn');
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = document.documentElement.getAttribute('data-doc-theme') === 'dark';
+          document.documentElement.setAttribute('data-doc-theme', isDark ? 'light' : 'dark');
+          themeBtn.textContent = isDark ? '🌙 Mode sombre' : '☀️ Mode clair';
+        });
+      }
+
+      if (printBtn) {
+        printBtn.addEventListener('click', function () {
+          window.print();
+        });
+      }
+
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', function () {
+          var htmlStr = '<!DOCTYPE html>\\n' + document.documentElement.outerHTML;
+          var blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = ${JSON.stringify(USER_MANUAL_DOWNLOAD_FILENAME)};
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+        });
+      }
+
+      function applySearch() {
+        if (!searchInput) return;
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var sections = document.querySelectorAll('[data-searchable="1"]');
+        var indexEntries = document.querySelectorAll('.index-entry');
+        var letterBlocks = document.querySelectorAll('.index-letter-block');
+        var visibleCount = 0;
+
+        for (var i = 0; i < sections.length; i++) {
+          var sec = sections[i];
+          if (!q) {
+            sec.style.display = '';
+            visibleCount++;
+          } else {
+            var txt = (sec.textContent || '').toLowerCase();
+            var match = txt.indexOf(q) !== -1;
+            sec.style.display = match ? '' : 'none';
+            if (match) visibleCount++;
+          }
+        }
+
+        for (var j = 0; j < indexEntries.length; j++) {
+          var row = indexEntries[j];
+          var kw = (row.getAttribute('data-index-kw') || '');
+          row.style.display = !q || kw.indexOf(q) !== -1 ? '' : 'none';
+        }
+
+        for (var k = 0; k < letterBlocks.length; k++) {
+          var block = letterBlocks[k];
+          var entries = block.querySelectorAll('.index-entry');
+          var anyVisible = false;
+          for (var e = 0; e < entries.length; e++) {
+            if (entries[e].style.display !== 'none') {
+              anyVisible = true;
+              break;
+            }
+          }
+          block.style.display = anyVisible ? '' : 'none';
+        }
+
+        if (searchCount) {
+          searchCount.textContent = q ? (visibleCount + ' section(s)') : '';
+        }
+        if (clearBtn) {
+          clearBtn.style.display = q ? 'inline-flex' : 'none';
+        }
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applySearch);
+      }
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          if (searchInput) {
+            searchInput.value = '';
+            applySearch();
+            searchInput.focus();
+          }
+        });
+      }
+    })();
+  `;
+
+  const html = `${lt}!DOCTYPE html>
+${lt}html lang="fr" data-doc-theme="light">
+${lt}head>
+  ${lt}meta charset="UTF-8" />
+  ${lt}meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${lt}title>Mode d'emploi — ${escapeHtmlText(APP_NAME)} v${escapeHtmlText(APP_VERSION)}${lt}/title>
+  ${lt}style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-text: #1d4ed8;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+      --warn-text: #92400e;
+    }
+    html[data-doc-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273449;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --accent-text: #93c5fd;
+      --warn-bg: #451a03;
+      --warn-border: #f59e0b;
+      --warn-text: #fde68a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .doc-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .doc-toolbar-brand {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .doc-toolbar-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 260px;
+      max-width: 440px;
+    }
+    .doc-toolbar-search input {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .doc-search-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .doc-toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .doc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .doc-btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .doc-layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .doc-sidebar {
+      position: sticky;
+      top: 72px;
+      max-height: calc(100vh - 90px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .doc-sidebar-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+      font-weight: 700;
+    }
+    .doc-main {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      min-width: 0;
+    }
+    .doc-hero {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+    }
+    .doc-hero-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .doc-hero h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+    .doc-hero-sub {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .toc-item { margin-bottom: 4px; }
+    .toc-level-1 { margin-top: 8px; font-weight: 700; }
+    .toc-level-2 { padding-left: 14px; font-size: 13.5px; }
+    .toc-link {
+      display: flex;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      padding: 3px 6px;
+      border-radius: 5px;
+    }
+    .toc-link:hover {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .toc-num {
+      color: var(--accent-text);
+      font-weight: 700;
+      min-width: 26px;
+    }
+    .doc-chapter {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 2px solid var(--border);
+    }
+    .chapter-heading {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .chapter-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 5px;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .doc-section { margin-top: 26px; }
+    .section-heading {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--accent-text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .section-num {
+      font-weight: 800;
+      margin-right: 6px;
+    }
+    .doc-subhead {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .doc-paragraph { margin: 0 0 12px; }
+    .doc-bullets {
+      margin: 8px 0 14px;
+      padding-left: 22px;
+    }
+    .doc-bullets li { margin-bottom: 8px; }
+    .doc-callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .doc-callout-warn {
+      border-left-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .doc-callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .doc-table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 18px;
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .doc-table th,
+    .doc-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .doc-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .index-letter-block {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      break-inside: avoid;
+    }
+    .index-letter-header {
+      font-weight: 800;
+      color: var(--accent-text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .index-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .index-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13px;
+      padding: 3px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .index-entry:last-child { border-bottom: none; }
+    .index-refs {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .index-ref-link {
+      color: var(--accent-text);
+      font-weight: 700;
+      text-decoration: none;
+      margin-left: 4px;
+    }
+    .index-ref-link:hover { text-decoration: underline; }
+    .doc-footer {
+      margin-top: 36px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (max-width: 900px) {
+      .doc-layout {
+        grid-template-columns: 1fr;
+      }
+      .doc-sidebar {
+        position: static;
+        max-height: none;
+      }
+      .doc-main {
+        padding: 20px 16px;
+      }
+    }
+    @page {
+      size: A4 portrait;
+      margin: 14mm;
+    }
+    @media print {
+      body {
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 10.5pt;
+      }
+      .no-print,
+      .doc-sidebar {
+        display: none !important;
+      }
+      .doc-layout {
+        display: block;
+        max-width: none;
+        padding: 0;
+      }
+      .doc-main {
+        border: none;
+        padding: 0;
+      }
+      .print-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+      .doc-callout,
+      .doc-table tr,
+      .index-letter-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      a { color: #0f172a; text-decoration: none; }
+    }
+  ${lt}/style>
+${lt}/head>
+${lt}body>
+  <header class="doc-toolbar no-print">
+    <div class="doc-toolbar-brand">📘 ${escapeHtmlText(APP_NAME)} — Documentation v${escapeHtmlText(APP_VERSION)}</div>
+    <div class="doc-toolbar-search">
+      <input type="search" id="doc-search-input" placeholder="Rechercher dans le mode d'emploi…" aria-label="Rechercher dans le mode d'emploi" />
+      <button type="button" class="doc-btn" id="doc-search-clear" style="display:none;" title="Effacer la recherche">✕</button>
+      <span class="doc-search-count" id="doc-search-count"></span>
+    </div>
+    <div class="doc-toolbar-actions">
+      <button type="button" class="doc-btn" id="doc-theme-toggle">🌙 Mode sombre</button>
+      <button type="button" class="doc-btn" id="doc-download-btn">⬇️ Enregistrer (.html)</button>
+      <button type="button" class="doc-btn doc-btn-primary" id="doc-print-btn">🖨️ Imprimer / PDF</button>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside class="doc-sidebar no-print" aria-label="Sommaire du manuel">
+      <h2 class="doc-sidebar-title">Sommaire</h2>
+      <ul class="toc-list">${tocItemsHtml}</ul>
+    </aside>
+
+    <main class="doc-main">
+      <section class="doc-hero">
+        <span class="doc-hero-badge">Documentation HTML 100 % autonome hors-ligne — Version ${escapeHtmlText(APP_VERSION)}</span>
+        <h1>${escapeHtmlText(APP_NAME)}</h1>
+        <p class="doc-hero-sub">Mode d'emploi complet — Installation multi-appareils, stockage autonome, interface utilisateur, fonctionnalités détaillées et index alphabétique.</p>
+      </section>
+
+      <section id="sec-1" class="doc-section">
+        <h2 class="chapter-heading"><span class="chapter-badge">Chapitre 1</span> Table des matières</h2>
+        <ul class="toc-list">${tocItemsHtml}</ul>
+      </section>
+
+      ${sectionsHtml}
+
+      <section id="sec-6" class="doc-chapter print-break-before">
+        <h2 class="chapter-heading"><span class="chapter-badge">Chapitre 6</span> Index alphabétique par mots-clés</h2>
+        <p class="doc-paragraph">Cliquez sur un repère (§) pour accéder directement à la section correspondante.</p>
+        <div class="index-grid">
+          ${indexGroups.join('\n')}
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <span>${escapeHtmlText(APP_NAME)} — Version ${escapeHtmlText(APP_VERSION)}</span>
+        <span>Document HTML 100 % autonome hors-ligne (zéro dépendance externe)</span>
+      </footer>
+    </main>
+  </div>
+
+  ${openScriptTag}
+    ${inlineJs}
+  ${closeScriptTag}
+${lt}/body>
+${lt}/html>`;
 
   return {
-    doc,
-    filename: USER_MANUAL_PDF_FILENAME,
-    pageCount: doc.getNumberOfPages(),
-    toc: computedToc,
-    index: sortedIndexEntries,
+    html,
+    filename: USER_MANUAL_HTML_FILENAME,
+    downloadFilename: USER_MANUAL_DOWNLOAD_FILENAME,
+    toc,
+    index: indexEntries,
   };
 }
 
-/**
- * Génère le document PDF complet du Mode d'emploi en 2 passes afin de garantir
- * des numéros de pages 100 % exacts dans la Table des matières (Chapitre 1)
- * comme dans l'Index alphabétique par mots-clés (Chapitre 6).
- */
-export function buildUserManualPdf(): UserManualBuildResult {
-  const pass1 = executeManualRenderPass(null);
-  return executeManualRenderPass(pass1.toc);
-}
-
-export function generateUserManualPdfBytes(): Uint8Array {
-  const { doc } = buildUserManualPdf();
-  const arrayBuffer = doc.output('arraybuffer');
-  return new Uint8Array(arrayBuffer);
-}
-
-export function downloadUserManualPdf(): { filename: string; pageCount: number } {
-  const { doc, filename, pageCount } = buildUserManualPdf();
-  doc.save(filename);
-  return { filename, pageCount };
+export function generateUserManualHtmlString(): string {
+  return buildUserManualHtml().html;
 }
 
 if (typeof window !== 'undefined') {
-  (window as unknown as { UserManualPdf?: unknown }).UserManualPdf = {
-    USER_MANUAL_PDF_FILENAME,
-    buildUserManualPdf,
-    generateUserManualPdfBytes,
-    downloadUserManualPdf,
+  (window as unknown as { UserManualHtml?: unknown }).UserManualHtml = {
+    USER_MANUAL_HTML_ROUTE,
+    USER_MANUAL_HTML_FILENAME,
+    USER_MANUAL_DOWNLOAD_FILENAME,
+    buildUserManualHtml,
+    generateUserManualHtmlString,
   };
 }

@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="fr" data-doc-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mode d'emploi — Mes Agendas Autonomes v1.8.0.8</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-text: #1d4ed8;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+      --warn-text: #92400e;
+    }
+    html[data-doc-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273449;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --accent-text: #93c5fd;
+      --warn-bg: #451a03;
+      --warn-border: #f59e0b;
+      --warn-text: #fde68a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .doc-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .doc-toolbar-brand {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .doc-toolbar-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 260px;
+      max-width: 440px;
+    }
+    .doc-toolbar-search input {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .doc-search-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .doc-toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .doc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .doc-btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .doc-layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .doc-sidebar {
+      position: sticky;
+      top: 72px;
+      max-height: calc(100vh - 90px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .doc-sidebar-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+      font-weight: 700;
+    }
+    .doc-main {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      min-width: 0;
+    }
+    .doc-hero {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+    }
+    .doc-hero-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .doc-hero h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+    .doc-hero-sub {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .toc-item { margin-bottom: 4px; }
+    .toc-level-1 { margin-top: 8px; font-weight: 700; }
+    .toc-level-2 { padding-left: 14px; font-size: 13.5px; }
+    .toc-link {
+      display: flex;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      padding: 3px 6px;
+      border-radius: 5px;
+    }
+    .toc-link:hover {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .toc-num {
+      color: var(--accent-text);
+      font-weight: 700;
+      min-width: 26px;
+    }
+    .doc-chapter {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 2px solid var(--border);
+    }
+    .chapter-heading {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .chapter-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 5px;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .doc-section { margin-top: 26px; }
+    .section-heading {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--accent-text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .section-num {
+      font-weight: 800;
+      margin-right: 6px;
+    }
+    .doc-subhead {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .doc-paragraph { margin: 0 0 12px; }
+    .doc-bullets {
+      margin: 8px 0 14px;
+      padding-left: 22px;
+    }
+    .doc-bullets li { margin-bottom: 8px; }
+    .doc-callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .doc-callout-warn {
+      border-left-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .doc-callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .doc-table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 18px;
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .doc-table th,
+    .doc-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .doc-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .index-letter-block {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      break-inside: avoid;
+    }
+    .index-letter-header {
+      font-weight: 800;
+      color: var(--accent-text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .index-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .index-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13px;
+      padding: 3px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .index-entry:last-child { border-bottom: none; }
+    .index-refs {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .index-ref-link {
+      color: var(--accent-text);
+      font-weight: 700;
+      text-decoration: none;
+      margin-left: 4px;
+    }
+    .index-ref-link:hover { text-decoration: underline; }
+    .doc-footer {
+      margin-top: 36px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (max-width: 900px) {
+      .doc-layout {
+        grid-template-columns: 1fr;
+      }
+      .doc-sidebar {
+        position: static;
+        max-height: none;
+      }
+      .doc-main {
+        padding: 20px 16px;
+      }
+    }
+    @page {
+      size: A4 portrait;
+      margin: 14mm;
+    }
+    @media print {
+      body {
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 10.5pt;
+      }
+      .no-print,
+      .doc-sidebar {
+        display: none !important;
+      }
+      .doc-layout {
+        display: block;
+        max-width: none;
+        padding: 0;
+      }
+      .doc-main {
+        border: none;
+        padding: 0;
+      }
+      .print-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+      .doc-callout,
+      .doc-table tr,
+      .index-letter-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      a { color: #0f172a; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="doc-toolbar no-print">
+    <div class="doc-toolbar-brand">📘 Mes Agendas Autonomes — Documentation v1.8.0.8</div>
+    <div class="doc-toolbar-search">
+      <input type="search" id="doc-search-input" placeholder="Rechercher dans le mode d'emploi…" aria-label="Rechercher dans le mode d'emploi" />
+      <button type="button" class="doc-btn" id="doc-search-clear" style="display:none;" title="Effacer la recherche">✕</button>
+      <span class="doc-search-count" id="doc-search-count"></span>
+    </div>
+    <div class="doc-toolbar-actions">
+      <button type="button" class="doc-btn" id="doc-theme-toggle">🌙 Mode sombre</button>
+      <button type="button" class="doc-btn" id="doc-download-btn">⬇️ Enregistrer (.html)</button>
+      <button type="button" class="doc-btn doc-btn-primary" id="doc-print-btn">🖨️ Imprimer / PDF</button>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside class="doc-sidebar no-print" aria-label="Sommaire du manuel">
+      <h2 class="doc-sidebar-title">Sommaire</h2>
+      <ul class="toc-list">
+      <li class="toc-item toc-level-1">
+        <a href="#sec-1" class="toc-link">
+          <span class="toc-num">1</span>
+          <span class="toc-title">Table des matières</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-1">
+        <a href="#sec-2" class="toc-link">
+          <span class="toc-num">2</span>
+          <span class="toc-title">Résumé succinct de l&#39;application et de ses fonctionnalités</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-1">
+        <a href="#sec-3" class="toc-link">
+          <span class="toc-num">3</span>
+          <span class="toc-title">Installation, lieux de stockage, fichiers nécessaires et synchronisation</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-3-1" class="toc-link">
+          <span class="toc-num">3.1</span>
+          <span class="toc-title">Installation sur les différents appareils (PC, Mac, Linux, Android, iPhone/iPad)</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-3-2" class="toc-link">
+          <span class="toc-num">3.2</span>
+          <span class="toc-title">Les 5 lieux de stockage et d&#39;hébergement prévus</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-3-3" class="toc-link">
+          <span class="toc-num">3.3</span>
+          <span class="toc-title">Liste complète des fichiers nécessaires et où les trouver</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-3-4" class="toc-link">
+          <span class="toc-num">3.4</span>
+          <span class="toc-title">Connecter sa source de données et synchroniser plusieurs appareils</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-1">
+        <a href="#sec-4" class="toc-link">
+          <span class="toc-num">4</span>
+          <span class="toc-title">Mode d&#39;emploi complet de l&#39;interface utilisateur</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-4-1" class="toc-link">
+          <span class="toc-num">4.1</span>
+          <span class="toc-title">L&#39;en-tête supérieur modulable sur 5 lignes et sa personnalisation</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-4-2" class="toc-link">
+          <span class="toc-num">4.2</span>
+          <span class="toc-title">Les 5 vues de travail (Carnet de Route et 4 Calendriers)</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-4-3" class="toc-link">
+          <span class="toc-num">4.3</span>
+          <span class="toc-title">Création, édition, sous-éléments, récurrences, dictée vocale et médias</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-4-4" class="toc-link">
+          <span class="toc-num">4.4</span>
+          <span class="toc-title">Sélection multiple, actions groupées, transfert inter-agendas et Corbeille</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-4-5" class="toc-link">
+          <span class="toc-num">4.5</span>
+          <span class="toc-title">Messages d&#39;erreur persistants, Paramètres, Tableurs et Impression / Export HTML</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-1">
+        <a href="#sec-5" class="toc-link">
+          <span class="toc-num">5</span>
+          <span class="toc-title">Liste complète des fonctionnalités et leur position dans les menus</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-1">
+        <a href="#sec-6" class="toc-link">
+          <span class="toc-num">6</span>
+          <span class="toc-title">Index alphabétique par mots-clés</span>
+        </a>
+      </li></ul>
+    </aside>
+
+    <main class="doc-main">
+      <section class="doc-hero">
+        <span class="doc-hero-badge">Documentation HTML 100 % autonome hors-ligne — Version 1.8.0.8</span>
+        <h1>Mes Agendas Autonomes</h1>
+        <p class="doc-hero-sub">Mode d'emploi complet — Installation multi-appareils, stockage autonome, interface utilisateur, fonctionnalités détaillées et index alphabétique.</p>
+      </section>
+
+      <section id="sec-1" class="doc-section">
+        <h2 class="chapter-heading"><span class="chapter-badge">Chapitre 1</span> Table des matières</h2>
+        <ul class="toc-list">
+      <li class="toc-item toc-level-1">
+        <a href="#sec-1" class="toc-link">
+          <span class="toc-num">1</span>
+          <span class="toc-title">Table des matières</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-1">
+        <a href="#sec-2" class="toc-link">
+          <span class="toc-num">2</span>
+          <span class="toc-title">Résumé succinct de l&#39;application et de ses fonctionnalités</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-1">
+        <a href="#sec-3" class="toc-link">
+          <span class="toc-num">3</span>
+          <span class="toc-title">Installation, lieux de stockage, fichiers nécessaires et synchronisation</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-3-1" class="toc-link">
+          <span class="toc-num">3.1</span>
+          <span class="toc-title">Installation sur les différents appareils (PC, Mac, Linux, Android, iPhone/iPad)</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-3-2" class="toc-link">
+          <span class="toc-num">3.2</span>
+          <span class="toc-title">Les 5 lieux de stockage et d&#39;hébergement prévus</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-3-3" class="toc-link">
+          <span class="toc-num">3.3</span>
+          <span class="toc-title">Liste complète des fichiers nécessaires et où les trouver</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-3-4" class="toc-link">
+          <span class="toc-num">3.4</span>
+          <span class="toc-title">Connecter sa source de données et synchroniser plusieurs appareils</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-1">
+        <a href="#sec-4" class="toc-link">
+          <span class="toc-num">4</span>
+          <span class="toc-title">Mode d&#39;emploi complet de l&#39;interface utilisateur</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-4-1" class="toc-link">
+          <span class="toc-num">4.1</span>
+          <span class="toc-title">L&#39;en-tête supérieur modulable sur 5 lignes et sa personnalisation</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-4-2" class="toc-link">
+          <span class="toc-num">4.2</span>
+          <span class="toc-title">Les 5 vues de travail (Carnet de Route et 4 Calendriers)</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-4-3" class="toc-link">
+          <span class="toc-num">4.3</span>
+          <span class="toc-title">Création, édition, sous-éléments, récurrences, dictée vocale et médias</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-4-4" class="toc-link">
+          <span class="toc-num">4.4</span>
+          <span class="toc-title">Sélection multiple, actions groupées, transfert inter-agendas et Corbeille</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-2">
+        <a href="#sec-4-5" class="toc-link">
+          <span class="toc-num">4.5</span>
+          <span class="toc-title">Messages d&#39;erreur persistants, Paramètres, Tableurs et Impression / Export HTML</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-1">
+        <a href="#sec-5" class="toc-link">
+          <span class="toc-num">5</span>
+          <span class="toc-title">Liste complète des fonctionnalités et leur position dans les menus</span>
+        </a>
+      </li>
+      <li class="toc-item toc-level-1">
+        <a href="#sec-6" class="toc-link">
+          <span class="toc-num">6</span>
+          <span class="toc-title">Index alphabétique par mots-clés</span>
+        </a>
+      </li></ul>
+      </section>
+
+      
+      <section id="sec-2" class="doc-chapter print-break-before" data-searchable="1">
+        <h2 class="chapter-heading"><span class="chapter-badge">Chapitre 2</span> Résumé succinct de l&#39;application et de ses fonctionnalités</h2>
+        <p class="doc-paragraph">Mes Agendas Autonomes (version 1.8.0.8) est une application complète d&#39;organisation personnelle et professionnelle conçue pour fonctionner en totale autonomie, aussi bien en ligne qu&#39;hors-ligne, sans dépendre d&#39;aucun service propriétaire imposé ni d&#39;aucune base de données externe complexe. L&#39;application repose sur la notion universelle d&#39;« élément » et de « sous-élément », ce qui permet de piloter dans un même outil des projets complexes, des listes d&#39;achats, des rendez-vous, des suivis clients, des inventaires ou des démarches administratives.</p>
+
+      <aside class="doc-callout doc-callout-info">
+        <div class="doc-callout-title">Philosophie « Zéro dépendance externe &amp; Liberté des données »</div>
+        <div class="doc-callout-body">L&#39;application fonctionne en totale autonomie sous forme d&#39;Application Web Progressive (PWA) installable hors-ligne grâce à son Service Worker intégré (sw.js), sans aucun CDN tiers. Vos données vous appartiennent à 100 % sous forme de fichiers JSON et d&#39;archives ZIP standards, et toute sa documentation comme ses exports imprimables sont générés en HTML autonome 100 % hors-ligne.</div>
+      </aside>
+    
+<h3 class="doc-subhead">Synthèse des fonctionnalités majeures</h3>
+<ul class="doc-bullets"><li><strong>Multi-agendas indépendants</strong> : créez autant d&#39;agendas distincts que souhaité (ex. Travail, Privé, Achats, Chantier A), chacun disposant de ses propres éléments, acteurs, catégories, couleurs et paramètres.</li><li><strong>Arborescence récursive illimitée</strong> : organisez vos éléments en sous-éléments sur autant de niveaux que nécessaire, avec réorganisation et imbrication directe par glisser-déposer et protection automatique contre la clôture prématurée d&#39;un parent ayant encore des sous-éléments actifs.</li><li><strong>5 vues complémentaires synchronisées</strong> : Carnet de Route (liste hiérarchique), Vue de la Journée, Calendrier Hebdomadaire, Calendrier Mensuel et Calendrier Annuel.</li><li><strong>Moteur hiérarchique de périodicité et jours ouvrés</strong> : configurez des éléments ponctuels ou récurrents par Jour, Semaine, Mois (1re à 5e/dernière semaine) ou Année (mois, semaines et jours), avec fréquence intra-période (occurrences multiples le même jour préfixées « (2) »), intervalle (« tous les X cycles »), résumé en français naturel, report automatique sur jour ouvré et dissociation d&#39;occurrence.</li><li><strong>Recherche Regex, tri par prochaine occurrence et filtrage de précision</strong> : recherche instantanée par texte ou expressions régulières (Regex) incluant les occurrences préfixées « (2) » et le résumé de récurrence, filtre multicritères cumulatif (catégories, priorités, statuts, unités de périodicité Jour/Semaine/Mois/Année, éléments ponctuels ou récurrents, acteurs, doublons) et tri personnalisé incluant la « Prochaine occurrence active ».</li><li><strong>Annuaire d&#39;acteurs et multimédia intégré</strong> : associez un Responsable, un Demandeur, un Exécutant, un Fournisseur et un Sous-traitant à chaque élément, et joignez photos ou courtes vidéos prises en direct.</li><li><strong>5 modes de stockage et synchronisation multi-appareils</strong> : Navigateur local universel (IndexedDB), Dossier local PC/Mac, Serveur Web PHP personnel (storage_bridge.php sans MySQL), Serveur WebDAV (Nextcloud, Synology, kDrive...) et Cloud distant direct (Google Drive ou Microsoft OneDrive).</li><li><strong>Sécurité cryptographique intégrée</strong> : coffre-fort d&#39;identifiants chiffré en AES-GCM (256 bits) avec option de verrouillage au démarrage par Code PIN maître (dérivation PBKDF2 à 100 000 itérations).</li><li><strong>Sauvegardes ZIP, tableurs et impression A4 / HTML autonome</strong> : sauvegardes individuelles ou globales (.zip) avec purge automatique sur serveur, échanges CSV / Excel (.xlsx) / Google Sheets hybride, aperçu d&#39;impression A4, export HTML 100 % autonome et impression PDF native via le navigateur.</li></ul>
+      </section>
+    
+
+      <section id="sec-3" class="doc-chapter print-break-before" data-searchable="1">
+        <h2 class="chapter-heading"><span class="chapter-badge">Chapitre 3</span> Installation, lieux de stockage, fichiers nécessaires et synchronisation</h2>
+        <p class="doc-paragraph">Ce chapitre détaille comment installer l&#39;application sur chaque type d&#39;appareil, quel lieu de stockage ou d&#39;hébergement choisir selon vos besoins, où récupérer chacun des fichiers requis et comment relier plusieurs appareils à une même source de données partagée.</p>
+      </section>
+    
+
+      <section id="sec-3-1" class="doc-section" data-searchable="1">
+        <h3 class="section-heading"><span class="section-num">3.1</span> Installation sur les différents appareils (PC, Mac, Linux, Android, iPhone/iPad)</h3>
+        <ul class="doc-bullets"><li>Sur ordinateur (Windows, macOS, Linux) — Application Web Progressive (PWA) hors-ligne : ouvrez l&#39;adresse https://... de l&#39;application dans votre navigateur (Chrome, Edge, Brave, Firefox, Safari), puis cliquez sur « Installer l&#39;application » dans la barre d&#39;adresse ou dans le Menu Principal (☰). Une fois installée, l&#39;application démarre depuis votre bureau ou menu Démarrer et reste 100 % fonctionnelle hors réseau, y compris sa documentation HTML pré-mise en cache.</li><li><strong>Sur ordinateur — Hébergement personnel</strong> : déposez le contenu du dossier prêt à héberger (index.html, assets/, docs/, sw.js, manifest.webmanifest, storage_bridge.php) sur votre serveur web HTTPS ou votre NAS, puis ouvrez son adresse dans votre navigateur.</li><li><strong>Sur smartphone et tablette Android</strong> : ouvrez l&#39;adresse web de votre application dans Chrome, Edge, Firefox ou Brave, appuyez sur la bannière d&#39;installation ou ouvrez le menu du navigateur (⋮) puis choisissez « Installer l&#39;application » / « Ajouter à l&#39;écran d&#39;accueil » pour obtenir une icône dédiée plein écran fonctionnelle en mode avion.</li><li><strong>Sur iPhone et iPad (iOS / iPadOS)</strong> : ouvrez l&#39;adresse https://... de votre application dans Safari, appuyez sur l&#39;icône « Partager » (carré avec flèche vers le haut) puis sélectionnez « Sur l&#39;écran d&#39;accueil ». Une icône Mes Agendas Autonomes apparaît alors sur votre écran d&#39;accueil avec fonctionnement hors-ligne complet.</li></ul>
+      </section>
+    
+
+      <section id="sec-3-2" class="doc-section" data-searchable="1">
+        <h3 class="section-heading"><span class="section-num">3.2</span> Les 5 lieux de stockage et d&#39;hébergement prévus</h3>
+        <p class="doc-paragraph">L&#39;accès au choix du mode de stockage s&#39;effectue à tout moment en cliquant sur l&#39;icône Nuage de la Ligne 1 de l&#39;en-tête ou via Menu Principal (☰) &gt; « Stockage, Hébergement &amp; Sécurité ».</p>
+
+      <div class="doc-table-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Mode de stockage</th><th>Appareils compatibles</th><th>Principe &amp; Cas d’usage idéal</th><th>Synchronisation multi-appareils</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Local Universel (IndexedDB)</strong></td><td>Tous (PC, Mac, Linux, Android, iOS, hors-ligne)</td><td>Mode actif par défaut sans aucun réglage. Stocke les données dans la base locale persistante du navigateur.</td><td>Manuelle par export/import .zip ou .json entre appareils.</td></tr><tr><td><strong>2. Dossier PC/Mac (API FSA)</strong></td><td>Chrome, Edge, Brave, Opera sur PC/Mac/Linux (et répertoires virtuels Android SAF)</td><td>Écrit directement index_agendas.json et agenda_[id].json dans un dossier réel de votre disque dur ou clé USB.</td><td>Automatique si le dossier choisi est synchronisé par Nextcloud, Dropbox, OneDrive ou Google Drive PC.</td></tr><tr><td><strong>3. Serveur PHP (storage_bridge.php)</strong></td><td>Tous appareils connectés (PC, Android, iOS)</td><td>Hébergement web PHP 7.4+/8.x standard (OVH, o2switch, Infomaniak, Hostinger, NAS Synology/QNAP) sans base SQL.</td><td>Automatique et temps réel entre tous vos appareils via jeton secret Bearer.</td></tr><tr><td><strong>4. Serveur WebDAV</strong></td><td>Tous appareils connectés (lorsque CORS autorisé)</td><td>Connexion directe à un cloud privé Nextcloud, ownCloud, Synology WebDAV, kDrive Infomaniak ou Box.</td><td>Automatique via HTTP Basic (mot de passe d’application) ou jeton Bearer.</td></tr><tr><td><strong>5. Cloud Distant (Google Drive / OneDrive)</strong></td><td>Tous appareils connectés (navigateur HTTPS ou localhost)</td><td>Stocke les fichiers JSON et /backups/*.zip dans le dossier /MesAgendasAutonomes/ via API REST officielle.</td><td>Automatique via votre propre Client ID OAuth2 Google Cloud ou Microsoft Azure.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    
+      </section>
+    
+
+      <section id="sec-3-3" class="doc-section" data-searchable="1">
+        <h3 class="section-heading"><span class="section-num">3.3</span> Liste complète des fichiers nécessaires et où les trouver</h3>
+        <p class="doc-paragraph">Aucun outil externe ni téléchargement tiers n&#39;est requis : l&#39;application embarque son propre cache hors-ligne PWA (documentation HTML comprise) et génère elle-même tous les fichiers nécessaires à son hébergement et à ses sauvegardes.</p>
+
+      <div class="doc-table-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Nom du fichier / dossier</th><th>Rôle exact</th><th>Obligatoire ?</th><th>Où le trouver / Comment l’obtenir ?</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>index.html, assets/, docs/, sw.js &amp; manifest.webmanifest</strong></td><td>Application Web Progressive (PWA) complète avec cache Service Worker hors-ligne et documentation HTML synchronisée.</td><td>Oui (dépôt web / PWA installée)</td><td>Dossier dist_pret_a_heberger/ prêt à déposer sur tout hébergement HTTPS ou installable directement depuis le navigateur.</td></tr><tr><td><strong>storage_bridge.php</strong></td><td>Passerelle serveur légère lisant/écrivant les JSON et les archives /backups/*.zip avec protection Bearer.</td><td>Uniquement en Mode 3 (Serveur PHP)</td><td>Icône Nuage (en-tête) &gt; onglet « Serveur PHP » &gt; bouton « Télécharger storage_bridge.php » (ou Copier le code).</td></tr><tr><td><strong>index_agendas.json</strong></td><td>Registre maître répertoriant tous vos agendas, leur révision et l’identifiant de l’agenda actif.</td><td>Généré automatiquement</td><td>Créé automatiquement à la racine du stockage choisi ; exportable via l’onglet « Local Universel ».</td></tr><tr><td><strong>agenda_[id].json (ex: agenda_travail.json)</strong></td><td>Données complètes d’un agenda : éléments, sous-éléments, acteurs, tables de référence et paramètres.</td><td>Généré automatiquement</td><td>Créé et mis à jour automatiquement à chaque modification dans le stockage actif.</td></tr><tr><td><strong>Dossier /backups/ et fichiers backup_*.zip</strong></td><td>Archives ZIP horodatées (individuelles ou globales) avec rotation automatique selon le quota défini.</td><td>Généré automatiquement</td><td>Créé automatiquement sur le stockage actif lors d’un archivage serveur ; consultable dans « Importer un agenda (.zip) ».</td></tr><tr><td><strong>docs/mode-d-emploi.html</strong></td><td>Présent guide utilisateur complet autonome avec recherche instantanée, sommaire et index interactif (téléchargé et mis à jour en même temps que la PWA).</td><td>Inclus et pré-caché automatiquement</td><td>Menu Principal (☰) &gt; Documentation &gt; « Mode d’emploi complet (.html) » (ouvert dans un nouvel onglet, même hors-ligne).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    
+      </section>
+    
+
+      <section id="sec-3-4" class="doc-section" data-searchable="1">
+        <h3 class="section-heading"><span class="section-num">3.4</span> Connecter sa source de données et synchroniser plusieurs appareils</h3>
+        <h3 class="doc-subhead">Étape A — Préparer la source de données partagée (une seule fois)</h3>
+<ul class="doc-bullets"><li><strong>Cas recommandé tous appareils (Serveur PHP)</strong> : téléchargez storage_bridge.php depuis l&#39;onglet « Serveur PHP », ouvrez-le avec un éditeur de texte (Bloc-notes, TextEdit, VS Code) et remplacez la constante ACCESS_TOKEN par une phrase secrète longue et personnelle. Transférez storage_bridge.php (ainsi que le contenu de dist_pret_a_heberger/ si vous souhaitez aussi y héberger la PWA) dans un dossier de votre hébergement web HTTPS (ex. https://mon-site.fr/agendas/). Le script créera tout seul le sous-dossier data/ et data/backups/ protégés par .htaccess.</li><li><strong>Cas Cloud privé WebDAV (Nextcloud, ownCloud, Synology, kDrive)</strong> : créez un dossier dédié /MesAgendasAutonomes/ dans votre cloud et générez un « Mot de passe d&#39;application » dans les paramètres de sécurité de votre compte.</li><li><strong>Cas Google Drive ou Microsoft OneDrive</strong> : dans l&#39;onglet « Cloud Distant », saisissez votre Client ID OAuth2 (Google Cloud Console avec API Google Drive activée, ou portail Microsoft Entra/Azure), cliquez sur « Obtenir jeton OAuth2 » et autorisez l&#39;accès. Le dossier /MesAgendasAutonomes/ sera créé automatiquement.</li><li><strong>Cas PC uniquement via dossier synchronisé (API FSA)</strong> : sur chaque PC équipé de Chrome/Edge, liez simplement le même dossier local synchronisé par votre client bureau (Dropbox, Nextcloud Desktop, OneDrive, Synology Drive).</li></ul>
+<h3 class="doc-subhead">Étape B — Connecter le 1er appareil puis les appareils suivants</h3>
+<ul class="doc-bullets"><li>1. Sur le premier appareil (qui contient déjà vos agendas ou sur lequel vous démarrez), cliquez sur l&#39;icône Nuage tout en haut à gauche (« Stockage, Hébergement &amp; Sécurité »).</li><li>2. Sélectionnez l&#39;onglet de votre source (Serveur PHP, Serveur WebDAV ou Cloud Distant) et renseignez l&#39;URL et le jeton/mot de passe.</li><li>3. Choisissez le niveau de sécurité de mémorisation des identifiants dans l&#39;encadré « 2. Sécurité &amp; Mémorisation des identifiants » : « Ne pas mémoriser » (session seule), « Mémoriser avec ouverture rapide » (chiffrement AES-GCM lié à l&#39;appareil) ou « Chiffrement haute sécurité (Code PIN maître) » (PBKDF2 + déverrouillage par PIN à chaque ouverture).</li><li><strong>4. Cliquez sur « Tester la connexion »</strong> : un bandeau vert confirme l&#39;accès en lecture/écriture. Cliquez ensuite sur « Enregistrer &amp; Activer » : si le serveur distant est vierge, l&#39;application y envoie automatiquement tous vos agendas locaux.</li><li>5. Sur chaque appareil supplémentaire (smartphone, tablette, second ordinateur), ouvrez Mes Agendas Autonomes, cliquez sur l&#39;icône Nuage, saisissez exactement la même URL et les mêmes identifiants, testez la connexion puis cliquez sur « Enregistrer &amp; Activer » : tous vos agendas distants sont immédiatement téléchargés et affichés.</li></ul>
+<h3 class="doc-subhead">Étape C — Indicateurs de synchronisation, mode hors-ligne et gestion des conflits</h3>
+<ul class="doc-bullets"><li><strong>Pastille d&#39;état dans l&#39;en-tête (à droite de l&#39;icône Nuage)</strong> : Verte = connecté et à jour ; Orange = synchronisation ou écriture en cours ; Rouge = non synchronisé, modification en file d&#39;attente hors-ligne ou conflit nécessitant votre attention. Un clic sur cette pastille force une synchronisation immédiate.</li><li><strong>Déverrouillage par Code PIN maître</strong> : au lancement, la fenêtre « Coffre-fort chiffré verrouillé » demande votre Code PIN. En cas d&#39;oubli, le bouton « Code PIN oublié / Réinitialiser » efface uniquement les identifiants chiffrés sans supprimer vos agendas locaux.</li><li><strong>Arbitrage des conflits multi-appareils</strong> : si deux appareils modifient le même agenda hors-ligne avant de se reconnecter, la fenêtre « Conflit de synchronisation multi-appareils » affiche les numéros de révision et vous laisse choisir entre « Charger la version du serveur » ou « Écraser avec ma version locale ».</li></ul>
+      </section>
+    
+
+      <section id="sec-4" class="doc-chapter print-break-before" data-searchable="1">
+        <h2 class="chapter-heading"><span class="chapter-badge">Chapitre 4</span> Mode d&#39;emploi complet de l&#39;interface utilisateur</h2>
+        <p class="doc-paragraph">L&#39;interface de Mes Agendas Autonomes est conçue pour rester compacte sur smartphone tout en offrant une puissance maximale sur grand écran. Elle s&#39;articule autour d&#39;un en-tête figé personnalisable, d&#39;une zone centrale accueillant 5 vues interchangeables et de fenêtres modales spécialisées.</p>
+      </section>
+    
+
+      <section id="sec-4-1" class="doc-section" data-searchable="1">
+        <h3 class="section-heading"><span class="section-num">4.1</span> L&#39;en-tête supérieur modulable sur 5 lignes et sa personnalisation</h3>
+        <ul class="doc-bullets"><li><strong>Ligne 1 (toujours visible)</strong> : regroupe à gauche le Logo de l&#39;application, l&#39;icône Nuage (« Stockage, Hébergement &amp; Sécurité »), la pastille d&#39;état de synchronisation, le nom de l&#39;agenda actif (cliquer pour basculer vers un autre agenda ou gérer ses agendas), le bouton crayon ✏️ (renommer l&#39;agenda actif), le compteur global d&#39;éléments actifs entre parenthèses et le bouton disquette « Sauvegarder l&#39;agenda » (sauvegarde directe en un seul clic). À l&#39;extrême droite (verrouillé), le bouton de visibilité des lignes permet d&#39;afficher ou de replier individuellement les lignes 2 à 5.</li><li><strong>Ligne 3 (outils rapides d&#39;affichage, de filtre, de recherche et de tri)</strong> : propose à gauche 3 cases à cocher rapides (« Afficher les éléments terminés », « Afficher les occurrences périodiques », « Tout sélectionner / Tout désélectionner sur les éléments visibles ») ainsi que les boutons d&#39;arborescence, de typographie et de tailles (« Basculer l&#39;imbrication par glisser-déposer », « Développer l&#39;arborescence », « Tout développer / Tout replier », « Hauteur des cadres », « Police et taille des vues », « Tailles d&#39;affichage par groupes »). À droite figurent l&#39;entonnoir « Filtres &amp; Recherche » (regroupant la recherche Regex et les filtres multicritères) et les flèches « Tri personnalisé ».</li><li><strong>Ligne 4 (navigation et création rapide)</strong> : affiche à gauche le bouton « Menu Principal (☰) », au centre la liste déroulante des 5 vues, et à droite le bouton « Créer un nouvel élément » ainsi que le bouton rouge « Dicter un élément vocal ».</li><li><strong>Lignes 2 et 5 (zones libres de personnalisation)</strong> : repliées par défaut, elles peuvent être dépliées depuis le bouton de visibilité (en haut à droite) pour y déposer vos outils favoris.</li><li><strong>Réorganisation libre, copier-coller tactile et réinitialisation par groupe</strong> : maintenez un appui long à un doigt (ou faites glisser à la souris) sur un bouton de menu, un critère ou un élément pour les réarranger ; sur smartphone, un appui court simultané à deux doigts sur un élément déverrouille temporairement la sélection libre de son texte jusqu&#39;au prochain toucher ailleurs. Trois boutons indépendants (avec confirmation) permettent de réinitialiser séparément les boutons du menu, les critères des paramètres ou l&#39;ordre manuel des éléments.</li></ul>
+      </section>
+    
+
+      <section id="sec-4-2" class="doc-section" data-searchable="1">
+        <h3 class="section-heading"><span class="section-num">4.2</span> Les 5 vues de travail (Carnet de Route et 4 Calendriers)</h3>
+        <ul class="doc-bullets"><li><strong>1. Carnet de Route</strong> : vue hiérarchique principale affichant vos éléments parents et leurs sous-éléments indentés avec compteurs de progression. Utilisez les chevrons pour déplier/replier une branche, le mode « Dépliage succinct » pour voir d&#39;un coup d&#39;oeil les feuilles actives, et le glisser-déposer pour réordonner ou imbriquer un élément sous un autre.</li><li><strong>2. Vue de la Journée</strong> : affiche de manière détaillée tous les éléments prévus à une date précise avec boutons « Jour précédant », « Aujourd&#39;hui » et « Jour suivant », indicateur de charge journalière et accès direct aux descriptions et notes.</li><li><strong>3. Calendrier Hebdomadaire</strong> : présente les 7 jours de la semaine en colonnes juxtaposées (débutant le Lundi ou le Dimanche selon vos paramètres), avec barre de zoom interactif (- / 100% / +) et déplacement d&#39;un élément d&#39;un jour à l&#39;autre par glisser-déposer.</li><li><strong>4. Calendrier Mensuel</strong> : grille mensuelle complète dotée d&#39;un zoom interactif, mettant en évidence les jours non travaillés et colorant chaque élément selon le critère défini (Priorité, Statut ou Catégorie). Cliquer sur une case permet d&#39;inspecter ou d&#39;ajouter un élément à cette date.</li><li><strong>5. Calendrier Annuel</strong> : vue synthétique des 12 mois de l&#39;année permettant de repérer immédiatement la répartition annuelle des échéances et de naviguer d&#39;une année à l&#39;autre.</li></ul>
+      </section>
+    
+
+      <section id="sec-4-3" class="doc-section" data-searchable="1">
+        <h3 class="section-heading"><span class="section-num">4.3</span> Création, édition, sous-éléments, récurrences, dictée vocale et médias</h3>
+        <ul class="doc-bullets"><li><strong>Fiche Élément complète</strong> : cliquez sur « Nouvel Élément » (ou sur un élément existant) pour renseigner le Titre, la Date prévue, le Statut (Activé, Nouveau, En attente, Bloqué, Reporté, Terminé, Supprimé), la Priorité, une ou plusieurs Catégories, le configurateur dynamique de Périodicité (Aucune, Jour, Semaine, Mois, Année avec Fréquence, Intervalle, sous-sélections mois/semaines/jours et résumé temps réel), les Durées prévue/réelle, l&#39;Élément parent, les 5 rôles d&#39;acteurs et jusqu&#39;à 3 pièces jointes multimédias.</li><li><strong>Créer et gérer des sous-éléments</strong> : vous pouvez soit choisir un « Élément parent » dans la fiche de l&#39;élément, soit utiliser le bouton d&#39;ajout de sous-élément sur une ligne existante, soit activer le bouton d&#39;imbrication Glisser-Déposer dans la Ligne 3 puis faire glisser un élément au centre d&#39;un autre élément (un badge flottant indique en direct s&#39;il sera placé avant, après ou comme sous-élément).</li><li><strong>Règle d&#39;intégrité parent / sous-élément</strong> : un élément parent ne peut pas être marqué comme « Terminé » ni envoyé à la corbeille tant qu&#39;il possède au moins un sous-élément encore actif. Lors du déplacement de la date d&#39;un parent, l&#39;application peut décaler proportionnellement les dates de ses sous-éléments.</li><li><strong>Périodicité hiérarchique, occurrences intra-journalières et dissociation</strong> : choisissez l&#39;unité (Aucune, Jour, Semaine, Mois de la 1re à la 5e/dernière semaine, ou Année par mois/semaines/jours), la Fréquence (répéter N fois par période ; au-delà d&#39;une fois par jour, les occurrences suivantes s&#39;affichent sous la forme « (2) Titre » sans modifier le titre brut) et l&#39;Intervalle (« tous les X cycles »). Déplacer ou modifier une occurrence précise la dissocie proprement en exception ponctuelle sans altérer le reste de la série.</li><li><strong>Dictée vocale rapide</strong> : cliquez sur le microphone rouge de la Ligne 4 et dictez votre texte ; l&#39;élément est créé instantanément à la date du jour avec le statut jaune « Nouveau » afin que vous puissiez le classer ultérieurement. Si le navigateur ne dispose pas de reconnaissance vocale, une fenêtre de saisie rapide prend automatiquement le relais.</li></ul>
+      </section>
+    
+
+      <section id="sec-4-4" class="doc-section" data-searchable="1">
+        <h3 class="section-heading"><span class="section-num">4.4</span> Sélection multiple, actions groupées, transfert inter-agendas et Corbeille</h3>
+        <ul class="doc-bullets"><li><strong>Sélectionner plusieurs éléments</strong> : cochez la case de sélection à droite de chaque élément souhaité, ou cochez la case globale ☑️ de la Ligne 3 pour sélectionner d&#39;un seul geste tous les éléments actuellement visibles à l&#39;écran (en respectant vos filtres actifs).</li><li><strong>Barre d&#39;actions groupées</strong> : dès qu&#39;au moins un élément est sélectionné, une barre contextuelle apparaît en haut de la vue avec 7 commandes : « Modifier en masse » (changer statut, priorité, catégories, périodicité, responsable ou date d&#39;un lot entier), « Dupliquer / Copier / Déplacer » (dupliquer dans l&#39;agenda courant avec toute la descendance, ou copier/déplacer vers un ou plusieurs autres agendas), « Terminer », « Rendre actifs », « Déplacer date » (date fixe ou décalage de +/- N jours), « Supprimer » et « Annuler ».</li><li><strong>Fonctionnement complet de la Corbeille</strong> : par défaut, toute suppression place l&#39;élément dans la Corbeille (statut « Supprimé ») sans perte immédiate. Pour consulter la Corbeille, cliquez sur l&#39;entonnoir « Filtres &amp; Recherche » (Ligne 3 ou Menu Principal &gt; « Filtres &amp; Recherche ») puis sélectionnez « Statut : Supprimé / Corbeille » (dans le filtre rapide ou l&#39;accordéon Statuts). Depuis cette vue, vous pouvez restaurer n&#39;importe quel élément en changeant son statut (ou via « Rendre actifs »). Pour purger définitivement la Corbeille, ouvrez Menu Principal (☰) &gt; bouton « Vider la corbeille ». Une purge automatique après N jours (7 jours par défaut) est également réglable dans les Paramètres.</li></ul>
+      </section>
+    
+
+      <section id="sec-4-5" class="doc-section" data-searchable="1">
+        <h3 class="section-heading"><span class="section-num">4.5</span> Messages d&#39;erreur persistants, Paramètres, Tableurs et Impression / Export HTML</h3>
+        
+      <aside class="doc-callout doc-callout-warn">
+        <div class="doc-callout-title">Messages d&#39;erreur persistants et copiables dans le presse-papiers</div>
+        <div class="doc-callout-body">Tous les messages d&#39;erreur, de blocage ou d&#39;anomalie restent affichés à l&#39;écran sans limite de temps jusqu&#39;à ce que vous cliquiez vous-même sur leur bouton de fermeture « ✕ ». Vous pouvez sélectionner librement leur texte à la souris ou cliquer sur le bouton intégré « Copier » pour copier l&#39;intégralité du message dans votre presse-papiers en vue d&#39;un diagnostic ou d&#39;une demande de correction.</div>
+      </aside>
+    
+<ul class="doc-bullets"><li>Paramètres &amp; Tables de référence (Menu Principal &gt; Paramètres &amp; Sauvegarde auto) : la modale regroupe l&#39;intégralité des 35 paramètres en 6 sections thématiques (01. Identité, langue, fuseau horaire, rétention corbeille et notifications actives/muettes ; 02. Thème visuel Sombre/Clair/Léger, mode d&#39;interface étendu/succinct, critère de coloration des éléments, hauteur des cadres, police et taille des vues, tailles par groupes des boutons/cases/pliage, mois mémorisé et zooms mensuel/hebdomadaire ; 03. 1er jour de la semaine, capacité journalière maximale et jours ouvrés/non travaillés ; 04. Unité, fréquence, intervalle par défaut des nouveaux éléments et horizon de projection des récurrences ; 05. Visibilité des 5 lignes d&#39;en-tête, raccourcis favoris du menu, tri personnalisé, réinitialisations ciblées et éditeur des 3 tables de référence Priorités, Statuts et Catégories ; 06. Délai de sauvegarde automatique, quota /backups/ et import/export global .zip). Toute fermeture par « Annuler », « × » ou « Échap » restaure strictement l&#39;état initial sans écriture prématurée, tandis que « Enregistrer les paramètres » applique immédiatement tous les réglages.</li><li><strong>Import / Export Excel (.xlsx), CSV et Google Sheets hybride</strong> : exportez votre agenda en un clic vers un fichier Excel .xlsx multi-feuilles ou vers Google Sheets. À l&#39;importation, un assistant de correspondance associe automatiquement les colonnes (avec sauvegarde possible de votre mappage JSON) et vous laisse choisir entre « Fusionner / Ajouter » ou « Remplacer ». Hors connexion réseau, la fenêtre Google Sheets bascule automatiquement en mode tableur local hors-ligne (.xlsx / .csv UTF-8 BOM).</li><li><strong>Aperçu d&#39;impression A4, Export HTML autonome et PDF navigateur</strong> : cliquez sur l&#39;icône imprimante 🖨️ de n&#39;importe quelle vue (ou d&#39;une fiche Élément / Personne, ou sur « Impression groupée par période » dans le Menu Principal) pour ouvrir l&#39;aperçu A4, lancer l&#39;impression navigateur (avec option « Enregistrer au format PDF » du système), ouvrir le document dans un nouvel onglet ou télécharger un fichier HTML 100 % autonome.</li></ul>
+      </section>
+    
+
+      <section id="sec-5" class="doc-chapter print-break-before" data-searchable="1">
+        <h2 class="chapter-heading"><span class="chapter-badge">Chapitre 5</span> Liste complète des fonctionnalités et leur position dans les menus</h2>
+        <p class="doc-paragraph">Les tableaux ci-dessous répertorient de manière exhaustive toutes les fonctionnalités disponibles pour l&#39;utilisateur ainsi que leur emplacement exact par défaut dans l&#39;interface.</p>
+<h3 class="doc-subhead">5.1 Commandes de la barre d&#39;en-tête supérieure (Lignes 1, 3 et 4)</h3>
+
+      <div class="doc-table-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Fonctionnalité</th><th>Position exacte dans l’en-tête</th><th>Action réalisée</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Stockage, Hébergement &amp; Sécurité</strong></td><td>En-tête &gt; Ligne 1 (gauche) &gt; Icône Nuage</td><td>Configure les 5 modes de stockage, le pont PHP, le coffre-fort AES-GCM / Code PIN et teste la connexion.</td></tr><tr><td><strong>État &amp; Synchronisation immédiate</strong></td><td>En-tête &gt; Ligne 1 (gauche) &gt; Pastille colorée</td><td>Affiche l’état (vert/orange/rouge) et lance une synchronisation immédiate au clic.</td></tr><tr><td><strong>Changer ou gérer les agendas</strong></td><td>En-tête &gt; Ligne 1 (gauche) &gt; Nom de l’agenda actif</td><td>Ouvre le gestionnaire multi-agendas (créer, activer, renommer, supprimer un agenda).</td></tr><tr><td><strong>Renommer l’agenda actif</strong></td><td>En-tête &gt; Ligne 1 (gauche) &gt; Icône Crayon</td><td>Modifie immédiatement le nom de l’agenda en cours.</td></tr><tr><td><strong>Sauvegarder l’agenda</strong></td><td>En-tête &gt; Ligne 1 (gauche) &gt; Icône Disquette</td><td>Enregistre immédiatement en un seul clic l’agenda actif (synchronisation directe vers le dossier/serveur connecté ou téléchargement direct de l’archive .zip si aucun stockage externe n’est connecté).</td></tr><tr><td><strong>Plier / Déplier les lignes du menu</strong></td><td>En-tête &gt; Ligne 1 (extrême droite, verrouillé)</td><td>Affiche ou masque individuellement les lignes secondaires 2, 3, 4 et 5 de l’en-tête.</td></tr><tr><td><strong>Afficher les éléments terminés</strong></td><td>En-tête &gt; Ligne 3 (gauche) &gt; Case Oeil</td><td>Affiche ou masque les éléments dont le statut est « Terminé ».</td></tr><tr><td><strong>Afficher les occurrences périodiques</strong></td><td>En-tête &gt; Ligne 3 (gauche) &gt; Case Boucle</td><td>Affiche ou masque les occurrences futures générées par les éléments périodiques.</td></tr><tr><td><strong>Tout sélectionner / Tout désélectionner</strong></td><td>En-tête &gt; Ligne 3 (gauche) &gt; Case Cochée</td><td>Sélectionne uniquement les éléments actuellement visibles (filtrés) ou annule la sélection.</td></tr><tr><td><strong>Dépliage succinct global</strong></td><td>En-tête &gt; Ligne 3 (gauche) &gt; Bouton Arbre succinct</td><td>Bascule l’affichage minimaliste dépliant toute la hiérarchie jusqu’aux feuilles actives.</td></tr><tr><td><strong>Imbrication Glisser-Déposer (On/Off)</strong></td><td>En-tête &gt; Ligne 3 (gauche) &gt; Bouton Arborescence</td><td>Autorise ou verrouille la création de sous-éléments par glisser-déposer (réordonnancement seul si barré).</td></tr><tr><td><strong>Tout développer (+) / Tout replier (-)</strong></td><td>En-tête &gt; Ligne 3 (gauche) &gt; Boutons + et -</td><td>Déplie ou replie simultanément tous les niveaux de sous-éléments du Carnet de Route.</td></tr><tr><td><strong>Filtres &amp; Recherche unifiés</strong></td><td>En-tête &gt; Ligne 3 (droite) &gt; Icône Entonnoir</td><td>Ouvre la modale unifiée « Filtres &amp; Recherche » (recherche Regex contextuelle, périodes, acteurs, Catégories, Priorités, Statuts dont Corbeille, Unités de périodicité et Doublons) avec compteur en direct et réinitialisation globale.</td></tr><tr><td><strong>Ordre de tri personnalisé</strong></td><td>En-tête &gt; Ligne 3 (droite) &gt; Icône Flèches haut/bas</td><td>Définit les critères de tri successifs (1er niveau, 2e niveau, etc.) croissant ou décroissant (incluant Prochaine occurrence active).</td></tr><tr><td><strong>Ouvrir le Menu Principal</strong></td><td>En-tête &gt; Ligne 4 (gauche) &gt; Bouton ☰</td><td>Ouvre le panneau général regroupant toutes les fonctions de l’application.</td></tr><tr><td><strong>Sélecteur de vue (5 vues)</strong></td><td>En-tête &gt; Ligne 4 (centre) &gt; Liste déroulante</td><td>Bascule entre Carnet de Route, Vue de la Journée, Hebdomadaire, Mensuel et Annuel.</td></tr><tr><td><strong>Créer un nouvel élément</strong></td><td>En-tête &gt; Ligne 4 (droite) &gt; Bouton Page +</td><td>Ouvre la fiche vierge de création d’un nouvel élément.</td></tr><tr><td><strong>Dicter un élément vocal</strong></td><td>En-tête &gt; Ligne 4 (droite) &gt; Bouton Micro rouge</td><td>Lance la dictée vocale (ou saisie rapide) créant un élément au statut « Nouveau ».</td></tr>
+          </tbody>
+        </table>
+      </div>
+    
+<h3 class="doc-subhead">5.2 Commandes du Menu Principal (bouton ☰ de la Ligne 4)</h3>
+
+      <div class="doc-table-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Section du Menu Principal</th><th>Bouton / Commande</th><th>Description de la fonctionnalité</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Éléments, Tris, Filtres &amp; Impression</strong></td><td>Nouvel Élément</td><td>Ouvre le formulaire complet de création d’un élément ou sous-élément.</td></tr><tr><td><strong>1. Éléments, Tris, Filtres &amp; Impression</strong></td><td>Tri personnalisé</td><td>Configure l’ordre de tri multi-critères des éléments (dont Prochaine occurrence active).</td></tr><tr><td><strong>1. Éléments, Tris, Filtres &amp; Impression</strong></td><td>Filtres &amp; Recherche</td><td>Ouvre la modale unifiée regroupant la recherche Regex (texte simple ou expression régulière) et tous les filtres multicritères (Catégories, Priorités, Statuts, Unités de périodicité, Personnes, périodes et doublons).</td></tr><tr><td><strong>1. Éléments, Tris, Filtres &amp; Impression</strong></td><td>Imbrication Glisser-Déposer</td><td>Active ou désactive l’imbrication hiérarchique lors du glisser-déposer.</td></tr><tr><td><strong>1. Éléments, Tris, Filtres &amp; Impression</strong></td><td>Imprimer / Export HTML (.html)</td><td>Ouvre l’aperçu A4 ou télécharge directement le document HTML 100 % autonome de la vue active (imprimable en PDF via le navigateur).</td></tr><tr><td><strong>1. Éléments, Tris, Filtres &amp; Impression</strong></td><td>Impression groupée (Période)...</td><td>Imprime ou exporte en HTML autonome tous les éléments compris entre deux dates choisies.</td></tr><tr><td><strong>2. Import / Export, ZIP &amp; Synchro</strong></td><td>Exporter / Importer Excel (.xlsx)</td><td>Exporte l’agenda en classeur .xlsx ou importe un fichier Excel avec mappage des colonnes.</td></tr><tr><td><strong>2. Import / Export, ZIP &amp; Synchro</strong></td><td>Exporter / Importer Google Sheets</td><td>Synchronise avec un classeur Google Sheets en ligne ou un tableur .xlsx/.csv hors-ligne.</td></tr><tr><td><strong>2. Import / Export, ZIP &amp; Synchro</strong></td><td>Gérer mes agendas (Multi-agendas)</td><td>Crée un nouvel agenda, bascule d’agenda, renomme ou supprime un agenda secondaire.</td></tr><tr><td><strong>2. Import / Export, ZIP &amp; Synchro</strong></td><td>Exporter / Importer l’agenda (.zip)</td><td>Sauvegarde ou restaure un agenda individuel (sur l’appareil ou dans /backups/ sur le serveur).</td></tr><tr><td><strong>2. Import / Export, ZIP &amp; Synchro</strong></td><td>Exportation / Importation globale (.zip)</td><td>Archive ou restaure plusieurs ou tous les agendas en une seule archive .zip (Écraser ou Copie).</td></tr><tr><td><strong>2. Import / Export, ZIP &amp; Synchro</strong></td><td>Synchronisation dossier local</td><td>Lie un dossier local de fichiers CSV/ZIP (navigateurs compatibles File System Access).</td></tr><tr><td><strong>2. Import / Export, ZIP &amp; Synchro</strong></td><td>Stockage, Hébergement &amp; Sécurité</td><td>Configure les 5 modes de stockage, télécharge storage_bridge.php et gère le Code PIN maître.</td></tr><tr><td><strong>3. Configuration &amp; Outils</strong></td><td>Thèmes de couleurs</td><td>Bascule instantanément entre les thèmes Sombre (par défaut), Clair et Léger.</td></tr><tr><td><strong>3. Configuration &amp; Outils</strong></td><td>Tailles d’affichage par groupes</td><td>Ajuste séparément les boutons de menu, badges/actions des éléments, cases à cocher et boutons de pliage.</td></tr><tr><td><strong>3. Configuration &amp; Outils</strong></td><td>Annuaire des Personnes</td><td>Ajoute, modifie, illustre (photo), réassigne, imprime ou supprime des acteurs.</td></tr><tr><td><strong>3. Configuration &amp; Outils</strong></td><td>Paramètres &amp; Sauvegarde auto</td><td>Centralise les 35 paramètres en 6 sections thématiques (identité, affichage/tailles/zooms, jours ouvrés, récurrences par défaut, en-tête/favoris/tables de référence et sauvegarde auto) avec validation transactionnelle.</td></tr><tr><td><strong>3. Configuration &amp; Outils</strong></td><td>Révision &amp; Mise à jour de l’App</td><td>Vérifie l’intégrité de la révision courante et recherche les mises à jour de la PWA (incluant le cache HTML documentaire).</td></tr><tr><td><strong>3. Configuration &amp; Outils</strong></td><td>Vider la corbeille (icône Corbeille rouge)</td><td>Purge définitivement après confirmation tous les éléments présents dans la corbeille.</td></tr><tr><td><strong>4. Documentation</strong></td><td>Mode d’emploi complet (.html)</td><td>Ouvre dans un nouvel onglet le présent mode d’emploi HTML 100 % autonome (pré-chargé et mis à jour avec la PWA).</td></tr><tr><td><strong>Pied du Menu Principal</strong></td><td>Réinitialiser (Boutons / Ordre / Favoris)</td><td>Rétablit séparément la disposition du menu, l’ordre manuel des éléments ou les commandes favorites par défaut.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    
+<h3 class="doc-subhead">5.3 Barre contextuelle d&#39;actions groupées et actions sur chaque élément</h3>
+
+      <div class="doc-table-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Zone d’accès</th><th>Commande</th><th>Effet sur la sélection ou sur l’élément</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Barre d’actions groupées (1+ coché)</strong></td><td>Modifier en masse</td><td>Applique en une fois un nouveau statut, priorité, catégorie, périodicité, acteur ou date.</td></tr><tr><td><strong>Barre d’actions groupées (1+ coché)</strong></td><td>Dupliquer / Copier / Déplacer</td><td>Duplique sur place avec les sous-éléments ou copie/déplace vers d’autres agendas.</td></tr><tr><td><strong>Barre d’actions groupées (1+ coché)</strong></td><td>Terminer / Rendre actifs</td><td>Clôture les éléments sélectionnés (si aucun sous-élément actif) ou les réactive.</td></tr><tr><td><strong>Barre d’actions groupées (1+ coché)</strong></td><td>Déplacer date</td><td>Fixe une nouvelle date ou décale les dates de +/- N jours (avec option sur les sous-éléments).</td></tr><tr><td><strong>Barre d’actions groupées (1+ coché)</strong></td><td>Supprimer / Annuler</td><td>Envoie vers la corbeille (ou supprime définitivement) la sélection, ou désélectionne tout.</td></tr><tr><td><strong>Carte / Ligne d’un élément</strong></td><td>Case de clôture (gauche) &amp; Case sélection (droite)</td><td>À gauche : termine/réactive l’élément (et génère l’occurrence suivante si périodique). À droite : sélectionne pour une action groupée.</td></tr><tr><td><strong>Fiche Élément / Fiche Personne</strong></td><td>Bouton Imprimer</td><td>Ouvre l’aperçu A4 individuel de la fiche avec export HTML autonome et impression navigateur.</td></tr><tr><td><strong>Bandeau / Notification d’erreur</strong></td><td>Boutons « Copier » et « ✕ »</td><td>Copie le texte intégral de l’erreur dans le presse-papiers et ne ferme le message qu’au clic sur ✕.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    
+      </section>
+    
+
+      <section id="sec-6" class="doc-chapter print-break-before">
+        <h2 class="chapter-heading"><span class="chapter-badge">Chapitre 6</span> Index alphabétique par mots-clés</h2>
+        <p class="doc-paragraph">Cliquez sur un repère (§) pour accéder directement à la section correspondante.</p>
+        <div class="index-grid">
+          
+      <div class="index-letter-block" data-index-letter="A">
+        <div class="index-letter-header">A</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="acteurs et annuaire">
+        <span class="index-kw">Acteurs et Annuaire</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-4-3" class="index-ref-link">§ 4.3</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="aes-gcm (chiffrement)">
+        <span class="index-kw">AES-GCM (Chiffrement)</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li><li class="index-entry" data-index-kw="agenda (créer, renommer, supprimer)">
+        <span class="index-kw">Agenda (Créer, renommer, supprimer)</span>
+        <span class="index-refs"><a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="android (installation)">
+        <span class="index-kw">Android (Installation)</span>
+        <span class="index-refs"><a href="#sec-3-1" class="index-ref-link">§ 3.1</a></span>
+      </li><li class="index-entry" data-index-kw="arborescence hiérarchique">
+        <span class="index-kw">Arborescence hiérarchique</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-4-3" class="index-ref-link">§ 4.3</a></span>
+      </li><li class="index-entry" data-index-kw="autonomie (zéro dépendance)">
+        <span class="index-kw">Autonomie (Zéro dépendance)</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="B">
+        <div class="index-letter-header">B</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="backups (/backups/)">
+        <span class="index-kw">Backups (/backups/)</span>
+        <span class="index-refs"><a href="#sec-3-3" class="index-ref-link">§ 3.3</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="C">
+        <div class="index-letter-header">C</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="calendrier annuel">
+        <span class="index-kw">Calendrier Annuel</span>
+        <span class="index-refs"><a href="#sec-4-2" class="index-ref-link">§ 4.2</a></span>
+      </li><li class="index-entry" data-index-kw="calendrier hebdomadaire">
+        <span class="index-kw">Calendrier Hebdomadaire</span>
+        <span class="index-refs"><a href="#sec-4-2" class="index-ref-link">§ 4.2</a></span>
+      </li><li class="index-entry" data-index-kw="calendrier mensuel">
+        <span class="index-kw">Calendrier Mensuel</span>
+        <span class="index-refs"><a href="#sec-4-2" class="index-ref-link">§ 4.2</a></span>
+      </li><li class="index-entry" data-index-kw="caméra (photo et vidéo directe)">
+        <span class="index-kw">Caméra (Photo et vidéo directe)</span>
+        <span class="index-refs"><a href="#sec-4-3" class="index-ref-link">§ 4.3</a></span>
+      </li><li class="index-entry" data-index-kw="carnet de route">
+        <span class="index-kw">Carnet de Route</span>
+        <span class="index-refs"><a href="#sec-4-2" class="index-ref-link">§ 4.2</a></span>
+      </li><li class="index-entry" data-index-kw="catégories">
+        <span class="index-kw">Catégories</span>
+        <span class="index-refs"><a href="#sec-4-5" class="index-ref-link">§ 4.5</a></span>
+      </li><li class="index-entry" data-index-kw="code pin maître">
+        <span class="index-kw">Code PIN maître</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li><li class="index-entry" data-index-kw="coloration des éléments">
+        <span class="index-kw">Coloration des éléments</span>
+        <span class="index-refs"><a href="#sec-4-5" class="index-ref-link">§ 4.5</a></span>
+      </li><li class="index-entry" data-index-kw="conflit de synchronisation">
+        <span class="index-kw">Conflit de synchronisation</span>
+        <span class="index-refs"><a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li><li class="index-entry" data-index-kw="copier un message d’erreur">
+        <span class="index-kw">Copier un message d’erreur</span>
+        <span class="index-refs"><a href="#sec-4-5" class="index-ref-link">§ 4.5</a></span>
+      </li><li class="index-entry" data-index-kw="corbeille (afficher, restaurer, vider)">
+        <span class="index-kw">Corbeille (Afficher, restaurer, vider)</span>
+        <span class="index-refs"><a href="#sec-4-4" class="index-ref-link">§ 4.4</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="csv (import et export)">
+        <span class="index-kw">CSV (Import et Export)</span>
+        <span class="index-refs"><a href="#sec-4-5" class="index-ref-link">§ 4.5</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="D">
+        <div class="index-letter-header">D</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="dates et décalage des sous-éléments">
+        <span class="index-kw">Dates et décalage des sous-éléments</span>
+        <span class="index-refs"><a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="dictée vocale">
+        <span class="index-kw">Dictée vocale</span>
+        <span class="index-refs"><a href="#sec-4-3" class="index-ref-link">§ 4.3</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="dossier local pc/mac (fsa)">
+        <span class="index-kw">Dossier local PC/Mac (FSA)</span>
+        <span class="index-refs"><a href="#sec-3-2" class="index-ref-link">§ 3.2</a> <a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li><li class="index-entry" data-index-kw="doublons (détection par filtre)">
+        <span class="index-kw">Doublons (Détection par filtre)</span>
+        <span class="index-refs"><a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="duplication d’éléments">
+        <span class="index-kw">Duplication d’éléments</span>
+        <span class="index-refs"><a href="#sec-4-4" class="index-ref-link">§ 4.4</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="E">
+        <div class="index-letter-header">E</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="éléments et sous-éléments">
+        <span class="index-kw">Éléments et sous-éléments</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-4-3" class="index-ref-link">§ 4.3</a></span>
+      </li><li class="index-entry" data-index-kw="en-tête personnalisable (5 lignes)">
+        <span class="index-kw">En-tête personnalisable (5 lignes)</span>
+        <span class="index-refs"><a href="#sec-4" class="index-ref-link">§ 4</a> <a href="#sec-4-1" class="index-ref-link">§ 4.1</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="erreurs (messages persistants et copie)">
+        <span class="index-kw">Erreurs (Messages persistants et copie)</span>
+        <span class="index-refs"><a href="#sec-4-5" class="index-ref-link">§ 4.5</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="excel (.xlsx)">
+        <span class="index-kw">Excel (.xlsx)</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-4-5" class="index-ref-link">§ 4.5</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="export html autonome">
+        <span class="index-kw">Export HTML autonome</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-4-5" class="index-ref-link">§ 4.5</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="F">
+        <div class="index-letter-header">F</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="fichiers nécessaires">
+        <span class="index-kw">Fichiers nécessaires</span>
+        <span class="index-refs"><a href="#sec-3-3" class="index-ref-link">§ 3.3</a></span>
+      </li><li class="index-entry" data-index-kw="filtres multicritères">
+        <span class="index-kw">Filtres multicritères</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="fonctionnalités (récapitulatif complet)">
+        <span class="index-kw">Fonctionnalités (Récapitulatif complet)</span>
+        <span class="index-refs"><a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="G">
+        <div class="index-letter-header">G</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="glisser-déposer (menus et éléments)">
+        <span class="index-kw">Glisser-déposer (Menus et Éléments)</span>
+        <span class="index-refs"><a href="#sec-4-1" class="index-ref-link">§ 4.1</a> <a href="#sec-4-3" class="index-ref-link">§ 4.3</a></span>
+      </li><li class="index-entry" data-index-kw="google drive">
+        <span class="index-kw">Google Drive</span>
+        <span class="index-refs"><a href="#sec-3-2" class="index-ref-link">§ 3.2</a> <a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li><li class="index-entry" data-index-kw="google sheets (mode hybride)">
+        <span class="index-kw">Google Sheets (Mode hybride)</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-4-5" class="index-ref-link">§ 4.5</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="H">
+        <div class="index-letter-header">H</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="hors-ligne (fonctionnement)">
+        <span class="index-kw">Hors-ligne (Fonctionnement)</span>
+        <span class="index-refs"><a href="#sec-3-1" class="index-ref-link">§ 3.1</a> <a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="I">
+        <div class="index-letter-header">I</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="impression a4 et groupée">
+        <span class="index-kw">Impression A4 et groupée</span>
+        <span class="index-refs"><a href="#sec-4-5" class="index-ref-link">§ 4.5</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="index_agendas.json">
+        <span class="index-kw">index_agendas.json</span>
+        <span class="index-refs"><a href="#sec-3-3" class="index-ref-link">§ 3.3</a></span>
+      </li><li class="index-entry" data-index-kw="indexeddb (local universel)">
+        <span class="index-kw">IndexedDB (Local Universel)</span>
+        <span class="index-refs"><a href="#sec-3-2" class="index-ref-link">§ 3.2</a></span>
+      </li><li class="index-entry" data-index-kw="installation">
+        <span class="index-kw">Installation</span>
+        <span class="index-refs"><a href="#sec-3" class="index-ref-link">§ 3</a> <a href="#sec-3-1" class="index-ref-link">§ 3.1</a></span>
+      </li><li class="index-entry" data-index-kw="interface utilisateur">
+        <span class="index-kw">Interface utilisateur</span>
+        <span class="index-refs"><a href="#sec-4" class="index-ref-link">§ 4</a></span>
+      </li><li class="index-entry" data-index-kw="iphone et ipad (ios)">
+        <span class="index-kw">iPhone et iPad (iOS)</span>
+        <span class="index-refs"><a href="#sec-3-1" class="index-ref-link">§ 3.1</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="J">
+        <div class="index-letter-header">J</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="jours ouvrés">
+        <span class="index-kw">Jours ouvrés</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a></span>
+      </li><li class="index-entry" data-index-kw="json (fichiers de données)">
+        <span class="index-kw">JSON (Fichiers de données)</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-3-3" class="index-ref-link">§ 3.3</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="M">
+        <div class="index-letter-header">M</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="médias (photos, audio, vidéo)">
+        <span class="index-kw">Médias (Photos, Audio, Vidéo)</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-4-3" class="index-ref-link">§ 4.3</a></span>
+      </li><li class="index-entry" data-index-kw="menu principal (☰)">
+        <span class="index-kw">Menu Principal (☰)</span>
+        <span class="index-refs"><a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="modification en masse">
+        <span class="index-kw">Modification en masse</span>
+        <span class="index-refs"><a href="#sec-4-4" class="index-ref-link">§ 4.4</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="multi-agendas">
+        <span class="index-kw">Multi-agendas</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-4-1" class="index-ref-link">§ 4.1</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="N">
+        <div class="index-letter-header">N</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="nouveau (statut)">
+        <span class="index-kw">Nouveau (Statut)</span>
+        <span class="index-refs"><a href="#sec-4-3" class="index-ref-link">§ 4.3</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="O">
+        <div class="index-letter-header">O</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="onedrive (microsoft)">
+        <span class="index-kw">OneDrive (Microsoft)</span>
+        <span class="index-refs"><a href="#sec-3-2" class="index-ref-link">§ 3.2</a> <a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="P">
+        <div class="index-letter-header">P</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="paramètres">
+        <span class="index-kw">Paramètres</span>
+        <span class="index-refs"><a href="#sec-4-5" class="index-ref-link">§ 4.5</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="pastille de synchronisation">
+        <span class="index-kw">Pastille de synchronisation</span>
+        <span class="index-refs"><a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li><li class="index-entry" data-index-kw="périodicités et récurrences">
+        <span class="index-kw">Périodicités et récurrences</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-4-3" class="index-ref-link">§ 4.3</a></span>
+      </li><li class="index-entry" data-index-kw="php (storage_bridge.php)">
+        <span class="index-kw">PHP (storage_bridge.php)</span>
+        <span class="index-refs"><a href="#sec-3-2" class="index-ref-link">§ 3.2</a> <a href="#sec-3-3" class="index-ref-link">§ 3.3</a> <a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li><li class="index-entry" data-index-kw="présentation générale">
+        <span class="index-kw">Présentation générale</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a></span>
+      </li><li class="index-entry" data-index-kw="priorités">
+        <span class="index-kw">Priorités</span>
+        <span class="index-refs"><a href="#sec-4-3" class="index-ref-link">§ 4.3</a></span>
+      </li><li class="index-entry" data-index-kw="prochaine occurrence active">
+        <span class="index-kw">Prochaine occurrence active</span>
+        <span class="index-refs"><a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="purge automatique des sauvegardes">
+        <span class="index-kw">Purge automatique des sauvegardes</span>
+        <span class="index-refs"><a href="#sec-4-5" class="index-ref-link">§ 4.5</a></span>
+      </li><li class="index-entry" data-index-kw="pwa installable hors-ligne">
+        <span class="index-kw">PWA installable hors-ligne</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-3-1" class="index-ref-link">§ 3.1</a> <a href="#sec-3-3" class="index-ref-link">§ 3.3</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="R">
+        <div class="index-letter-header">R</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="regex (expression régulière)">
+        <span class="index-kw">Regex (Expression régulière)</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="réinitialisation (coffre-fort / disposition)">
+        <span class="index-kw">Réinitialisation (Coffre-fort / Disposition)</span>
+        <span class="index-refs"><a href="#sec-3-4" class="index-ref-link">§ 3.4</a> <a href="#sec-4-1" class="index-ref-link">§ 4.1</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="S">
+        <div class="index-letter-header">S</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="sauvegarder l’agenda">
+        <span class="index-kw">Sauvegarder l’agenda</span>
+        <span class="index-refs"><a href="#sec-4-1" class="index-ref-link">§ 4.1</a></span>
+      </li><li class="index-entry" data-index-kw="sélection multiple">
+        <span class="index-kw">Sélection multiple</span>
+        <span class="index-refs"><a href="#sec-4-4" class="index-ref-link">§ 4.4</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="sous-traitant (acteur)">
+        <span class="index-kw">Sous-traitant (Acteur)</span>
+        <span class="index-refs"><a href="#sec-4-3" class="index-ref-link">§ 4.3</a></span>
+      </li><li class="index-entry" data-index-kw="statuts">
+        <span class="index-kw">Statuts</span>
+        <span class="index-refs"><a href="#sec-4-3" class="index-ref-link">§ 4.3</a></span>
+      </li><li class="index-entry" data-index-kw="stockage (5 modes)">
+        <span class="index-kw">Stockage (5 modes)</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-3" class="index-ref-link">§ 3</a> <a href="#sec-3-2" class="index-ref-link">§ 3.2</a></span>
+      </li><li class="index-entry" data-index-kw="synchronisation multi-appareils">
+        <span class="index-kw">Synchronisation multi-appareils</span>
+        <span class="index-refs"><a href="#sec-3" class="index-ref-link">§ 3</a> <a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="T">
+        <div class="index-letter-header">T</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="tables de référence">
+        <span class="index-kw">Tables de référence</span>
+        <span class="index-refs"><a href="#sec-4-5" class="index-ref-link">§ 4.5</a></span>
+      </li><li class="index-entry" data-index-kw="tailles d’affichage par groupes">
+        <span class="index-kw">Tailles d’affichage par groupes</span>
+        <span class="index-refs"><a href="#sec-4-1" class="index-ref-link">§ 4.1</a></span>
+      </li><li class="index-entry" data-index-kw="tester la connexion">
+        <span class="index-kw">Tester la connexion</span>
+        <span class="index-refs"><a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li><li class="index-entry" data-index-kw="thèmes (sombre, clair et léger)">
+        <span class="index-kw">Thèmes (Sombre, Clair et Léger)</span>
+        <span class="index-refs"><a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="transfert inter-agendas">
+        <span class="index-kw">Transfert inter-agendas</span>
+        <span class="index-refs"><a href="#sec-4-4" class="index-ref-link">§ 4.4</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="tri personnalisé">
+        <span class="index-kw">Tri personnalisé</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="V">
+        <div class="index-letter-header">V</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="vue de la journée">
+        <span class="index-kw">Vue de la Journée</span>
+        <span class="index-refs"><a href="#sec-4-2" class="index-ref-link">§ 4.2</a></span>
+      </li><li class="index-entry" data-index-kw="vues (5 vues de travail)">
+        <span class="index-kw">Vues (5 vues de travail)</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-4-2" class="index-ref-link">§ 4.2</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="W">
+        <div class="index-letter-header">W</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="webdav (nextcloud, synology, kdrive)">
+        <span class="index-kw">WebDAV (Nextcloud, Synology, kDrive)</span>
+        <span class="index-refs"><a href="#sec-3-2" class="index-ref-link">§ 3.2</a> <a href="#sec-3-4" class="index-ref-link">§ 3.4</a></span>
+      </li><li class="index-entry" data-index-kw="windows / macos / linux">
+        <span class="index-kw">Windows / macOS / Linux</span>
+        <span class="index-refs"><a href="#sec-3-1" class="index-ref-link">§ 3.1</a></span>
+      </li>
+        </ul>
+      </div>
+    
+
+      <div class="index-letter-block" data-index-letter="Z">
+        <div class="index-letter-header">Z</div>
+        <ul class="index-list">
+          <li class="index-entry" data-index-kw="zip (sauvegardes et restaurations)">
+        <span class="index-kw">ZIP (Sauvegardes et restaurations)</span>
+        <span class="index-refs"><a href="#sec-2" class="index-ref-link">§ 2</a> <a href="#sec-5" class="index-ref-link">§ 5</a></span>
+      </li><li class="index-entry" data-index-kw="zoom (hebdomadaire et mensuel)">
+        <span class="index-kw">Zoom (Hebdomadaire et Mensuel)</span>
+        <span class="index-refs"><a href="#sec-4-2" class="index-ref-link">§ 4.2</a></span>
+      </li>
+        </ul>
+      </div>
+    
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <span>Mes Agendas Autonomes — Version 1.8.0.8</span>
+        <span>Document HTML 100 % autonome hors-ligne (zéro dépendance externe)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    
+    (function () {
+      var searchInput = document.getElementById('doc-search-input');
+      var searchCount = document.getElementById('doc-search-count');
+      var clearBtn = document.getElementById('doc-search-clear');
+      var themeBtn = document.getElementById('doc-theme-toggle');
+      var printBtn = document.getElementById('doc-print-btn');
+      var downloadBtn = document.getElementById('doc-download-btn');
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = document.documentElement.getAttribute('data-doc-theme') === 'dark';
+          document.documentElement.setAttribute('data-doc-theme', isDark ? 'light' : 'dark');
+          themeBtn.textContent = isDark ? '🌙 Mode sombre' : '☀️ Mode clair';
+        });
+      }
+
+      if (printBtn) {
+        printBtn.addEventListener('click', function () {
+          window.print();
+        });
+      }
+
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', function () {
+          var htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          var blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = "Mode_d_emploi_Mes_Agendas_Autonomes_v1.8.0.8.html";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+        });
+      }
+
+      function applySearch() {
+        if (!searchInput) return;
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var sections = document.querySelectorAll('[data-searchable="1"]');
+        var indexEntries = document.querySelectorAll('.index-entry');
+        var letterBlocks = document.querySelectorAll('.index-letter-block');
+        var visibleCount = 0;
+
+        for (var i = 0; i < sections.length; i++) {
+          var sec = sections[i];
+          if (!q) {
+            sec.style.display = '';
+            visibleCount++;
+          } else {
+            var txt = (sec.textContent || '').toLowerCase();
+            var match = txt.indexOf(q) !== -1;
+            sec.style.display = match ? '' : 'none';
+            if (match) visibleCount++;
+          }
+        }
+
+        for (var j = 0; j < indexEntries.length; j++) {
+          var row = indexEntries[j];
+          var kw = (row.getAttribute('data-index-kw') || '');
+          row.style.display = !q || kw.indexOf(q) !== -1 ? '' : 'none';
+        }
+
+        for (var k = 0; k < letterBlocks.length; k++) {
+          var block = letterBlocks[k];
+          var entries = block.querySelectorAll('.index-entry');
+          var anyVisible = false;
+          for (var e = 0; e < entries.length; e++) {
+            if (entries[e].style.display !== 'none') {
+              anyVisible = true;
+              break;
+            }
+          }
+          block.style.display = anyVisible ? '' : 'none';
+        }
+
+        if (searchCount) {
+          searchCount.textContent = q ? (visibleCount + ' section(s)') : '';
+        }
+        if (clearBtn) {
+          clearBtn.style.display = q ? 'inline-flex' : 'none';
+        }
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applySearch);
+      }
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          if (searchInput) {
+            searchInput.value = '';
+            applySearch();
+            searchInput.focus();
+          }
+        });
+      }
+    })();
+  
+  </script>
+</body>
+</html>

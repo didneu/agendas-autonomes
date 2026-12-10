@@ -1,7 +1,7 @@
 /**
  * @file src/ui/modals/mainMenuAndPrintModals.ts
  * @description Menu Principal Hybride (Accès rapide Favoris + tiroirs accordéon), agrandissement des icônes de boutons,
- * modales de Recherche / Filtres / Regex, thèmes, mode d'emploi PDF, impression unitaire/groupée et import/export ZIP.
+ * modales de Recherche / Filtres / Regex, thèmes, mode d'emploi HTML, impression unitaire/groupée, export HTML et import/export ZIP.
  */
 
 import {
@@ -77,19 +77,14 @@ import {
 } from '../core/backupImportExportUi.ts';
 
 import {
-  buildBulkPrintPdfSpec,
-  buildCurrentViewPdfSpec,
-  buildElementFichePdfSpec,
-  buildParametresFichePdfSpec,
-  buildPersonFichePdfSpec,
   downloadPrintPreviewHtml,
   exportCurrentAgendaToXlsx,
-  exportCurrentPrintPreviewToPdf,
   generateBulkPrintDocumentHtml,
   generateElementFichePrintHtml,
   generateParametresFichePrintHtml,
   generatePersonFichePrintHtml,
   generatePrintDocumentHtml,
+  getCurrentPrintViewMetadata,
   openExcelImportModal,
   openGoogleSheetsModal,
   openPrintPreviewInNewTab,
@@ -179,7 +174,12 @@ export function initMainMenuHybridUI(): void {
     const out: string[] = [];
     arr.forEach((v) => {
       const rawStr = typeof v === 'string' ? v.trim() : '';
-      const s = rawStr === 'menu-search' || rawStr === 'menu-regex' ? 'menu-filter' : rawStr;
+      const s =
+        rawStr === 'menu-search' || rawStr === 'menu-regex'
+          ? 'menu-filter'
+          : rawStr === 'menu-export-pdf'
+            ? 'menu-export-html'
+            : rawStr;
       if (s && !seen.has(s)) {
         seen.add(s);
         out.push(s);
@@ -1165,15 +1165,19 @@ export function bindMainMenuSearchFilterAndPrintEvents(): void {
     closeModal('modal-main-menu');
     printCurrentView();
   });
-  document.getElementById('menu-btn-export-pdf')?.addEventListener('click', () => {
+  document.getElementById('menu-btn-export-html')?.addEventListener('click', () => {
     closeModal('modal-main-menu');
+    const meta = getCurrentPrintViewMetadata();
     openPrintPreviewWithHtml(
       generatePrintDocumentHtml(),
-      "🖨️ Document d'impression / Export PDF",
-      buildCurrentViewPdfSpec(),
-      { skipNativePrint: true }
+      "🖨️ Document d'impression / Export HTML",
+      {
+        skipNativePrint: true,
+        landscape: AppState.activeView === 'cal_monthly',
+        exportTitle: meta.currentViewTitle,
+      }
     );
-    void exportCurrentPrintPreviewToPdf();
+    downloadPrintPreviewHtml();
   });
   document.getElementById('menu-btn-bulk-print')?.addEventListener('click', () => {
     closeModal('modal-main-menu');
@@ -1320,10 +1324,6 @@ export function bindMainMenuSearchFilterAndPrintEvents(): void {
     }
   });
 
-  document.getElementById('btn-print-download-pdf')?.addEventListener('click', () => {
-    void exportCurrentPrintPreviewToPdf();
-  });
-
   document.getElementById('btn-print-new-tab')?.addEventListener('click', openPrintPreviewInNewTab);
   document
     .getElementById('btn-print-download-html')
@@ -1424,7 +1424,7 @@ export function bindMainMenuSearchFilterAndPrintEvents(): void {
     openPrintPreviewWithHtml(
       generateElementFichePrintHtml(elementSnapshot),
       `🖨️ Fiche Élément #${idVal}`,
-      buildElementFichePdfSpec(elementSnapshot)
+      { exportTitle: `Fiche détaillée - Élément #${idVal}` }
     );
   });
 
@@ -1461,7 +1461,7 @@ export function bindMainMenuSearchFilterAndPrintEvents(): void {
     openPrintPreviewWithHtml(
       generatePersonFichePrintHtml(personSnapshot),
       `🖨️ Fiche Acteur #${pid}`,
-      buildPersonFichePdfSpec(personSnapshot)
+      { exportTitle: `Fiche acteur - ${personSnapshot.prenom} ${personSnapshot.nom}`.trim() }
     );
   });
 
@@ -1473,7 +1473,7 @@ export function bindMainMenuSearchFilterAndPrintEvents(): void {
     openPrintPreviewWithHtml(
       generateParametresFichePrintHtml(paramsSnapshot),
       '🖨️ Fiche Paramètres',
-      buildParametresFichePdfSpec(paramsSnapshot)
+      { exportTitle: 'Fiche récapitulative des paramètres' }
     );
   });
 
@@ -1512,34 +1512,13 @@ export function bindMainMenuSearchFilterAndPrintEvents(): void {
     openPrintPreviewWithHtml(
       generateBulkPrintDocumentHtml(startDate, endDate),
       `🖨️ Impression groupée (${formatDateFR(startDate)} → ${formatDateFR(endDate)})`,
-      buildBulkPrintPdfSpec(startDate, endDate)
+      { exportTitle: `Impression groupée (${formatDateFR(startDate)} - ${formatDateFR(endDate)})` }
     );
   });
 
-  const handleDownloadUserManualPdfClick = (e?: Event) => {
-    if (e) e.preventDefault();
-    if (!win?.UserManualPdf || typeof win.UserManualPdf.downloadUserManualPdf !== 'function') {
-      showToast("Erreur génération PDF : le module du mode d'emploi est indisponible.", 'danger');
-      return;
-    }
-    try {
-      win.AppActivityTracker?.pulseOperation('write', "Génération du mode d'emploi PDF…");
-      const res = win.UserManualPdf.downloadUserManualPdf();
-      showToast(
-        `Mode d'emploi PDF téléchargé (${res.filename} — ${res.pageCount} pages) !`,
-        'success'
-      );
-    } catch (err: any) {
-      showToast(
-        "Erreur génération du mode d'emploi PDF : " + (err?.message || String(err)),
-        'danger'
-      );
-    }
-  };
-
-  document
-    .getElementById('menu-doc-mode')
-    ?.addEventListener('click', handleDownloadUserManualPdfClick);
+  document.getElementById('menu-doc-mode')?.addEventListener('click', () => {
+    closeModal('modal-main-menu');
+  });
 
   // Thèmes d'affichage (Sombre par défaut, Clair & Léger)
   const THEME_LABELS: Record<string, string> = {

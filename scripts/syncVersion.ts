@@ -160,9 +160,8 @@ export function bumpWorkspaceVersion(
     'src/logic.ts',
     'src/pwaManager.ts',
     'src/playfulLogoEscape.ts',
-    'src/pdfExport.ts',
     'src/excelSync.ts',
-    'src/userManualPdf.ts',
+    'src/userManualHtml.ts',
     'vite.config.ts',
     ...collectCssFiles(rootDir),
     ...collectUiFiles(rootDir),
@@ -342,9 +341,8 @@ export function checkWorkspaceVersionConsistency(rootDir: string = ROOT_DIR): {
 
   // 8. Consommateurs dynamiques obligatoires
   for (const dynRel of [
-    'src/pdfExport.ts',
     'src/excelSync.ts',
-    'src/userManualPdf.ts',
+    'src/userManualHtml.ts',
     'src/playfulLogoEscape.ts',
     'src/ui/core/backupImportExportUi.ts',
     'src/ui/core/printAndSpreadsheetUi.ts',

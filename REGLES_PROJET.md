@@ -1,6 +1,6 @@
 # Règles Système Personnalisées du Projet — « Mes Agendas Autonomes »
 
-> **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier, `/ARCHITECTURE_MAP.md` et `/REPRISE_TRAVAIL.md` (< 25 lignes) avant toute analyse, génération de prompts ou modification du dépôt (si `STATUT: EN_COURS`, reprends directement à l'étape `[>]` sans refaire les étapes `[x]`, et mets à jour `/REPRISE_TRAVAIL.md` à chaque étape d'une intervention multi-étapes jusqu'à remise à `INACTIF`). Lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif.**
+> **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier, `/ARCHITECTURE_MAP.md` et `/REPRISE_TRAVAIL.md` (< 25 lignes) avant toute analyse, génération de prompts ou modification du dépôt — au démarrage d'une session comme immédiatement après toute compaction de contexte (si `STATUT: EN_COURS`, reprends directement à l'étape `[>]` sans refaire les étapes `[x]`, et mets à jour `/REPRISE_TRAVAIL.md` à chaque étape d'une intervention multi-étapes jusqu'à remise à `INACTIF`). Lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif.**
 
 ---
 
@@ -74,7 +74,7 @@
 
 ## 3. Invariants Métier, Techniques, Stockage Virtuel & Autonomie PWA Hors-Ligne
 
-1. **Vocabulaire métier exclusif :** Emploie uniquement **« élément / sous-élément »** (jamais *« tâche / sous-tâche »*) dans tous les textes visibles, boutons, infobulles, messages d'erreur, impressions et exports PDF (`src/userManualPdf.ts` inclus).
+1. **Vocabulaire métier exclusif :** Emploie uniquement **« élément / sous-élément »** (jamais *« tâche / sous-tâche »*) dans tous les textes visibles, boutons, infobulles, messages d'erreur, impressions, documentations et exports HTML autonomes (`src/userManualHtml.ts` inclus).
 2. **Icônes, ergonomie et rendu UI verrouillés (régis par [`/regles-evolutions/REGLES_UI.md`](./regles-evolutions/REGLES_UI.md)) :**
    - Zéro caractère/emoji corbeille `🗑️` dans le DOM ou les chaînes UI : utilise exclusivement l'icône vectorielle SVG `.trash-icon-svg`.
    - Aucun effet d'agrandissement `scale()` au survol ou au toucher sur l'interface (à la seule exception ludique de `#brand-logo`).
@@ -82,7 +82,7 @@
    - Toute modale comporte un bouton de fermeture `×` en haut à droite ; toute alerte d'erreur critique reste affichée jusqu'à fermeture manuelle par l'utilisateur (interdiction de `window.alert`, `window.confirm`, `window.open`).
    - Poignées de déplacement invisibles à l'écran, conformité des contrastes de tous les thèmes (dont le thème Léger) et respect strict des règles d'ergonomie détaillées dans [`/regles-evolutions/REGLES_UI.md`](./regles-evolutions/REGLES_UI.md).
 3. **Architecture DAG stricte sans cycle :** Respecte scrupuleusement l'orientation `src/domain/ -> src/storage/ -> src/ui/core/ -> src/ui/views/ -> src/ui/modals/ -> src/ui/bootstrapApp.ts -> src/appEntry.ts` (communication ascendante uniquement via `src/ui/core/appStateStore.ts`).
-4. **Autonomie 100 % hors-ligne (PWA installable) :** Aucun CDN externe ; l'application fonctionne hors réseau via son Service Worker (`public/sw.js`) et son manifeste PWA (`public/manifest.webmanifest`), compilés dans `dist/` et `dist_pret_a_heberger/`. Aucun fichier `.html` monolithique autonome (`Single-File`) ne doit être généré ni proposé au téléchargement.
+4. **Autonomie 100 % hors-ligne (PWA installable) :** Aucun CDN externe ; l'application fonctionne hors réseau via son Service Worker (`public/sw.js`) et son manifeste PWA (`public/manifest.webmanifest`), compilés dans `dist/` et `dist_pret_a_heberger/`. Aucun fichier `.html` monolithique de l'application entière (`Single-File`) ne doit être généré ; seuls les fichiers `.html` autonomes de documentation (`docs/*.html`, précachés et mis à jour avec l'app par `sw.js`, ouverts dans un nouvel onglet) et les exports HTML d'éléments/vues sont autorisés.
 5. **Conformité permanente Google Drive virtuel / Android SAF (`ARCHITECTURE_MAP.md §4`) :** Toute opération de lecture, écriture, sauvegarde, restauration, import ou export doit passer par les primitives compatibles SAF (`readSafCompatibleBytes`, `readSafCompatibleText`, `openSafCompatibleWritable`, `prepareFsaUserGestureIfActive`, repli Base64 `medias/` et racine `backup_*.zip` sur `isAndroidSafWriteBlockedError`).
 6. **Rétrocompatibilité 100 % descendante :** Parseurs défensifs obligatoires acceptant sans perte tous les anciens fichiers JSON, CSV, `.xlsx`, `.zip`, caches `IndexedDB`/`localStorage` et coffres chiffrés PBKDF2 / AES-GCM, sans écraser de données existantes par `undefined` ou `null`.
 7. **Contraintes d'envoi et d'hébergement GitHub (Push AI Studio + GitHub Pages / Actions) :**
@@ -116,6 +116,8 @@
 
 ---
 
-## 5. Mode d'évolution du projet
+## 5. Mode d'évolution du projet & Verrou Anti-Compaction
 
-- Dès lors que le **« Mode d'évolution du projet »** est activé — par demande explicite ou par l'évidence du travail en cours (réflexion, assainissement, cadrage, spécifications, feuille de route, lots, ressources, prompts ou implémentation d'évolution) — **tu dois impérativement lire `/regles-evolutions/REGLES_EVOLUTIONS.md` (`view_file`) puis appliquer son protocole de lecture économique sur `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` avant toute analyse ou action.**
+- **Critères d'aiguillage obligatoires :** Le **« Mode d'évolution du projet »** s'active dès qu'une demande est explicite à ce titre **ou** implique au moins un critère suivant : réflexion, assainissement, cadrage, spécifications, feuille de route, lots, ressources, prompts d'évolution, **proposition** d'architecture ou de format, modification touchant **≥ 2 couches DAG ou > 3 fichiers**, ajout/retrait d'une dépendance ou capacité majeure, ou impact sur `§3`.
+- **Lecture préalable & frontière « Proposition ➔ Code » :** Avant toute analyse ou action, lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` (`view_file`) puis applique son protocole de lecture économique sur `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`. Un accord du développeur sur une proposition (*« oui »*, choix numérotés) vaut **validation de cadrage/arbitrage uniquement** — jamais autorisation tacite d'écrire du code sans ordre explicite (*« passe au code »* ou Phase 8–9 validée).
+- **Verrou anti-compaction :** Lors d'une reprise après compaction de contexte, si l'autorisation explicite de coder ne figure ni dans `/REPRISE_TRAVAIL.md` (`STATUT: EN_COURS` avec périmètre code autorisé) ni dans les validations résumées, **suspends toute écriture de code et demande confirmation** avant d'agir.

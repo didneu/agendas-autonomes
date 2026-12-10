@@ -7,6 +7,7 @@ const CACHE_NAME = `${CACHE_PREFIX}v${SW_APP_VERSION}-${SW_BUILD_REVISION}`;
 const CORE_ENTRY_URLS = ['./', './index.html'];
 const OPTIONAL_PRECACHE_URLS = [
   './manifest.webmanifest',
+  './docs/mode-d-emploi.html',
   './pwa-192x192.png',
   './pwa-512x512.png',
   './pwa-maskable-512x512.png',
@@ -304,6 +305,29 @@ self.addEventListener('fetch', (event) => {
 
   url.hash = '';
   const cacheKeyHref = url.href;
+  const isDocHtml =
+    url.pathname.includes('/docs/') && url.pathname.toLowerCase().endsWith('.html');
+
+  if (isDocHtml) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cachedDoc = await cache.match(cacheKeyHref, { ignoreVary: true });
+        if (cachedDoc) {
+          return cachedDoc;
+        }
+        const netResp = await fetch(request);
+        if (netResp && netResp.ok) {
+          const safeResp = sanitizeResponseForCache(netResp);
+          await cache.put(cacheKeyHref, safeResp.clone());
+          return safeResp;
+        }
+        return netResp;
+      })()
+    );
+    return;
+  }
+
   const isNavigation =
     request.mode === 'navigate' || request.destination === 'document';
 
