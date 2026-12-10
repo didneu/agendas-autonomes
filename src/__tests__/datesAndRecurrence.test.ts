@@ -4016,3 +4016,94 @@ test('Étape 2/11 : Verrouillage des 7 Statuts système, normalisation Active/Bl
   assert.equal(deletedEtat.elements[0].etatId, null);
   assert.equal(deletedEtat.elements[0].etat, undefined);
 });
+
+test('toggleElementCompleteWithRecurrence preserves active status before check, etat/etatId, virtual display and logic.ts exports', async () => {
+  const logic = await import('../logic');
+  const refs = createDefaultReferenceTables();
+
+  // 1. Élément récurrent En attente + état Expédié -> coché -> terminé passe à Terminé, suivante naît En attente + Expédié
+  const waitingRec: AgendaElement = {
+    id_element: 201,
+    titre_element: 'Suivi colis récurrent',
+    date_prevue: '2026-12-01',
+    priorite: 'Normale',
+    prioriteId: 'prio_normale',
+    statut: 'En attente',
+    statutId: 'stat_en_attente',
+    etat: 'Expédié',
+    etatId: 'etat_expedie',
+    recurrence_unit: 'semaine',
+    recursif: true,
+    selection: false,
+    duree_prevue: 15,
+    duree_reelle: 10,
+    id_responsable: 1,
+  };
+  const virtuals = generateVirtualRecurrences(
+    [waitingRec],
+    new Date(2026, 11, 1),
+    new Date(2026, 11, 20),
+    undefined,
+    refs
+  );
+  assert.ok(virtuals.length >= 1);
+  assert.equal(virtuals[0].statut, 'En attente');
+  assert.equal(virtuals[0].statutId, 'stat_en_attente');
+  assert.equal(virtuals[0].etat, 'Expédié');
+  assert.equal(virtuals[0].etatId, 'etat_expedie');
+
+  const resWaiting = toggleElementCompleteWithRecurrence([waitingRec], 201, undefined, refs);
+  assert.equal(resWaiting.ok, true);
+  assert.equal(resWaiting.reactivated, false);
+  const doneWaiting = resWaiting.elements.find((e) => e.id_element === 201)!;
+  const nextWaiting = resWaiting.elements.find((e) => e.id_element === 202)!;
+  assert.equal(doneWaiting.statut, 'Terminé');
+  assert.equal(doneWaiting.statutId, 'stat_termine');
+  assert.equal(doneWaiting.etat, 'Expédié');
+  assert.equal(nextWaiting.statut, 'En attente');
+  assert.equal(nextWaiting.statutId, 'stat_en_attente');
+  assert.equal(nextWaiting.etat, 'Expédié');
+  assert.equal(nextWaiting.etatId, 'etat_expedie');
+
+  // 2. Élément récurrent Nouveau (micro) & Blocage (hérité) -> nouvelle occurrence garde Nouveau / Bloqué
+  const nouveauRec: AgendaElement = { ...waitingRec, id_element: 205, statut: 'Nouveau', statutId: 'stat_nouveau' };
+  const resNouveau = toggleElementCompleteWithRecurrence([nouveauRec], 205, undefined, refs);
+  const nextNouveau = resNouveau.elements.find((e) => e.id_element === 206)!;
+  assert.equal(nextNouveau.statut, 'Nouveau');
+  assert.equal(nextNouveau.statutId, 'stat_nouveau');
+
+  const legacyBlocageRec: AgendaElement = { ...waitingRec, id_element: 210, statut: 'Blocage', statutId: 'stat_blocage' };
+  const resBlocage = toggleElementCompleteWithRecurrence([legacyBlocageRec], 210);
+  const nextBlocage = resBlocage.elements.find((e) => e.id_element === 211)!;
+  assert.equal(nextBlocage.statut, 'Bloqué');
+  assert.equal(nextBlocage.statutId, 'stat_blocage');
+
+  // 3. Décochage d'un élément créé directement à Terminé ou Supprimé -> repasse à Activé (stat_active)
+  const createdDone: AgendaElement = { ...waitingRec, id_element: 220, statut: 'Terminé', statutId: 'stat_termine' };
+  const resUncheckDone = toggleElementCompleteWithRecurrence([createdDone], 220, undefined, refs);
+  assert.equal(resUncheckDone.reactivated, true);
+  assert.equal(resUncheckDone.elements[0].statut, 'Activé');
+  assert.equal(resUncheckDone.elements[0].statutId, 'stat_active');
+
+  const createdDeleted: AgendaElement = { ...waitingRec, id_element: 221, statut: 'Supprimé', statutId: 'stat_supprime', isTrash: true };
+  const resUncheckDel = toggleElementCompleteWithRecurrence([createdDeleted], 221, undefined, refs);
+  assert.equal(resUncheckDel.reactivated, true);
+  assert.equal(resUncheckDel.elements[0].statut, 'Activé');
+  assert.equal(resUncheckDel.elements[0].statutId, 'stat_active');
+  assert.equal(resUncheckDel.elements[0].isTrash, undefined);
+
+  // 4. Catalogue menu-modules et exports façade logic.ts
+  const idxParam = logic.ALL_UNLOCKED_MAIN_MENU_ITEM_IDS.indexOf('menu-parametres');
+  assert.equal(logic.ALL_UNLOCKED_MAIN_MENU_ITEM_IDS[idxParam + 1], 'menu-modules');
+  const modEntry = logic.MAIN_MENU_FAVORITE_CATALOG.find((e) => e.id === 'menu-modules');
+  assert.deepEqual(modEntry, {
+    id: 'menu-modules',
+    icon: '🧩',
+    label: 'Sélection de modules',
+    sectionLabel: 'Configuration & Outils',
+  });
+  assert.ok(Array.isArray(logic.ARCHETYPE_MODULES_CATALOG) && logic.ARCHETYPE_MODULES_CATALOG.length >= 1);
+  assert.equal(logic.ETAT_CYCLE_TEMPLATES.length, 5);
+  assert.equal(logic.SYSTEM_LOCKED_STATUS_SPECS.length, 7);
+});
+

@@ -25,6 +25,7 @@ import {
   getElementCategoryIds,
   resetElementRecurrenceToNone,
 } from './referenceTablesAndSchema.ts';
+import { getSystemLockedStatusSpec } from './modulesAndStates.ts';
 import {
   computeNextActiveOccurrenceIso,
   generateTheoreticalOccurrenceSlots,
@@ -125,6 +126,51 @@ export function migrateIntraDayOrderMapOnRecurringAdvance(
   return { nextMap, promotedNextMasterOrder };
 }
 
+function normalizeLegacyStatusNom(rawNom: string, fallbackNom: string): string {
+  const trimmed = String(rawNom || '').trim();
+  const lowered = trimmed.toLowerCase();
+  if (lowered === 'active') return 'Activé';
+  if (lowered === 'blocage') return 'Bloqué';
+  return trimmed || fallbackNom;
+}
+
+function resolveCanonicalStatusItem(
+  systemCode: string,
+  refTables?: Partial<AgendaReferenceTables>
+): { id: string; nom: string } {
+  const fromRef = refTables?.statuts?.find((it) => it.systemCode === systemCode);
+  const fromDefault = DEFAULT_STATUTS.find((it) => it.systemCode === systemCode);
+  const spec = getSystemLockedStatusSpec(systemCode);
+  const candidate = fromRef || fromDefault;
+  return {
+    id: candidate?.id || spec?.id || 'stat_active',
+    nom: normalizeLegacyStatusNom(candidate?.nom || '', spec?.nom || 'Activé'),
+  };
+}
+
+function resolveTargetStatusItem(
+  target: AgendaElement,
+  currentCode: string,
+  refTables?: Partial<AgendaReferenceTables>
+): { id: string; nom: string } {
+  const matchedInRef =
+    refTables?.statuts?.find(
+      (it) =>
+        (target.statutId && it.id === target.statutId) ||
+        (target.statut && it.nom === target.statut)
+    ) || refTables?.statuts?.find((it) => it.systemCode === currentCode);
+  const fromDefault = DEFAULT_STATUTS.find((it) => it.systemCode === currentCode);
+  const spec = getSystemLockedStatusSpec(matchedInRef || currentCode);
+  const candidate = matchedInRef || fromDefault;
+  return {
+    id: candidate?.id || spec?.id || 'stat_active',
+    nom: normalizeLegacyStatusNom(
+      String(candidate?.nom || target.statut || ''),
+      spec?.nom || 'Activé'
+    ),
+  };
+}
+
 export function toggleElementCompleteWithRecurrence(
   elements: AgendaElement[],
   elementId: number,
@@ -153,12 +199,9 @@ export function toggleElementCompleteWithRecurrence(
   }
 
   const currentCode = getEffectiveStatusSystemCode(target, refTables);
-  const activeStatItem =
-    refTables?.statuts?.find((it) => it.systemCode === 'active') ||
-    DEFAULT_STATUTS.find((it) => it.systemCode === 'active')!;
-  const doneStatItem =
-    refTables?.statuts?.find((it) => it.systemCode === 'termine') ||
-    DEFAULT_STATUTS.find((it) => it.systemCode === 'termine')!;
+  const activeStatItem = resolveCanonicalStatusItem('active', refTables);
+  const doneStatItem = resolveCanonicalStatusItem('termine', refTables);
+  const targetStatItem = resolveTargetStatusItem(target, currentCode, refTables);
 
   if (currentCode === 'termine' || currentCode === 'supprime' || Boolean(target.isTrash)) {
     const updated = elements.map((t) => {
@@ -243,8 +286,8 @@ export function toggleElementCompleteWithRecurrence(
       id_element: nextMasterId,
       uid: generatePermanentItemUid('el'),
       date_prevue: nextDate!,
-      statut: activeStatItem.nom,
-      statutId: activeStatItem.id,
+      statut: targetStatItem.nom,
+      statutId: targetStatItem.id,
       selection: false,
       duree_reelle: 0,
       recursif: true,

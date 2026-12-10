@@ -4009,10 +4009,10 @@ test('v1.7.1.13 Phase 2 : Menu Principal hybride (Accès rapide favoris épingla
   assert.equal(MAIN_MENU_FAVORITES_STORAGE_KEY, 'mes_agendas_v1632_main_menu_favorites_v1');
   assert.deepEqual(MAIN_MENU_ACCORDION_IDS, ['favorites', 'elements', 'sync', 'config', 'docs', 'future']);
   assert.deepEqual(DEFAULT_MAIN_MENU_OPEN_ACCORDIONS, ['favorites']);
-  assert.equal(ALL_UNLOCKED_MAIN_MENU_ITEM_IDS.length, 25);
+  assert.equal(ALL_UNLOCKED_MAIN_MENU_ITEM_IDS.length, 26);
   assert.equal(ALL_LOCKED_MAIN_MENU_ITEM_IDS.length, 7);
-  assert.equal(ALL_MAIN_MENU_ITEM_IDS.length, 32);
-  assert.equal(new Set(ALL_MAIN_MENU_ITEM_IDS).size, 32);
+  assert.equal(ALL_MAIN_MENU_ITEM_IDS.length, 33);
+  assert.equal(new Set(ALL_MAIN_MENU_ITEM_IDS).size, 33);
 
   // Premier lancement (null) -> retourne les 6 commandes favorites par défaut
   assert.deepEqual(normalizeMainMenuFavoriteIds(null, true), [...DEFAULT_MAIN_MENU_FAVORITE_IDS]);

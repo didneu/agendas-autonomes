@@ -244,6 +244,8 @@ export {
   applyExcelMappingToRows,
   type BatchAgendaConflict,
   detectBatchAgendaConflicts,
+  type ExtendedRefTableKind, SAFE_EXTERNAL_MEDIA_REF_RE, normalizeEtatRefTableItems, cloneMediaArray,
+  type MigrateLegacyAgendaStatusesResult, migrateLegacyAgendaStatusesAndModules,
   ensureReferenceTablesForElements,
   resolveRefItemForElement,
   getEffectiveStatusSystemCode,
@@ -265,6 +267,16 @@ export {
   normalizeIsoWeekdayList, normalizeWeeksOfMonthList, normalizeMonthsList, normalizeRecurrenceWeekDaysMap,
   normalizeElementRecurrenceConfig, resetElementRecurrenceToNone,
 } from './domain/referenceTablesAndSchema.ts';
+
+export {
+  type ArchetypeModuleId, type ArchetypeModuleCatalogEntry, ARCHETYPE_MODULES_CATALOG,
+  type SystemLockedStatusCode, type SystemLockedStatusSpec, SYSTEM_LOCKED_STATUS_SPECS,
+  type EtatCycleTemplateId, type EtatCycleTemplate, ETAT_CYCLE_TEMPLATES,
+  getSystemLockedStatusSpec, isSystemLockedStatusItem,
+  normalizeEnabledModuleIds, isArchetypeModuleEnabled,
+  extractCustomLegacyStatusItems, getEtatCycleTemplate, applyEtatTemplateToList,
+  type PurgeEtatsModuleDataResult, purgeEtatsModuleData,
+} from './domain/modulesAndStates.ts';
 
 export {
   type EffectiveRecurrenceSpec, type TheoreticalOccurrenceSlot,
