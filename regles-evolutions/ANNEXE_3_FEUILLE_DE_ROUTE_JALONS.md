@@ -24,13 +24,13 @@ Avant de lancer le développement des nouveaux archétypes d'agendas, le socle e
   - Contrôle de l'absence de régression sur le coffre-fort chiffré (`PBKDF2 / AES-GCM`).
 - **Statut :** `⏳ En attente de démarrage Phase 1`.
 
-### Jalon S.3 : Élagage des 9 Options Grisées & Factorisation Vectorielle
+### Jalon S.3 : Élagage des Options Grisées & Factorisation Vectorielle *(Option 1 validée)*
 - **Objectifs :** Élimination du code mort ou factice (« Zéro bouton grisé pour développement ultérieur »).
 - **Livrables :**
-  - Retrait du code et du DOM des 9 options grisées inutiles inventoriées en section 5.8.3 (Local Universel, Pomodoro, Multi-utilisateurs interne, WBS réflexif, Verrouillage manuel, Statistiques).
-  - Préservation en coulisses du socle Serveur PHP et du verrouillage PIN du coffre-fort.
-  - Factorisation des symboles vectoriels SVG via `<symbol>`.
-- **Statut :** `⏳ En attente de démarrage Phase 1` *(antérieur Lot S.3.3 exécuté par anticipation en v1.8.0.6)*.
+  - Retrait du code et du DOM des boutons/onglets grisés non actifs (*Statistiques & Vélocité*, *Multi-utilisateurs*, *Pomodoro*, *WBS réflexif*, *Verrouillage collaboratif*, *Local Universel*, *WebDAV* et boutons *Google Sheets · En validation*).
+  - Masquage propre de l'UI (sans bouton grisé) avec préservation en coulisses du socle **Serveur PHP** et du **Coffre-fort chiffré PIN (`PBKDF2 / AES-GCM`)**.
+  - Factorisation des symboles vectoriels SVG via `<symbol>` (`✅ fait en v1.8.0.6`).
+- **Statut :** `⏳ Option 1 validée par le développeur — prêt pour implémentation Phase 1`.
 
 ---
 
@@ -54,10 +54,10 @@ L'ordre logique de succession des jalons garantit que chaque brique repose sur d
   - Nouveaux gabarits éditoriaux A4 aérés et économiques pour l'impression.
 - **Mode IA conseillé :** `Mode Défaut`.
 
-### Jalon E.3 : Régimes Temporels, Tables Partagées & Socle SQLite-Wasm
+### Jalon E.3 : Régimes Temporels, Tables Partagées, Paramètres & Socle SQLite-Wasm
 - **Contenu :**
   - Prise en charge universelle des 4 régimes temporels (horaire, journée, multi-jours, intemporel).
-  - Tables de référence personnalisées partagées inter-agendas (`SharedCatalogs`) et Annuaire des Acteurs.
+  - Tables de référence personnalisées partagées inter-agendas (`SharedCatalogs`), Annuaire des Acteurs et intégration progressive des 26 réglages dans `AppState.parametres` (sans régression).
   - Intégration du moteur relationnel local `SQLite-Wasm + OPFS` (VFS `opfs-sahpool` sans `COOP/COEP`).
   - Première version du connecteur différentiel `DeltaSync`.
 - **Mode IA conseillé :** `Mode Plan / Max`.
@@ -80,7 +80,7 @@ L'ordre logique de succession des jalons garantit que chaque brique repose sur d
 ### Jalon E.6 : Finances Personnelles, Amis, Alarmes & Encapsulation Android .apk
 - **Statut de cadrage :** `🔒 Ordonnancement séquentiel E.1 ➔ E.6 validé et verrouillé par l'utilisateur`.
 - **Contenu :**
-  - Archétype *Livre des Comptes & Patrimoine* (4 axes, 4 poches, double prévisionnel trésorerie vs enrichissement, calcul automatique du rendement net $Recettes - Charges$ des biens mixtes et taux de couverture des charges).
+  - Archétype *Livre des Comptes & Patrimoine* (Poste principal unique + Étiquettes/Biens héritées sans double comptage, 4 poches, quote-part `%`, suivi unitaire `Quantité × Valeur`, double prévisionnel + simulateur pluriannuel 1–10 ans « Et si ? », rendement net et couverture des charges).
   - Archétype *Comptes Vacances entre Amis* (dettes avec calcul journalier exact $C \times t \times \frac{j}{365}$, amortissement, supplément forfaitaire, multi-prêteurs, recalcul immédiat sur remboursement anticipé, rappel doux d'échéance et apports en nature avec modèles d'équipements/véhicules/hébergements réutilisables dans l'Annuaire).
   - Alarmes locales natives et gestionnaire de réveils programmables.
   - Encapsulation Android `.apk` autonome (`Capacitor` + `android:hasFragileUserData="true"` + scripts de build PC et GitHub Actions).

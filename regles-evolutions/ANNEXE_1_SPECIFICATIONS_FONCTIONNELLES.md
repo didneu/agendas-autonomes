@@ -83,18 +83,19 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
 
 ## 4. Modèles Fonctionnels Approfondis des Cas Complexes
 
-### 4.1. Le cas du Voilier — Modèle des 4 facettes analytiques
-Pour résoudre les interrogations de rattachement multicritères soulevées par le développeur (ex. *une dépense liée à un voilier relève-t-elle des loisirs, des transports ou d'un bien d'investissement ?*), le système sépare strictement 4 facettes indépendantes :
-1. **Nature économique de l'écriture :** nature intrinsèque de l'opération (*Entretien, Assurance, Carburant, Amortissement, Achat d'actif, Taxe portuaire*).
-2. **Bien / Actif rattaché :** lien direct avec l'objet physique (*Voilier « Éole »*).
-3. **Domaines de vie hérités du bien :** le bien porte en lui-même ses rattachements (*Loisirs* + *Transports maritimes*). Les rapports globaux évitent le double comptage en consolidant par Nature ou par Bien.
-4. **Régime fiscal / finalité & Rendement net :** marquage *Usage Privé pur* vs *Mise en location / Activité rémunératrice* avec calcul automatisé du rendement locatif net ($\text{Rendement Net} = \text{Recettes locatives perçues} - \text{Charges réelles directes}$ incluant entretien, assurance, port/frais, amortissement) et indicateur du taux de couverture des charges annuelles ($\frac{\text{Recettes}}{\text{Charges}} \times 100$) pour évaluer si l'exploitation locative compense les coûts sans altérer l'usage plaisir.
+### 4.1. Le cas du Voilier — Modèle des 4 facettes (`Poste unique` + `Étiquettes / Biens hérités`)
+Pour résoudre le rattachement multicritères sans jargon complexe ni double comptage :
+1. **Poste principal / Nature économique (`1 choix unique obligatoire`) :** nature intrinsèque de l'opération (*Entretien, Assurance, Carburant, Amortissement, Achat d'actif, Taxe portuaire*). Sert **exclusivement** aux balances comptables exactes à 100 % (*« Où passe mon argent ? »*).
+2. **Bien / Actif rattaché (`optionnel`) :** lien direct avec l'objet physique (*Voilier « Éole »*).
+3. **Étiquettes / Domaines hérités (`choix multiples facultatifs`) :** héritage automatique des domaines portés par le bien (*Loisirs* + *Transports maritimes*) sans ressaisie à chaque opération. Les vues par projet/étiquette affichent ce périmètre dédié sans jamais additionner plusieurs étiquettes chevauchantes dans les totaux globaux réels.
+4. **Régime / finalité & Rendement net :** marquage *Usage Privé pur* vs *Mise en location / Activité rémunératrice* avec calcul automatisé du rendement locatif net ($\text{Rendement Net} = \text{Recettes locatives perçues} - \text{Charges réelles directes}$) et indicateur du taux de couverture des charges annuelles ($\frac{\text{Recettes}}{\text{Charges}} \times 100$).
 
-### 4.2. Livre des Comptes & Patrimoine
-- **Modèle en double prévisionnel :**
-  - *Prévisionnel de Trésorerie :* suivi au centime près des flux d'encaissement et de décaissement réels pour anticiper le solde bancaire au jour le jour.
-  - *Prévisionnel de Résultat & Enrichissement :* prise en compte des amortissements, décotes des biens matériels et intérêts d'emprunts pour calculer la variation réelle du Patrimoine Net.
-- **Patrimoine en 4 poches :** Liquidités, Placements & Actifs financiers, Biens matériels & Immobiliers réévalués, Dettes & Emprunts résiduels. Prise en charge du champ *« Quote-part de détention (%) »* pour les détentions en couple ou indivision.
+### 4.2. Livre des Comptes, Patrimoine & Simulateur « Et si ? »
+- **Modèle en double prévisionnel & Simulateur pluriannuel non destructif :**
+  - *Prévisionnel de Trésorerie :* suivi au centime près des flux d'encaissement et de décaissement réels (*« Ce que j'aurai sur mes comptes »*).
+  - *Prévisionnel de Résultat & Patrimoine Net :* amortissements, décotes et intérêts d'emprunts (*« Ce que je vaudrai au total »*).
+  - *Simulateur « Et si ? » (1 à 10 ans) :* comparaison de scénarios pluriannuels virtuels isolés des écritures réelles (avec curseur optionnel d'inflation à `0 %` par défaut).
+- **Patrimoine en 4 poches, Quote-part & Placements unitaires :** Liquidités, Placements & Actifs financiers, Biens matériels & Immobiliers réévalués, Dettes & Emprunts résiduels. Chaque bien ou placement supporte une **quote-part de détention (`%`, `100 %` par défaut)** et, pour les placements, le choix entre **Solde global réévalué** ou **Suivi unitaire `Quantité × Valeur` hors-ligne** (quantités décimales autorisées, arrondi exact au centime et historique daté des valorisations).
 
 ### 4.3. Comptes Vacances & Séjours entre Amis
 - **Solidarité et parts pondérées :** chaque participant dispose d'un coefficient ou d'une part personnalisée (adulte, enfant, présence partielle en jours).

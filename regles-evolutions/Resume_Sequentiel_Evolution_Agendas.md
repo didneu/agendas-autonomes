@@ -14,29 +14,30 @@
 ### Déjà prévu au plan d'action (Annexe 3 §1)
 - **Jalon S.1 :** Audit et correction des cas limites de calculs dans le domaine pur (`src/domain/` : dates ISO/FR, calculs de fin de mois et années bissextiles, récurrences cycliques, compteurs et arborescence hiérarchique WBS) avec pose de tests automatisés de non-régression.
 - **Jalon S.2 :** Audit et renforcement du moteur de stockage et de synchronisation (`src/storage/`), contrôle de robustesse du coffre-fort chiffré (`PBKDF2 / AES-GCM`), vérification des écritures atomiques et des flux virtuels Android SAF / FSA.
-- **Jalon S.3 :** Élagage du code mort et suppression dans l'interface des 9 options grisées sans fonction active (Local Universel, Pomodoro, Multi-utilisateurs interne, WBS réflexif, Verrouillage manuel, Statistiques), tout en préservant en coulisses le socle Serveur PHP et le verrouillage PIN du coffre-fort. *(Note : le sous-lot S.3.3 de factorisation vectorielle SVG `<symbol>` a déjà été accompli par anticipation en v1.8.0.6).*
+- **Jalon S.3 :** *(Option 1 validée)* Élagage du code mort et retrait du DOM des boutons/onglets factices (*Statistiques*, *Multi-utilisateurs*, *Pomodoro*, *WBS réflexif*, *Verrouillage collaboratif*, *Local Universel*, *WebDAV*, *Google Sheets · En validation*), tout en masquant proprement sans bouton grisé et en préservant en coulisses le socle Serveur PHP et le Coffre-fort PIN. *(Sous-lot S.3.3 `<symbol>` déjà accompli en v1.8.0.6).*
 
 ### Ce qu'il manque pour finaliser cette étape
-**Il manque votre arbitrage formel confirmant le retrait définitif des 6 boutons factices (Local Universel, Pomodoro, Multi-utilisateurs interne, WBS réflexif, Verrouillage manuel, Statistiques), l'exécution effective du code des jalons S.1, S.2 et S.3, puis la recette de confirmation et le verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 1.**
+**L'arbitrage S.3 (Option 1) est validé ; il ne manque que l'exécution effective du code des jalons S.1, S.2 et S.3, puis votre recette et le verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 1.**
 
 ---
 
-## 2. Phase 2 — Cadrage stratégique et périmètre de l'évolution
+## 2. Phase 2 — Cadrage stratégique et périmètre de l'évolution (`🔒 VERROUILLÉE`)
 
 ### Déjà prévu au plan d'action (Fichier Maître §1–§2)
 - Cadrage de la vision d'une plateforme d'Agendas Universels multi-usages 100 % autonomes hors réseau (18 archétypes d'agendas avec notices particulières, 4 régimes temporels transversaux, double distribution PWA installable + APK Android, base locale relationnelle `SQLite-Wasm + OPFS` et moteur de synchronisation différentielle `DeltaSync`).
-- Enregistrement de 8 arbitrages structurants déjà validés et verrouillés :
+- Enregistrement de 9 arbitrages structurants déjà validés et verrouillés :
   1. *Socle sain préalable :* audit, correction et élagage des boutons grisés en Phase 1 ;
   2. *Distribution PWA + APK :* abandon définitif du fichier HTML unique monolithique ;
   3. *Architecture mobile Local-First :* Application Mère (< 20 %) + Satellites dynamiques, base SQLite-Wasm OPFS (`opfs-sahpool` sans en-têtes COOP/COEP) et DeltaSync bi-transport ;
   4. *Invariants métier :* **7 Statuts système verrouillés** (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`) + **1er module indépendant « États personnalisés »** (`Sélection de modules`), tables partagées (`SharedCatalogs`), Thème « Léger » et poignées invisibles (`REGLES_UI.md`) ;
   5. *Ordonnancement séquentiel des jalons :* enchaînement logique validé de E.1 à E.6 ;
-  6. *Biens mixtes (Voilier / Locatif) :* calcul automatisé du rendement locatif net ($\text{Recettes} - \text{Charges}$) et indicateur de taux de couverture des charges annuelles ;
-  7. *Dettes entre amis avec intérêts :* calcul journalier exact au centime ($C \times t \times \frac{j}{365}$), amortissement, supplément forfaitaire, multi-prêteurs, recalcul immédiat sur remboursement anticipé et rappel doux d'échéance ;
-  8. *Apports en nature entre amis :* crédit direct, barèmes unitaires (km, nuitée, matériel), abattement de quote-part et fiches modèles mémorisées dans l'Annuaire.
+  6. *Biens mixtes (Voilier / Locatif) :* **Poste unique comptable** + **Étiquettes/Biens héritées** sans double comptage, rendement locatif net ($\text{Recettes} - \text{Charges}$) et couverture des charges ;
+  7. *Patrimoine & Simulateur :* 4 poches, **quote-part `%`**, **suivi unitaire `Quantité × Valeur`** hors-ligne et **simulateur pluriannuel « Et si ? »** (1–10 ans) non destructif ;
+  8. *Dettes & Apports entre amis :* calcul journalier exact ($C \times t \times \frac{j}{365}$), amortissement, supplément, multi-prêteurs, apports en nature (barèmes, abattements, Annuaire) ;
+  9. *Découplage progressif :* migration validée des **26 paramètres** codés en dur/locaux vers `AppState.parametres` avec rétrocompatibilité totale.
 
 ### Ce qu'il manque pour finaliser cette étape
-**Il manque vos réponses d'arbitrage sur les 3 dernières questions ouvertes de la Section 4.2 du Fichier Maître : 1) Validation du modèle des 4 facettes analytiques pour les biens rattachés (ex. Voilier) ; 2) Périmètre du suivi de patrimoine (solde global réévalué vs détail unitaire quantité × valeur pour les placements) et quote-part de détention (%) ; 3) Validation de la dissociation trésorerie vs enrichissement net et scénarios pluriannuels du simulateur « Et si ? ». Ensuite, validation formelle et verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 2.**
+**Aucun point en attente : la Phase 2 est officiellement validée et verrouillée (`🔒 VERROUILLÉE`).**
 
 ---
 

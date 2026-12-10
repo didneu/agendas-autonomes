@@ -1,7 +1,7 @@
 # Inventaire et Plan de Découplage des Éléments Codés en Dur vers la Table des Paramètres (`AppState.parametres`)
 
-> **Cadre méthodologique :** Ce document consigne l'inventaire exhaustif et ordonné de tous les comportements, seuils, quotas, vues initiales et formats actuellement codés en dur ou confinés dans le stockage local du navigateur (`localStorage`), avec leur plan de migration vers la table unifiée `AppState.parametres` (enregistrée au cœur de chaque fichier d'agenda `.zip` ou `.json`).
-> **Principe de non-régression :** Chaque nouveau paramètre introduit disposera d'une valeur de repli défensive strictly identique à la constante actuelle, garantissant 100 % de rétrocompatibilité descendante.
+> **Cadre méthodologique :** Ce document consigne l'inventaire exhaustif et ordonné de tous les comportements, seuils, quotas, vues initiales et formats actuellement codés en dur ou confinés dans le stockage local du navigateur (`localStorage`), avec leur plan de migration progressive vers la table unifiée `AppState.parametres` (**validé et verrouillé en Phase 2**).
+> **Principe de non-régression :** Chaque nouveau paramètre introduit disposera d'une valeur de repli défensive strictement identique à la constante actuelle, garantissant 100 % de rétrocompatibilité descendante.
 
 ---
 
@@ -20,7 +20,7 @@
 | Élément à découpler | Emplacement actuel dans le code | Valeur actuelle codée en dur | Clé cible proposée dans `Parametres` | Valeur par défaut & Bénéfice de paramétrage |
 | :--- | :--- | :--- | :--- | :--- |
 | **Priorité par défaut** | `elementEditorAndMediaModal.ts` (l. 2058) | `'Normale'` | `default_element_priorite` | `'Normale'`. Permet aux agendas critiques ou d'urgences de créer des éléments directement en `Important` ou `Urgent`. |
-| **Statut par défaut** | `elementEditorAndMediaModal.ts` (l. 2060) | `'Nouveau'` / `'Active'` | `default_element_statut` | `'Nouveau'` ou `'Active'`. Permet de choisir l'état initial des éléments (ex. `'Brouillon'`, `'Idée'`). |
+| **Statut par défaut** | `elementEditorAndMediaModal.ts` (l. 2060) | `'Activé'` (`'Nouveau'` au micro) | `default_element_statut` | `'Activé'` (`'Nouveau'` en dictée vocale ; `'Active'` migré sans perte). |
 | **Responsable par défaut** | `elementEditorAndMediaModal.ts` (l. 2039) | `personnes[0].id` (`1`) | `default_responsable_id` | `1` (« Utilisateur »). Permet d'assigner automatiquement un acteur précis lors de la création d'éléments sur un poste dédié. |
 | **Durée prévue par défaut** | `elementEditorAndMediaModal.ts` (l. 2065) | `0 min` | `default_duree_prevue_minutes` | `0` (ou créneau configurable : 15, 30, 60 min pour les agendas de rendez-vous ou consultations). |
 | **Plafond maximal de médias** | `referenceTablesAndSchema.ts` (l. 41) | `3` (`MAX_MEDIA_ITEMS`) | `max_medias_par_element` | `3` (extensible à 5, 8 ou 10 pour le suivi de chantiers, inventaires ou fiches techniques). |
