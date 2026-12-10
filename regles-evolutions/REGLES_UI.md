@@ -12,7 +12,7 @@
 - Emploie exclusivement les termes **« élément / sous-élément »** (jamais *« tâche / sous-tâche »*) dans l'intégralité des textes visibles de l'interface : libellés, boutons, titres de modales, infobulles, messages de confirmation, impressions et exports.
 
 ### 1.2. Aération visuelle et divulgation progressive
-- Les écrans doivent être aérés, épurés et respirants, sans surcharge d'informations ou de commandes secondaires.
+- Les écrans doivent être aérés, épurés et respirants, sans surcharge d'informations ou de commandes secondaires, en évitant de multiplier les boutons redondants ou points d'entrée en double pour une même action.
 - **Divulgation progressive :** les vues et formulaires présentent en premier plan les champs et actions essentiels (3 à 5 champs principaux adaptés au type d'agenda) ; les options avancées sont accessibles via des sections dépliables fluides ou des tiroirs dédiés.
 
 ### 1.3. Interdiction des options et boutons grisés (« Zéro élément factice »)
@@ -23,6 +23,7 @@
 - **Zéro caractère ou emoji corbeille `🗑️` :** utilise exclusivement l'icône vectorielle SVG `.trash-icon-svg`.
 - **Aucun effet de grossissement `scale()` :** interdiction de tout effet d'agrandissement `scale()` au survol (`:hover`) ou au toucher sur les boutons, cartes ou éléments interactifs (à la seule exception ludique du logo `#brand-logo`).
 - Les retours visuels d'interaction s'effectuent par de légères variations de teinte d'arrière-plan, de bordure ou d'élévation d'ombre douce.
+- **Icônes dédiées et distinctes :** chaque nouvelle commande ou brique reçoit une icône vectorielle Clay 3D visuellement distincte (jamais réutilisée à contre-emploi) avec infobulle explicite (`title` / `aria-label`) ; sur une barre déjà dense, un bouton icône seule (`§4.2`) peut être utilisé dès lors que le pictogramme et son infobulle restent immédiatement compréhensibles.
 
 ---
 
