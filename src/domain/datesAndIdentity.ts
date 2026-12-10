@@ -191,6 +191,8 @@ export interface Parametres {
   default_recurrence_frequency?: number;
   default_recurrence_interval?: number;
   recurrence_projection_horizon_months?: number;
+  enabled_modules?: string[];
+  etats_template_id?: string;
 }
 
 export const APP_NAME = 'Mes Agendas Autonomes';
@@ -227,7 +229,7 @@ export function writeFsaFullPathHint(rawPath: string): string {
 }
 
 export type ElementPriority = 'Normale' | 'Important' | 'Urgent' | 'Super Critique' | (string & {});
-export type ElementStatus = 'Nouveau' | 'En attente' | 'Blocage' | 'Reporté' | 'Active' | 'Terminé' | 'Supprimé' | (string & {});
+export type ElementStatus = 'Nouveau' | 'En attente' | 'Bloqué' | 'Reporté' | 'Activé' | 'Terminé' | 'Supprimé' | (string & {});
 
 export type RefTableKind = 'priorites' | 'statuts' | 'categories';
 export type ElementColorCriterion = 'priorites' | 'statuts' | 'categories';
@@ -253,6 +255,7 @@ export interface AgendaReferenceTables {
   priorites: RefTableItem[];
   statuts: RefTableItem[];
   categories: RefTableItem[];
+  etats?: RefTableItem[];
 }
 
 export interface RecurrenceExceptionEntry {
@@ -270,6 +273,8 @@ export interface AgendaElement {
   prioriteId?: string;
   statut: ElementStatus;
   statutId?: string;
+  etat?: string;
+  etatId?: string | null;
   categorieId?: string | null;
   categoryIds?: string[];
   parentId?: number | null;

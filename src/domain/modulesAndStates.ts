@@ -1,0 +1,382 @@
+/**
+ * @file modulesAndStates.ts
+ * @description Catalogue officiel des modules archétypaux par agenda, socle des 7 Statuts système verrouillés,
+ *   5 modèles d'États libres (dont Vierge) et helpers purs de cycle de vie modulaire sans import UI/Stockage.
+ */
+
+import type { AgendaElement, AgendaReferenceTables, Parametres, RefTableItem } from './datesAndIdentity.ts';
+
+export type ArchetypeModuleId = 'etats_personnalises';
+
+export interface ArchetypeModuleCatalogEntry {
+  id: ArchetypeModuleId;
+  titre: string;
+  description: string;
+}
+
+export const ARCHETYPE_MODULES_CATALOG: readonly ArchetypeModuleCatalogEntry[] = [
+  {
+    id: 'etats_personnalises',
+    titre: 'États personnalisés',
+    description:
+      'Ajoutez vos propres états libres (étapes de suivi ou états matériels : neuf, cassé, réparable, expédié...) avec modèles prêts à l’emploi ou modèle vierge.',
+  },
+];
+
+export type SystemLockedStatusCode =
+  | 'active'
+  | 'nouveau'
+  | 'en_attente'
+  | 'blocage'
+  | 'reporte'
+  | 'termine'
+  | 'supprime';
+
+export interface SystemLockedStatusSpec {
+  id: string;
+  systemCode: SystemLockedStatusCode;
+  nom: string;
+  couleur: string;
+  ordre: number;
+}
+
+export const SYSTEM_LOCKED_STATUS_SPECS: readonly SystemLockedStatusSpec[] = [
+  { id: 'stat_active', systemCode: 'active', nom: 'Activé', couleur: '#3b82f6', ordre: 1 },
+  { id: 'stat_nouveau', systemCode: 'nouveau', nom: 'Nouveau', couleur: '#eab308', ordre: 2 },
+  { id: 'stat_en_attente', systemCode: 'en_attente', nom: 'En attente', couleur: '#f59e0b', ordre: 3 },
+  { id: 'stat_blocage', systemCode: 'blocage', nom: 'Bloqué', couleur: '#ef4444', ordre: 4 },
+  { id: 'stat_reporte', systemCode: 'reporte', nom: 'Reporté', couleur: '#8b5cf6', ordre: 5 },
+  { id: 'stat_termine', systemCode: 'termine', nom: 'Terminé', couleur: '#10b981', ordre: 6 },
+  { id: 'stat_supprime', systemCode: 'supprime', nom: 'Supprimé', couleur: '#6b7280', ordre: 7 },
+];
+
+export type EtatCycleTemplateId = 'vierge' | 'standard' | 'achats_ventes' | 'locations_prets' | 'etat_materiel';
+
+export interface EtatCycleTemplate {
+  id: EtatCycleTemplateId;
+  nom: string;
+  items: readonly RefTableItem[];
+}
+
+const ETAT_WCAG_AA_PALETTE: readonly string[] = [
+  '#2563eb', '#b45309', '#15803d', '#7c3aed', '#0e7490', '#dc2626', '#475569', '#be185d',
+];
+
+function normalizeToken(raw: unknown): string {
+  return String(raw ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
+}
+
+function slugifyEtatId(label: string, fallbackIndex: number): string {
+  const slug = String(label || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 48);
+  return `etat_${slug || `item_${fallbackIndex}`}`;
+}
+
+function buildTemplateRefItems(entries: ReadonlyArray<{ nom: string; couleur: string }>): RefTableItem[] {
+  return entries.map((entry, idx) => ({
+    id: slugifyEtatId(entry.nom, idx + 1),
+    nom: entry.nom,
+    couleur: entry.couleur,
+    ordre: idx + 1,
+    customOrder: true,
+  }));
+}
+
+export const ETAT_CYCLE_TEMPLATES: readonly EtatCycleTemplate[] = [
+  { id: 'vierge', nom: 'Vierge (liste vide à enrichir)', items: [] },
+  {
+    id: 'standard',
+    nom: 'Standard (Suivi simple)',
+    items: buildTemplateRefItems([
+      { nom: 'À vérifier', couleur: '#2563eb' },
+      { nom: 'En attente de retour', couleur: '#b45309' },
+      { nom: 'Validé', couleur: '#15803d' },
+    ]),
+  },
+  {
+    id: 'achats_ventes',
+    nom: 'Achats & Ventes (Particuliers)',
+    items: buildTemplateRefItems([
+      { nom: 'Annonce', couleur: '#475569' },
+      { nom: 'Contact', couleur: '#0e7490' },
+      { nom: 'Paiement', couleur: '#7c3aed' },
+      { nom: 'Expédié', couleur: '#2563eb' },
+      { nom: 'Réceptionné', couleur: '#15803d' },
+      { nom: 'Litige / Retour', couleur: '#dc2626' },
+    ]),
+  },
+  {
+    id: 'locations_prets',
+    nom: 'Locations & Prêts simples',
+    items: buildTemplateRefItems([
+      { nom: 'Proposition', couleur: '#475569' },
+      { nom: 'Réservé', couleur: '#7c3aed' },
+      { nom: 'En cours', couleur: '#2563eb' },
+      { nom: 'Restitué', couleur: '#15803d' },
+      { nom: 'Abîmé / Perdu', couleur: '#dc2626' },
+    ]),
+  },
+  {
+    id: 'etat_materiel',
+    nom: 'État matériel & Entretien',
+    items: buildTemplateRefItems([
+      { nom: 'Neuf', couleur: '#15803d' },
+      { nom: 'Bon état', couleur: '#0e7490' },
+      { nom: 'À réparer', couleur: '#b45309' },
+      { nom: 'Cassé', couleur: '#dc2626' },
+      { nom: 'Disparu', couleur: '#475569' },
+    ]),
+  },
+];
+
+const SYSTEM_STATUS_BY_ID = new Map<string, SystemLockedStatusSpec>(
+  SYSTEM_LOCKED_STATUS_SPECS.map((spec) => [spec.id.toLowerCase(), spec])
+);
+const SYSTEM_STATUS_BY_TOKEN = new Map<string, SystemLockedStatusSpec>();
+for (const spec of SYSTEM_LOCKED_STATUS_SPECS) {
+  SYSTEM_STATUS_BY_TOKEN.set(normalizeToken(spec.systemCode), spec);
+  SYSTEM_STATUS_BY_TOKEN.set(normalizeToken(spec.nom), spec);
+}
+const activeSpec = SYSTEM_STATUS_BY_TOKEN.get('active');
+if (activeSpec) SYSTEM_STATUS_BY_TOKEN.set('active', activeSpec);
+const blocageSpec = SYSTEM_STATUS_BY_TOKEN.get('blocage');
+if (blocageSpec) {
+  SYSTEM_STATUS_BY_TOKEN.set('blocage', blocageSpec);
+  SYSTEM_STATUS_BY_TOKEN.set('bloque', blocageSpec);
+}
+
+function matchSystemStatusToken(raw: unknown): SystemLockedStatusSpec | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  return SYSTEM_STATUS_BY_ID.get(trimmed.toLowerCase()) || SYSTEM_STATUS_BY_TOKEN.get(normalizeToken(trimmed)) || null;
+}
+
+export function getSystemLockedStatusSpec(
+  itemOrCodeOrId: Partial<RefTableItem> | string | null | undefined
+): SystemLockedStatusSpec | null {
+  if (!itemOrCodeOrId) return null;
+  if (typeof itemOrCodeOrId === 'string') return matchSystemStatusToken(itemOrCodeOrId);
+  if (typeof itemOrCodeOrId === 'object') {
+    return (
+      matchSystemStatusToken(itemOrCodeOrId.systemCode) ||
+      matchSystemStatusToken(itemOrCodeOrId.id) ||
+      matchSystemStatusToken(itemOrCodeOrId.nom) ||
+      null
+    );
+  }
+  return null;
+}
+
+export function isSystemLockedStatusItem(item: Partial<RefTableItem> | string | null | undefined): boolean {
+  return getSystemLockedStatusSpec(item) !== null;
+}
+
+const VALID_MODULE_ID_SET = new Set<string>(ARCHETYPE_MODULES_CATALOG.map((m) => m.id));
+
+export function normalizeEnabledModuleIds(raw: unknown): ArchetypeModuleId[] {
+  let candidates: unknown[] = [];
+  if (Array.isArray(raw)) {
+    candidates = raw;
+  } else if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) candidates = parsed;
+      } catch {
+        candidates = trimmed.split(/[,;|]+/);
+      }
+    } else {
+      candidates = trimmed.split(/[,;|]+/);
+    }
+  } else {
+    return [];
+  }
+  const out: ArchetypeModuleId[] = [];
+  const seen = new Set<string>();
+  for (const item of candidates) {
+    if (typeof item !== 'string') continue;
+    const id = item.trim();
+    if (!id || !VALID_MODULE_ID_SET.has(id) || seen.has(id)) continue;
+    seen.add(id);
+    out.push(id as ArchetypeModuleId);
+  }
+  return out;
+}
+
+export function isArchetypeModuleEnabled(
+  parametres: Partial<Parametres> | null | undefined,
+  moduleId: ArchetypeModuleId | string
+): boolean {
+  if (!parametres || !Array.isArray(parametres.enabled_modules)) return false;
+  return normalizeEnabledModuleIds(parametres.enabled_modules).includes(moduleId as ArchetypeModuleId);
+}
+
+function isValidHexColor(raw: unknown): raw is string {
+  return typeof raw === 'string' && /^#[0-9a-f]{6}$/i.test(raw.trim());
+}
+
+export function extractCustomLegacyStatusItems(
+  rawStatuts?: readonly Partial<RefTableItem>[] | null,
+  elements?: readonly Partial<AgendaElement>[] | null
+): RefTableItem[] {
+  const result: RefTableItem[] = [];
+  const seenNames = new Set<string>();
+  const seenIds = new Set<string>();
+  const systemIds = new Set<string>(SYSTEM_LOCKED_STATUS_SPECS.map((s) => s.id.toLowerCase()));
+
+  const ensureUniqueId = (preferredId: string | undefined, label: string): string => {
+    const cleaned = typeof preferredId === 'string' ? preferredId.trim() : '';
+    const base = cleaned && !systemIds.has(cleaned.toLowerCase()) ? cleaned : slugifyEtatId(label, result.length + 1);
+    let candidate = base;
+    let suffix = 2;
+    while (seenIds.has(candidate.toLowerCase()) || systemIds.has(candidate.toLowerCase())) {
+      candidate = `${base}_${suffix++}`;
+    }
+    seenIds.add(candidate.toLowerCase());
+    return candidate;
+  };
+
+  if (Array.isArray(rawStatuts)) {
+    for (const raw of rawStatuts) {
+      if (!raw || typeof raw !== 'object' || isSystemLockedStatusItem(raw)) continue;
+      const nom = typeof raw.nom === 'string' ? raw.nom.trim() : '';
+      const normName = normalizeToken(nom);
+      if (!nom || !normName || seenNames.has(normName)) continue;
+      seenNames.add(normName);
+      const couleur = isValidHexColor(raw.couleur)
+        ? raw.couleur.trim()
+        : ETAT_WCAG_AA_PALETTE[result.length % ETAT_WCAG_AA_PALETTE.length];
+      const id = ensureUniqueId(typeof raw.id === 'string' ? raw.id : undefined, nom);
+      result.push({ id, nom, couleur, ordre: result.length + 1, customOrder: true });
+    }
+  }
+
+  if (Array.isArray(elements)) {
+    for (const el of elements) {
+      if (!el || typeof el !== 'object') continue;
+      const rawName = typeof el.statut === 'string' ? el.statut.trim() : '';
+      const rawId = typeof el.statutId === 'string' ? el.statutId.trim() : '';
+      if (!rawName || getSystemLockedStatusSpec(rawName)) continue;
+      if (rawId && (getSystemLockedStatusSpec(rawId) || seenIds.has(rawId.toLowerCase()))) continue;
+      const normName = normalizeToken(rawName);
+      if (!normName || seenNames.has(normName)) continue;
+      seenNames.add(normName);
+      const id = ensureUniqueId(rawId || undefined, rawName);
+      result.push({
+        id,
+        nom: rawName,
+        couleur: ETAT_WCAG_AA_PALETTE[result.length % ETAT_WCAG_AA_PALETTE.length],
+        ordre: result.length + 1,
+        customOrder: true,
+      });
+    }
+  }
+  return result;
+}
+
+export function getEtatCycleTemplate(templateId: EtatCycleTemplateId | string): EtatCycleTemplate | null {
+  const key = String(templateId ?? '').trim();
+  return ETAT_CYCLE_TEMPLATES.find((tpl) => tpl.id === key) || null;
+}
+
+function cloneCleanEtatItem(item: Partial<RefTableItem>, ordre: number, fallbackIdSeed: number): RefTableItem | null {
+  if (!item || typeof item !== 'object') return null;
+  const nom = typeof item.nom === 'string' ? item.nom.trim() : '';
+  if (!nom) return null;
+  const id = typeof item.id === 'string' && item.id.trim() ? item.id.trim() : slugifyEtatId(nom, fallbackIdSeed);
+  const couleur = isValidHexColor(item.couleur)
+    ? item.couleur.trim()
+    : ETAT_WCAG_AA_PALETTE[(ordre - 1) % ETAT_WCAG_AA_PALETTE.length];
+  return { id, nom, couleur, ordre, customOrder: true };
+}
+
+export function applyEtatTemplateToList(
+  existingEtats: readonly RefTableItem[] | null | undefined,
+  templateId: EtatCycleTemplateId | string,
+  mode: 'replace' | 'merge' = 'replace'
+): RefTableItem[] {
+  const tpl = getEtatCycleTemplate(templateId);
+  const templateItems = tpl
+    ? tpl.items
+        .map((it, idx) => cloneCleanEtatItem(it, idx + 1, idx + 1))
+        .filter((it): it is RefTableItem => it !== null)
+    : [];
+  if (mode === 'replace') return templateItems;
+
+  const merged: RefTableItem[] = [];
+  const seenNames = new Set<string>();
+  const seenIds = new Set<string>();
+  const pushUnique = (item: RefTableItem) => {
+    const normName = normalizeToken(item.nom);
+    if (!normName || seenNames.has(normName)) return;
+    let uniqueId = item.id;
+    let suffix = 2;
+    while (seenIds.has(uniqueId.toLowerCase())) uniqueId = `${item.id}_${suffix++}`;
+    seenNames.add(normName);
+    seenIds.add(uniqueId.toLowerCase());
+    merged.push({ ...item, id: uniqueId, ordre: merged.length + 1, customOrder: true });
+  };
+
+  if (Array.isArray(existingEtats)) {
+    for (const raw of existingEtats) {
+      const cleaned = cloneCleanEtatItem(raw, merged.length + 1, merged.length + 1);
+      if (cleaned) pushUnique(cleaned);
+    }
+  }
+  for (const item of templateItems) pushUnique(item);
+  return merged;
+}
+
+export interface PurgeEtatsModuleDataResult<
+  TRef extends Partial<AgendaReferenceTables> = AgendaReferenceTables,
+  TEl extends Partial<AgendaElement> = AgendaElement,
+  TParams extends Partial<Parametres> = Parametres,
+> {
+  refTables: TRef;
+  elements: TEl[];
+  parametres: TParams;
+}
+
+export function purgeEtatsModuleData<
+  TRef extends Partial<AgendaReferenceTables> = AgendaReferenceTables,
+  TEl extends Partial<AgendaElement> = AgendaElement,
+  TParams extends Partial<Parametres> = Parametres,
+>(
+  refTables: TRef,
+  elements: readonly TEl[],
+  parametres: TParams
+): PurgeEtatsModuleDataResult<TRef, TEl, TParams> {
+  const nextRefTables = { ...(refTables || ({} as TRef)) };
+  delete nextRefTables.etats;
+
+  const nextElements = Array.isArray(elements)
+    ? elements.map((el) => {
+        if (!el || typeof el !== 'object') return el;
+        const copy = { ...el };
+        delete copy.etat;
+        delete copy.etatId;
+        return copy;
+      })
+    : [];
+
+  const nextParametres = { ...(parametres || ({} as TParams)) };
+  delete nextParametres.etats_template_id;
+  nextParametres.enabled_modules = normalizeEnabledModuleIds(nextParametres.enabled_modules).filter(
+    (id) => id !== 'etats_personnalises'
+  );
+
+  return { refTables: nextRefTables, elements: nextElements, parametres: nextParametres };
+}

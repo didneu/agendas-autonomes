@@ -192,7 +192,7 @@ let pendingElementActorReturnContext: {
 } | null = null;
 
 export const PARAMETRES_MODAL_CONTROL_REGISTRY: Record<
-  keyof Parametres,
+  Exclude<keyof Parametres, 'enabled_modules' | 'etats_template_id'>,
   { section: 1 | 2 | 3 | 4 | 5 | 6; controlId: string }
 > = {
   // Section 1 : Identité & Comportement général (7 clés)
