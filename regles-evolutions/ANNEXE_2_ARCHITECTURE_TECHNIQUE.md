@@ -98,10 +98,22 @@ L'application garantit une utilisation et une réinstallation complètes même e
 
 ---
 
-## 6. Briques Archétypales Sélectionnables & 1er Module Indépendant « États personnalisés »
+## 6. Cadre Standard des Modules Indépendants (« Briques ») & Templates d'Archétypes
 
 Afin de préserver la légèreté du code et de permettre à chaque utilisateur d'activer uniquement les outils utiles à son agenda, les fonctionnalités spécialisées deviennent des **modules archétypaux sélectionnables par agenda** via l'entrée **`Sélection de modules`** (*Menu Principal ➔ Configuration & Outils* ➔ modale `#modal-modules-selection`).
 
+### 6.1. Règles générales de création de tout futur Module indépendant (Brique)
+- **Réutilisation & non-redondance préalable :** avant de créer une nouvelle brique, auditer obligatoirement le catalogue des briques existantes ; si une brique existante peut couvrir le besoin par simple adaptation/généralisation rétrocompatible (sans alourdir ni casser ses usages actuels), la **modifier/adapter** plutôt que de créer un doublon.
+- **Invariants transversaux :** simplicité grand public (*Monsieur et Madame tout le monde*, 3–5 champs essentiels), vocabulaire exclusif **« élément / sous-élément »**, zéro bouton grisé/factice (`REGLES_UI.md §1.3`), le socle permanent (**7 Statuts système verrouillés**) reste intact hors modules, et zéro mélange de domaines (pas de champ financier dans un module générique).
+- **Encapsulation & DAG :** activation réversible à la création ou sur agenda existant (`Sélection de modules`), création paresseuse (*lazy init*) des données au premier usage, UI/modale/champs auto-portés (apparaissent à la sélection, disparaissent à la désélection sans clic rapide piégeux), code isolé en **sous-module court (`< 400–600` l.)** chargé via `import()` pour les briques lourdes, respectant le graphe DAG.
+- **Protection des données & Persistance durable :** modèles prêts à l'emploi + modèle `Vierge` libre (aucun libellé utilisateur verrouillé), **double confirmation** obligatoire avant fusion/écrasement d'un modèle ou purge à la désactivation, détection automatique sur agendas existants, rétrocompatibilité 100 % descendante et sauvegarde en table persistante/synchronisée (hors `localStorage` volatile).
+
+### 6.2. Règles générales de création de tout futur Template d'Archétype
+- **Unicité métier :** chaque nouvel archétype doit apporter une mécanique ou un cycle de vie réellement distinct des existants (zéro clone cosmétique) ; en cas d'échange inter-agendas (ex. `Cuisine ⇄ Courses`), frontières et flux bidirectionnels sont explicités sans doublon.
+- **Audit de briques & Assemblage déclaratif :** pour chaque fonctionnalité attendue du template, vérifier d'abord si une brique existante existe déjà (et l'adapter/étendre proprement au besoin) avant d'en concevoir une nouvelle ; le template combine par configuration un régime temporel par défaut, des briques pré-cochées réversibles, des modèles de listes/états et des paramètres d'ouverture (`AppState.parametres`).
+- **Notice particulière obligatoire :** chaque template embarque sa propre notice (présentée automatiquement à la **1ʳᵉ ouverture** avec case *« Ne plus afficher »* et intégrée au catalogue complet hors-ligne dans `Menu Principal ➔ Documentation PDF`).
+
+### 6.3. Application au 1er Module Indépendant (« États personnalisés »)
 - **Séparation socle / module :**
   - **Socle permanent (hors modules) :** les **7 Statuts système verrouillés** (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`), leur table `refTables.statuts`, leur gestion complète dans `#modal-parametres`, le critère de couleur et les statuts de départ/récurrence demeurent toujours actifs.
   - **1er Module indépendant (`etats_personnalises`) :** gère exclusivement la table libre `refTables.etats` (modèles prêts à l'emploi + modèle `Vierge`), les champs optionnels `AgendaElement.etat` / `etatId`, les réglages `enabled_modules` / `etats_template_id`, le bouton dédié dans `#modal-parametres`, la nouvelle modale autonome `#modal-etats`, le sélecteur dans l'éditeur d'élément et le badge `.badge-element-etat` affiché juste à gauche de `.badge-element-status`.
@@ -116,3 +128,11 @@ Afin de préserver la légèreté du code et de permettre à chaque utilisateur 
 
 - **Existant :** le thème actif (`AppState.parametres.theme`) est déjà sauvegardé dans la table `parametres` de chaque agenda (JSON / `.zip`), et non dans le seul `localStorage`.
 - **Évolution prévue (`Lot E.2.2`) :** les réglages globaux de teinte d'accentuation et de couleur des occurrences d'éléments récurrents (stockés **par thème**) sont enregistrés dans une **table dédiée persistante et synchronisée** (`index_agendas.json` / future table `app_preferences` SQLite + archives `.zip` et dossier Drive/SAF), garantissant leur conservation après mise à jour comme après suppression/réinstallation de l'application.
+
+---
+
+## 8. Connecteurs Web Gratuits Non Figés & Notices PDF par Archétype
+
+- **Annuaire de connecteurs configurables (zéro dépendance figée) :** les sources en ligne pour les propositions de recettes (`Cuisine`) et l'identification/pré-remplissage botanique par nom ou photo (`Plantes`) sont décrites dans un registre éditable par l'utilisateur (ordre de priorité, bascule automatique sur source suivante si une API change ou disparaît, cache local SQLite/OPFS des fiches importées).
+- **Flux inter-agendas `Cuisine ⇄ Courses` :** échanges atomiques par lot (détection par rayon alimentaire configurable) sans duplication de code entre templates.
+- **Notices particulières de templates :** contenus embarqués hors-ligne pour la modale de 1ʳᵉ ouverture et compilés à la volée dans le générateur PDF vectoriel depuis une entrée dédiée dans `Menu Principal ➔ Documentation PDF` (exposant toutes les notices d'archétypes disponibles).

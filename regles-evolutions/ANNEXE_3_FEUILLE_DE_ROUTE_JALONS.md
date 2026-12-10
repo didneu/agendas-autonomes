@@ -62,12 +62,12 @@ L'ordre logique de succession des jalons garantit que chaque brique repose sur d
   - Première version du connecteur différentiel `DeltaSync`.
 - **Mode IA conseillé :** `Mode Plan / Max`.
 
-### Jalon E.4 : Archétypes Documentaires, Prêts/Emprunts, Scan Caméra & Fusions
+### Jalon E.4 : Archétypes Documentaires, Vie Quotidienne (18 Templates), Prêts, Scan & Fusions
 - **Contenu :**
-  - Archétypes *Bibliothèque, Objets & Archives* et *Carnet d'Idées / Notes*.
-  - Module natif de Prêts & Emprunts connecté à l'Annuaire des Personnes.
-  - Scan de codes-barres ISBN/EAN hors-ligne via la caméra.
-  - Moteur de fusions virtuelles d'agendas avec coloration visuelle dynamique.
+  - Déploiement complet des templates grand public (dont *Bibliothèque/Objets*, *Carnet d'Idées*, *Cuisine & Anti-Gaspi ⇄ Listes de Courses par types/magasins*, *Garanties/SAV*, *Jardin & Plantes*, *Habitudes* et *Valises/Checklists réutilisables*).
+  - Notices explicatives particulières embarquées par template (affichage à la 1ʳᵉ ouverture + catalogue complet des notices dans `Menu Principal ➔ Documentation PDF`).
+  - Connecteurs Internet gratuits, optionnels et non figés (propositions de recettes depuis le stock frigo, pré-remplissage plante par nom ou photo) avec repli hors-ligne et cache local.
+  - Module natif de Prêts & Emprunts connecté à l'Annuaire des Personnes, scan de codes-barres ISBN/EAN hors-ligne via la caméra et moteur de fusions virtuelles d'agendas.
 - **Mode IA conseillé :** `Mode Défaut`.
 
 ### Jalon E.5 : Nouvelles Vues Calendaires & Restructuration d'Affichage

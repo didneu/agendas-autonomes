@@ -3,7 +3,7 @@
 > **RAPPEL AU LECTEUR & CARTOGRAPHIE DU DOSSIER D'ÉVOLUTION (`/regles-evolutions/`) :**
 > Ce document constitue le **Fichier Maître Cockpit** du projet d'évolution. Il offre la vision synthétique de l'état d'avancement, résume la stratégie globale et gère la grille d'arbitrage vivante.
 > Pour le détail technique, fonctionnel ou opérationnel, se référer aux 3 annexes spécialisées du dossier :
-> - **[`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md)** : 7 archétypes, 4 régimes temporels, cas complexes (Voilier, Vacances entre amis, Livre des comptes, Prêts/Emprunts, 9 vues UI) `[< 400 l.]`.
+> - **[`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md)** : 18 archétypes, 4 régimes temporels, boucle Cuisine ⇄ Courses, notices par template, cas complexes (Voilier, Amis, Comptes), 9 vues UI `[< 400 l.]`.
 > - **[`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)** : Application Mère, SQLite-Wasm + OPFS, DeltaSync bi-transport, PWA & .apk Android, gouverneur d'énergie `[< 400 l.]`.
 > - **[`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md)** : Jalons d'assainissement S.1–S.3 et Jalons d'évolution E.1–E.6, règles de calibrage des lots `[< 350 l.]`.
 - **[`Resume_Sequentiel_Evolution_Agendas.md`](./Resume_Sequentiel_Evolution_Agendas.md)** : Synthèse séquentielle et exhaustive des actions prévues et des éléments manquants (en gras) `[< 150 l.]`.
@@ -44,7 +44,7 @@
 Transformation de l'application d'une liste hiérarchique d'éléments vers une plateforme complète d'**Agendas Universels Multi-Usages 100 % autonomes hors-ligne** (rendez-vous précis, bibliothèques/inventaires, carnet d'idées, projets, finances personnelles, vacances partagées), avec fusions virtuelles dynamiques et coloration distinctive par agenda.
 
 ### 2.2. Résumé succinct des 6 grands axes d'évolution prévus
-1. **Axe A (Métier & Temps) :** 7 archétypes d'agendas adaptés aux usages et 4 régimes temporels transversaux (Horaire, Journée, Multi-jours, Intemporel). *[Détail : Annexe 1 §1–§2]*
+1. **Axe A (Métier & Temps) :** 18 archétypes grand public (avec notices particulières, boucle Cuisine ⇄ Courses et connecteurs gratuits non figés) et 4 régimes temporels transversaux. *[Détail : Annexe 1 §1–§3]*
 2. **Axe B (Ergonomie & Design) :** écrans aérés, divulgation progressive, thème tempéré « Léger », poignées de déplacement invisibles, modales standardisées avec croix `×`, contrastes WCAG AA. *[Détail : `REGLES_UI.md`]*
 3. **Axe C (Architecture logicielle) :** découpage en « Application Mère ultra-légère (< 20 %) + Modules Satellites chargés à la demande (`import()`) » respectant le graphe DAG strict sans cycle. *[Détail : Annexe 2 §1]*
 4. **Axe D (Stockage Local-First) :** base relationnelle locale `SQLite-Wasm + OPFS` via `opfs-sahpool` sans `COOP/COEP` (compatible sous-dossier GitHub Pages), capable de conserver 1 000 000 d'éléments pour 15–25 Mo de RAM. *[Détail : Annexe 2 §2]*

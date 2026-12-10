@@ -1,14 +1,14 @@
 # Annexe 1 — Spécifications Fonctionnelles & Métier Approfondies
 
 > **RÔLE DE CE FICHIER (ANNEXE DU FICHIER MAÎTRE `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`) :**
-> Ce document consigne l'ensemble des règles métier détaillées, les 7 archétypes d'agendas universels, les 4 régimes temporels, les modèles mathématiques d'arbitrage (Voilier, Comptes entre amis, Livre des comptes) et les spécifications d'affichage et d'export.
+> Ce document consigne l'ensemble des règles métier détaillées, les 18 archétypes d'agendas universels, les 4 régimes temporels, les modèles mathématiques d'arbitrage (Voilier, Comptes entre amis, Livre des comptes) et les spécifications d'affichage et d'export.
 > **Plafond strict de volumétrie :** ce document doit demeurer sous le plafond de **400 lignes**.
 
 ---
 
 ## 1. Les Archétypes d'Agendas Universels pour « Monsieur et Madame Tout le Monde »
 
-Conformément à la règle cardinale de simplicité grand public (`REGLES_EVOLUTIONS.md §1.5`), chaque archétype est conçu pour être immédiatement compréhensible par un particulier ou une famille, sans aucun jargon technique ou commercial :
+Conformément à la règle cardinale de simplicité grand public (`REGLES_EVOLUTIONS.md §1.5`) et au cadre standard de création des modules et templates ([`ANNEXE_2 §6`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)), chaque archétype est conçu pour être immédiatement compréhensible par un particulier ou une famille, sans aucun jargon technique ou commercial :
 
 1. **Rendez-vous & Événements Quotidiens :** gestion horaire claire (début, fin, durée), alertes douces de rappel, détection automatique des chevauchements inter-agendas et vue journalière / hebdomadaire aérée.
 2. **Bibliothèque, Objets & Collections Familiales :** inventaire de livres, disques, outillage ou collections, scan de codes-barres ISBN/EAN sans réseau par la caméra, et module de Prêts & Emprunts rattaché à l'Annuaire.
@@ -22,6 +22,12 @@ Conformément à la règle cardinale de simplicité grand public (`REGLES_EVOLUT
 10. **Carnet d'Entretien de la Maison & des Véhicules :** rappels hybrides temps / compteur (vidange auto à X km ou 12 mois, contrôle technique, révision chaudière, ramonage, factures d'artisans).
 11. **Abonnements & Contrats du Foyer :** suivi des charges fixes (téléphonie, streaming, assurances, énergie), coût annuel consolidé et alerte 1 mois avant la date limite de résiliation.
 12. **Fêtes, Cérémonies & Événements Familiaux :** compte à rebours jusqu'au jour J (mariage, anniversaire, cousinade), déroulé minute par minute du jour J et liste des intervenants/convives.
+13. **Cuisine, Repas de la Semaine & Anti-Gaspi (Garde-manger / Congélateur) :** créneaux Midi/Soir, alertes de péremption (`À finir vite`), stock frigo/congélateur, matching 100 % hors-ligne sur les recettes déjà enregistrées + bouton de proposition de **recettes sur Internet** avec les ingrédients disponibles.
+14. **Listes de Courses — par Types de Courses & par Magasins :** double classement instantané par **Magasin / Enseigne** et par **Type de courses / Rayon**, quantité + unité, favoris habituels en 1 tap et mode Caddie au pouce synchronisable, relié en aller-retour à l'archétype Cuisine (§3.7).
+15. **Garanties, Factures SAV & Démarches Administratives / Litiges :** tickets/factures datés, calcul automatique de fin de garantie, journal des échanges et compteur de jours sans réponse pour les relances.
+16. **Potager, Jardin & Soin des Plantes d'Intérieur :** suivi biologique saisonnier (semis, arrosage, rempotage, taille, récolte, hivernage), luminosité + option de **pré-remplissage automatique d'une fiche plante sur Internet** à partir de sa dénomination ou d'une photo.
+17. **Habitudes, Rythme de Vie & Petits Défis Personnels :** suivi de régularité hebdomadaire sans culpabilité, séries réussies et bouton *« Pause / Vacances »*.
+18. **Valises, Trousses & Checklists Réutilisables :** listes par contenant/sac réinitialisables en 1 clic avant chaque départ et rappel de péremption des trousses d'urgence.
 
 ---
 
@@ -64,6 +70,14 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
   - *Affichage sobre :* badge d'état affiché **juste à gauche du badge de statut** (zéro encombrement de la ligne 1, zéro interaction rapide tactile/clic sur le badge).
   - *Cycle de vie par agenda :* sur agendas existants, activé automatiquement si l'agenda disposait déjà de libellés personnalisés et désactivé sinon ; à la désélection, **double confirmation** puis purge propre des données d'états sans toucher aux Statuts système.
   - *Propriétés financières :* les notions de *solde restant dû* et de *gratuité totale* restent propres aux archétypes financiers/transactionnels (§1 points 5, 6, 8, 9) et ne font pas partie de ce module.
+
+### 3.7. Boucle bidirectionnelle `Cuisine ⇄ Listes de Courses` & Connecteurs gratuits non figés
+- **Aller-retour `Cuisine ⇄ Courses` :** *Sens 1 (`Cuisine ➔ Courses`)* envoie les ingrédients manquants (quantité + unité) vers l'agenda Listes de Courses ; *Sens 2 (`Courses ➔ Cuisine`)* à la clôture du caddie réapprovisionne automatiquement l'inventaire Cuisine pour les rayons alimentaires configurés, y compris les nouveaux produits ajoutés librement en magasin.
+- **Connecteurs Internet gratuits, optionnels et non figés (`Cuisine` & `Plantes`) :** matching 100 % hors-ligne sur les données locales ; en ligne, annuaire de sources ouvertes gratuites et connecteur photo optionnel (type *Pl@ntNet*) configurables, ordonnables et modifiables par l'utilisateur avec bascule automatique et mise en cache locale à vie.
+
+### 3.8. Notice explicative particulière de chaque template d'archétype
+- Tout archétype proposé sous forme de template embarque sa propre notice claire présentée automatiquement à la **1ʳᵉ ouverture** (avec option *« Ne plus afficher automatiquement »*).
+- Dans le **Menu Principal ➔ section `Documentation PDF`** (au même endroit et dans le même esprit que `Mode d'emploi complet (.pdf)`), l'utilisateur accède à l'**ensemble des notices PDF de tous les archétypes disponibles** (avec mise en avant de l'archétype actif) pour découvrir librement toutes les possibilités de l'application.
 
 ---
 

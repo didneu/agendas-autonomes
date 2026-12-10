@@ -24,7 +24,7 @@
 ## 2. Phase 2 — Cadrage stratégique et périmètre de l'évolution
 
 ### Déjà prévu au plan d'action (Fichier Maître §1–§2)
-- Cadrage de la vision d'une plateforme d'Agendas Universels multi-usages 100 % autonomes hors réseau (7 archétypes d'agendas, 4 régimes temporels transversaux, double distribution PWA installable + APK Android, base locale relationnelle `SQLite-Wasm + OPFS` et moteur de synchronisation différentielle `DeltaSync`).
+- Cadrage de la vision d'une plateforme d'Agendas Universels multi-usages 100 % autonomes hors réseau (18 archétypes d'agendas avec notices particulières, 4 régimes temporels transversaux, double distribution PWA installable + APK Android, base locale relationnelle `SQLite-Wasm + OPFS` et moteur de synchronisation différentielle `DeltaSync`).
 - Enregistrement de 8 arbitrages structurants déjà validés et verrouillés :
   1. *Socle sain préalable :* audit, correction et élagage des boutons grisés en Phase 1 ;
   2. *Distribution PWA + APK :* abandon définitif du fichier HTML unique monolithique ;
@@ -43,9 +43,9 @@
 ## 3. Phase 3 — Spécifications fonctionnelles détaillées (Annexe 1)
 
 ### Déjà prévu au plan d'action (Annexe 1 §1–§5)
-- Spécification des 7 archétypes d'agendas : Rendez-vous & Événements, Bibliothèque/Objets & Archives, Carnet d'Idées & Notes, Projets & Suivi d'actions, Livre des Comptes & Patrimoine, Comptes Vacances entre Amis, Santé & Suivi Périodique.
+- Spécification des 18 archétypes d'agendas grand public (Rendez-vous, Objets, Notes, Projets, Comptes, Amis, Santé, Achats/Ventes, Locations, Entretien, Abonnements, Fêtes, Cuisine & Anti-Gaspi, Listes de Courses par types/magasins, Garanties/SAV, Jardin & Plantes, Habitudes, Valises/Checklists réutilisables).
 - Définition des 4 régimes temporels transversaux : Horaire strict, Journée entière, Multi-journées, Intemporel sans date.
-- Spécification des fonctionnalités transversales : module de Prêts & Emprunts connecté à l'Annuaire, avertissement doux non bloquant de chevauchement horaire, références croisées inter-agendas (« Liens transversaux »), scan de codes-barres caméra hors-ligne, 9 vues d'interface cibles et formats d'exports (.zip, .xlsx, .ics, .pdf).
+- Spécification des fonctionnalités transversales : boucle bidirectionnelle `Cuisine ⇄ Courses`, connecteurs Internet gratuits optionnels et non figés (recettes, plantes par nom/photo), notices particulières par template (1ʳᵉ ouverture + `Documentation PDF`), Prêts & Emprunts, chevauchements, références croisées, scan caméra hors-ligne, 9 vues et exports (`.zip`, `.xlsx`, `.ics`, `.pdf`).
 
 ### Ce qu'il manque pour finaliser cette étape
 **Il manque la rédaction formelle des cas limites fonctionnels accompagnés de jeux d'exemples chiffrés d'entrée/sortie précis et vérifiés (exemples complets de balances d'équité entre amis avec arrondis au centime, simulation patrimoniale chiffrée, fiches santé chiffrées), puis votre validation formelle et le verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 3.**
@@ -72,7 +72,7 @@
   - *Jalon E.1 :* Socle technique, Application Mère et moteur financier exact aux centimes (`financialEngine.ts`).
   - *Jalon E.2 :* Ergonomie générale, recueil `REGLES_UI.md`, gabarits A4 (Lot E.2.1 Thème Léger déjà accompli en v1.8.0.8 ; **Lot E.2.2 différé** : personnalisation guidée des couleurs de thèmes et occurrences récurrentes conservée en table persistante/synchronisée).
   - *Jalon E.3 :* Régimes temporels, tables de référence partagées (`SharedCatalogs`), Annuaire, socle SQLite-Wasm + OPFS et connecteur DeltaSync.
-  - *Jalon E.4 :* Collections d'objets, Prêts & Emprunts, scan caméra de codes-barres et fusions virtuelles colorées.
+  - *Jalon E.4 :* 18 archétypes/templates (avec notices PDF dédiées et connecteurs gratuits non figés), Prêts & Emprunts, scan caméra et fusions virtuelles colorées.
   - *Jalon E.5 :* Nouvelles vues calendaires (Semaine par colonnes, Planning multi-semaines, Année thermique).
   - *Jalon E.6 :* Finances personnelles (Livre des comptes & Patrimoine), Comptes entre amis, alarmes locales et chaîne de compilation APK Android.
 
