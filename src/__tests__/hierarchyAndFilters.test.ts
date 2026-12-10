@@ -2723,7 +2723,7 @@ test('Criteria groups default alphabetical order, Drag-and-Drop reordering, rese
   );
   assert.deepEqual(
     defaults.statuts.map((s) => s.nom),
-    ['Active', 'Blocage', 'En attente', 'Nouveau', 'Reporté', 'Supprimé', 'Terminé']
+    ['Activé', 'Bloqué', 'En attente', 'Nouveau', 'Reporté', 'Supprimé', 'Terminé']
   );
   assert.deepEqual(
     defaults.categories.map((c) => c.nom),
@@ -2787,7 +2787,7 @@ test('Criteria groups default alphabetical order, Drag-and-Drop reordering, rese
 
   const resetAll = resetAllRefTablesOrderToAlphabetical(customRefs);
   assert.equal(isRefTableCustomOrdered(resetAll.statuts), false);
-  assert.equal(resetAll.statuts[0].nom, 'Active');
+  assert.equal(resetAll.statuts[0].nom, 'Activé');
   assert.deepEqual(
     orderElementCategoryIdsByRefTable(['cat_travail', 'cat_administratif', 'cat_projet'], resetAll.categories),
     ['cat_administratif', 'cat_projet', 'cat_travail']
@@ -4261,10 +4261,10 @@ test('v1.7.1.14 Phase 3 (Volet A) : Règles strictes parent / sous-éléments (b
   const gpAfter = afterToggleLeaf.elements.find((e) => e.id_element === 10)!;
   const pAfter = afterToggleLeaf.elements.find((e) => e.id_element === 11)!;
   const leafAfter = afterToggleLeaf.elements.find((e) => e.id_element === 12)!;
-  assert.equal(leafAfter.statut, 'Active');
-  assert.equal(pAfter.statut, 'Active');
+  assert.equal(leafAfter.statut, 'Activé');
+  assert.equal(pAfter.statut, 'Activé');
   assert.equal(Boolean(pAfter.isTrash), false);
-  assert.equal(gpAfter.statut, 'Active');
+  assert.equal(gpAfter.statut, 'Activé');
 
   // Rattachement par glisser-déposer hiérarchique ('inside') d'une tâche active sous un parent Terminé -> réouvre le parent et décale les descendants si changement de date
   const dndPool: AgendaElement[] = [
@@ -4280,7 +4280,7 @@ test('v1.7.1.14 Phase 3 (Volet A) : Règles strictes parent / sous-éléments (b
   const d20 = reparented.elements.find((e) => e.id_element === 20)!;
   const d21 = reparented.elements.find((e) => e.id_element === 21)!;
   const d22 = reparented.elements.find((e) => e.id_element === 22)!;
-  assert.equal(d20.statut, 'Active', 'Le dossier parent Terminé doit se rouvrir automatiquement');
+  assert.equal(d20.statut, 'Activé', 'Le dossier parent Terminé doit se rouvrir automatiquement');
   assert.equal(d21.parentId, 20);
   assert.equal(d21.date_prevue, '2026-08-10');
   assert.equal(d22.date_prevue, '2026-08-13', 'Le sous-élément #22 doit conserver son écart relatif (+3j -> 2026-08-13)');

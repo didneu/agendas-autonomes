@@ -37,6 +37,16 @@ import {
 import {
   remapLegacyHeaderItemId,
 } from './uiLayoutAndTypography.ts';
+import {
+  SYSTEM_LOCKED_STATUS_SPECS,
+  getSystemLockedStatusSpec,
+  isSystemLockedStatusItem,
+  normalizeEnabledModuleIds,
+  isArchetypeModuleEnabled,
+  extractCustomLegacyStatusItems,
+} from './modulesAndStates.ts';
+
+export type ExtendedRefTableKind = RefTableKind | 'etats';
 
 export const MAX_MEDIA_ITEMS = 3;
 
@@ -183,8 +193,8 @@ export const DEFAULT_PRIORITES: readonly RefTableItem[] = [
 ];
 
 export const DEFAULT_STATUTS: readonly RefTableItem[] = [
-  { id: 'stat_active', nom: 'Active', couleur: '#3b82f6', systemCode: 'active', ordre: 1 },
-  { id: 'stat_blocage', nom: 'Blocage', couleur: '#ef4444', systemCode: 'blocage', ordre: 2 },
+  { id: 'stat_active', nom: 'Activé', couleur: '#3b82f6', systemCode: 'active', ordre: 1 },
+  { id: 'stat_blocage', nom: 'Bloqué', couleur: '#ef4444', systemCode: 'blocage', ordre: 2 },
   { id: 'stat_en_attente', nom: 'En attente', couleur: '#f59e0b', systemCode: 'en_attente', ordre: 3 },
   { id: 'stat_nouveau', nom: 'Nouveau', couleur: '#eab308', systemCode: 'nouveau', ordre: 4 },
   { id: 'stat_reporte', nom: 'Reporté', couleur: '#8b5cf6', systemCode: 'reporte', ordre: 5 },
@@ -285,6 +295,9 @@ export function resetAllRefTablesOrderToAlphabetical(
     priorites: sortRefTableItemsAlphabetically(refTables.priorites || []),
     statuts: sortRefTableItemsAlphabetically(refTables.statuts || []),
     categories: sortRefTableItemsAlphabetically(refTables.categories || []),
+    ...(refTables.etats !== undefined
+      ? { etats: sortRefTableItemsAlphabetically(refTables.etats || []) }
+      : {}),
   };
 }
 
@@ -366,19 +379,131 @@ export function createDefaultReferenceTables(): AgendaReferenceTables {
   };
 }
 
+export function normalizeEtatRefTableItems(rawItems: unknown): RefTableItem[] {
+  if (!Array.isArray(rawItems) || rawItems.length === 0) {
+    return [];
+  }
+  const hasExplicitCustomOrder = isRefTableCustomOrdered(rawItems as Partial<RefTableItem>[]);
+  const usedIds = new Set<string>();
+  const normalized: RefTableItem[] = [];
+  rawItems.forEach((entry, idx) => {
+    if (!entry || typeof entry !== 'object') return;
+    const obj = entry as Record<string, unknown>;
+    const nom = String(obj.nom ?? obj.label ?? '').trim();
+    if (!nom) return;
+    const rawId = String(obj.id ?? '').trim();
+    let id = rawId
+      ? rawId
+          .replace(/[^a-zA-Z0-9_\-]+/g, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 64)
+      : '';
+    if (!id || usedIds.has(id)) {
+      id = sanitizeRefItemId('etat', nom, usedIds);
+    } else {
+      usedIds.add(id);
+    }
+    const couleur = normalizeHexColor(obj.couleur ?? obj.color, '#64748b');
+    const ordreNum = Number(obj.ordre);
+    normalized.push({
+      id,
+      nom,
+      couleur,
+      ordre: Number.isFinite(ordreNum) ? ordreNum : idx + 1,
+      ...(hasExplicitCustomOrder ? { customOrder: true } : {}),
+    });
+  });
+  if (normalized.length === 0) {
+    return [];
+  }
+  if (hasExplicitCustomOrder) {
+    return normalized
+      .sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0))
+      .map((it, idx) => ({
+        ...it,
+        ordre: idx + 1,
+        customOrder: true,
+      }));
+  }
+  return sortRefTableItemsAlphabetically(normalized);
+}
+
 export function normalizeRefTableItems(
   rawItems: unknown,
-  kind: RefTableKind,
+  kind: ExtendedRefTableKind,
   fallbackIfEmpty: boolean = true
 ): RefTableItem[] {
-  const defaultsMap: Record<RefTableKind, readonly RefTableItem[]> = {
+  if (kind === 'etats') {
+    return normalizeEtatRefTableItems(rawItems);
+  }
+
+  if (kind === 'statuts') {
+    const hasExplicitCustomOrder =
+      Array.isArray(rawItems) && rawItems.length > 0
+        ? isRefTableCustomOrdered(rawItems as Partial<RefTableItem>[])
+        : false;
+    const bySystemCode = new Map<string, RefTableItem>();
+    if (Array.isArray(rawItems)) {
+      rawItems.forEach((entry, idx) => {
+        if (!entry || typeof entry !== 'object') return;
+        const obj = entry as Record<string, unknown>;
+        const rawNom = String(obj.nom ?? obj.label ?? '').trim();
+        const rawId = String(obj.id ?? '').trim();
+        const rawSys = typeof obj.systemCode === 'string' ? obj.systemCode.trim() : '';
+        const spec = getSystemLockedStatusSpec({
+          id: rawId,
+          nom: rawNom,
+          ...(rawSys ? { systemCode: rawSys } : {}),
+        });
+        if (!spec || bySystemCode.has(spec.systemCode)) return;
+        const couleur = normalizeHexColor(obj.couleur ?? obj.color, spec.couleur);
+        const ordreNum = Number(obj.ordre);
+        bySystemCode.set(spec.systemCode, {
+          id: spec.id,
+          nom: spec.nom,
+          couleur,
+          systemCode: spec.systemCode,
+          ordre: Number.isFinite(ordreNum) ? ordreNum : idx + 1,
+          ...(hasExplicitCustomOrder ? { customOrder: true } : {}),
+        });
+      });
+    }
+    const missingDefaults = SYSTEM_LOCKED_STATUS_SPECS.map((spec) => {
+      const def = DEFAULT_STATUTS.find((d) => d.systemCode === spec.systemCode);
+      return (
+        def || {
+          id: spec.id,
+          nom: spec.nom,
+          couleur: spec.couleur,
+          systemCode: spec.systemCode,
+          ordre: spec.ordre,
+        }
+      );
+    }).filter((d) => !bySystemCode.has(String(d.systemCode)));
+
+    const existingItems = Array.from(bySystemCode.values());
+    if (hasExplicitCustomOrder) {
+      const orderedExisting = existingItems.sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
+      const combined = [
+        ...orderedExisting,
+        ...missingDefaults.map((d) => ({ ...d, customOrder: true })),
+      ];
+      return combined.map((it, idx) => ({
+        ...it,
+        ordre: idx + 1,
+        customOrder: true,
+      }));
+    }
+    const combined = [...existingItems, ...missingDefaults.map((d) => ({ ...d }))];
+    return sortRefTableItemsAlphabetically(combined);
+  }
+
+  const defaultsMap: Record<'priorites' | 'categories', readonly RefTableItem[]> = {
     priorites: DEFAULT_PRIORITES,
-    statuts: DEFAULT_STATUTS,
     categories: DEFAULT_CATEGORIES,
   };
-  const prefixMap: Record<RefTableKind, string> = {
+  const prefixMap: Record<'priorites' | 'categories', string> = {
     priorites: 'prio',
-    statuts: 'stat',
     categories: 'cat',
   };
   if (!Array.isArray(rawItems) || rawItems.length === 0) {
@@ -449,6 +574,9 @@ export function cloneReferenceTables(
       'categories',
       rawRefTables?.categories === undefined
     ).map((it) => ({ ...it })),
+    ...(rawRefTables?.etats !== undefined
+      ? { etats: normalizeEtatRefTableItems(rawRefTables.etats).map((it) => ({ ...it })) }
+      : {}),
   };
 }
 
@@ -1619,38 +1747,94 @@ export function detectBatchAgendaConflicts(
   return conflicts;
 }
 
-/**
- * Initialise et synchronise les 3 tables de référence dynamiques
- * (`priorites`, `statuts`, `categories`) avec les éléments d'un agenda.
- * - Crée automatiquement toute valeur personnalisée héritée trouvée sur un élément.
- * - Lie chaque élément aux identifiants `prioriteId`, `statutId` (et `categorieId` si applicable).
- */
-export function ensureReferenceTablesForElements(
+export interface MigrateLegacyAgendaStatusesResult {
+  refTables: AgendaReferenceTables;
+  elements: AgendaElement[];
+  parametres: Parametres;
+  migratedCustomEtats: boolean;
+}
+
+function normRefLookupKey(s: string): string {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function synchronizeRefTablesAndElementsInternal(
   rawRefTables?: Partial<AgendaReferenceTables> | null,
-  elements?: AgendaElement[] | null
-): { refTables: AgendaReferenceTables; elements: AgendaElement[] } {
+  elements?: AgendaElement[] | null,
+  rawParametres?: Partial<Parametres> | null,
+  hasParametresContext: boolean = false
+): {
+  refTables: AgendaReferenceTables;
+  elements: AgendaElement[];
+  resolvedEnabledModules: string[];
+  migratedCustomEtats: boolean;
+} {
+  const rawEnabledModules: unknown = rawParametres?.enabled_modules;
+  const hasExplicitModules = Boolean(
+    hasParametresContext &&
+      rawParametres &&
+      (Array.isArray(rawEnabledModules) ||
+        (typeof rawEnabledModules === 'string' && rawEnabledModules.trim().startsWith('[')))
+  );
+
+  let resolvedEnabledModules: string[] = [];
+  let migratedCustomEtats = false;
+  let initialEtats: RefTableItem[] | undefined;
+
+  if (hasParametresContext) {
+    if (hasExplicitModules) {
+      resolvedEnabledModules = normalizeEnabledModuleIds(rawParametres?.enabled_modules);
+      if (isArchetypeModuleEnabled({ enabled_modules: resolvedEnabledModules }, 'etats_personnalises')) {
+        initialEtats = normalizeEtatRefTableItems(rawRefTables?.etats);
+      }
+    } else {
+      const legacyCustomEtats = extractCustomLegacyStatusItems(rawRefTables?.statuts, elements);
+      const existingEtats = normalizeEtatRefTableItems(rawRefTables?.etats);
+      const combinedEtats: RefTableItem[] = [...existingEtats];
+      const seenNames = new Set(combinedEtats.map((it) => normRefLookupKey(it.nom)));
+      const seenIds = new Set(combinedEtats.map((it) => it.id.toLowerCase()));
+      for (const item of legacyCustomEtats) {
+        const key = normRefLookupKey(item.nom);
+        if (!key || seenNames.has(key)) continue;
+        let candidateId = item.id;
+        let suffix = 2;
+        while (seenIds.has(candidateId.toLowerCase())) {
+          candidateId = `${item.id}_${suffix++}`;
+        }
+        seenNames.add(key);
+        seenIds.add(candidateId.toLowerCase());
+        combinedEtats.push({ ...item, id: candidateId });
+      }
+      if (combinedEtats.length > 0) {
+        resolvedEnabledModules = ['etats_personnalises'];
+        initialEtats = normalizeEtatRefTableItems(combinedEtats);
+        migratedCustomEtats = legacyCustomEtats.length > 0;
+      } else {
+        resolvedEnabledModules = [];
+      }
+    }
+  } else if (Array.isArray(rawRefTables?.etats)) {
+    initialEtats = normalizeEtatRefTableItems(rawRefTables.etats);
+    resolvedEnabledModules = ['etats_personnalises'];
+  }
+
   const refTables: AgendaReferenceTables = {
     priorites: normalizeRefTableItems(rawRefTables?.priorites, 'priorites', true),
     statuts: normalizeRefTableItems(rawRefTables?.statuts, 'statuts', true),
     categories: normalizeRefTableItems(rawRefTables?.categories, 'categories', rawRefTables?.categories === undefined),
+    ...(initialEtats !== undefined ? { etats: initialEtats } : {}),
   };
 
-  const normRefLookup = (s: string): string =>
-    String(s || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .toLowerCase();
-
-  const ensureEntry = (
-    kind: RefTableKind,
-    prefix: string,
+  const ensurePriorityEntry = (
     idHint: string | undefined | null,
-    labelHint: string | undefined | null,
-    defaultFallbackNom: string
+    labelHint: string | undefined | null
   ): RefTableItem => {
-    const list = refTables[kind];
+    const list = refTables.priorites;
     const cleanId = String(idHint || '').trim();
     const cleanNom = String(labelHint || '').replace(/\s+/g, ' ').trim();
     if (cleanId) {
@@ -1658,13 +1842,13 @@ export function ensureReferenceTablesForElements(
       if (byId) return byId;
     }
     if (cleanNom) {
-      const targetKey = normRefLookup(cleanNom);
-      const byNom = list.find((it) => normRefLookup(it.nom) === targetKey);
+      const targetKey = normRefLookupKey(cleanNom);
+      const byNom = list.find((it) => normRefLookupKey(it.nom) === targetKey);
       if (byNom) return byNom;
       const used = new Set(list.map((it) => it.id));
       const customOrdered = isRefTableCustomOrdered(list);
       const newItem: RefTableItem = {
-        id: cleanId && !used.has(cleanId) ? cleanId : sanitizeRefItemId(prefix, cleanNom, used),
+        id: cleanId && !used.has(cleanId) ? cleanId : sanitizeRefItemId('prio', cleanNom, used),
         nom: cleanNom,
         couleur: '#64748b',
         ordre: list.length + 1,
@@ -1672,15 +1856,15 @@ export function ensureReferenceTablesForElements(
       };
       list.push(newItem);
       if (!customOrdered) {
-        refTables[kind] = sortRefTableItemsAlphabetically(list);
+        refTables.priorites = sortRefTableItemsAlphabetically(list);
       }
-      return refTables[kind].find((it) => it.id === newItem.id) || newItem;
+      return refTables.priorites.find((it) => it.id === newItem.id) || newItem;
     }
-    const fallback = list.find((it) => normRefLookup(it.nom) === normRefLookup(defaultFallbackNom)) || list[0];
+    const fallback = list.find((it) => normRefLookupKey(it.nom) === 'normale') || list[0];
     if (fallback) return fallback;
     const created: RefTableItem = {
-      id: `${prefix}_default`,
-      nom: defaultFallbackNom,
+      id: 'prio_default',
+      nom: 'Normale',
       couleur: '#64748b',
       ordre: 1,
     };
@@ -1688,10 +1872,20 @@ export function ensureReferenceTablesForElements(
     return created;
   };
 
+  const defaultActiveStatus =
+    refTables.statuts.find((s) => s.systemCode === 'active') || refTables.statuts[0];
+
   const normalizedElements = (elements || []).map((rawElement) => {
     if (!rawElement) return rawElement;
-    const prioItem = ensureEntry('priorites', 'prio', rawElement.prioriteId, rawElement.priorite, 'Normale');
-    const statItem = ensureEntry('statuts', 'stat', rawElement.statutId, rawElement.statut, 'Active');
+    const prioItem = ensurePriorityEntry(rawElement.prioriteId, rawElement.priorite);
+    const specFromNom = getSystemLockedStatusSpec(rawElement.statut);
+    const specFromId = getSystemLockedStatusSpec(rawElement.statutId);
+    const resolvedSpec = specFromNom || specFromId;
+    const statItem =
+      (resolvedSpec
+        ? refTables.statuts.find((s) => s.systemCode === resolvedSpec.systemCode)
+        : undefined) || defaultActiveStatus;
+
     const recCfg = normalizeElementRecurrenceConfig(rawElement);
 
     const catIds = getElementCategoryIds(rawElement);
@@ -1699,9 +1893,9 @@ export function ensureReferenceTablesForElements(
     for (const rawCatHint of catIds) {
       const catHint = String(rawCatHint || '').replace(/\s+/g, ' ').trim();
       if (!catHint) continue;
-      const catKey = normRefLookup(catHint);
+      const catKey = normRefLookupKey(catHint);
       const catMatch = refTables.categories.find(
-        (c) => c.id === catHint || normRefLookup(c.nom) === catKey
+        (c) => c.id === catHint || normRefLookupKey(c.nom) === catKey
       );
       if (catMatch) {
         if (!resolvedCatIds.includes(catMatch.id)) resolvedCatIds.push(catMatch.id);
@@ -1732,6 +1926,43 @@ export function ensureReferenceTablesForElements(
     delete cleanedCopy.periode;
     delete cleanedCopy.periodiciteId;
 
+    if (refTables.etats !== undefined) {
+      const etatsList = refTables.etats;
+      const cleanEtatId = typeof rawElement.etatId === 'string' ? rawElement.etatId.trim() : '';
+      const cleanEtatNom = typeof rawElement.etat === 'string' ? rawElement.etat.replace(/\s+/g, ' ').trim() : '';
+      let matchedEtat: RefTableItem | undefined;
+      if (cleanEtatId) {
+        matchedEtat = etatsList.find((it) => it.id === cleanEtatId);
+      }
+      if (!matchedEtat && cleanEtatNom) {
+        const targetKey = normRefLookupKey(cleanEtatNom);
+        matchedEtat = etatsList.find((it) => normRefLookupKey(it.nom) === targetKey);
+      }
+      if (!matchedEtat && !specFromNom) {
+        const legacyStatutId = typeof rawElement.statutId === 'string' ? rawElement.statutId.trim() : '';
+        const legacyStatutNom = typeof rawElement.statut === 'string' ? rawElement.statut.replace(/\s+/g, ' ').trim() : '';
+        if (legacyStatutId && !specFromId) {
+          matchedEtat = etatsList.find((it) => it.id === legacyStatutId);
+        }
+        if (!matchedEtat && legacyStatutNom) {
+          const legacyKey = normRefLookupKey(legacyStatutNom);
+          matchedEtat = etatsList.find((it) => normRefLookupKey(it.nom) === legacyKey);
+        }
+      }
+      if (matchedEtat) {
+        cleanedCopy.etatId = matchedEtat.id;
+        cleanedCopy.etat = matchedEtat.nom;
+      } else {
+        delete cleanedCopy.etat;
+        if (rawElement.etatId !== null) {
+          delete cleanedCopy.etatId;
+        }
+      }
+    } else if (hasParametresContext) {
+      delete cleanedCopy.etat;
+      delete cleanedCopy.etatId;
+    }
+
     return {
       ...(cleanedCopy as unknown as AgendaElement),
       prioriteId: prioItem.id,
@@ -1752,12 +1983,60 @@ export function ensureReferenceTablesForElements(
     };
   });
 
-  return { refTables, elements: normalizedElements };
+  return { refTables, elements: normalizedElements, resolvedEnabledModules, migratedCustomEtats };
+}
+
+/**
+ * Migration rétrocompatible des anciens agendas lors du passage aux 7 Statuts système verrouillés
+ * et au module indépendant « États personnalisés » (`etats_personnalises`).
+ */
+export function migrateLegacyAgendaStatusesAndModules(
+  rawRefTables?: Partial<AgendaReferenceTables> | null,
+  rawElements?: AgendaElement[] | null,
+  rawParametres?: Partial<Parametres> | null
+): MigrateLegacyAgendaStatusesResult {
+  const synced = synchronizeRefTablesAndElementsInternal(
+    rawRefTables,
+    rawElements,
+    rawParametres,
+    true
+  );
+  const nextParametres: Parametres = {
+    ...(rawParametres || {}),
+    enabled_modules: synced.resolvedEnabledModules,
+  } as Parametres;
+  if (!synced.resolvedEnabledModules.includes('etats_personnalises')) {
+    delete nextParametres.etats_template_id;
+  }
+  return {
+    refTables: synced.refTables,
+    elements: synced.elements,
+    parametres: nextParametres,
+    migratedCustomEtats: synced.migratedCustomEtats,
+  };
+}
+
+/**
+ * Initialise et synchronise les tables de référence dynamiques
+ * (`priorites`, `statuts` verrouillés, `categories`, et `etats` si actif) avec les éléments d'un agenda.
+ */
+export function ensureReferenceTablesForElements(
+  rawRefTables?: Partial<AgendaReferenceTables> | null,
+  elements?: AgendaElement[] | null,
+  options?: { parametres?: Partial<Parametres> | null }
+): { refTables: AgendaReferenceTables; elements: AgendaElement[] } {
+  const synced = synchronizeRefTablesAndElementsInternal(
+    rawRefTables,
+    elements,
+    options?.parametres,
+    options !== undefined && options.parametres !== undefined
+  );
+  return { refTables: synced.refTables, elements: synced.elements };
 }
 
 export function resolveRefItemForElement(
   refTables: Partial<AgendaReferenceTables> | undefined,
-  kind: RefTableKind,
+  kind: ExtendedRefTableKind,
   element: Partial<AgendaElement>
 ): RefTableItem | null {
   const list = refTables?.[kind] || [];
@@ -1769,6 +2048,12 @@ export function resolveRefItemForElement(
   }
   if (kind === 'statuts') {
     return list.find((it) => (element.statutId && it.id === element.statutId) || it.nom === element.statut) || null;
+  }
+  if (kind === 'etats') {
+    return (
+      list.find((it) => (element.etatId && it.id === element.etatId) || (element.etat && it.nom === element.etat)) ||
+      null
+    );
   }
   const catIds = getElementCategoryIds(element as Pick<AgendaElement, 'categorieId' | 'categoryIds'>);
   if (catIds.length === 0) return null;
@@ -1790,8 +2075,8 @@ export function getEffectiveStatusSystemCode(
   if (norm === 'termine' || norm === 'terminee') return 'termine';
   if (norm === 'supprime' || norm === 'supprimee') return 'supprime';
   if (norm === 'en attente') return 'en_attente';
-  if (norm === 'blocage') return 'blocage';
-  if (norm === 'reporte') return 'reporte';
+  if (norm === 'blocage' || norm === 'bloque' || norm === 'bloquee') return 'blocage';
+  if (norm === 'reporte' || norm === 'reportee') return 'reporte';
   return 'active';
 }
 
@@ -2200,7 +2485,7 @@ export function resetElementRecurrenceToNone(
 
 export function countElementsUsingRefItem(
   elements: AgendaElement[],
-  kind: RefTableKind,
+  kind: ExtendedRefTableKind,
   itemId: string,
   itemNom?: string
 ): number {
@@ -2209,6 +2494,7 @@ export function countElementsUsingRefItem(
     if (!t || t.isVirtualRecurrence) continue;
     if (kind === 'priorites' && (t.prioriteId === itemId || (itemNom && t.priorite === itemNom))) count++;
     else if (kind === 'statuts' && (t.statutId === itemId || (itemNom && t.statut === itemNom))) count++;
+    else if (kind === 'etats' && (t.etatId === itemId || (itemNom && t.etat === itemNom))) count++;
     else if (kind === 'categories' && getElementCategoryIds(t).includes(itemId)) count++;
   }
   return count;
@@ -2217,32 +2503,58 @@ export function countElementsUsingRefItem(
 export function updateReferenceTableItemAndSyncElements(
   refTables: AgendaReferenceTables,
   elements: AgendaElement[],
-  kind: RefTableKind,
+  kind: ExtendedRefTableKind,
   itemInput: { id?: string; nom: string; couleur: string; systemCode?: string }
 ): { refTables: AgendaReferenceTables; elements: AgendaElement[]; item: RefTableItem; updatedElementCount: number } {
-  const prefixMap: Record<RefTableKind, string> = {
+  const prefixMap: Record<ExtendedRefTableKind, string> = {
     priorites: 'prio',
     statuts: 'stat',
     categories: 'cat',
+    etats: 'etat',
   };
   const cleanNom = String(itemInput.nom || '').trim();
   if (!cleanNom) {
     throw new Error('Le libellé ne peut pas être vide.');
   }
   const cleanCouleur = normalizeHexColor(itemInput.couleur, '#64748b');
-  const nextList = [...(refTables[kind] || []).map((it) => ({ ...it }))];
+  const nextList = [...((refTables[kind] || []) as RefTableItem[]).map((it) => ({ ...it }))];
   const customOrdered = isRefTableCustomOrdered(nextList);
   const existingIdx = itemInput.id ? nextList.findIndex((it) => it.id === itemInput.id) : -1;
 
   let savedItem: RefTableItem;
   let previousNom = '';
-  if (existingIdx !== -1) {
+  if (kind === 'statuts') {
+    if (existingIdx === -1) {
+      throw new Error(
+        'Les 7 statuts système sont verrouillés : impossible d’ajouter un statut libre. Utilisez le module États personnalisés.'
+      );
+    }
+    const existingItem = nextList[existingIdx];
+    previousNom = existingItem.nom;
+    const spec = getSystemLockedStatusSpec(existingItem);
+    if (!spec) {
+      throw new Error('Statut système invalide ou non reconnu.');
+    }
+    const inputSpec = getSystemLockedStatusSpec(cleanNom);
+    if (cleanNom !== spec.nom && (!inputSpec || inputSpec.systemCode !== spec.systemCode)) {
+      throw new Error(`Le statut système « ${spec.nom} » est verrouillé et ne peut pas être renommé.`);
+    }
+    savedItem = {
+      ...existingItem,
+      id: spec.id,
+      nom: spec.nom,
+      couleur: cleanCouleur,
+      systemCode: spec.systemCode,
+      ...(customOrdered ? { customOrder: true } : {}),
+    };
+    nextList[existingIdx] = savedItem;
+  } else if (existingIdx !== -1) {
     previousNom = nextList[existingIdx].nom;
     savedItem = {
       ...nextList[existingIdx],
       nom: cleanNom,
       couleur: cleanCouleur,
-      ...(itemInput.systemCode ? { systemCode: itemInput.systemCode } : {}),
+      ...(kind !== 'etats' && itemInput.systemCode ? { systemCode: itemInput.systemCode } : {}),
       ...(customOrdered ? { customOrder: true } : {}),
     };
     nextList[existingIdx] = savedItem;
@@ -2256,7 +2568,7 @@ export function updateReferenceTableItemAndSyncElements(
       id: newId,
       nom: cleanNom,
       couleur: cleanCouleur,
-      ...(itemInput.systemCode ? { systemCode: itemInput.systemCode } : {}),
+      ...(kind !== 'etats' && itemInput.systemCode ? { systemCode: itemInput.systemCode } : {}),
       ordre: nextList.length + 1,
       ...(customOrdered ? { customOrder: true } : {}),
     };
@@ -2279,6 +2591,10 @@ export function updateReferenceTableItemAndSyncElements(
       updatedElementCount++;
       return { ...t, statutId: finalSavedItem.id, statut: finalSavedItem.nom };
     }
+    if (kind === 'etats' && (t.etatId === finalSavedItem.id || (previousNom && t.etat === previousNom))) {
+      updatedElementCount++;
+      return { ...t, etatId: finalSavedItem.id, etat: finalSavedItem.nom };
+    }
     return t;
   });
 
@@ -2296,7 +2612,7 @@ export function updateReferenceTableItemAndSyncElements(
 export function deleteReferenceTableItemWithReassignment(
   refTables: AgendaReferenceTables,
   elements: AgendaElement[],
-  kind: RefTableKind,
+  kind: ExtendedRefTableKind,
   itemId: string,
   fallbackItemId?: string | null
 ): {
@@ -2306,12 +2622,23 @@ export function deleteReferenceTableItemWithReassignment(
   elements: AgendaElement[];
   reassignedElementCount: number;
 } {
-  const list = refTables[kind] || [];
+  const list = (refTables[kind] || []) as RefTableItem[];
   const targetIdx = list.findIndex((it) => it.id === itemId);
+  if (kind === 'statuts') {
+    if (targetIdx === -1) {
+      if (isSystemLockedStatusItem(itemId)) {
+        return { ok: false, reason: 'system-status-locked', refTables, elements, reassignedElementCount: 0 };
+      }
+      return { ok: false, reason: 'not-found', refTables, elements, reassignedElementCount: 0 };
+    }
+    if (isSystemLockedStatusItem(list[targetIdx]) || isSystemLockedStatusItem(itemId)) {
+      return { ok: false, reason: 'system-status-locked', refTables, elements, reassignedElementCount: 0 };
+    }
+  }
   if (targetIdx === -1) {
     return { ok: false, reason: 'not-found', refTables, elements, reassignedElementCount: 0 };
   }
-  if (kind !== 'categories' && list.length <= 1) {
+  if (kind !== 'categories' && kind !== 'etats' && list.length <= 1) {
     return { ok: false, reason: 'last-item-protected', refTables, elements, reassignedElementCount: 0 };
   }
   const targetItem = list[targetIdx];
@@ -2322,7 +2649,7 @@ export function deleteReferenceTableItemWithReassignment(
     : sortRefTableItemsAlphabetically(rawRemaining);
 
   let fallbackItem: RefTableItem | null = null;
-  if (kind !== 'categories') {
+  if (kind !== 'categories' && kind !== 'etats') {
     fallbackItem =
       (fallbackItemId ? remaining.find((it) => it.id === fallbackItemId) : null) || remaining[0] || null;
   } else if (fallbackItemId) {
@@ -2349,6 +2676,15 @@ export function deleteReferenceTableItemWithReassignment(
           categorieId: nextCatIds[0] || null,
         };
       }
+    }
+    if (kind === 'etats' && (t.etatId === itemId || (targetItem.nom && t.etat === targetItem.nom))) {
+      reassignedElementCount++;
+      if (fallbackItem) {
+        return { ...t, etatId: fallbackItem.id, etat: fallbackItem.nom };
+      }
+      const nextEl: AgendaElement = { ...t, etatId: null };
+      delete nextEl.etat;
+      return nextEl;
     }
     if (kind === 'priorites' && (t.prioriteId === itemId || t.priorite === targetItem.nom) && fallbackItem) {
       reassignedElementCount++;
@@ -2580,7 +2916,11 @@ export function sanitizeAgendaRelationalIntegrity(input: {
     : [];
 
   const dedupedElements = deduplicateElements(realElementsRaw);
-  const syncedRefs = ensureReferenceTablesForElements(input.refTables ?? undefined, dedupedElements);
+  const syncedRefs = ensureReferenceTablesForElements(
+    input.refTables ?? undefined,
+    dedupedElements,
+    input.parametres !== undefined ? { parametres: input.parametres } : undefined
+  );
   const validElementIds = new Set<number>(syncedRefs.elements.map((t) => t.id_element));
 
   let repairedPersonRefs = 0;

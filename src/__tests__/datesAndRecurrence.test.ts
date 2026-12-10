@@ -93,6 +93,13 @@ import {
   Parametres,
   type BusinessDaysConfig,
 } from '../logic.ts';
+import {
+  DEFAULT_STATUTS,
+  normalizeRefTableItems,
+  normalizeEtatRefTableItems,
+  migrateLegacyAgendaStatusesAndModules,
+  getEffectiveStatusSystemCode,
+} from '../domain/referenceTablesAndSchema.ts';
 import OfflineDB from '../offlineStorage.ts';
 import { ZipLocalSync } from '../zipLocalSync.ts';
 
@@ -236,7 +243,7 @@ test('toggleElementCompleteWithRecurrence generates next occurrence and resets c
   assert.equal(completedInitial.recurrence_unit, 'aucune');
   assert.equal(completedInitial.recursif, false);
 
-  assert.equal(generatedNext.statut, 'Active');
+  assert.equal(generatedNext.statut, 'Activé');
   assert.equal(generatedNext.date_prevue, '2026-11-19');
   assert.equal(generatedNext.recurrence_unit, 'semaine');
   assert.equal(generatedNext.recursif, true);
@@ -246,7 +253,7 @@ test('toggleElementCompleteWithRecurrence generates next occurrence and resets c
   const step2 = toggleElementCompleteWithRecurrence(step1.elements, 100);
   assert.equal(step2.reactivated, true);
   const reactivated = step2.elements.find((t) => t.id_element === 100)!;
-  assert.equal(reactivated.statut, 'Active');
+  assert.equal(reactivated.statut, 'Activé');
   assert.equal(reactivated.recurrence_unit, 'aucune');
   assert.equal(reactivated.recursif, false);
 
@@ -3856,4 +3863,156 @@ test('Lot 1 (Rétrocompatibilité alias recurrence_source_parent_id & recurrence
     refTables: refs,
   });
   assert.equal(rec.elements.find((e) => e.id_element === 101)?.date_exception_source, '2026-06-08');
+});
+
+test('Étape 2/11 : Verrouillage des 7 Statuts système, normalisation Active/Blocage, CRUD États et migration rétrocompatible', () => {
+  assert.deepEqual(
+    DEFAULT_STATUTS.map((s) => s.nom),
+    ['Activé', 'Bloqué', 'En attente', 'Nouveau', 'Reporté', 'Supprimé', 'Terminé']
+  );
+  assert.equal(getEffectiveStatusSystemCode({ statut: 'Bloqué' }), 'blocage');
+
+  // normalizeRefTableItems('statuts') : normalise Active/Blocage sans doublon, injecte les manquants et filtre tout statut libre
+  const normalizedStats = normalizeRefTableItems(
+    [
+      { id: 'stat_active', nom: 'Active', couleur: '#1d4ed8', systemCode: 'active' },
+      { id: 'stat_active_dup', nom: 'Activé', couleur: '#999999' },
+      { id: 'stat_blocage', nom: 'Blocage', couleur: '#dc2626', systemCode: 'blocage' },
+      { id: 'stat_colis_expedie', nom: 'Colis expédié', couleur: '#0ea5e9' },
+    ],
+    'statuts'
+  );
+  assert.equal(normalizedStats.length, 7);
+  assert.equal(normalizedStats.find((s) => s.id === 'stat_active')?.nom, 'Activé');
+  assert.equal(normalizedStats.find((s) => s.id === 'stat_active')?.couleur, '#1d4ed8');
+  assert.equal(normalizedStats.find((s) => s.id === 'stat_blocage')?.nom, 'Bloqué');
+  assert.equal(normalizedStats.find((s) => s.id === 'stat_blocage')?.couleur, '#dc2626');
+  assert.equal(normalizedStats.some((s) => s.id === 'stat_colis_expedie'), false);
+
+  // normalizeEtatRefTableItems : autorise liste vide [] (modèle Vierge) sans injection système
+  assert.deepEqual(normalizeEtatRefTableItems([]), []);
+  assert.deepEqual(normalizeRefTableItems([], 'etats'), []);
+
+  // Cas limite 1 : ancien JSON avec Active & Blocage uniquement -> module États reste désactivé
+  const legacyOnlySystem = migrateLegacyAgendaStatusesAndModules(
+    {
+      statuts: [
+        { id: 'stat_active', nom: 'Active', couleur: '#3b82f6' },
+        { id: 'stat_blocage', nom: 'Blocage', couleur: '#ef4444' },
+      ],
+    },
+    [
+      { ...mockElements[0], id_element: 1, statut: 'Active', statutId: 'stat_active' },
+      { ...mockElements[1], id_element: 2, statut: 'Blocage', statutId: 'stat_blocage' },
+      { ...mockElements[2], id_element: 3, statut: 'Terminé', statutId: 'stat_termine' },
+      { ...mockElements[3], id_element: 4, statut: 'Supprimé', statutId: 'stat_supprime' },
+    ],
+    { liste_nom: 'Ancien', theme: 'sombre' }
+  );
+  assert.deepEqual(legacyOnlySystem.parametres.enabled_modules, []);
+  assert.equal(legacyOnlySystem.refTables.etats, undefined);
+  assert.equal(legacyOnlySystem.migratedCustomEtats, false);
+  assert.equal(legacyOnlySystem.elements[0].statut, 'Activé');
+  assert.equal(legacyOnlySystem.elements[1].statut, 'Bloqué');
+  assert.equal(legacyOnlySystem.elements[2].statut, 'Terminé');
+  assert.equal(legacyOnlySystem.elements[3].statut, 'Supprimé');
+
+  // Cas limite 2 : ancien JSON avec libellé personnalisé -> active etats_personnalises et migre vers etats
+  const legacyWithCustom = migrateLegacyAgendaStatusesAndModules(
+    {
+      statuts: [
+        { id: 'stat_active', nom: 'Active', couleur: '#3b82f6' },
+        { id: 'stat_colis_expedie', nom: 'Colis expédié', couleur: '#0ea5e9' },
+      ],
+    },
+    [
+      { ...mockElements[0], id_element: 10, statut: 'Colis expédié', statutId: 'stat_colis_expedie' },
+      { ...mockElements[1], id_element: 11, statut: 'Terminé', statutId: 'stat_termine' },
+    ],
+    { liste_nom: 'Boutique', theme: 'clair' }
+  );
+  assert.deepEqual(legacyWithCustom.parametres.enabled_modules, ['etats_personnalises']);
+  assert.equal(legacyWithCustom.migratedCustomEtats, true);
+  assert.equal(legacyWithCustom.refTables.etats?.length, 1);
+  assert.equal(legacyWithCustom.refTables.etats?.[0].nom, 'Colis expédié');
+  assert.equal(legacyWithCustom.refTables.etats?.[0].couleur, '#0ea5e9');
+  assert.equal(legacyWithCustom.elements[0].etat, 'Colis expédié');
+  assert.equal(legacyWithCustom.elements[0].etatId, 'stat_colis_expedie');
+  assert.equal(legacyWithCustom.elements[0].statut, 'Activé');
+  assert.equal(legacyWithCustom.elements[0].statutId, 'stat_active');
+  assert.equal(legacyWithCustom.elements[1].statut, 'Terminé');
+
+  // Choix utilisateur explicite enabled_modules: [] respecté même si des résidus existent
+  const explicitDisabled = migrateLegacyAgendaStatusesAndModules(
+    { etats: [{ id: 'etat_a', nom: 'À vérifier', couleur: '#2563eb' }] },
+    [{ ...mockElements[0], id_element: 20, statut: 'Activé', etat: 'À vérifier', etatId: 'etat_a' }],
+    { liste_nom: 'Simple', theme: 'sombre', enabled_modules: [] }
+  );
+  assert.equal(explicitDisabled.refTables.etats, undefined);
+  assert.equal(explicitDisabled.elements[0].etat, undefined);
+  assert.equal(explicitDisabled.elements[0].etatId, undefined);
+
+  // ensureReferenceTablesForElements sans module actif ne crée aucun état fictif
+  const withoutModule = ensureReferenceTablesForElements(undefined, [
+    { ...mockElements[0], id_element: 30, statut: 'Terminé', statutId: 'stat_termine' },
+  ]);
+  assert.equal(withoutModule.refTables.etats, undefined);
+  assert.equal(withoutModule.elements[0].statut, 'Terminé');
+
+  // Verrouillage strict sur statuts : suppression impossible, renommage impossible, ajout d'un 8e impossible, couleur OK
+  const refs = createDefaultReferenceTables();
+  const delLocked = deleteReferenceTableItemWithReassignment(refs, [], 'statuts', 'stat_active');
+  assert.equal(delLocked.ok, false);
+  assert.equal(delLocked.reason, 'system-status-locked');
+
+  assert.throws(() =>
+    updateReferenceTableItemAndSyncElements(refs, [], 'statuts', {
+      id: 'stat_active',
+      nom: 'Statut Piraté',
+      couleur: '#123456',
+    })
+  );
+  assert.throws(() =>
+    updateReferenceTableItemAndSyncElements(refs, [], 'statuts', {
+      nom: 'Huitième Statut',
+      couleur: '#123456',
+    })
+  );
+  const recoloredStat = updateReferenceTableItemAndSyncElements(refs, [], 'statuts', {
+    id: 'stat_blocage',
+    nom: 'Bloqué',
+    couleur: '#991b1b',
+  });
+  assert.equal(recoloredStat.item.nom, 'Bloqué');
+  assert.equal(recoloredStat.item.couleur, '#991b1b');
+
+  // CRUD complet sur 'etats' y compris suppression jusqu'à [] avec réattribution à null
+  const refsWithEtats = { ...refs, etats: [] };
+  const addedEtat = updateReferenceTableItemAndSyncElements(refsWithEtats, [], 'etats' as never, {
+    nom: 'Neuf',
+    couleur: '#15803d',
+  });
+  assert.equal(addedEtat.refTables.etats?.length, 1);
+  const elWithEtat: AgendaElement[] = [
+    { ...mockElements[0], id_element: 99, statut: 'Activé', etat: 'Neuf', etatId: addedEtat.item.id },
+  ];
+  const renamedEtat = updateReferenceTableItemAndSyncElements(
+    addedEtat.refTables,
+    elWithEtat,
+    'etats' as never,
+    { id: addedEtat.item.id, nom: 'Très bon état', couleur: '#0e7490' }
+  );
+  assert.equal(renamedEtat.updatedElementCount, 1);
+  assert.equal(renamedEtat.elements[0].etat, 'Très bon état');
+  const deletedEtat = deleteReferenceTableItemWithReassignment(
+    renamedEtat.refTables,
+    renamedEtat.elements,
+    'etats' as never,
+    addedEtat.item.id,
+    null
+  );
+  assert.equal(deletedEtat.ok, true);
+  assert.deepEqual(deletedEtat.refTables.etats, []);
+  assert.equal(deletedEtat.elements[0].etatId, null);
+  assert.equal(deletedEtat.elements[0].etat, undefined);
 });
