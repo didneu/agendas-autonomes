@@ -112,3 +112,12 @@ Pour résoudre les interrogations de rattachement multicritères soulevées par 
 9. **Vue Fusions Virtuelles Multi-Agendas :** superposition temporaire d'agendas choisis avec coloration personnalisée.
 - **Rapports d'impression A4 :** paginés, aérés, conformes aux styles épurés de `REGLES_UI.md`.
 - **Exports universels :** `.zip` (base locale + médias), `.xlsx` multi-onglets typé, `.csv`, `.ics` (iCalendar standard) et `.pdf` vectoriel.
+
+---
+
+## 6. Personnalisation Guidée des Thèmes & Occurrences Récurrentes (`Lot E.2.2` différé)
+
+*Exécuté uniquement après validation complète des étapes en cours de `Nouveaux_Prompts.md` :*
+- **Adaptation guidée des thèmes (`🎨 Thèmes de couleurs` / `menu-themes`) :** choix d'une **teinte d'accentuation / dominante** par thème (`Sombre`, `Clair`, `Léger`) avec dérivation automatique des fonds/bordures et garantie stricte de lisibilité WCAG AA (`REGLES_UI.md §2.2`), plus bouton *« Couleurs d'origine »*.
+- **Couleur des occurrences d'éléments récurrents :** personnalisation libre **mémorisée séparément pour chaque thème** (`--color-recurrence-text`, `-border`, `-bg`), avec adaptation du contraste et réinitialisation en un clic.
+- **Portée & Persistance durable :** réglage global à l'application (homogène entre agendas), conservé en table persistante et synchronisée (hors `localStorage` volatile) pour survivre aux mises à jour comme à la suppression/réinstallation de l'application.

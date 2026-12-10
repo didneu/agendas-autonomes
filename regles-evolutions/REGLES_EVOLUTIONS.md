@@ -90,6 +90,7 @@ Identification et vérification préalable de toutes les ressources externes, AP
 - Rédaction dans `/Nouveaux_Prompts.md` (au format Obsidian à quatre accents graves ```` sans nom de langage), en mentionnant le **mode IA conseillé (`Défaut` vs `Plan/Max`)**, les **plages de lignes des fichiers `⚠`**, les **cas limites explicites** et la **commande de test ciblée** :
   - **1 prompt unique** uniquement si le lot reste `<= 3 fichiers`, sur `1 seule couche DAG` et `<= 400 lignes modifiées` sans logique critique ;
   - **sinon, subdivision obligatoire en `N` étapes autonomes plus petites** (`Étape 1/N`, `Étape 2/N`…), chacune laissant l'application compilable et saine (sans incrément automatique de `APP_VERSION` ; procédure `/REGLES_PROJET.md §4` exécutée uniquement sur demande explicite).
+- Mettre à jour en remplacement intégral `/regles-evolutions/Planning_Execution_Prompts_FreeTier.md` et afficher le planning journalier prudent selon [`/REGLES_PROJET.md §1.2`](../REGLES_PROJET.md).
 - 🔒 *Porte de sortie Phase 8 : Validation du prompt (ou de la séquence d'étapes) par l'utilisateur et **verrouillage de la Phase 8** avant tout lancement de la Phase 9.*
 
 ### 2.9. Phase 9 — Implémentation

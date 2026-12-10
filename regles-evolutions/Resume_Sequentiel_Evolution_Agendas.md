@@ -70,7 +70,7 @@
 ### Déjà prévu au plan d'action (Annexe 3 §2)
 - Ordonnancement séquentiel formel des 6 grands jalons d'évolution :
   - *Jalon E.1 :* Socle technique, Application Mère et moteur financier exact aux centimes (`financialEngine.ts`).
-  - *Jalon E.2 :* Ergonomie générale, recueil `REGLES_UI.md`, gabarits A4 (Lot E.2.1 Thème Léger déjà accompli en v1.8.0.8).
+  - *Jalon E.2 :* Ergonomie générale, recueil `REGLES_UI.md`, gabarits A4 (Lot E.2.1 Thème Léger déjà accompli en v1.8.0.8 ; **Lot E.2.2 différé** : personnalisation guidée des couleurs de thèmes et occurrences récurrentes conservée en table persistante/synchronisée).
   - *Jalon E.3 :* Régimes temporels, tables de référence partagées (`SharedCatalogs`), Annuaire, socle SQLite-Wasm + OPFS et connecteur DeltaSync.
   - *Jalon E.4 :* Collections d'objets, Prêts & Emprunts, scan caméra de codes-barres et fusions virtuelles colorées.
   - *Jalon E.5 :* Nouvelles vues calendaires (Semaine par colonnes, Planning multi-semaines, Année thermique).

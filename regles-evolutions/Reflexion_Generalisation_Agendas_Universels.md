@@ -10,6 +10,7 @@
 - **[`Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md`](./Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md)** : Inventaire des 26 éléments codés en dur / locaux à migrer dans `AppState.parametres` `[< 160 l.]`.
 - **[`REGLES_UI.md`](./REGLES_UI.md)** : Recueil d'ergonomie, thèmes (dont Léger), modales, poignées invisibles, WCAG AA `[< 150 l.]`.
 - **[`REGLES_EVOLUTIONS.md`](./REGLES_EVOLUTIONS.md)** : Méthodologie officielle du Pipeline en 10 phases et règles d'arbitrage `[< 220 l.]`.
+- **[`Planning_Execution_Prompts_FreeTier.md`](./Planning_Execution_Prompts_FreeTier.md)** : Planning journalier prudent des prompts courants de `Nouveaux_Prompts.md` (Free Tier & anti-compaction) `[< 120 l.]`.
 > **Plafond strict de volumétrie :** ce fichier maître doit demeurer strictement sous le plafond de **250 lignes**.
 
 ---
@@ -30,10 +31,10 @@
   10. **1er Module indépendant « États personnalisés » & « Sélection de modules » :** séparation stricte entre **Statuts** (7 système permanents hors modules) et **États** (libres utilisateur, avancement ou matériel, zéro verrouillage, badge affiché juste à gauche du badge de statut, modèles + modèle `Vierge`, double confirmation sur changement de modèle ou purge). Les propriétés financières (*solde restant dû*, *gratuité totale*) restent rattachées à leurs archétypes d'agendas [Annexe 1 §1 & §3.6 ; Annexe 2 §6].
 - **En attente de votre validation :** réponses d'arbitrage sur les **4 questions restantes en Section 4.2** (Voilier 4 facettes, Placements/quote-part %, Simulateur « Et si ? », Découplage vers `parametres`) pour clôture et verrouillage officiel de la **Phase 2 (Cadrage)** + décision finale sur les **9 options grisées** du Jalon S.3.
 - **Index des sections du Fichier Maître :**
-  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 17–38**
-  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 39–78**
-  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 79–88**
-  - `§4` Grille d'Arbitrage Vivante (`§4.1` Développeur / `§4.2` IA / `§4.3` Liste résumée faites/restantes) : **lignes 89–155**
+  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 18–39**
+  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 41–77**
+  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 78–87**
+  - `§4` Grille d'Arbitrage Vivante (`§4.1` Développeur / `§4.2` IA / `§4.3` Liste résumée faites/restantes) : **lignes 88–151**
 
 ---
 

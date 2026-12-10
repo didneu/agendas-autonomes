@@ -109,3 +109,10 @@ Afin de préserver la légèreté du code et de permettre à chaque utilisateur 
   - *Agendas existants :* migration douce vers `Activé`/`Bloqué` sans doublon ; module activé si des libellés non système existaient déjà (migrés vers `refTables.etats`), désactivé sinon.
   - *Désactivation / Changement de modèle :* **double confirmation** obligatoire avant purge complète des données d'états (`etats`, `etat`, `etatId`) ou fusion/écrasement d'un modèle existant.
   - *Propriétés financières :* `solde_du`, `gratuit`, acomptes et intérêts restent portés par les briques financières des archétypes concernés, totalement découplés de ce module.
+
+---
+
+## 7. Persistance Durable des Préférences de Thèmes & Couleurs (`Lot E.2.2`)
+
+- **Existant :** le thème actif (`AppState.parametres.theme`) est déjà sauvegardé dans la table `parametres` de chaque agenda (JSON / `.zip`), et non dans le seul `localStorage`.
+- **Évolution prévue (`Lot E.2.2`) :** les réglages globaux de teinte d'accentuation et de couleur des occurrences d'éléments récurrents (stockés **par thème**) sont enregistrés dans une **table dédiée persistante et synchronisée** (`index_agendas.json` / future table `app_preferences` SQLite + archives `.zip` et dossier Drive/SAF), garantissant leur conservation après mise à jour comme après suppression/réinstallation de l'application.

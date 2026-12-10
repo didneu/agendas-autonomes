@@ -49,6 +49,7 @@ L'ordre logique de succession des jalons garantit que chaque brique repose sur d
 ### Jalon E.2 : Ergonomie Générale, Thème « Léger » & Gabarits d'Édition
 - **Contenu :**
   - *Lot E.2.1 Thème « Léger » (`data-theme="leger"`) :* `✅ Accompli par anticipation en v1.8.0.8 (6/6 étapes validées)`.
+  - *Lot E.2.2 Personnalisation guidée des couleurs de thèmes & occurrences récurrentes (différé après validation des 11 étapes de `Nouveaux_Prompts.md`) :* adaptation par teinte d'accentuation + nuances auto-contrastées WCAG AA, couleur des occurrences d'éléments récurrents mémorisée par thème et conservée en table persistante/synchronisée (résistante aux mises à jour et réinstallations).
   - Intégration et validation du recueil d'ergonomie [`/regles-evolutions/REGLES_UI.md`](./REGLES_UI.md) (poignées de déplacement invisibles, modales avec croix `×`, contrastes WCAG AA).
   - Nouveaux gabarits éditoriaux A4 aérés et économiques pour l'impression.
 - **Mode IA conseillé :** `Mode Défaut`.
