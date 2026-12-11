@@ -380,3 +380,136 @@ export function purgeEtatsModuleData<
 
   return { refTables: nextRefTables, elements: nextElements, parametres: nextParametres };
 }
+
+export interface ReconcileEtatsModuleMergeInput {
+  localParametres?: Partial<Parametres> | null;
+  remoteParametres?: Partial<Parametres> | null;
+  baseParametres?: Partial<Parametres> | null;
+  localHasEtats: boolean;
+  remoteHasEtats: boolean;
+  baseHasEtats: boolean;
+  localDocUpdatedAt: string;
+  remoteDocUpdatedAt: string;
+}
+
+export interface ReconcileEtatsModuleMergeResult {
+  resolvedEnabledModules?: ArchetypeModuleId[];
+  etatsActive: boolean;
+  resolvedTemplateId?: EtatCycleTemplateId;
+  shouldDeleteTemplateId: boolean;
+  changedVsRemote: boolean;
+}
+
+function hasExplicitModulesArrayParam(p: Partial<Parametres> | null | undefined): boolean {
+  const rawMods: unknown = p?.enabled_modules;
+  return Boolean(Array.isArray(rawMods) || (typeof rawMods === 'string' && rawMods.trim().startsWith('[')));
+}
+
+function cleanTemplateIdParam(v: unknown): EtatCycleTemplateId | undefined {
+  if (typeof v !== 'string') return undefined;
+  const clean = v.trim();
+  return clean ? (clean as EtatCycleTemplateId) : undefined;
+}
+
+export function reconcileEtatsModuleParamsForMerge(
+  input: ReconcileEtatsModuleMergeInput
+): ReconcileEtatsModuleMergeResult {
+  const lHasArr = hasExplicitModulesArrayParam(input.localParametres);
+  const rHasArr = hasExplicitModulesArrayParam(input.remoteParametres);
+  const bHasArr = hasExplicitModulesArrayParam(input.baseParametres);
+
+  const lModsOpt: ArchetypeModuleId[] | undefined = lHasArr
+    ? normalizeEnabledModuleIds(input.localParametres?.enabled_modules)
+    : input.localHasEtats
+      ? ['etats_personnalises']
+      : undefined;
+  const rModsOpt: ArchetypeModuleId[] | undefined = rHasArr
+    ? normalizeEnabledModuleIds(input.remoteParametres?.enabled_modules)
+    : input.remoteHasEtats
+      ? ['etats_personnalises']
+      : undefined;
+  const bModsOpt: ArchetypeModuleId[] | undefined = bHasArr
+    ? normalizeEnabledModuleIds(input.baseParametres?.enabled_modules)
+    : input.baseHasEtats
+      ? ['etats_personnalises']
+      : undefined;
+
+  if (lModsOpt === undefined && rModsOpt === undefined) {
+    return { etatsActive: false, shouldDeleteTemplateId: true, changedVsRemote: false };
+  }
+
+  const lMods = lModsOpt ?? [];
+  const rMods = rModsOpt ?? [];
+  const bMods = bModsOpt ?? [];
+  const lJson = JSON.stringify(lMods);
+  const rJson = JSON.stringify(rMods);
+  const remoteIsNewer = Boolean(
+    input.remoteDocUpdatedAt && input.localDocUpdatedAt && input.remoteDocUpdatedAt > input.localDocUpdatedAt
+  );
+
+  let resolvedEnabledModules: ArchetypeModuleId[];
+  let changedVsRemote = false;
+
+  if (lJson === rJson) {
+    resolvedEnabledModules = [...rMods];
+  } else if (input.baseParametres || bModsOpt !== undefined) {
+    const bJson = JSON.stringify(bMods);
+    const lChanged = lJson !== bJson;
+    const rChanged = rJson !== bJson;
+    if ((lChanged && !rChanged) || (!( !lChanged && rChanged) && !remoteIsNewer)) {
+      resolvedEnabledModules = [...lMods];
+      changedVsRemote = true;
+    } else {
+      resolvedEnabledModules = [...rMods];
+    }
+  } else if (rModsOpt === undefined || (lModsOpt !== undefined && !remoteIsNewer)) {
+    resolvedEnabledModules = [...lMods];
+    changedVsRemote = true;
+  } else {
+    resolvedEnabledModules = [...rMods];
+  }
+
+  const etatsActive = resolvedEnabledModules.includes('etats_personnalises');
+  const localTpl = cleanTemplateIdParam(input.localParametres?.etats_template_id);
+  const remoteTpl = cleanTemplateIdParam(input.remoteParametres?.etats_template_id);
+  const baseTpl = cleanTemplateIdParam(input.baseParametres?.etats_template_id);
+
+  if (!etatsActive) {
+    return {
+      resolvedEnabledModules,
+      etatsActive: false,
+      shouldDeleteTemplateId: true,
+      changedVsRemote: changedVsRemote || remoteTpl !== undefined,
+    };
+  }
+
+  let resolvedTemplateId: EtatCycleTemplateId | undefined = remoteTpl;
+  let shouldDeleteTemplateId = remoteTpl === undefined;
+  if (localTpl !== undefined) {
+    const adoptLocalTpl =
+      remoteTpl === undefined ||
+      (localTpl !== remoteTpl &&
+        (input.baseParametres
+          ? (localTpl !== baseTpl && remoteTpl === baseTpl) ||
+            (!(localTpl === baseTpl && remoteTpl !== baseTpl) && !remoteIsNewer)
+          : !remoteIsNewer));
+    if (adoptLocalTpl) {
+      resolvedTemplateId = localTpl;
+      shouldDeleteTemplateId = false;
+      if (remoteTpl !== localTpl) changedVsRemote = true;
+    }
+  } else if (input.baseParametres && baseTpl !== undefined && remoteTpl === baseTpl) {
+    resolvedTemplateId = undefined;
+    shouldDeleteTemplateId = true;
+    changedVsRemote = true;
+  }
+
+  return {
+    resolvedEnabledModules,
+    etatsActive: true,
+    ...(resolvedTemplateId !== undefined ? { resolvedTemplateId } : {}),
+    shouldDeleteTemplateId,
+    changedVsRemote,
+  };
+}
+

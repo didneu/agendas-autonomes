@@ -81,11 +81,14 @@ import {
   normalizePositiveRecurrenceInt,
   normalizeRecurrenceHorizonMonths,
   normalizeElementRecurrenceConfig,
+  type ExtendedRefTableKind,
 } from './referenceTablesAndSchema.ts';
 import {
+  type ArchetypeModuleId,
   getSystemLockedStatusSpec,
   isArchetypeModuleEnabled,
   normalizeEnabledModuleIds,
+  reconcileEtatsModuleParamsForMerge,
 } from './modulesAndStates.ts';
 import {
   computeEffectiveRecurrenceFrequencyPerCycle,
@@ -2521,16 +2524,16 @@ function areRefItemsMetaEqual(a: RefTableItem, b: RefTableItem): boolean {
 export function mergeTwoRefTableLists(
   remoteListRaw: RefTableItem[],
   localListRaw: RefTableItem[],
-  kind: RefTableKind,
+  kind: ExtendedRefTableKind,
   options?: {
     baseListRaw?: RefTableItem[] | null;
     localDocUpdatedAt?: string;
     remoteDocUpdatedAt?: string;
   }
 ): { merged: RefTableItem[]; changed: boolean } {
-  const remote = normalizeRefTableItems(remoteListRaw, kind, kind !== 'categories');
+  const remote = normalizeRefTableItems(remoteListRaw, kind, kind !== 'categories' && kind !== 'etats');
   const local = normalizeRefTableItems(localListRaw, kind, false);
-  if (local.length === 0 && kind !== 'categories') {
+  if (local.length === 0 && kind !== 'categories' && kind !== 'etats') {
     return { merged: remote, changed: false };
   }
   const ancestor = options?.baseListRaw
@@ -2882,6 +2885,9 @@ export function mergeAgendaStateForRemoteSync(
           ...(fastRecHorizon !== undefined ? { recurrence_projection_horizon_months: fastRecHorizon } : {}),
           ...(fastIntraDayOrder !== undefined ? { intra_day_order_map: fastIntraDayOrder } : {}),
           ...(fastResolvedFavs !== undefined ? { main_menu_favorites: fastResolvedFavs } : {}),
+          ...(rParams.enabled_modules === undefined && remoteRefTables.etats !== undefined
+            ? { enabled_modules: ['etats_personnalises'] as ArchetypeModuleId[] }
+            : {}),
         },
         personnes: remotePeople.map((p) => ({ ...p })),
         elements: remoteRealElements.map((t) => ({ ...t })),
@@ -2897,10 +2903,28 @@ export function mergeAgendaStateForRemoteSync(
   const localDocUpdatedAt = String(local.updatedAt || '').trim();
   const remoteDocUpdatedAt = String(remote.updatedAt || '').trim();
   const baseRefTables = tombstones?.baseSnapshot?.refTables;
+  const baseParams = tombstones?.baseSnapshot?.parametres;
 
   // 0. Fusion 3-voies des tables de référence (préservation customOrder et propagation des réinitialisations volontaires)
-  const syncedLocalRefs = ensureReferenceTablesForElements(local.refTables, local.elements);
+  const syncedLocalRefs = ensureReferenceTablesForElements(local.refTables, local.elements, {
+    parametres: local.parametres,
+  });
   const localRef = syncedLocalRefs.refTables;
+  const moduleMerge = reconcileEtatsModuleParamsForMerge({
+    localParametres: local.parametres,
+    remoteParametres: remote.parametres,
+    baseParametres: baseParams,
+    localHasEtats: localRef.etats !== undefined,
+    remoteHasEtats: remoteRefTables.etats !== undefined,
+    baseHasEtats: sanitizedBase?.refTables.etats !== undefined,
+    localDocUpdatedAt,
+    remoteDocUpdatedAt,
+  });
+  const etatsModuleActiveInMerge = moduleMerge.etatsActive;
+  if (moduleMerge.changedVsRemote) {
+    needsRemotePush = true;
+  }
+
   const mergedPriorites = mergeTwoRefTableLists(remoteRefTables.priorites, localRef.priorites, 'priorites', {
     baseListRaw: baseRefTables?.priorites,
     localDocUpdatedAt,
@@ -2916,13 +2940,27 @@ export function mergeAgendaStateForRemoteSync(
     localDocUpdatedAt,
     remoteDocUpdatedAt,
   });
-  if (mergedPriorites.changed || mergedStatuts.changed || mergedCategories.changed) {
+  const mergedEtats = etatsModuleActiveInMerge
+    ? mergeTwoRefTableLists(remoteRefTables.etats || [], localRef.etats || [], 'etats', {
+        baseListRaw: baseRefTables?.etats,
+        localDocUpdatedAt,
+        remoteDocUpdatedAt,
+      })
+    : null;
+  if (
+    mergedPriorites.changed ||
+    mergedStatuts.changed ||
+    mergedCategories.changed ||
+    (mergedEtats !== null && (mergedEtats.changed || remoteRefTables.etats === undefined)) ||
+    (!etatsModuleActiveInMerge && remoteRefTables.etats !== undefined)
+  ) {
     needsRemotePush = true;
   }
   const mergedRefTables: AgendaReferenceTables = {
     priorites: mergedPriorites.merged,
     statuts: mergedStatuts.merged,
     categories: mergedCategories.merged,
+    ...(mergedEtats ? { etats: mergedEtats.merged } : {}),
   };
 
   // 1. Fusion des personnes (avec respect strict des suppressions locales/distantes, base 3-voies, identifiants permanents uid et horodatage le plus récent)
@@ -3224,6 +3262,9 @@ export function mergeAgendaStateForRemoteSync(
       for (const catId of getElementCategoryIds(rawLt)) {
         ensureRefPresent(mergedRefTables.categories, localRef.categories, baseRefTables?.categories, catId);
       }
+      if (mergedRefTables.etats && rawLt.etatId) {
+        ensureRefPresent(mergedRefTables.etats, localRef.etats || [], baseRefTables?.etats, rawLt.etatId);
+      }
     }
 
     const finalId = elementIdRemap.get(origId) ?? origId;
@@ -3413,7 +3454,6 @@ export function mergeAgendaStateForRemoteSync(
       ? { recurrence_projection_horizon_months: normalizeRecurrenceHorizonMonths(remote.parametres.recurrence_projection_horizon_months, DEFAULT_RECURRENCE_PROJECTION_HORIZON_MONTHS) }
       : {}),
   };
-  const baseParams = tombstones?.baseSnapshot?.parametres;
   const shouldAdoptLocalParam = (localVal: unknown, remoteVal: unknown, baseVal: unknown): boolean => {
     const localJson = JSON.stringify(localVal);
     const remoteJson = JSON.stringify(remoteVal);
@@ -3602,6 +3642,18 @@ export function mergeAgendaStateForRemoteSync(
       (mergedParams as unknown as Record<string, unknown>)[key] = localVal;
       needsRemotePush = true;
     }
+  }
+
+  if (moduleMerge.resolvedEnabledModules !== undefined) {
+    mergedParams.enabled_modules = moduleMerge.resolvedEnabledModules;
+    if (moduleMerge.etatsActive && !moduleMerge.shouldDeleteTemplateId && moduleMerge.resolvedTemplateId) {
+      mergedParams.etats_template_id = moduleMerge.resolvedTemplateId;
+    } else {
+      delete mergedParams.etats_template_id;
+    }
+  } else {
+    delete mergedParams.enabled_modules;
+    delete mergedParams.etats_template_id;
   }
 
   const finalSanitized = sanitizeAgendaRelationalIntegrity({

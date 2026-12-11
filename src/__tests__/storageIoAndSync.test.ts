@@ -438,7 +438,7 @@ test('Smartphone ↔ PC shared Google Drive sync: 3-way auto-merge, sequential I
 
   const phoneUpdatedElements = phoneSyncedRev3!.data.elements
     .filter((e) => e.id_element !== 1)
-    .map((e) => (e.id_element === 2 ? { ...e, statut: 'Terminée', statutId: undefined } : e));
+    .map((e) => (e.id_element === 2 ? { ...e, statut: 'Terminé', statutId: undefined } : e));
   const rev4Phone = await engineSmartphone.saveAgenda({
     agendaId: 'travail',
     nom: 'Travail',
@@ -480,7 +480,7 @@ test('Smartphone ↔ PC shared Google Drive sync: 3-way auto-merge, sequential I
   );
   assert.equal(
     rev5Merged.elements.find((e) => e.id_element === 2)?.statut,
-    'Terminée',
+    'Terminé',
     'Status update on Smartphone must be preserved when PC did not touch element #2'
   );
   assert.equal(

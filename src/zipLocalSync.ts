@@ -37,12 +37,15 @@ import {
   detectBatchAgendaConflicts,
   ensureReferenceTablesForElements,
   getElementCategoryIds,
+  getSystemLockedStatusSpec,
   inferAgendaNameFromZipFilename,
   integrateElementsLogic,
+  isArchetypeModuleEnabled,
   normalizeAppTheme,
   normalizeCalendarZoom,
   normalizeCheckboxSize,
   normalizeCollapseButtonSize,
+  normalizeEnabledModuleIds,
   normalizeMaxElementsPerDay,
   normalizeMaxServerBackups,
   normalizeMediaList,
@@ -66,6 +69,7 @@ import {
   parseIntraDayOrderMapParam,
   parseMainMenuFavoritesParam,
   parseUniversalCsv,
+  REF_TABLE_CSV_COLUMNS,
   resolveAgendaZipFilename,
   sanitizeAgendaId,
   sanitizeZipFolderName,
@@ -79,12 +83,14 @@ import {
   upgradeHeaderRowsVisibilityForLayout,
   UTF8_BOM,
   type AgendaReferenceTables,
+  type ArchetypeModuleId,
   type BatchAgendaConflict,
+  type EtatCycleTemplateId,
+  type ExtendedRefTableKind,
   type MediaAttachment,
   type Parametres,
   type Personne,
   type RefTableItem,
-  type RefTableKind,
   type AgendaElement,
 } from './logic.ts';
 
@@ -142,7 +148,8 @@ export type ZipTableName =
   | 'parametres'
   | 'priorites'
   | 'statuts'
-  | 'categories';
+  | 'categories'
+  | 'etats';
 
 export interface ZipTablePreview {
   tableName: ZipTableName;
@@ -161,6 +168,7 @@ export interface InspectedZipResult {
   prioritesRows: Record<string, string>[];
   statutsRows: Record<string, string>[];
   categoriesRows: Record<string, string>[];
+  etatsRows?: Record<string, string>[];
   refTables: AgendaReferenceTables;
   migratedLegacySchema?: boolean;
 }
@@ -180,6 +188,7 @@ export interface GlobalZipAgendaEntry {
   prioritesRows: Record<string, string>[];
   statutsRows: Record<string, string>[];
   categoriesRows: Record<string, string>[];
+  etatsRows?: Record<string, string>[];
   refTables: AgendaReferenceTables;
 }
 
@@ -192,6 +201,9 @@ export type { BatchAgendaConflict };
 
 function classifyCsvTable(baseName: string): ZipTableName | null {
   const lower = baseName.toLowerCase();
+  if (lower === 'etats.csv' || lower.endsWith('_etats.csv') || lower === 'etat.csv' || lower.endsWith('_etat.csv')) {
+    return 'etats';
+  }
   if (lower === 'priorites.csv' || lower.endsWith('_priorites.csv') || lower.includes('priorite')) return 'priorites';
   if (lower === 'statuts.csv' || lower.endsWith('_statuts.csv') || lower.includes('statut')) return 'statuts';
   if (lower === 'categories.csv' || lower.endsWith('_categories.csv') || lower.includes('categorie')) return 'categories';
@@ -289,15 +301,11 @@ function serializeCsvRefTable(items: RefTableItem[]): Record<string, unknown>[] 
   }));
 }
 
-function parseCsvRefRows(
-  rows: Record<string, string>[],
-  kind: RefTableKind,
-  fallbackIfEmpty: boolean
-): RefTableItem[] {
+function mapRawCsvRefRows(rows: Record<string, string>[]): Partial<RefTableItem>[] {
   if (!Array.isArray(rows) || rows.length === 0) {
-    return normalizeRefTableItems(undefined, kind, fallbackIfEmpty);
+    return [];
   }
-  const raw = rows.map((r, idx) => ({
+  return rows.map((r, idx) => ({
     id: r.id,
     nom: r.nom || r.label || '',
     couleur: r.couleur || r.color || '#64748b',
@@ -305,7 +313,17 @@ function parseCsvRefRows(
     ordre: r.ordre ? Number(r.ordre) : idx + 1,
     ...(r.customOrder === '1' || r.customOrder === 'true' ? { customOrder: true } : {}),
   }));
-  return normalizeRefTableItems(raw, kind, fallbackIfEmpty);
+}
+
+function parseCsvRefRows(
+  rows: Record<string, string>[],
+  kind: ExtendedRefTableKind,
+  fallbackIfEmpty: boolean
+): RefTableItem[] {
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return normalizeRefTableItems(undefined, kind, fallbackIfEmpty);
+  }
+  return normalizeRefTableItems(mapRawCsvRefRows(rows), kind, fallbackIfEmpty);
 }
 
 function buildRefTablesFromParsedCsv(
@@ -314,17 +332,43 @@ function buildRefTablesFromParsedCsv(
     statutsRows?: Record<string, string>[];
     categoriesRows?: Record<string, string>[];
     hasCategoriesFile?: boolean;
+    etatsRows?: Record<string, string>[];
+    hasEtatsFile?: boolean;
+    parametresRow?: Record<string, string>;
   },
   elements: AgendaElement[]
 ): { refTables: AgendaReferenceTables; elements: AgendaElement[] } {
+  const rawStatutItems = mapRawCsvRefRows(raw.statutsRows || []);
+  const rawParamRow = raw.parametresRow;
+  const hasExplicitModulesInRow = Boolean(
+    rawParamRow &&
+      rawParamRow.enabled_modules !== undefined &&
+      String(rawParamRow.enabled_modules).trim() !== ''
+  );
+  const paramContext: Partial<Parametres> = rawParamRow
+    ? hasExplicitModulesInRow
+      ? { enabled_modules: normalizeEnabledModuleIds(rawParamRow.enabled_modules) }
+      : raw.hasEtatsFile
+        ? { enabled_modules: ['etats_personnalises'] }
+        : {}
+    : raw.hasEtatsFile
+      ? { enabled_modules: ['etats_personnalises'] }
+      : {};
+
   const partial: Partial<AgendaReferenceTables> = {
     priorites: parseCsvRefRows(raw.prioritesRows || [], 'priorites', true),
-    statuts: parseCsvRefRows(raw.statutsRows || [], 'statuts', true),
+    statuts:
+      rawStatutItems.length > 0
+        ? (rawStatutItems as RefTableItem[])
+        : parseCsvRefRows([], 'statuts', true),
     categories: raw.hasCategoriesFile
       ? parseCsvRefRows(raw.categoriesRows || [], 'categories', false)
       : undefined,
+    ...(raw.hasEtatsFile
+      ? { etats: parseCsvRefRows(raw.etatsRows || [], 'etats', false) }
+      : {}),
   };
-  return ensureReferenceTablesForElements(partial, elements);
+  return ensureReferenceTablesForElements(partial, elements, { parametres: paramContext });
 }
 
 function normalizeIncomingElements(rawRows: Record<string, string>[]): AgendaElement[] {
@@ -335,14 +379,23 @@ function normalizeIncomingElements(rawRows: Record<string, string>[]): AgendaEle
       t.parentId !== undefined && t.parentId !== '' && !Number.isNaN(Number(t.parentId))
         ? Number(t.parentId)
         : null;
+    const lockedStatus = getSystemLockedStatusSpec(t.statut) || getSystemLockedStatusSpec(t.statutId);
+    const cleanEtat = typeof t.etat === 'string' ? t.etat.trim() : '';
+    const cleanEtatId = typeof t.etatId === 'string' ? t.etatId.trim() : '';
     return {
       id_element: Number(t.id_element) || idx + 1,
       titre_element: String(t.titre_element || '').trim() || `Élément #${idx + 1}`,
       date_prevue: t.date_prevue,
       priorite: t.priorite as AgendaElement['priorite'],
       ...(t.prioriteId ? { prioriteId: String(t.prioriteId).trim() } : {}),
-      statut: t.statut as AgendaElement['statut'],
-      ...(t.statutId ? { statutId: String(t.statutId).trim() } : {}),
+      statut: (lockedStatus ? lockedStatus.nom : t.statut) as AgendaElement['statut'],
+      ...(lockedStatus
+        ? { statutId: lockedStatus.id }
+        : t.statutId
+          ? { statutId: String(t.statutId).trim() }
+          : {}),
+      ...(cleanEtat ? { etat: cleanEtat } : {}),
+      ...(cleanEtatId ? { etatId: cleanEtatId } : {}),
       ...(t.recurrence_unit !== undefined && String(t.recurrence_unit).trim() !== ''
         ? { recurrence_unit: t.recurrence_unit as AgendaElement['recurrence_unit'] }
         : {}),
@@ -432,10 +485,21 @@ function normalizeIncomingPersonnes(rows: Record<string, string>[]): Personne[] 
 function serializeCsvParametresRow(
   params: Partial<Parametres> | undefined,
   effectiveAgendaName: string,
-  finalFileName?: string
+  finalFileName?: string,
+  options?: { etatsActive?: boolean }
 ): Record<string, unknown> {
   const safeParams = params || {};
-  return {
+  const rawSafeModules: unknown = safeParams.enabled_modules;
+  const hasExplicitModules = Boolean(
+    Array.isArray(rawSafeModules) ||
+      (typeof rawSafeModules === 'string' && rawSafeModules.trim().startsWith('['))
+  );
+  const resolvedModules: ArchetypeModuleId[] | undefined = hasExplicitModules
+    ? normalizeEnabledModuleIds(safeParams.enabled_modules)
+    : options?.etatsActive
+      ? ['etats_personnalises']
+      : undefined;
+  const out: Record<string, unknown> = {
     ...safeParams,
     liste_nom: effectiveAgendaName,
     liste_fichier: finalFileName || safeParams.liste_fichier || `${effectiveAgendaName}.zip`,
@@ -482,6 +546,19 @@ function serializeCsvParametresRow(
     ),
     intra_day_order_map: serializeIntraDayOrderMapParam(safeParams.intra_day_order_map),
   };
+  if (resolvedModules !== undefined) {
+    out.enabled_modules = JSON.stringify(resolvedModules);
+    const tplId = typeof safeParams.etats_template_id === 'string' ? safeParams.etats_template_id.trim() : '';
+    if (resolvedModules.includes('etats_personnalises') && tplId) {
+      out.etats_template_id = tplId;
+    } else {
+      delete out.etats_template_id;
+    }
+  } else {
+    delete out.enabled_modules;
+    delete out.etats_template_id;
+  }
+  return out;
 }
 
 function normalizeIncomingParametres(
@@ -492,7 +569,7 @@ function normalizeIncomingParametres(
   const rawRow = Array.isArray(rawRowInput) ? rawRowInput[0] : rawRowInput;
   const baseParams = normalizeElementSchema(rawBaseParams);
   if (!rawRow) {
-    return {
+    const out: Parametres = {
       ...baseParams,
       liste_nom: fallbackNom,
       menu_button_scale: normalizeMenuButtonScale(
@@ -536,13 +613,22 @@ function normalizeIncomingParametres(
       main_menu_favorites:
         parseMainMenuFavoritesParam(baseParams.main_menu_favorites) ?? [...DEFAULT_MAIN_MENU_FAVORITE_IDS],
     };
+    delete out.enabled_modules;
+    delete out.etats_template_id;
+    return out;
   }
   const row = normalizeElementSchema(rawRow);
   const premierJourRaw = row['1er_jour_semaine'] || row.premier_jour_semaine;
   const cleanNom = (fallbackNom || row.liste_nom || baseParams.liste_nom || 'Travail').trim();
   const rowNom = (row.liste_nom || '').trim();
   const shouldUpdateListeFichier = !row.liste_fichier || (Boolean(fallbackNom) && rowNom !== cleanNom);
-  return {
+  const hasExplicitModulesInRow =
+    row.enabled_modules !== undefined && String(row.enabled_modules).trim() !== '';
+  const parsedModules = hasExplicitModulesInRow
+    ? normalizeEnabledModuleIds(row.enabled_modules)
+    : undefined;
+  const rawTplId = typeof row.etats_template_id === 'string' ? row.etats_template_id.trim() : '';
+  const result: Parametres = {
     ...baseParams,
     liste_nom: cleanNom,
     liste_fichier: shouldUpdateListeFichier ? `${cleanNom}.zip` : row.liste_fichier,
@@ -680,6 +766,18 @@ function normalizeIncomingParametres(
       parseMainMenuFavoritesParam(baseParams.main_menu_favorites) ??
       [...DEFAULT_MAIN_MENU_FAVORITE_IDS],
   };
+  if (parsedModules !== undefined) {
+    result.enabled_modules = parsedModules;
+    if (parsedModules.includes('etats_personnalises') && rawTplId) {
+      result.etats_template_id = rawTplId as EtatCycleTemplateId;
+    } else {
+      delete result.etats_template_id;
+    }
+  } else {
+    delete result.enabled_modules;
+    delete result.etats_template_id;
+  }
+  return result;
 }
 
 let linkedDirectoryHandle: FileSystemDirectoryHandle | null = null;
@@ -709,7 +807,10 @@ const ZipLocalSync = {
     try {
       const now = options.now ?? new Date();
       const realElements = (options.elements || []).filter((t) => !t.isVirtualRecurrence);
-      const synced = ensureReferenceTablesForElements(options.refTables, realElements);
+      const synced = ensureReferenceTablesForElements(options.refTables, realElements, {
+        parametres: options.parametres,
+      });
+      const hasEtatsTable = Array.isArray(synced.refTables.etats);
       const effectiveAgendaName =
         (options.agendaName || options.parametres.liste_nom || 'Travail').trim() || 'Travail';
       const trimmedRequested = (options.filename || '').trim();
@@ -721,7 +822,11 @@ const ZipLocalSync = {
             isGlobal: false,
             now,
           });
-      const paramsRow = [serializeCsvParametresRow(options.parametres, effectiveAgendaName, finalName)];
+      const paramsRow = [
+        serializeCsvParametresRow(options.parametres, effectiveAgendaName, finalName, {
+          etatsActive: hasEtatsTable,
+        }),
+      ];
 
       const csvElementCols = [...TABLE_DEFAULT_COLUMNS.elements, 'medias'];
       const csvPersonCols = [...TABLE_DEFAULT_COLUMNS.personnes, 'medias'];
@@ -788,6 +893,22 @@ const ZipLocalSync = {
           ),
           lastModified: now,
         },
+        ...(hasEtatsTable
+          ? [
+              {
+                name: 'etats.csv',
+                data: ensureUtf8BomCsvText(
+                  serializeTableToStandardCsv(
+                    serializeCsvRefTable(synced.refTables.etats!),
+                    REF_TABLE_CSV_COLUMNS,
+                    ',',
+                    true
+                  )
+                ),
+                lastModified: now,
+              },
+            ]
+          : []),
       ];
 
       const zipBytes = await NativeZipEngine.createZip(zipEntries);
@@ -845,7 +966,9 @@ const ZipLocalSync = {
     let prioritesRows: Record<string, string>[] = [];
     let statutsRows: Record<string, string>[] = [];
     let categoriesRows: Record<string, string>[] = [];
+    let etatsRows: Record<string, string>[] = [];
     let hasCategoriesFile = false;
+    let hasEtatsFile = false;
     let sawLegacyPeriodicitesCsv = false;
     const tables: ZipTablePreview[] = [];
 
@@ -886,14 +1009,33 @@ const ZipLocalSync = {
         categoriesRows = rawRows;
         hasCategoriesFile = true;
         tables.push({ tableName: 'categories', fileName: baseName, rowCount: rawRows.length });
+      } else if (tableType === 'etats') {
+        etatsRows = rawRows;
+        hasEtatsFile = true;
+        tables.push({ tableName: 'etats', fileName: baseName, rowCount: rawRows.length });
       }
     }
 
     const previewElements = normalizeIncomingElements(elementsRows);
     const synced = buildRefTablesFromParsedCsv(
-      { prioritesRows, statutsRows, categoriesRows, hasCategoriesFile },
+      {
+        prioritesRows,
+        statutsRows,
+        categoriesRows,
+        hasCategoriesFile,
+        etatsRows,
+        hasEtatsFile,
+        parametresRow: parametresRows[0],
+      },
       previewElements
     );
+    if (
+      parametresRows.length > 0 &&
+      synced.refTables.etats !== undefined &&
+      (!parametresRows[0].enabled_modules || String(parametresRows[0].enabled_modules).trim() === '')
+    ) {
+      parametresRows[0].enabled_modules = JSON.stringify(['etats_personnalises']);
+    }
 
     const inferredFromParam = parametresRows[0]?.liste_nom?.trim();
     const inferredFromZip = inferAgendaNameFromZipFilename(resolvedFileName);
@@ -914,13 +1056,15 @@ const ZipLocalSync = {
         parametresRows.length +
         prioritesRows.length +
         statutsRows.length +
-        categoriesRows.length,
+        categoriesRows.length +
+        etatsRows.length,
       parametresRows,
       elementsRows,
       personnesRows,
       prioritesRows,
       statutsRows,
       categoriesRows,
+      etatsRows,
       refTables: synced.refTables,
       migratedLegacySchema,
     };
@@ -977,14 +1121,21 @@ const ZipLocalSync = {
 
       const folderName = sanitizeZipFolderName(effectiveAgendaName, usedFolders);
       const realElements = (item.elements || []).filter((t) => !t.isVirtualRecurrence);
-      const synced = ensureReferenceTablesForElements(item.refTables, realElements);
+      const synced = ensureReferenceTablesForElements(item.refTables, realElements, {
+        parametres: item.parametres,
+      });
+      const hasEtatsTable = Array.isArray(synced.refTables.etats);
       const individualZipName = resolveAgendaZipFilename(
         effectiveAgendaName,
         item.parametres?.liste_fichier,
         effectiveDateIso
       );
 
-      const paramsRow = [serializeCsvParametresRow(item.parametres, effectiveAgendaName, individualZipName)];
+      const paramsRow = [
+        serializeCsvParametresRow(item.parametres, effectiveAgendaName, individualZipName, {
+          etatsActive: hasEtatsTable,
+        }),
+      ];
 
       const csvElementCols = [...TABLE_DEFAULT_COLUMNS.elements, 'medias'];
       const csvPersonCols = [...TABLE_DEFAULT_COLUMNS.personnes, 'medias'];
@@ -1035,7 +1186,23 @@ const ZipLocalSync = {
             serializeTableToStandardCsv(serializeCsvRefTable(synced.refTables.categories), TABLE_DEFAULT_COLUMNS.categories, ',', true)
           ),
           lastModified: now,
-        }
+        },
+        ...(hasEtatsTable
+          ? [
+              {
+                name: `${folderName}/etats.csv`,
+                data: ensureUtf8BomCsvText(
+                  serializeTableToStandardCsv(
+                    serializeCsvRefTable(synced.refTables.etats!),
+                    REF_TABLE_CSV_COLUMNS,
+                    ',',
+                    true
+                  )
+                ),
+                lastModified: now,
+              },
+            ]
+          : [])
       );
     }
 
@@ -1107,7 +1274,9 @@ const ZipLocalSync = {
         prioritesRows: Record<string, string>[];
         statutsRows: Record<string, string>[];
         categoriesRows: Record<string, string>[];
+        etatsRows: Record<string, string>[];
         hasCategoriesFile: boolean;
+        hasEtatsFile: boolean;
       }
     >();
 
@@ -1139,7 +1308,9 @@ const ZipLocalSync = {
           prioritesRows: [],
           statutsRows: [],
           categoriesRows: [],
+          etatsRows: [],
           hasCategoriesFile: false,
+          hasEtatsFile: false,
         };
         folderBuckets.set(folderPath, bucket);
       }
@@ -1167,6 +1338,10 @@ const ZipLocalSync = {
         bucket.categoriesRows = rawRows;
         bucket.hasCategoriesFile = true;
         bucket.tables.push({ tableName: 'categories', fileName: baseName, rowCount: rawRows.length });
+      } else if (tableType === 'etats') {
+        bucket.etatsRows = rawRows;
+        bucket.hasEtatsFile = true;
+        bucket.tables.push({ tableName: 'etats', fileName: baseName, rowCount: rawRows.length });
       }
     }
 
@@ -1177,7 +1352,21 @@ const ZipLocalSync = {
       const cleanedFolderLabel = bucket.folderName.replace(/_+/g, ' ').trim();
       const agendaName = inferredFromParam || cleanedFolderLabel || bucket.folderName;
       const previewNormalizedElements = normalizeIncomingElements(bucket.elementsRows);
-      const synced = buildRefTablesFromParsedCsv(bucket, previewNormalizedElements);
+      const synced = buildRefTablesFromParsedCsv(
+        {
+          ...bucket,
+          parametresRow: bucket.parametresRows[0],
+        },
+        previewNormalizedElements
+      );
+      if (
+        bucket.parametresRows.length > 0 &&
+        synced.refTables.etats !== undefined &&
+        (!bucket.parametresRows[0].enabled_modules ||
+          String(bucket.parametresRows[0].enabled_modules).trim() === '')
+      ) {
+        bucket.parametresRows[0].enabled_modules = JSON.stringify(['etats_personnalises']);
+      }
       agendas.push({
         folderPath: bucket.folderPath,
         folderName: bucket.folderName,
@@ -1189,7 +1378,8 @@ const ZipLocalSync = {
           bucket.parametresRows.length +
           bucket.prioritesRows.length +
           bucket.statutsRows.length +
-          bucket.categoriesRows.length,
+          bucket.categoriesRows.length +
+          bucket.etatsRows.length,
         elementCount: synced.elements.length,
         activeElementCount: countActiveElementsForAgenda(synced.elements),
         personCount: bucket.personnesRows.length,
@@ -1199,6 +1389,7 @@ const ZipLocalSync = {
         prioritesRows: bucket.prioritesRows,
         statutsRows: bucket.statutsRows,
         categoriesRows: bucket.categoriesRows,
+        etatsRows: bucket.etatsRows,
         refTables: synced.refTables,
       });
     }
@@ -1277,14 +1468,17 @@ const ZipLocalSync = {
 
     const cleanPrefix = sanitizeAgendaId(options.agendaName || DEFAULT_INITIAL_AGENDA_ID);
     const realElements = (options.elements || []).filter((t) => !t.isVirtualRecurrence);
-    const synced = ensureReferenceTablesForElements(options.refTables, realElements);
+    const synced = ensureReferenceTablesForElements(options.refTables, realElements, {
+      parametres: options.parametres,
+    });
+    const hasEtatsTable = Array.isArray(synced.refTables.etats);
 
     const filesToWrite: Array<{ filename: string; content: string }> = [
       {
         filename: `${cleanPrefix}_parametres.csv`,
         content: ensureUtf8BomCsvText(
           serializeTableToStandardCsv(
-            [serializeCsvParametresRow(options.parametres, options.agendaName)],
+            [serializeCsvParametresRow(options.parametres, options.agendaName, undefined, { etatsActive: hasEtatsTable })],
             TABLE_DEFAULT_COLUMNS.parametres,
             ',',
             true
@@ -1321,6 +1515,21 @@ const ZipLocalSync = {
           serializeTableToStandardCsv(serializeCsvRefTable(synced.refTables.categories), TABLE_DEFAULT_COLUMNS.categories, ',', true)
         ),
       },
+      ...(hasEtatsTable
+        ? [
+            {
+              filename: `${cleanPrefix}_etats.csv`,
+              content: ensureUtf8BomCsvText(
+                serializeTableToStandardCsv(
+                  serializeCsvRefTable(synced.refTables.etats!),
+                  REF_TABLE_CSV_COLUMNS,
+                  ',',
+                  true
+                )
+              ),
+            },
+          ]
+        : []),
     ];
 
     const dirHandleRef = linkedDirectoryHandle;
@@ -1348,6 +1557,7 @@ const ZipLocalSync = {
     prioritesRows: Record<string, string>[];
     statutsRows: Record<string, string>[];
     categoriesRows: Record<string, string>[];
+    etatsRows?: Record<string, string>[];
     refTables: AgendaReferenceTables;
   }> {
     if (typeof window !== 'undefined') {
@@ -1392,6 +1602,7 @@ const ZipLocalSync = {
       { table: 'priorites', names: [`${cleanPrefix}_priorites.csv`, `${safeRawPrefix}_priorites.csv`, 'priorites.csv'] },
       { table: 'statuts', names: [`${cleanPrefix}_statuts.csv`, `${safeRawPrefix}_statuts.csv`, 'statuts.csv'] },
       { table: 'categories', names: [`${cleanPrefix}_categories.csv`, `${safeRawPrefix}_categories.csv`, 'categories.csv'] },
+      { table: 'etats', names: [`${cleanPrefix}_etats.csv`, `${safeRawPrefix}_etats.csv`, 'etats.csv'] },
     ];
 
     let parametresRows: Record<string, string>[] = [];
@@ -1400,7 +1611,9 @@ const ZipLocalSync = {
     let prioritesRows: Record<string, string>[] = [];
     let statutsRows: Record<string, string>[] = [];
     let categoriesRows: Record<string, string>[] = [];
+    let etatsRows: Record<string, string>[] = [];
     let hasCategoriesFile = false;
+    let hasEtatsFile = false;
     const filesFound: string[] = [];
 
     const readResults = await Promise.all(
@@ -1434,13 +1647,32 @@ const ZipLocalSync = {
         categoriesRows = found.rows;
         hasCategoriesFile = true;
       }
+      if (found.table === 'etats') {
+        etatsRows = found.rows;
+        hasEtatsFile = true;
+      }
     }
 
     const previewElements = normalizeIncomingElements(elementsRows);
     const synced = buildRefTablesFromParsedCsv(
-      { prioritesRows, statutsRows, categoriesRows, hasCategoriesFile },
+      {
+        prioritesRows,
+        statutsRows,
+        categoriesRows,
+        hasCategoriesFile,
+        etatsRows,
+        hasEtatsFile,
+        parametresRow: parametresRows[0],
+      },
       previewElements
     );
+    if (
+      parametresRows.length > 0 &&
+      synced.refTables.etats !== undefined &&
+      (!parametresRows[0].enabled_modules || String(parametresRows[0].enabled_modules).trim() === '')
+    ) {
+      parametresRows[0].enabled_modules = JSON.stringify(['etats_personnalises']);
+    }
 
     return {
       directoryName: dirHandleRef.name,
@@ -1451,6 +1683,7 @@ const ZipLocalSync = {
       prioritesRows,
       statutsRows,
       categoriesRows,
+      etatsRows,
       refTables: synced.refTables,
     };
     } finally {

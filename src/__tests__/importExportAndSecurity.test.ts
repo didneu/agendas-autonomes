@@ -2759,6 +2759,324 @@ test('Prompt 9 — Audit exhaustif Sous-modules A, B, C, D & E (Mapping sans en-
   );
 });
 
+test('Étape 5/11: Aller-retour .zip CSV avec module etats_personnalises, rétrocompatibilité Active/Blocage et statuts personnalisés legacy, purge & fusion 3-voies', async () => {
+  const {
+    createDefaultReferenceTables,
+    ensureReferenceTablesForElements,
+    ETAT_CYCLE_TEMPLATES,
+    mergeAgendaStateForRemoteSync,
+    purgeEtatsModuleData,
+  } = await import('../logic.ts');
+
+  const baseRefs = createDefaultReferenceTables();
+  const achatsTpl = ETAT_CYCLE_TEMPLATES.find((t) => t.id === 'achats_ventes')!;
+  const activeEtats = achatsTpl.items.map((it) => ({ ...it }));
+  const expedieEtat = activeEtats.find((it) => it.nom === 'Expédié')!;
+
+  const activeParams: Parametres = {
+    ...buildTestParametres('Suivi Commandes'),
+    enabled_modules: ['etats_personnalises'],
+    etats_template_id: 'achats_ventes',
+  };
+  const activeElements: AgendaElement[] = [
+    {
+      id_element: 1,
+      selection: false,
+      titre_element: 'Colis fournisseur A',
+      date_prevue: '2026-12-10',
+      priorite: 'Haute',
+      statut: 'Activé',
+      etat: expedieEtat.nom,
+      etatId: expedieEtat.id,
+      recursif: false,
+      duree_prevue: 30,
+      duree_reelle: 0,
+      id_responsable: 1,
+    },
+    {
+      id_element: 2,
+      selection: false,
+      titre_element: 'Dossier bloqué douane',
+      date_prevue: '2026-12-11',
+      priorite: 'Urgent',
+      statut: 'Bloqué',
+      recursif: false,
+      duree_prevue: 45,
+      duree_reelle: 0,
+      id_responsable: 1,
+    },
+  ];
+  const personnes: Personne[] = [
+    { id_personne: 1, type_acteur: 2, prenom: 'Camille', nom: 'Durand', role: 'Responsable' },
+  ];
+
+  // 1. Export / Import .zip individuel avec module actif (etats.csv + etat/etatId + enabled_modules/etats_template_id)
+  const singleExport = await ZipLocalSync.exportAgendaZipWithBytes({
+    agendaName: 'Suivi Commandes',
+    parametres: activeParams,
+    elements: activeElements,
+    personnes,
+    refTables: { ...baseRefs, etats: activeEtats },
+    skipBrowserDownload: true,
+    now: new Date('2026-12-11T10:00:00Z'),
+  });
+  const inspectedSingle = await ZipLocalSync.inspectZipFile(
+    singleExport.bytes,
+    singleExport.filename
+  );
+  assert.equal(inspectedSingle.tables.some((t) => t.tableName === 'etats'), true);
+  assert.equal(inspectedSingle.refTables.etats?.length, activeEtats.length);
+  assert.equal(inspectedSingle.refTables.etats?.some((e) => e.id === expedieEtat.id), true);
+
+  const reimportedElemsSingle = ZipLocalSync.normalizeIncomingElements(inspectedSingle.elementsRows);
+  const reimportedEl1 = reimportedElemsSingle.find((e) => e.id_element === 1)!;
+  const reimportedEl2 = reimportedElemsSingle.find((e) => e.id_element === 2)!;
+  assert.equal(reimportedEl1.statut, 'Activé');
+  assert.equal(reimportedEl1.etat, 'Expédié');
+  assert.equal(reimportedEl1.etatId, expedieEtat.id);
+  assert.equal(reimportedEl2.statut, 'Bloqué');
+  assert.equal(reimportedEl2.etat, undefined);
+
+  const reimportedParamsSingle = ZipLocalSync.normalizeIncomingParametres(
+    inspectedSingle.parametresRows[0],
+    'Suivi Commandes',
+    buildTestParametres('Autre')
+  );
+  assert.deepEqual(reimportedParamsSingle.enabled_modules, ['etats_personnalises']);
+  assert.equal(reimportedParamsSingle.etats_template_id, 'achats_ventes');
+
+  // Aller-retour global multi-agendas avec module actif
+  const globalExport = await ZipLocalSync.exportGlobalAgendasZip({
+    agendas: [
+      {
+        agendaId: 'suivi_commandes',
+        nom: 'Suivi Commandes',
+        parametres: activeParams,
+        elements: activeElements,
+        personnes,
+        refTables: { ...baseRefs, etats: activeEtats },
+      },
+    ],
+    dateIso: '2026-12-11',
+    skipBrowserDownload: true,
+  });
+  const inspectedGlobal = await ZipLocalSync.inspectGlobalAgendasZip(
+    globalExport.bytes,
+    globalExport.filename
+  );
+  assert.equal(inspectedGlobal.agendas[0].tables.some((t) => t.tableName === 'etats'), true);
+  assert.equal(inspectedGlobal.agendas[0].refTables.etats?.length, activeEtats.length);
+
+  // 2. Purge du module : export sans etats.csv et ré-import sans fuite depuis un AppState actif
+  const purged = purgeEtatsModuleData(
+    { ...baseRefs, etats: activeEtats },
+    activeElements,
+    activeParams
+  );
+  const purgedExport = await ZipLocalSync.exportAgendaZipWithBytes({
+    agendaName: 'Suivi Commandes',
+    parametres: purged.parametres,
+    elements: purged.elements,
+    personnes,
+    refTables: purged.refTables,
+    skipBrowserDownload: true,
+    now: new Date('2026-12-11T10:05:00Z'),
+  });
+  const inspectedPurged = await ZipLocalSync.inspectZipFile(
+    purgedExport.bytes,
+    purgedExport.filename
+  );
+  assert.equal(inspectedPurged.tables.some((t) => t.tableName === 'etats'), false);
+  assert.equal(inspectedPurged.tables.length, 6);
+  assert.equal(inspectedPurged.refTables.etats, undefined);
+
+  const purgedParamsImported = ZipLocalSync.normalizeIncomingParametres(
+    inspectedPurged.parametresRows[0],
+    'Suivi Commandes',
+    activeParams
+  );
+  assert.deepEqual(purgedParamsImported.enabled_modules, []);
+  assert.equal(purgedParamsImported.etats_template_id, undefined);
+  const purgedElemsImported = ZipLocalSync.normalizeIncomingElements(inspectedPurged.elementsRows);
+  assert.equal(purgedElemsImported.every((e) => e.etat === undefined && e.etatId === undefined), true);
+
+  // 3. Rétrocompatibilité ancien .zip sans etats.csv avec 'Active' / 'Blocage' uniquement
+  const legacyActiveBlocageBytes = await NativeZipEngine.createZip([
+    {
+      name: 'parametres.csv',
+      data: 'liste_nom,liste_fichier,theme\nLegacy Simple,legacy.zip,sombre\n',
+    },
+    {
+      name: 'elements.csv',
+      data:
+        'id_element,titre_element,date_prevue,priorite,statut\n' +
+        '1,Tache Legacy Active,2026-12-12,Normale,Active\n' +
+        '2,Tache Legacy Blocage,2026-12-13,Haute,Blocage\n',
+    },
+    {
+      name: 'statuts.csv',
+      data:
+        'id,nom,couleur,ordre,customOrder\n' +
+        'stat_active,Active,#3b82f6,1,1\n' +
+        'stat_blocage,Blocage,#ef4444,2,1\n',
+    },
+  ]);
+  const inspectedLegacySimple = await ZipLocalSync.inspectZipFile(
+    legacyActiveBlocageBytes,
+    'legacy_simple.zip'
+  );
+  assert.equal(inspectedLegacySimple.refTables.etats, undefined);
+  const legacySimpleElems = ensureReferenceTablesForElements(
+    inspectedLegacySimple.refTables,
+    ZipLocalSync.normalizeIncomingElements(inspectedLegacySimple.elementsRows)
+  ).elements;
+  assert.equal(legacySimpleElems.find((e) => e.id_element === 1)?.statut, 'Activé');
+  assert.equal(legacySimpleElems.find((e) => e.id_element === 2)?.statut, 'Bloqué');
+  const legacySimpleParams = ZipLocalSync.normalizeIncomingParametres(
+    inspectedLegacySimple.parametresRows[0],
+    'Legacy Simple',
+    activeParams
+  );
+  assert.equal(legacySimpleParams.enabled_modules, undefined);
+  assert.equal(legacySimpleParams.etats_template_id, undefined);
+
+  // 4. Rétrocompatibilité ancien .zip sans etats.csv avec ancien statut personnalisé + 'Active'/'Blocage'
+  const legacyCustomStatusBytes = await NativeZipEngine.createZip([
+    {
+      name: 'parametres.csv',
+      data: 'liste_nom,liste_fichier,theme\nLegacy Custom,legacy_custom.zip,sombre\n',
+    },
+    {
+      name: 'elements.csv',
+      data:
+        'id_element,titre_element,date_prevue,priorite,statut\n' +
+        '1,Verifier devis,2026-12-14,Normale,En validation\n' +
+        '2,Relancer client,2026-12-15,Haute,Active\n' +
+        '3,Attente piece,2026-12-16,Urgent,Blocage\n',
+    },
+    {
+      name: 'statuts.csv',
+      data:
+        'id,nom,couleur,ordre,customOrder\n' +
+        'stat_active,Active,#3b82f6,1,1\n' +
+        'stat_blocage,Blocage,#ef4444,2,1\n' +
+        'stat_custom_val,En validation,#15803d,3,1\n',
+    },
+  ]);
+  const inspectedLegacyCustom = await ZipLocalSync.inspectZipFile(
+    legacyCustomStatusBytes,
+    'legacy_custom.zip'
+  );
+  assert.ok(Array.isArray(inspectedLegacyCustom.refTables.etats));
+  assert.equal(
+    inspectedLegacyCustom.refTables.etats?.some((e) => e.nom === 'En validation' && e.couleur === '#15803d'),
+    true
+  );
+  const migratedCustomElements = ensureReferenceTablesForElements(
+    inspectedLegacyCustom.refTables,
+    ZipLocalSync.normalizeIncomingElements(inspectedLegacyCustom.elementsRows)
+  ).elements;
+  const migratedEl1 = migratedCustomElements.find((e) => e.id_element === 1)!;
+  assert.equal(migratedEl1.statut, 'Activé');
+  assert.equal(migratedEl1.etat, 'En validation');
+  assert.ok(migratedEl1.etatId);
+  assert.equal(migratedCustomElements.find((e) => e.id_element === 3)?.statut, 'Bloqué');
+  const legacyCustomParams = ZipLocalSync.normalizeIncomingParametres(
+    inspectedLegacyCustom.parametresRows[0],
+    'Legacy Custom',
+    buildTestParametres('Défaut')
+  );
+  assert.deepEqual(legacyCustomParams.enabled_modules, ['etats_personnalises']);
+
+  // 5. Fusion 3-voies (mergeAgendaStateForRemoteSync) : préservation active & propagation de purge
+  const syncedBase = ensureReferenceTablesForElements(
+    { ...baseRefs, etats: activeEtats },
+    activeElements,
+    { parametres: activeParams }
+  );
+  const baseSnap = {
+    parametres: { ...activeParams },
+    personnes,
+    elements: syncedBase.elements,
+    refTables: syncedBase.refTables,
+    updatedAt: '2026-12-11T09:00:00.000Z',
+  };
+  const customNewEtat = {
+    id: 'etat_controle_ok',
+    nom: 'Contrôle OK',
+    couleur: '#15803d',
+    ordre: activeEtats.length + 1,
+    customOrder: true,
+  };
+  const localEditedMerge = {
+    ...baseSnap,
+    refTables: {
+      ...baseSnap.refTables,
+      etats: [...(baseSnap.refTables.etats || []), customNewEtat],
+    },
+    elements: baseSnap.elements.map((el) =>
+      el.id_element === 1 ? { ...el, etat: customNewEtat.nom, etatId: customNewEtat.id } : el
+    ),
+    updatedAt: '2026-12-11T09:05:00.000Z',
+  };
+  const remoteEditedMerge = {
+    ...baseSnap,
+    elements: baseSnap.elements.map((el) =>
+      el.id_element === 2 ? { ...el, titre_element: 'Dossier bloqué douane (MAJ distant)' } : el
+    ),
+    updatedAt: '2026-12-11T09:04:00.000Z',
+  };
+  const activeMergeRes = mergeAgendaStateForRemoteSync(localEditedMerge, remoteEditedMerge, true, {
+    baseSnapshot: baseSnap,
+  });
+  assert.deepEqual(activeMergeRes.merged.parametres.enabled_modules, ['etats_personnalises']);
+  assert.equal(activeMergeRes.merged.parametres.etats_template_id, 'achats_ventes');
+  assert.equal(
+    activeMergeRes.merged.refTables?.etats?.some((e) => e.id === customNewEtat.id),
+    true
+  );
+  assert.equal(
+    activeMergeRes.merged.elements.find((e) => e.id_element === 1)?.etatId,
+    customNewEtat.id
+  );
+  assert.equal(
+    activeMergeRes.merged.elements.find((e) => e.id_element === 2)?.titre_element,
+    'Dossier bloqué douane (MAJ distant)'
+  );
+
+  // Purge confirmée localement propagée face à un état distant non purgé
+  const purgedLocalMergeState = purgeEtatsModuleData(
+    baseSnap.refTables,
+    baseSnap.elements,
+    baseSnap.parametres
+  );
+  const purgeMergeRes = mergeAgendaStateForRemoteSync(
+    {
+      parametres: purgedLocalMergeState.parametres,
+      personnes,
+      elements: purgedLocalMergeState.elements,
+      refTables: purgedLocalMergeState.refTables,
+      updatedAt: '2026-12-11T09:10:00.000Z',
+    },
+    remoteEditedMerge,
+    true,
+    { baseSnapshot: baseSnap }
+  );
+  assert.equal(purgeMergeRes.needsRemotePush, true);
+  assert.deepEqual(purgeMergeRes.merged.parametres.enabled_modules, []);
+  assert.equal(purgeMergeRes.merged.parametres.etats_template_id, undefined);
+  assert.equal(purgeMergeRes.merged.refTables?.etats, undefined);
+  assert.equal(
+    purgeMergeRes.merged.elements.every((e) => e.etat === undefined && e.etatId === undefined),
+    true
+  );
+  assert.equal(
+    purgeMergeRes.merged.elements.find((e) => e.id_element === 2)?.titre_element,
+    'Dossier bloqué douane (MAJ distant)'
+  );
+});
+
+
 
 
 
