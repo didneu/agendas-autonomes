@@ -83,6 +83,11 @@ import {
   normalizeElementRecurrenceConfig,
 } from './referenceTablesAndSchema.ts';
 import {
+  getSystemLockedStatusSpec,
+  isArchetypeModuleEnabled,
+  normalizeEnabledModuleIds,
+} from './modulesAndStates.ts';
+import {
   computeEffectiveRecurrenceFrequencyPerCycle,
   computeNextActiveOccurrenceIso,
   formatElementDisplayTitle,
@@ -309,10 +314,27 @@ function getEffectiveElementOrder(
   return typeof element.ordre === 'number' && !Number.isNaN(element.ordre) ? element.ordre : undefined;
 }
 
+function isEtatsModuleEnabledForFiltering(
+  refTables?: Partial<AgendaReferenceTables> | null,
+  options?: {
+    parametres?: Partial<Parametres> | null;
+    enabledModules?: readonly string[] | null;
+  }
+): boolean {
+  if (options?.parametres && options.parametres.enabled_modules !== undefined) {
+    return isArchetypeModuleEnabled(options.parametres, 'etats_personnalises');
+  }
+  if (Array.isArray(options?.enabledModules)) {
+    return normalizeEnabledModuleIds(options.enabledModules).includes('etats_personnalises');
+  }
+  return Array.isArray(refTables?.etats);
+}
+
 function findElementRefIndex(
   list: readonly RefTableItem[] | undefined,
   idVal: string | null | undefined,
-  nomVal: string | null | undefined
+  nomVal: string | null | undefined,
+  kind?: 'statuts' | 'etats'
 ): number {
   if (!Array.isArray(list) || list.length === 0) return -1;
   const cleanId = typeof idVal === 'string' ? idVal.trim() : '';
@@ -326,6 +348,13 @@ function findElementRefIndex(
       (it) => it && (it.id.toLowerCase() === cleanNom || String(it.nom || '').trim().toLowerCase() === cleanNom)
     );
     if (byNom !== -1) return byNom;
+  }
+  if (kind === 'statuts') {
+    const spec = getSystemLockedStatusSpec(nomVal) || getSystemLockedStatusSpec(idVal);
+    if (spec) {
+      const byCode = list.findIndex((it) => it && (it.systemCode === spec.systemCode || it.id === spec.id));
+      if (byCode !== -1) return byCode;
+    }
   }
   return -1;
 }
@@ -366,13 +395,30 @@ export function getPrioritySortWeight(
 export function compareElementsByRefTableCriterion(
   a: AgendaElement,
   b: AgendaElement,
-  kind: 'statuts',
-  refTables?: Partial<AgendaReferenceTables> | null
+  kind: 'statuts' | 'etats',
+  refTables?: Partial<AgendaReferenceTables> | null,
+  options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
 ): number {
+  if (kind === 'etats') {
+    if (!isEtatsModuleEnabledForFiltering(refTables, options)) return 0;
+    const list = refTables?.etats;
+    if (Array.isArray(list) && list.length > 0) {
+      const idxA = findElementRefIndex(list, a.etatId, a.etat, 'etats');
+      const idxB = findElementRefIndex(list, b.etatId, b.etat, 'etats');
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+    }
+    const nomA = (a.etat || '').trim();
+    const nomB = (b.etat || '').trim();
+    if (nomA && !nomB) return -1;
+    if (!nomA && nomB) return 1;
+    return compareRefTableItemNamesAlphabetically(nomA, nomB);
+  }
   const list = refTables?.[kind];
   if (Array.isArray(list) && list.length > 0) {
-    const idxA = findElementRefIndex(list, a.statutId, a.statut);
-    const idxB = findElementRefIndex(list, b.statutId, b.statut);
+    const idxA = findElementRefIndex(list, a.statutId, a.statut, 'statuts');
+    const idxB = findElementRefIndex(list, b.statutId, b.statut, 'statuts');
     if (idxA !== -1 && idxB !== -1) {
       return idxA - idxB;
     }
@@ -681,7 +727,15 @@ export function filterElements(
   filterPersonId: number | null = null,
   filterCategoryId: string | null = null,
   refTables?: Partial<AgendaReferenceTables>,
-  options?: { includeTrashed?: boolean; allElements?: AgendaElement[] }
+  options?: {
+    includeTrashed?: boolean;
+    allElements?: AgendaElement[];
+    filterEtatId?: string | null;
+    etatId?: string | null;
+    filter_etats?: string[] | null;
+    parametres?: Partial<Parametres> | null;
+    enabledModules?: readonly string[] | null;
+  }
 ): AgendaElement[] {
   const selectedStatFilterItem =
     filterKey && filterKey.startsWith('statId:')
@@ -690,17 +744,36 @@ export function filterElements(
   const isDeletedFilter =
     filterKey === 'supprimees' ||
     filterKey === 'statut_supprime' ||
+    filterKey === 'statut_supprimé' ||
     filterKey === 'statId:stat_supprime' ||
     selectedStatFilterItem?.systemCode === 'supprime';
   const isCompletedFilter =
     filterKey === 'terminees' ||
     filterKey === 'statut_termine' ||
+    filterKey === 'statut_terminé' ||
     filterKey === 'statId:stat_termine' ||
     selectedStatFilterItem?.systemCode === 'termine';
   const isDuplicateFilter = filterKey === 'doublons';
   const duplicatePool = options?.allElements && options.allElements.length > 0 ? options.allElements : elements;
   const duplicateTitleKeys = isDuplicateFilter ? findDuplicateElementTitleKeys(duplicatePool, refTables) : null;
   const normCatFilter = typeof filterCategoryId === 'string' ? filterCategoryId.trim() : '';
+  const etatsEnabled = isEtatsModuleEnabledForFiltering(refTables, options);
+  const rawEtatFilter = options?.filterEtatId ?? options?.etatId ?? null;
+  const normEtatFilter = typeof rawEtatFilter === 'string' ? rawEtatFilter.trim() : '';
+  const rawFilterEtats = Array.isArray(options?.filter_etats)
+    ? options.filter_etats.map((v) => String(v || '').trim()).filter(Boolean)
+    : [];
+
+  const matchesSingleEtat = (t: AgendaElement, targetId: string): boolean => {
+    const clean = targetId.trim();
+    if (!clean || clean === 'all') return true;
+    const etatItem = resolveRefItemForElement(refTables, 'etats', t);
+    const effId = etatItem?.id || (typeof t.etatId === 'string' ? t.etatId.trim() : '');
+    const effNom = etatItem?.nom || (typeof t.etat === 'string' ? t.etat.trim() : '');
+    if (clean === '__none__') return !effId && !effNom;
+    const targetItem = refTables?.etats?.find((it) => it.id === clean);
+    return effId === clean || t.etatId === clean || Boolean(targetItem && t.etat === targetItem.nom);
+  };
 
   return elements.filter((t) => {
     const statusCode = getEffectiveStatusSystemCode(t, refTables);
@@ -741,6 +814,13 @@ export function filterElements(
       }
     }
 
+    if (etatsEnabled && normEtatFilter && normEtatFilter !== 'all') {
+      if (!matchesSingleEtat(t, normEtatFilter)) return false;
+    }
+    if (etatsEnabled && rawFilterEtats.length > 0) {
+      if (!rawFilterEtats.some((id) => matchesSingleEtat(t, id))) return false;
+    }
+
     if (filterKey && filterKey.startsWith('catId:')) {
       const targetCat = filterKey.slice(6);
       const catIds = getElementCategoryIds(t);
@@ -755,7 +835,17 @@ export function filterElements(
     if (filterKey && filterKey.startsWith('statId:')) {
       const targetId = filterKey.slice(7);
       const item = refTables?.statuts?.find((it) => it.id === targetId);
-      return t.statutId === targetId || Boolean(item && t.statut === item.nom);
+      const targetSpec = getSystemLockedStatusSpec(item || targetId);
+      return (
+        t.statutId === targetId ||
+        Boolean(item && t.statut === item.nom) ||
+        Boolean(targetSpec && statusCode === targetSpec.systemCode)
+      );
+    }
+    if (filterKey && (filterKey.startsWith('etat:') || filterKey.startsWith('etatId:'))) {
+      if (!etatsEnabled) return true;
+      const targetId = filterKey.startsWith('etatId:') ? filterKey.slice(7) : filterKey.slice(5);
+      return matchesSingleEtat(t, targetId);
     }
 
     switch (filterKey) {
@@ -806,15 +896,20 @@ export function filterElements(
       case 'statut_nouveau':
         return statusCode === 'nouveau';
       case 'statut_active':
+      case 'statut_activé':
         return statusCode === 'active';
       case 'statut_en_attente':
         return statusCode === 'en_attente';
       case 'statut_blocage':
+      case 'statut_bloqué':
+      case 'statut_bloque':
         return statusCode === 'blocage';
       case 'statut_reporte':
+      case 'statut_reporté':
         return statusCode === 'reporte';
       case 'terminees':
       case 'statut_termine':
+      case 'statut_terminé':
         return statusCode === 'termine';
 
       case 'super_critique':
@@ -850,6 +945,11 @@ export interface UnifiedFilterOptions {
   hideRecurrences?: boolean;
   filterPersonId?: number | null;
   filterCategoryId?: string | null;
+  filterEtatId?: string | null;
+  etatId?: string | null;
+  filter_etats?: string[] | null;
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
   multiCriteriaFilter?: MultiCriteriaFilterState | null;
   refTables?: Partial<AgendaReferenceTables>;
   personnes?: Personne[];
@@ -1216,6 +1316,8 @@ export interface ExpandedElementCorpusOptions {
   personnes?: Personne[];
   personNameResolver?: (id?: number | null) => string;
   categoryNameResolver?: (id?: string | null) => string;
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
 }
 
 /**
@@ -1223,7 +1325,8 @@ export interface ExpandedElementCorpusOptions {
  * - inclut l'intégralité des propriétés directes de l'objet élément (identifiants, titres, descriptions, notes, dates ISO + JJ/MM/AAAA + longue, valeurs numériques, codes, médias nommés, propriétés additionnelles),
  * - résout et joint les libellés textuels de toutes les tables liées :
  *   - nom complet (NOM Prénom, Prénom NOM, entreprise, fonction, rôle, département, email, téléphone) des personnes associées,
- *   - libellé du statut,
+ *   - libellé du statut (et alias rétrocompatibles Active/Blocage),
+ *   - libellé de l'état personnalisé lorsque le module est actif,
  *   - libellé de la priorité (statique et dynamique ex. Critique),
  *   - libellé de la catégorie (ou « Sans catégorie »),
  *   - libellé de la périodicité.
@@ -1241,6 +1344,12 @@ export function buildExpandedElementSearchCorpus(
     parts.push(s);
   };
 
+  const hasExplicitEtatsCtx =
+    options.refTables !== undefined || options.parametres !== undefined || options.enabledModules !== undefined;
+  const etatsCorpusEnabled = hasExplicitEtatsCtx
+    ? isEtatsModuleEnabledForFiltering(options.refTables, options)
+    : true;
+
   // 1. Propriétés directes de l'objet élément (y compris champs numériques, dates et champs additionnels)
   if (typeof element.id_element === 'number' && Number.isFinite(element.id_element)) {
     pushVal(element.id_element);
@@ -1257,6 +1366,16 @@ export function buildExpandedElementSearchCorpus(
   pushVal(element.prioriteId);
   pushVal(element.statut);
   pushVal(element.statutId);
+  const statusSpec = getSystemLockedStatusSpec(element.statut) || getSystemLockedStatusSpec(element.statutId);
+  if (statusSpec) {
+    pushVal(statusSpec.nom);
+    if (statusSpec.systemCode === 'active') pushVal('Active');
+    if (statusSpec.systemCode === 'blocage') pushVal('Blocage');
+  }
+  if (etatsCorpusEnabled) {
+    pushVal(element.etat);
+    pushVal(element.etatId);
+  }
   if (element.recurrence_unit) pushVal(element.recurrence_unit);
   pushVal(element.categorieId);
   pushVal(element.duree_prevue);
@@ -1304,6 +1423,8 @@ export function buildExpandedElementSearchCorpus(
     'prioriteId',
     'statut',
     'statutId',
+    'etat',
+    'etatId',
     'categorieId',
     'categoryIds',
     'duree_prevue',
@@ -1348,6 +1469,10 @@ export function buildExpandedElementSearchCorpus(
   if (refs) {
     const statItem = resolveRefItemForElement(refs, 'statuts', element);
     if (statItem) pushVal(statItem.nom);
+    if (etatsCorpusEnabled) {
+      const etatItem = resolveRefItemForElement(refs, 'etats', element);
+      if (etatItem) pushVal(etatItem.nom);
+    }
 
     const prioItem = resolveRefItemForElement(refs, 'priorites', element);
     if (prioItem) pushVal(prioItem.nom);
@@ -1487,11 +1612,27 @@ export function filterAndSearchElements(elements: AgendaElement[], options: Unif
     options.filterPersonId ?? null,
     options.filterCategoryId ?? null,
     options.refTables,
-    { includeTrashed: explicitTrashInMc, allElements: fullPool }
+    {
+      includeTrashed: explicitTrashInMc,
+      allElements: fullPool,
+      filterEtatId: options.filterEtatId,
+      etatId: options.etatId,
+      filter_etats: options.filter_etats,
+      parametres: options.parametres,
+      enabledModules: options.enabledModules,
+    }
   );
 
-  if (mcState && isMultiCriteriaFilterActive(mcState)) {
-    res = filterElementsByMultiCriteria(res, mcState, options.refTables, options.personnes, fullPool);
+  const mcFilterOptions = {
+    refTables: options.refTables,
+    parametres: options.parametres,
+    enabledModules: options.enabledModules,
+  };
+  if (mcState && isMultiCriteriaFilterActive(mcState, mcFilterOptions)) {
+    res = filterElementsByMultiCriteria(res, mcState, options.refTables, options.personnes, fullPool, {
+      parametres: options.parametres,
+      enabledModules: options.enabledModules,
+    });
   }
 
   const corpusOptions: ExpandedElementCorpusOptions = {
@@ -1500,6 +1641,8 @@ export function filterAndSearchElements(elements: AgendaElement[], options: Unif
     personnes: options.personnes,
     personNameResolver: options.personNameResolver,
     categoryNameResolver: catResolver,
+    parametres: options.parametres,
+    enabledModules: options.enabledModules,
   };
 
   const effectiveIsRegex =
@@ -1963,8 +2106,14 @@ export function integrateElementsLogic(
       date_prevue: normalizedDate,
       priorite: (rawPrio || 'Normale') as ElementPriority,
       ...(typeof row.prioriteId === 'string' && row.prioriteId.trim() ? { prioriteId: row.prioriteId.trim() } : {}),
-      statut: (rawStatut || 'Active') as ElementStatus,
+      statut: (rawStatut || 'Activé') as ElementStatus,
       ...(typeof row.statutId === 'string' && row.statutId.trim() ? { statutId: row.statutId.trim() } : {}),
+      ...(typeof row.etat === 'string' && row.etat.trim() ? { etat: row.etat.trim() } : {}),
+      ...(row.etatId === null
+        ? { etatId: null }
+        : typeof row.etatId === 'string' && row.etatId.trim()
+          ? { etatId: row.etatId.trim() }
+          : {}),
       recurrence_unit: normRec.recurrence_unit,
       recurrence_frequency: normRec.recurrence_frequency,
       recurrence_interval: normRec.recurrence_interval,
@@ -2134,6 +2283,8 @@ export function areElementsContentIdentical(a: AgendaElement, b: AgendaElement):
     a.titre_element === b.titre_element &&
     a.statut === b.statut &&
     (a.statutId || null) === (b.statutId || null) &&
+    (a.etat || '') === (b.etat || '') &&
+    (a.etatId || null) === (b.etatId || null) &&
     a.date_prevue === b.date_prevue &&
     a.priorite === b.priorite &&
     (a.prioriteId || null) === (b.prioriteId || null) &&
@@ -3349,168 +3500,34 @@ export function mergeAgendaStateForRemoteSync(
       }
     }
   }
-  if (local.parametres?.element_color_criterion !== undefined) {
-    const localColorCrit = normalizeElementColorCriterion(local.parametres.element_color_criterion);
-    const remoteColorCrit = remote.parametres?.element_color_criterion
-      ? normalizeElementColorCriterion(remote.parametres.element_color_criterion)
-      : null;
-    const baseColorCrit = baseParams?.element_color_criterion
-      ? normalizeElementColorCriterion(baseParams.element_color_criterion)
-      : null;
-    if (!remoteColorCrit || shouldAdoptLocalParam(localColorCrit, remoteColorCrit, baseColorCrit)) {
-      if (!remoteColorCrit || localColorCrit !== remoteColorCrit) {
-        mergedParams.element_color_criterion = localColorCrit;
+  const mergeNormalizedParam = <K extends keyof Parametres>(
+    key: K,
+    norm: (v: unknown) => NonNullable<Parametres[K]>
+  ) => {
+    const rawLocal = local.parametres?.[key];
+    if (rawLocal === undefined) return;
+    const localVal = norm(rawLocal);
+    const rawRemote = remote.parametres?.[key];
+    const remoteVal = rawRemote !== undefined ? norm(rawRemote) : null;
+    const rawBase = baseParams?.[key];
+    const baseVal = rawBase !== undefined ? norm(rawBase) : null;
+    if (remoteVal === null || shouldAdoptLocalParam(localVal, remoteVal, baseVal)) {
+      if (remoteVal === null || localVal !== remoteVal) {
+        (mergedParams as unknown as Record<string, unknown>)[key as string] = localVal;
         needsRemotePush = true;
       }
     }
-  }
-  if (local.parametres?.element_frame_height !== undefined) {
-    const localFrameHeight = normalizeElementFrameHeight(local.parametres.element_frame_height);
-    const remoteFrameHeight =
-      remote.parametres?.element_frame_height !== undefined
-        ? normalizeElementFrameHeight(remote.parametres.element_frame_height)
-        : null;
-    const baseFrameHeight =
-      baseParams?.element_frame_height !== undefined
-        ? normalizeElementFrameHeight(baseParams.element_frame_height)
-        : null;
-    if (remoteFrameHeight === null || shouldAdoptLocalParam(localFrameHeight, remoteFrameHeight, baseFrameHeight)) {
-      if (remoteFrameHeight === null || localFrameHeight !== remoteFrameHeight) {
-        mergedParams.element_frame_height = localFrameHeight;
-        needsRemotePush = true;
-      }
-    }
-  }
-  if (local.parametres?.view_font_family !== undefined) {
-    const localFontFamily = normalizeViewFontFamily(local.parametres.view_font_family);
-    const remoteFontFamily =
-      remote.parametres?.view_font_family !== undefined
-        ? normalizeViewFontFamily(remote.parametres.view_font_family)
-        : null;
-    const baseFontFamily =
-      baseParams?.view_font_family !== undefined ? normalizeViewFontFamily(baseParams.view_font_family) : null;
-    if (remoteFontFamily === null || shouldAdoptLocalParam(localFontFamily, remoteFontFamily, baseFontFamily)) {
-      if (remoteFontFamily === null || localFontFamily !== remoteFontFamily) {
-        mergedParams.view_font_family = localFontFamily;
-        needsRemotePush = true;
-      }
-    }
-  }
-  if (local.parametres?.view_font_size !== undefined) {
-    const localFontSize = normalizeViewFontSize(local.parametres.view_font_size);
-    const remoteFontSize =
-      remote.parametres?.view_font_size !== undefined
-        ? normalizeViewFontSize(remote.parametres.view_font_size)
-        : null;
-    const baseFontSize =
-      baseParams?.view_font_size !== undefined ? normalizeViewFontSize(baseParams.view_font_size) : null;
-    if (remoteFontSize === null || shouldAdoptLocalParam(localFontSize, remoteFontSize, baseFontSize)) {
-      if (remoteFontSize === null || localFontSize !== remoteFontSize) {
-        mergedParams.view_font_size = localFontSize;
-        needsRemotePush = true;
-      }
-    }
-  }
-  if (local.parametres?.menu_button_scale !== undefined) {
-    const localScale = normalizeMenuButtonScale(local.parametres.menu_button_scale);
-    const remoteScale =
-      remote.parametres?.menu_button_scale !== undefined
-        ? normalizeMenuButtonScale(remote.parametres.menu_button_scale)
-        : null;
-    const baseScale =
-      baseParams?.menu_button_scale !== undefined
-        ? normalizeMenuButtonScale(baseParams.menu_button_scale)
-        : null;
-    if (remoteScale === null || shouldAdoptLocalParam(localScale, remoteScale, baseScale)) {
-      if (remoteScale === null || localScale !== remoteScale) {
-        mergedParams.menu_button_scale = localScale;
-        needsRemotePush = true;
-      }
-    }
-  }
-  if (local.parametres?.element_badge_button_scale !== undefined) {
-    const localElemScale = normalizeElementBadgeButtonScale(local.parametres.element_badge_button_scale);
-    const remoteElemScale =
-      remote.parametres?.element_badge_button_scale !== undefined
-        ? normalizeElementBadgeButtonScale(remote.parametres.element_badge_button_scale)
-        : null;
-    const baseElemScale =
-      baseParams?.element_badge_button_scale !== undefined
-        ? normalizeElementBadgeButtonScale(baseParams.element_badge_button_scale)
-        : null;
-    if (remoteElemScale === null || shouldAdoptLocalParam(localElemScale, remoteElemScale, baseElemScale)) {
-      if (remoteElemScale === null || localElemScale !== remoteElemScale) {
-        mergedParams.element_badge_button_scale = localElemScale;
-        needsRemotePush = true;
-      }
-    }
-  }
-  if (local.parametres?.checkbox_size !== undefined) {
-    const localChk = normalizeCheckboxSize(local.parametres.checkbox_size);
-    const remoteChk =
-      remote.parametres?.checkbox_size !== undefined
-        ? normalizeCheckboxSize(remote.parametres.checkbox_size)
-        : null;
-    const baseChk =
-      baseParams?.checkbox_size !== undefined ? normalizeCheckboxSize(baseParams.checkbox_size) : null;
-    if (remoteChk === null || shouldAdoptLocalParam(localChk, remoteChk, baseChk)) {
-      if (remoteChk === null || localChk !== remoteChk) {
-        mergedParams.checkbox_size = localChk;
-        needsRemotePush = true;
-      }
-    }
-  }
-  if (local.parametres?.collapse_button_size !== undefined) {
-    const localCol = normalizeCollapseButtonSize(local.parametres.collapse_button_size);
-    const remoteCol =
-      remote.parametres?.collapse_button_size !== undefined
-        ? normalizeCollapseButtonSize(remote.parametres.collapse_button_size)
-        : null;
-    const baseCol =
-      baseParams?.collapse_button_size !== undefined
-        ? normalizeCollapseButtonSize(baseParams.collapse_button_size)
-        : null;
-    if (remoteCol === null || shouldAdoptLocalParam(localCol, remoteCol, baseCol)) {
-      if (remoteCol === null || localCol !== remoteCol) {
-        mergedParams.collapse_button_size = localCol;
-        needsRemotePush = true;
-      }
-    }
-  }
-  if (local.parametres?.calendar_month_zoom !== undefined) {
-    const localMz = normalizeCalendarZoom(local.parametres.calendar_month_zoom);
-    const remoteMz =
-      remote.parametres?.calendar_month_zoom !== undefined
-        ? normalizeCalendarZoom(remote.parametres.calendar_month_zoom)
-        : null;
-    const baseMz =
-      baseParams?.calendar_month_zoom !== undefined
-        ? normalizeCalendarZoom(baseParams.calendar_month_zoom)
-        : null;
-    if (remoteMz === null || shouldAdoptLocalParam(localMz, remoteMz, baseMz)) {
-      if (remoteMz === null || localMz !== remoteMz) {
-        mergedParams.calendar_month_zoom = localMz;
-        needsRemotePush = true;
-      }
-    }
-  }
-  if (local.parametres?.calendar_week_zoom !== undefined) {
-    const localWz = normalizeCalendarZoom(local.parametres.calendar_week_zoom);
-    const remoteWz =
-      remote.parametres?.calendar_week_zoom !== undefined
-        ? normalizeCalendarZoom(remote.parametres.calendar_week_zoom)
-        : null;
-    const baseWz =
-      baseParams?.calendar_week_zoom !== undefined
-        ? normalizeCalendarZoom(baseParams.calendar_week_zoom)
-        : null;
-    if (remoteWz === null || shouldAdoptLocalParam(localWz, remoteWz, baseWz)) {
-      if (remoteWz === null || localWz !== remoteWz) {
-        mergedParams.calendar_week_zoom = localWz;
-        needsRemotePush = true;
-      }
-    }
-  }
+  };
+  mergeNormalizedParam('element_color_criterion', normalizeElementColorCriterion);
+  mergeNormalizedParam('element_frame_height', normalizeElementFrameHeight);
+  mergeNormalizedParam('view_font_family', normalizeViewFontFamily);
+  mergeNormalizedParam('view_font_size', normalizeViewFontSize);
+  mergeNormalizedParam('menu_button_scale', normalizeMenuButtonScale);
+  mergeNormalizedParam('element_badge_button_scale', normalizeElementBadgeButtonScale);
+  mergeNormalizedParam('checkbox_size', normalizeCheckboxSize);
+  mergeNormalizedParam('collapse_button_size', normalizeCollapseButtonSize);
+  mergeNormalizedParam('calendar_month_zoom', normalizeCalendarZoom);
+  mergeNormalizedParam('calendar_week_zoom', normalizeCalendarZoom);
   const localMenuFavorites = parseMainMenuFavoritesParam(local.parametres?.main_menu_favorites);
   const remoteMenuFavorites = parseMainMenuFavoritesParam(remote.parametres?.main_menu_favorites);
   const baseMenuFavorites = parseMainMenuFavoritesParam(baseParams?.main_menu_favorites);
@@ -3727,6 +3744,7 @@ export type MultiCriteriaGroupKey =
   | 'categories'
   | 'priorites'
   | 'statuts'
+  | 'etats'
   | 'unites_periodicite'
   | 'personnes';
 
@@ -3742,6 +3760,8 @@ export interface MultiCriteriaFilterState {
   categories: string[];
   priorites: string[];
   statuts: string[];
+  etats?: string[];
+  filter_etats?: string[];
   unites_periodicite: string[];
   personnes: string[];
   onlyDuplicates?: boolean;
@@ -3766,6 +3786,7 @@ export function createEmptyMultiCriteriaFilter(): MultiCriteriaFilterState {
     categories: [],
     priorites: [],
     statuts: [],
+    etats: [],
     unites_periodicite: [],
     personnes: [],
     onlyDuplicates: false,
@@ -3774,15 +3795,18 @@ export function createEmptyMultiCriteriaFilter(): MultiCriteriaFilterState {
 
 export function buildMultiCriteriaGroups(
   refTables?: Partial<AgendaReferenceTables>,
-  personnes?: Personne[]
+  personnes?: Personne[],
+  options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
 ): MultiCriteriaGroupMeta[] {
   const defaults = createDefaultReferenceTables();
   const categories = refTables?.categories ?? defaults.categories;
   const priorites = refTables?.priorites?.length ? refTables.priorites : defaults.priorites;
   const statuts = refTables?.statuts?.length ? refTables.statuts : defaults.statuts;
   const people = Array.isArray(personnes) ? personnes : [];
+  const etatsEnabled = isEtatsModuleEnabledForFiltering(refTables, options);
+  const etats = Array.isArray(refTables?.etats) ? refTables.etats : [];
 
-  return [
+  const groups: MultiCriteriaGroupMeta[] = [
     {
       key: 'categories',
       title: 'Catégories',
@@ -3807,6 +3831,20 @@ export function buildMultiCriteriaGroups(
       allSummaryLabel: 'Tous statuts',
       options: statuts.map((s) => ({ id: s.id, label: s.nom, color: s.couleur })),
     },
+  ];
+  if (etatsEnabled) {
+    groups.push({
+      key: 'etats',
+      title: 'États',
+      allLabel: 'Tous',
+      allSummaryLabel: 'Tous états',
+      options: [
+        { id: '__none__', label: 'Sans état', color: '#64748b' },
+        ...etats.map((e) => ({ id: e.id, label: e.nom, color: e.couleur })),
+      ],
+    });
+  }
+  groups.push(
     {
       key: 'unites_periodicite',
       title: 'Unités de périodicité',
@@ -3833,8 +3871,9 @@ export function buildMultiCriteriaGroups(
           label: formatPersonName(p),
         })),
       ],
-    },
-  ];
+    }
+  );
+  return groups;
 }
 
 export function normalizeMultiCriteriaFilter(
@@ -3852,7 +3891,10 @@ export function normalizeMultiCriteriaFilter(
   }
 
   const normalizeList = (key: MultiCriteriaGroupKey): string[] => {
-    const raw = state[key];
+    const raw =
+      key === 'etats'
+        ? [...(Array.isArray(state.etats) ? state.etats : []), ...(Array.isArray(state.filter_etats) ? state.filter_etats : [])]
+        : state[key];
     if (!Array.isArray(raw)) return [];
     const rawSet = new Set(
       raw
@@ -3860,17 +3902,19 @@ export function normalizeMultiCriteriaFilter(
         .map((v) => v.trim())
         .filter(Boolean)
     );
-    const meta = groupByKey.get(key);
-    if (!meta) {
-      return Array.from(rawSet);
+    if (Array.isArray(groups)) {
+      const meta = groupByKey.get(key);
+      if (!meta) return key === 'etats' ? [] : Array.from(rawSet);
+      return meta.options.filter((o) => rawSet.has(o.id)).map((o) => o.id);
     }
-    return meta.options.filter((o) => rawSet.has(o.id)).map((o) => o.id);
+    return Array.from(rawSet);
   };
 
   return {
     categories: normalizeList('categories'),
     priorites: normalizeList('priorites'),
     statuts: normalizeList('statuts'),
+    etats: normalizeList('etats'),
     unites_periodicite: normalizeList('unites_periodicite'),
     personnes: normalizeList('personnes'),
     onlyDuplicates: Boolean(state.onlyDuplicates),
@@ -3878,11 +3922,26 @@ export function normalizeMultiCriteriaFilter(
 }
 
 export function isMultiCriteriaFilterActive(
-  state?: Partial<MultiCriteriaFilterState> | null
+  state?: Partial<MultiCriteriaFilterState> | null,
+  options?: {
+    refTables?: Partial<AgendaReferenceTables> | null;
+    parametres?: Partial<Parametres> | null;
+    enabledModules?: readonly string[] | null;
+  }
 ): boolean {
   if (!state || typeof state !== 'object') return false;
   if (state.onlyDuplicates) return true;
-  return MULTI_CRITERIA_GROUP_KEYS.some((k) => Array.isArray(state[k]) && state[k]!.length > 0);
+  if (MULTI_CRITERIA_GROUP_KEYS.some((k) => Array.isArray(state[k]) && state[k]!.length > 0)) {
+    return true;
+  }
+  const hasEtats =
+    (Array.isArray(state.etats) && state.etats.length > 0) ||
+    (Array.isArray(state.filter_etats) && state.filter_etats.length > 0);
+  if (!hasEtats) return false;
+  if (options && (options.refTables !== undefined || options.parametres !== undefined || options.enabledModules !== undefined)) {
+    return isEtatsModuleEnabledForFiltering(options.refTables, options);
+  }
+  return true;
 }
 
 export function toggleMultiCriteriaGroupAll(
@@ -3895,7 +3954,8 @@ export function toggleMultiCriteriaGroupAll(
   if (!group || group.options.length === 0) {
     return normalized;
   }
-  const allSelected = normalized[groupKey].length === group.options.length;
+  const currentList = Array.isArray(normalized[groupKey]) ? normalized[groupKey]! : [];
+  const allSelected = currentList.length === group.options.length;
   return {
     ...normalized,
     [groupKey]: allSelected ? [] : group.options.map((o) => o.id),
@@ -3911,7 +3971,8 @@ export function toggleMultiCriteriaOption(
   const normalized = normalizeMultiCriteriaFilter(state, groups);
   const cleanId = String(optionId || '').trim();
   if (!cleanId) return normalized;
-  const currentSet = new Set(normalized[groupKey]);
+  const currentList = Array.isArray(normalized[groupKey]) ? normalized[groupKey]! : [];
+  const currentSet = new Set(currentList);
   if (currentSet.has(cleanId)) {
     currentSet.delete(cleanId);
   } else {
@@ -3942,12 +4003,14 @@ export function filterElementsByMultiCriteria(
   state: Partial<MultiCriteriaFilterState> | null | undefined,
   refTables?: Partial<AgendaReferenceTables>,
   personnes?: Personne[],
-  allElementsPool?: AgendaElement[]
+  allElementsPool?: AgendaElement[],
+  options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
 ): AgendaElement[] {
-  if (!state || !isMultiCriteriaFilterActive(state)) {
+  if (!state || !isMultiCriteriaFilterActive(state, { refTables, ...options })) {
     return [...(elements || [])];
   }
-  const groups = buildMultiCriteriaGroups(refTables, personnes);
+  const etatsEnabled = isEtatsModuleEnabledForFiltering(refTables, options);
+  const groups = buildMultiCriteriaGroups(refTables, personnes, options);
   const normalized = normalizeMultiCriteriaFilter(state, groups);
 
   const pool = allElementsPool && allElementsPool.length > 0 ? allElementsPool : elements;
@@ -3958,6 +4021,7 @@ export function filterElementsByMultiCriteria(
   const catSet = new Set(normalized.categories);
   const prioSet = new Set(normalized.priorites);
   const statSet = new Set(normalized.statuts);
+  const etatSet = new Set(etatsEnabled && Array.isArray(normalized.etats) ? normalized.etats : []);
   const unitSet = new Set(normalized.unites_periodicite);
   const persSet = new Set(normalized.personnes);
 
@@ -3992,8 +4056,26 @@ export function filterElementsByMultiCriteria(
 
     if (statSet.size > 0) {
       const statItem = resolveRefItemForElement(refTables, 'statuts', t);
-      const effectiveStatId = statItem?.id || (t.statutId ? String(t.statutId).trim() : '');
+      const specFallback = !statItem ? getSystemLockedStatusSpec(t.statutId || t.statut) : null;
+      const fallbackList = refTables?.statuts?.length ? refTables.statuts : DEFAULT_STATUTS;
+      const resolvedByCode =
+        !statItem && specFallback
+          ? fallbackList.find((s) => s.systemCode === specFallback.systemCode)
+          : undefined;
+      const effectiveStatId =
+        statItem?.id || resolvedByCode?.id || (t.statutId ? String(t.statutId).trim() : '');
       if (!effectiveStatId || !statSet.has(effectiveStatId)) return false;
+    }
+
+    if (etatsEnabled && etatSet.size > 0) {
+      const etatItem = resolveRefItemForElement(refTables, 'etats', t);
+      const effectiveEtatId = etatItem?.id || (typeof t.etatId === 'string' ? t.etatId.trim() : '');
+      const effectiveEtatNom = etatItem?.nom || (typeof t.etat === 'string' ? t.etat.trim() : '');
+      if (!effectiveEtatId && !effectiveEtatNom) {
+        if (!etatSet.has('__none__')) return false;
+      } else if (!effectiveEtatId || !etatSet.has(effectiveEtatId)) {
+        return false;
+      }
     }
 
     if (unitSet.size > 0) {
@@ -4041,8 +4123,8 @@ export function formatMultiCriteriaSummary(
   }
 
   for (const group of groups) {
-    const selectedIds = normalized[group.key];
-    if (!selectedIds || selectedIds.length === 0) continue;
+    const selectedIds = Array.isArray(normalized[group.key]) ? normalized[group.key]! : [];
+    if (selectedIds.length === 0) continue;
     if (group.options.length > 0 && selectedIds.length === group.options.length) {
       tokens.push(group.allSummaryLabel);
     } else {

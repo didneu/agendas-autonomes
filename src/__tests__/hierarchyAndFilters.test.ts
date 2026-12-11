@@ -4844,5 +4844,120 @@ test('Lot 3 — Domaine : opérateurs booléens ET/OU/NON, guillemets, parenthè
   assert.equal(L.validateRegexFilterPattern('[abc').isValid, false);
 });
 
+test('Étape 4/11 : Verrouillage des 7 Statuts, liberté des États, migration rétrocompatible et purgeEtatsModuleData', async () => {
+  const L = await import('../logic');
+  const refs = createDefaultReferenceTables();
+  assert.equal(refs.statuts.length, 7);
+
+  for (const s of refs.statuts) {
+    const del = deleteReferenceTableItemWithReassignment(refs, [], 'statuts', s.id);
+    assert.equal(del.ok, false);
+    assert.equal(del.reason, 'system-status-locked');
+    assert.throws(() => L.updateReferenceTableItemAndSyncElements(refs, [], 'statuts', { id: s.id, nom: `${s.nom} X`, couleur: s.couleur }));
+  }
+  assert.throws(() => L.updateReferenceTableItemAndSyncElements(refs, [], 'statuts', { nom: 'Statut Libre', couleur: '#123456' }));
+  const colored = L.updateReferenceTableItemAndSyncElements(refs, [], 'statuts', { id: 'stat_active', nom: 'Activé', couleur: '#15803d' });
+  assert.equal(colored.item.nom, 'Activé');
+  assert.equal(colored.item.couleur, '#15803d');
+
+  // États libres sans verrouillage (création, renommage, suppression jusqu'à liste vide Vierge)
+  const created = L.updateReferenceTableItemAndSyncElements({ ...colored.refTables, etats: [] }, [], 'etats', { nom: 'En cours', couleur: '#0284c7' });
+  const elList: AgendaElement[] = [{ ...mockElements[0], id_element: 901, statut: 'Activé', statutId: 'stat_active', etat: 'En cours', etatId: created.item.id }];
+  const renamed = L.updateReferenceTableItemAndSyncElements(created.refTables, elList, 'etats', { id: created.item.id, nom: 'Validé client', couleur: '#16a34a' });
+  assert.equal(renamed.elements[0].etat, 'Validé client');
+  const emptied = deleteReferenceTableItemWithReassignment(renamed.refTables, renamed.elements, 'etats', created.item.id, null);
+  assert.equal(emptied.ok, true);
+  assert.deepEqual(emptied.refTables.etats, []);
+  assert.equal(emptied.elements[0].etatId, null);
+  assert.equal(emptied.elements[0].etat, undefined);
+
+  // Migration rétrocompatible avec et sans libellés personnalisés
+  const migCustom = L.migrateLegacyAgendaStatusesAndModules(
+    { statuts: [{ id: 'stat_active', nom: 'Active', couleur: '#3b82f6' }, { id: 'stat_colis', nom: 'Colis expédié', couleur: '#0ea5e9' }] },
+    [{ ...mockElements[0], id_element: 1, statut: 'Colis expédié', statutId: 'stat_colis' }],
+    { liste_nom: 'Boutique', theme: 'sombre' }
+  );
+  assert.deepEqual(migCustom.parametres.enabled_modules, ['etats_personnalises']);
+  assert.equal(migCustom.refTables.etats?.[0]?.nom, 'Colis expédié');
+  assert.equal(migCustom.elements[0].statut, 'Activé');
+  assert.equal(migCustom.elements[0].etat, 'Colis expédié');
+  assert.equal(migCustom.elements[0].etatId, 'stat_colis');
+
+  const migSysOnly = L.migrateLegacyAgendaStatusesAndModules(
+    { statuts: [{ id: 'stat_active', nom: 'Active', couleur: '#3b82f6' }, { id: 'stat_blocage', nom: 'Blocage', couleur: '#ef4444' }] },
+    [{ ...mockElements[0], id_element: 2, statut: 'Active' }, { ...mockElements[0], id_element: 3, statut: 'Blocage' }],
+    { liste_nom: 'Standard', theme: 'sombre' }
+  );
+  assert.deepEqual(migSysOnly.parametres.enabled_modules, []);
+  assert.equal(migSysOnly.refTables.etats, undefined);
+  assert.equal(migSysOnly.elements[0].statut, 'Activé');
+  assert.equal(migSysOnly.elements[1].statut, 'Bloqué');
+
+  // purgeEtatsModuleData : suppression totale des données États sans altérer les 7 Statuts (ni leur couleur personnalisée)
+  const purged = L.purgeEtatsModuleData(
+    { ...colored.refTables, etats: [{ id: 'e1', nom: 'Test', couleur: '#0ea5e9', ordre: 1 }] },
+    [{ ...mockElements[0], id_element: 10, statut: 'Activé', statutId: 'stat_active', etat: 'Test', etatId: 'e1' }],
+    { liste_nom: 'Boutique', theme: 'sombre', enabled_modules: ['etats_personnalises'], etats_template_id: 'logistique' }
+  );
+  assert.equal(purged.refTables.etats, undefined);
+  assert.equal(purged.refTables.statuts.length, 7);
+  assert.equal(purged.refTables.statuts.find((s) => s.id === 'stat_active')?.couleur, '#15803d');
+  assert.equal(purged.elements[0].etat, undefined);
+  assert.equal(purged.elements[0].etatId, undefined);
+  assert.equal(purged.parametres.etats_template_id, undefined);
+  assert.deepEqual(purged.parametres.enabled_modules, []);
+});
+
+test('Étape 4/11 : Filtres, recherche et tri rétrocompatibles Activé/Active, Bloqué/Blocage et etat conditionné au module', async () => {
+  const L = await import('../logic');
+  const today = '2026-12-01';
+  const baseRefs = createDefaultReferenceTables();
+  const refsWithEtats = {
+    ...baseRefs,
+    etats: [
+      { id: 'e1', nom: 'En transit', couleur: '#0284c7', ordre: 1 },
+      { id: 'e2', nom: 'Livré', couleur: '#16a34a', ordre: 2 },
+    ],
+  };
+  const items: AgendaElement[] = integrateElementsLogic([], [
+    { id_element: 1, titre_element: 'Colis A', date_prevue: today, statut: 'Active', etat: 'En transit', etatId: 'e1' },
+    { id_element: 2, titre_element: 'Colis B', date_prevue: today, statut: 'Activé', statutId: 'stat_active', etat: 'Livré', etatId: 'e2' },
+    { id_element: 3, titre_element: 'Colis C', date_prevue: today, statut: 'Blocage' },
+    { id_element: 4, titre_element: 'Colis D', date_prevue: today, statut: 'Bloqué', statutId: 'stat_blocage' },
+    { id_element: 5, titre_element: 'Colis E', date_prevue: today },
+  ], 'replace');
+  assert.equal(items.find((e) => e.id_element === 5)?.statut, 'Activé');
+
+  assert.deepEqual(filterElements(items, 'statut_activé', today, false, null, null, baseRefs).map((e) => e.id_element), [1, 2, 5]);
+  assert.deepEqual(filterElements(items, 'statut_active', today, false, null, null, baseRefs).map((e) => e.id_element), [1, 2, 5]);
+  assert.deepEqual(filterElements(items, 'statId:stat_active', today, false, null, null, baseRefs).map((e) => e.id_element), [1, 2, 5]);
+  assert.deepEqual(filterElements(items, 'statut_bloqué', today, false, null, null, baseRefs).map((e) => e.id_element), [3, 4]);
+  assert.deepEqual(filterElements(items, 'statut_blocage', today, false, null, null, baseRefs).map((e) => e.id_element), [3, 4]);
+  assert.deepEqual(filterElements(items, 'statId:stat_blocage', today, false, null, null, baseRefs).map((e) => e.id_element), [3, 4]);
+
+  assert.deepEqual(filterAndSearchElements(items, { filterKey: 'toutes', todayStr: today, searchQuery: 'Activé', refTables: baseRefs }).map((e) => e.id_element), [1, 2, 5]);
+  assert.deepEqual(filterAndSearchElements(items, { filterKey: 'toutes', todayStr: today, searchQuery: 'Active', refTables: baseRefs }).map((e) => e.id_element), [1, 2, 5]);
+  assert.deepEqual(filterAndSearchElements(items, { filterKey: 'toutes', todayStr: today, searchQuery: 'Bloqué', refTables: baseRefs }).map((e) => e.id_element), [3, 4]);
+  assert.deepEqual(filterAndSearchElements(items, { filterKey: 'toutes', todayStr: today, searchQuery: 'Blocage', refTables: baseRefs }).map((e) => e.id_element), [3, 4]);
+
+  // Module etats_personnalises actif : filtres, multicritères, corpus et tri actifs
+  assert.deepEqual(filterElements(items, 'etat:e1', today, false, null, null, refsWithEtats, { enabledModules: ['etats_personnalises'] }).map((e) => e.id_element), [1]);
+  assert.deepEqual(filterElements(items, 'toutes', today, false, null, null, refsWithEtats, { filterEtatId: 'e2', enabledModules: ['etats_personnalises'] }).map((e) => e.id_element), [2]);
+  assert.deepEqual(filterElements(items, 'toutes', today, false, null, null, refsWithEtats, { filter_etats: ['e1', '__none__'], enabledModules: ['etats_personnalises'] }).map((e) => e.id_element), [1, 5, 3, 4]);
+  assert.equal(buildMultiCriteriaGroups(refsWithEtats, [], { enabledModules: ['etats_personnalises'] }).some((g) => g.key === 'etats'), true);
+  assert.deepEqual(filterElementsByMultiCriteria(items, { ...createEmptyMultiCriteriaFilter(), etats: ['e1'] }, refsWithEtats, [], items, { enabledModules: ['etats_personnalises'] }).map((e) => e.id_element), [1]);
+  assert.ok(L.compareElementsByRefTableCriterion(items[0], items[1], 'etats', refsWithEtats, { enabledModules: ['etats_personnalises'] }) < 0);
+
+  // Module etats_personnalises désactivé : 100 % neutre/inactif (aucun élément bloqué)
+  assert.equal(filterElements(items, 'etat:e1', today, false, null, null, refsWithEtats, { enabledModules: [] }).length, 5);
+  assert.equal(filterElements(items, 'toutes', today, false, null, null, refsWithEtats, { filterEtatId: 'e1', filter_etats: ['e2'], parametres: { enabled_modules: [] } }).length, 5);
+  assert.equal(buildMultiCriteriaGroups(refsWithEtats, [], { enabledModules: [] }).some((g) => g.key === 'etats'), false);
+  assert.equal(isMultiCriteriaFilterActive({ ...createEmptyMultiCriteriaFilter(), etats: ['e1'] }, { refTables: refsWithEtats, enabledModules: [] }), false);
+  assert.equal(filterElementsByMultiCriteria(items, { ...createEmptyMultiCriteriaFilter(), etats: ['e1'] }, refsWithEtats, [], items, { enabledModules: [] }).length, 5);
+  assert.equal(L.compareElementsByRefTableCriterion(items[0], items[1], 'etats', refsWithEtats, { enabledModules: [] }), 0);
+  assert.equal(buildExpandedElementSearchCorpus(items[0], { refTables: refsWithEtats, enabledModules: [] }).includes('En transit'), false);
+});
+
+
 
 

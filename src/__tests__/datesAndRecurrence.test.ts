@@ -352,8 +352,24 @@ test('integrateElementsLogic replaces and merges elements and maintains sort', (
   assert.equal(replaced.length, 2);
   assert.equal(replaced[0].titre_element, 'Élément A'); // sorted earlier date
   assert.equal(replaced[0].ordre, 5);
+  assert.equal(replaced[0].statut, 'Activé');
   assert.equal(replaced[1].titre_element, 'Élément B');
   assert.equal(replaced[1].ordre, 10);
+  assert.equal(replaced[1].statut, 'Activé');
+
+  const legacyImported = integrateElementsLogic(
+    [],
+    [
+      { id_element: 501, titre_element: 'Hérité A', date_prevue: '2026-11-10', priorite: 'Normale', statut: 'Active' },
+      { id_element: 502, titre_element: 'Hérité B', date_prevue: '2026-11-11', priorite: 'Normale', statut: 'Blocage' },
+    ],
+    'replace'
+  );
+  assert.equal(legacyImported.find((e) => e.id_element === 501)?.statut, 'Active');
+  assert.equal(legacyImported.find((e) => e.id_element === 502)?.statut, 'Blocage');
+  const normalizedLegacy = ensureReferenceTablesForElements(undefined, legacyImported);
+  assert.equal(normalizedLegacy.elements.find((e) => e.id_element === 501)?.statut, 'Activé');
+  assert.equal(normalizedLegacy.elements.find((e) => e.id_element === 502)?.statut, 'Bloqué');
 });
 
 test('moveElementToDate updates date_prevue of specified element', () => {
@@ -4107,3 +4123,72 @@ test('toggleElementCompleteWithRecurrence preserves active status before check, 
   assert.equal(logic.SYSTEM_LOCKED_STATUS_SPECS.length, 7);
 });
 
+test('Étape 4/11 : toggleElementCompleteWithRecurrence conserve les 5 statuts actifs et etat/etatId sans repli forcé sur Terminé/Supprimé', () => {
+  const refs = {
+    ...createDefaultReferenceTables(),
+    etats: [{ id: 'etat_prep', nom: 'En préparation', couleur: '#0ea5e9', ordre: 1 }],
+  };
+  const activeStatuses: Array<{ input: AgendaElement['statut']; expected: AgendaElement['statut']; id: string }> = [
+    { input: 'Nouveau', expected: 'Nouveau', id: 'stat_nouveau' },
+    { input: 'En attente', expected: 'En attente', id: 'stat_en_attente' },
+    { input: 'Bloqué', expected: 'Bloqué', id: 'stat_blocage' },
+    { input: 'Reporté', expected: 'Reporté', id: 'stat_reporte' },
+    { input: 'Activé', expected: 'Activé', id: 'stat_active' },
+    { input: 'Active', expected: 'Activé', id: 'stat_active' },
+    { input: 'Blocage', expected: 'Bloqué', id: 'stat_blocage' },
+  ];
+
+  for (let i = 0; i < activeStatuses.length; i++) {
+    const spec = activeStatuses[i];
+    const baseId = 300 + i * 10;
+    const recItem: AgendaElement = {
+      ...mockElements[0],
+      id_element: baseId,
+      titre_element: `Récurrent ${spec.input}`,
+      date_prevue: '2026-12-01',
+      statut: spec.input,
+      statutId: spec.id,
+      etat: 'En préparation',
+      etatId: 'etat_prep',
+      recursif: true,
+      recurrence_unit: 'jour',
+      recurrence_frequency: 1,
+      recurrence_interval: 1,
+    };
+    const res = toggleElementCompleteWithRecurrence([recItem], baseId, undefined, refs);
+    assert.equal(res.ok, true);
+    assert.equal(res.reactivated, false);
+    const completed = res.elements.find((e) => e.id_element === baseId)!;
+    const spawned = res.elements.find((e) => e.id_element === baseId + 1)!;
+    assert.equal(completed.statut, 'Terminé');
+    assert.equal(completed.statutId, 'stat_termine');
+    assert.equal(completed.etat, 'En préparation');
+    assert.equal(completed.etatId, 'etat_prep');
+    assert.equal(spawned.statut, spec.expected);
+    assert.equal(spawned.statutId, spec.id);
+    assert.equal(spawned.etat, 'En préparation');
+    assert.equal(spawned.etatId, 'etat_prep');
+  }
+
+  // Création directe à Terminé ou Supprimé : aucun repli forcé vers Activé à l'import, à la normalisation ou lors du cochage d'un tiers
+  const directTerminal = integrateElementsLogic(
+    [],
+    [
+      { id_element: 401, titre_element: 'Créé terminé', date_prevue: '2026-12-01', statut: 'Terminé', statutId: 'stat_termine', etat: 'En préparation', etatId: 'etat_prep' },
+      { id_element: 402, titre_element: 'Créé supprimé', date_prevue: '2026-12-01', statut: 'Supprimé', statutId: 'stat_supprime', isTrash: true },
+      { id_element: 403, titre_element: 'Actif voisin', date_prevue: '2026-12-01', statut: 'Reporté', statutId: 'stat_reporte', recursif: true, recurrence_unit: 'semaine' },
+    ],
+    'replace'
+  );
+  assert.equal(directTerminal.find((e) => e.id_element === 401)?.statut, 'Terminé');
+  assert.equal(directTerminal.find((e) => e.id_element === 402)?.statut, 'Supprimé');
+  const ensured = ensureReferenceTablesForElements(refs, directTerminal);
+  assert.equal(ensured.elements.find((e) => e.id_element === 401)?.statut, 'Terminé');
+  assert.equal(ensured.elements.find((e) => e.id_element === 402)?.statut, 'Supprimé');
+  const migrated = migrateLegacyAgendaStatusesAndModules(refs, directTerminal, { liste_nom: 'Test', theme: 'sombre', enabled_modules: ['etats_personnalises'] });
+  assert.equal(migrated.elements.find((e) => e.id_element === 401)?.statut, 'Terminé');
+  assert.equal(migrated.elements.find((e) => e.id_element === 402)?.statut, 'Supprimé');
+  const toggledNeighbor = toggleElementCompleteWithRecurrence(migrated.elements, 403, undefined, migrated.refTables);
+  assert.equal(toggledNeighbor.elements.find((e) => e.id_element === 401)?.statut, 'Terminé');
+  assert.equal(toggledNeighbor.elements.find((e) => e.id_element === 402)?.statut, 'Supprimé');
+});
