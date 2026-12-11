@@ -11,7 +11,7 @@
 
 ## Table des matières
 
-- **1. Phase 1 — Assainissement préalable du socle (« Socle sain »)** — *Portée : Jalons `S.1` à `S.3` (domaine, stockage/SAF, retrait des boutons grisés) et travaux restants*
+- **1. Phase 1 — Assainissement préalable du socle (« Socle sain »)** — *Portée : Jalons `S.1` à `S.3` (domaine, stockage/SAF, retrait des boutons grisés), `Jalon S.4` (finitions développeur) et travaux restants*
   - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
 - **2. Phase 2 — Cadrage stratégique et périmètre (`🔒 VERROUILLÉE`)** — *Portée : vision « Cami le Carmalin » (56 Carnets) et synthèse des 9 arbitrages validés*
   - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
@@ -40,9 +40,10 @@
 - **Jalon S.1 :** Audit et correction des cas limites de calculs dans le domaine pur (`src/domain/` : dates ISO/FR, calculs de fin de mois et années bissextiles, récurrences cycliques, compteurs et arborescence hiérarchique WBS) avec pose de tests automatisés de non-régression.
 - **Jalon S.2 :** Audit et renforcement du moteur de stockage et de synchronisation (`src/storage/`), contrôle de robustesse du coffre-fort chiffré (`PBKDF2 / AES-GCM`), vérification des écritures atomiques et des flux virtuels Android SAF / FSA.
 - **Jalon S.3 :** *(Option 1 validée)* Élagage du code mort et retrait du DOM des boutons/onglets factices (*Statistiques*, *Multi-utilisateurs*, *Pomodoro*, *WBS réflexif*, *Verrouillage collaboratif*, *Local Universel*, *WebDAV*, *Google Sheets · En validation*), tout en masquant proprement sans bouton grisé et en préservant en coulisses le socle Serveur PHP et le Coffre-fort PIN. *(Sous-lot S.3.3 `<symbol>` déjà accompli en v1.8.0.6).*
+- **Jalon S.4 (Volet Développeur — exécution souple avant verrouillage final) :** Affinage de fonctionnalités existantes, corrections d'interface visuelle et derniers ajouts ou suppressions ciblés souhaités par le développeur sur le socle actuel avant la clôture de la Phase 1.
 
 ### Ce qu'il manque pour finaliser cette étape
-**L'arbitrage S.3 (Option 1) est validé ; il ne manque que l'exécution effective du code des jalons S.1, S.2 et S.3, puis votre recette et le verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 1.**
+**L'arbitrage S.3 (Option 1) est validé ; il manque l'exécution effective du code des jalons techniques S.1, S.2 et S.3, le traitement au fil de l'eau de vos retours pour le Jalon S.4, puis votre recette et le verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 1.**
 
 ---
 

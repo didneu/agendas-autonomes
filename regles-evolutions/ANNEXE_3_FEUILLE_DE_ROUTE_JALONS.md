@@ -8,10 +8,11 @@
 
 ## Table des matières
 
-- **1. Phase 1 — Jalons d'Assainissement Préalable (« Socle Sain »)** — *Portée : remise à niveau complète du code existant avant les grandes évolutions*
+- **1. Phase 1 — Jalons d'Assainissement Préalable (« Socle Sain »)** — *Portée : remise à niveau complète du code existant avant les grandes évolutions (`S.1`–`S.3`) et volet finitions du développeur (`S.4`)*
   - Jalon S.1 : Audit & Assainissement du Domaine Métier Pur — *Portée : dates, récurrences, arborescence WBS et tests de non-régression dans `src/domain/`*
   - Jalon S.2 : Audit Stockage, Synchronisation & Robustesse Virtual SAF — *Portée : écritures atomiques, conflits multi-appareils, Google Drive/Android SAF et coffre-fort chiffré*
   - Jalon S.3 : Élagage des Options Grisées & Factorisation Vectorielle — *Portée : retrait des entrées factices, préservation PHP/PIN et refactorisation SVG `<symbol>`*
+  - Jalon S.4 : Finitions Utilisateur, Ajustements Visuels & Derniers Ajouts ou Retraits Ciblés (Volet Développeur) — *Portée : affinage fonctionnel, retouches d'interface visuelle et ajustements bornés exécutés de manière souple avant verrouillage de la Phase 1*
 - **2. Phase 5 — Feuille de Route des Jalons d'Évolution (`E.1` à `E.6`)** — *Portée : ordonnancement des priorités, contenu et mode IA recommandé de chaque jalon*
   - Lot Précurseur Urgent : Annuaire Email (`Lot A`) & Passerelle `.ics` (`Lot B`) — *Portée : champ email dans l'Annuaire, transfert `.ics` multi-destinataires et découpage en 7 étapes*
   - Jalon E.1 : Socle Technique, Application Mère & 1er Module Satellite — *Portée : allègement du démarrage, chargement dynamique et calculs financiers exacts aux centimes*
@@ -49,6 +50,11 @@ Avant de lancer le développement des nouveaux archétypes de Carnets, le socle 
   - Masquage propre de l'UI (sans bouton grisé) avec préservation en coulisses du socle **Serveur PHP** et du **Coffre-fort chiffré PIN (`PBKDF2 / AES-GCM`)**.
   - Factorisation des symboles vectoriels SVG via `<symbol>` (`✅ fait en v1.8.0.6`) et suppression de `jsPDF` + des 2 entrées PDF obsolètes (`menu-doc-cdc`, `menu-doc-shots`, `✅ fait en v1.8.0.8`).
 - **Statut :** `⏳ Option 1 validée par le développeur — prêt pour implémentation Phase 1`.
+
+### Jalon S.4 : Finitions Utilisateur, Ajustements Visuels & Derniers Ajouts ou Retraits Ciblés *(Volet Développeur)*
+- **Objectifs :** Rassembler vos propres demandes d'amélioration sur l'application actuelle — affinage de fonctionnalités existantes, corrections ou retouches de l'interface visuelle, ainsi que vos derniers ajouts ou suppressions ciblés de fonctionnalités — afin de stabiliser une base agréable et conforme à votre usage quotidien avant d'engager les grandes évolutions structurelles.
+- **Périmètre & Exécution :** Réglages visuels et ergonomiques (dans le respect du recueil `REGLES_UI.md`), ajustements de comportements existants, et ajouts ou suppressions ciblés sur le socle actuel *(sans anticiper l'éclatement modulaire ou la refonte des bases de données)*. Chaque demande est auditée puis traitée **de manière souple au fil de l'eau avant le verrouillage final de la Phase 1**, par petites étapes ciblées préservant la rétrocompatibilité des données existantes et zéro régression visuelle.
+- **Statut :** `⏳ Ouvert en mode souple jusqu'au verrouillage final de la Phase 1 (en attente des retours pratiques du développeur)`.
 
 ---
 

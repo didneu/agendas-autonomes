@@ -8,6 +8,7 @@
 - **1.1. Jalon S.1 :** Audit et correction des cas limites de calculs dans le domaine pur *(À venir)*.
 - **1.2. Jalon S.2 :** Audit et renforcement du moteur de stockage et du coffre-fort chiffré *(À venir)*.
 - **1.3. Jalon S.3 :** Élagage du code mort et retrait des boutons/onglets factices *(Partiellement fait en v1.8.0.6, à finaliser)*.
+- **1.4. Jalon S.4 (Volet Développeur) :** Finitions utilisateur, retouches visuelles et derniers ajouts ou suppressions ciblés de fonctionnalités *(Ouvert de manière souple sur vos retours avant verrouillage de la Phase 1)*.
 
 ## 2. Phase 2 — Cadrage stratégique et périmètre de l'évolution (`🔒 VERROUILLÉE`)
 - **2.1. FAIT :** Cadrage de l'identité cible « Cami le Carmalin », du vocable « Carnet », des 56 archétypes (`28 + 28`) et des 9 arbitrages structurants.
