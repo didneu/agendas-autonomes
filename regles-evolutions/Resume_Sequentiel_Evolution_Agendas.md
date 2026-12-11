@@ -9,6 +9,31 @@
 
 ---
 
+## Table des matières
+
+- **1. Phase 1 — Assainissement préalable du socle (« Socle sain »)** — *Portée : Jalons `S.1` à `S.3` (domaine, stockage/SAF, retrait des boutons grisés) et travaux restants*
+  - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
+- **2. Phase 2 — Cadrage stratégique et périmètre (`🔒 VERROUILLÉE`)** — *Portée : vision « Cami le Carmalin » (56 Carnets) et synthèse des 9 arbitrages validés*
+  - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
+- **3. Phase 3 — Spécifications fonctionnelles détaillées (Annexe 1)** — *Portée : 56 archétypes, 4 régimes, 7 regroupements, cas d'usage et fiches détaillées restantes*
+  - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
+- **4. Phase 4 — Spécifications techniques & Contrats d'architecture (Annexe 2)** — *Portée : App Mère, SQLite-Wasm + OPFS, DeltaSync, `.apk` et schémas SQL / interfaces TypeScript à compléter*
+  - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
+- **5. Phase 5 — Feuille de route globale des Jalons (Annexe 3)** — *Portée : ordonnancement du Lot Précurseur (`Email + .ics`), module `États` et jalons `E.1` à `E.6`*
+  - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
+- **6. Phase 6 — Découpage en lots du jalon actif** — *Portée : règles de découpage en paquets autonomes sans dépendance circulaire*
+  - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
+- **7. Phase 7 — Préparation des ressources** — *Portée : inventaire et vérification préalable des outils, hébergements ou SDK externes*
+  - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
+- **8. Phase 8 — Préparation du contexte & Rédaction des Prompts** — *Portée : inspection ciblée, découpage en étapes (`1/N`) et rédaction des prompts Obsidian*
+  - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
+- **9. Phase 9 — Implémentation chirurgicale** — *Portée : intégration du code étape par étape sans raccourci ni régression*
+  - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
+- **10. Phase 10 — Validation, Verrouillage & Boucles de progression** — *Portée : chaîne de tests, recette humaine, documentation, push GitHub et boucles de progression*
+  - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
+
+---
+
 ## 1. Phase 1 — Assainissement préalable du socle existant (« Socle sain »)
 
 ### Déjà prévu au plan d'action (Annexe 3 §1)

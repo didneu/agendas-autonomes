@@ -1,6 +1,6 @@
 # Règles Système Personnalisées du Projet — « Cami le Carmalin » *(ex-« Mes Agendas Autonomes »)*
 
-> **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier, `/ARCHITECTURE_MAP.md` et `/REPRISE_TRAVAIL.md` (< 25 lignes) avant toute analyse, génération de prompts ou modification du dépôt — au démarrage d'une session comme immédiatement après toute compaction de contexte (si `STATUT: EN_COURS`, reprends directement à l'étape `[>]` sans refaire les étapes `[x]`, et mets à jour `/REPRISE_TRAVAIL.md` à chaque étape d'une intervention multi-étapes jusqu'à remise à `INACTIF`). Lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif.**
+> **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier, `/ARCHITECTURE_MAP.md` et `/REPRISE_TRAVAIL.md` (< 25 lignes) avant toute analyse, génération de prompts ou modification du dépôt — au démarrage d'une session comme immédiatement après toute compaction de contexte (si `STATUT: EN_COURS`, reprends directement à l'étape `[>]` sans refaire les étapes `[x]`, et mets à jour `/REPRISE_TRAVAIL.md` à chaque étape d'une intervention multi-étapes jusqu'à remise à `INACTIF`). Lis impérativement et intégralement `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif.**
 
 ---
 
@@ -56,14 +56,10 @@
 - **Plafonds stricts de volumétrie (`src/__tests__/architectureGuard.test.ts`) :**
   - `/REGLES_PROJET.md` : strictement **< 160 lignes**.
   - `/regles-evolutions/REGLES_EVOLUTIONS.md` : strictement **< 220 lignes**.
-  - `/regles-evolutions/REGLES_UI.md` : strictement **< 150 lignes**.
-  - `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` : strictement **< 250 lignes** (avec Bloc Exécutif `§1` maintenu **< 90 lignes**).
-  - `/regles-evolutions/ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md` : strictement **< 400 lignes**.
-  - `/regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md` : strictement **< 400 lignes**.
-  - `/regles-evolutions/ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md` : strictement **< 350 lignes**.
-  - `/regles-evolutions/Resume_Sequentiel_Evolution_Agendas.md` : strictement **< 150 lignes**.
+  - `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` : **tête de lecture uniquement** (`Table des matières` + `§1 Bloc Exécutif < 90 lignes`, total avant `§2 < 120 lignes`), sans plafond sur les sections suivantes.
   - `/ARCHITECTURE_MAP.md` : entre **35 et 120 lignes** incluses.
   - `/REPRISE_TRAVAIL.md` : strictement **< 25 lignes**.
+  - *Documents sans plafond global :* `/regles-evolutions/REGLES_UI.md` et l'ensemble des documents d'étude, d'annexes et de suivi de `/regles-evolutions/` croissent librement, régis par la Table des matières enrichie et la Juste Verbalisation (`/regles-evolutions/REGLES_EVOLUTIONS.md §1.3`).
   - `index.html` : strictement **< 2 700 lignes**.
   - Façades `src/logic.ts` et `src/storageEngine.ts` : strictement **< 500 lignes**.
   - `src/ui/bootstrapApp.ts` : strictement **< 600 lignes**.
@@ -124,5 +120,5 @@
 ## 5. Mode d'évolution du projet & Verrou Anti-Compaction
 
 - **Critères d'aiguillage obligatoires :** Le **« Mode d'évolution du projet »** s'active dès qu'une demande est explicite à ce titre **ou** implique au moins un critère suivant : réflexion, assainissement, cadrage, spécifications, feuille de route, lots, ressources, prompts d'évolution, **proposition** d'architecture ou de format, modification touchant **≥ 2 couches DAG ou > 3 fichiers**, ajout/retrait d'une dépendance ou capacité majeure, ou impact sur `§3`.
-- **Lecture préalable & frontière « Proposition ➔ Code » :** Avant toute analyse ou action, lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` (`view_file`) puis applique son protocole de lecture économique sur `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` ; pour toute conception, évolution ou génération de prompts portant sur un nouveau module indépendant ou un nouveau template d'archétype, lis également obligatoirement [`/regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md §6`](./regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md) avant d'agir. Un accord du développeur sur une proposition (*« oui »*, choix numérotés) vaut **validation de cadrage/arbitrage uniquement** — jamais autorisation tacite d'écrire du code sans ordre explicite (*« passe au code »* ou Phase 8–9 validée).
+- **Lecture préalable & frontière « Proposition ➔ Code » :** Avant toute analyse ou action, lis impérativement et intégralement `/regles-evolutions/REGLES_EVOLUTIONS.md` (`view_file`) puis applique son protocole de lecture dynamique anti-oubli via les Tables des matières (`§1.1`) ; pour toute conception, évolution ou génération de prompts portant sur un nouveau module indépendant ou un nouveau template d'archétype, lis également obligatoirement [`/regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md §6`](./regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md) avant d'agir. Un accord du développeur sur une proposition (*« oui »*, choix numérotés) vaut **validation de cadrage/arbitrage uniquement** — jamais autorisation tacite d'écrire du code sans ordre explicite (*« passe au code »* ou Phase 8–9 validée).
 - **Verrou anti-compaction :** Lors d'une reprise après compaction de contexte, si l'autorisation explicite de coder ne figure ni dans `/REPRISE_TRAVAIL.md` (`STATUT: EN_COURS` avec périmètre code autorisé) ni dans les validations résumées, **suspends toute écriture de code et demande confirmation** avant d'agir.

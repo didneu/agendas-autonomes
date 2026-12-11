@@ -2,7 +2,36 @@
 
 > **RÔLE DE CE FICHIER (ANNEXE DU FICHIER MAÎTRE `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`) :**
 > Ce document consigne l'ensemble des règles métier détaillées, les 56 archétypes de Carnets universels (28 Grand public + 28 Petites entreprises), les 4 régimes temporels, les modèles mathématiques d'arbitrage (Voilier, Comptes entre amis, Livre des comptes) et les spécifications d'affichage et d'export.
-> **Plafond strict de volumétrie :** ce document doit demeurer sous le plafond de **400 lignes**.
+> **Gouvernance :** sans plafond global de lignes (`REGLES_EVOLUTIONS.md §1.3`). Lire intégralement toute section marquée `[Transversal]` applicable au contexte ainsi que chaque section dont la `Portée` correspond au besoin.
+
+---
+
+## Table des matières
+
+- **1. Les 56 Archétypes de Carnets Universels (28 Grand public + 28 Petites entreprises)** — *Portée : catalogue complet des 56 modèles de Carnets en 2 volets et présentation par onglets*
+  - 1.1. Volet « Particuliers & Famille » (modèles 1 à 28 : RDV, bibliothèque, notes, projets, comptes, amis, santé, petites annonces, locations, entretien, abonnements, fêtes, cuisine, courses, garanties, jardin, habitudes, valises, voyages, animaux, cadeaux, ménage, apprentissage, sport, cave, garde alternée, congés, bénévolat)
+  - 1.2. Volet « Petites entreprises, Artisans & Indépendants » (modèles 29 à 56 : chantiers, stock atelier, devis/factures, flotte, éditorial, RDV clientèle, commandes sur-mesure, gîtes, SAV, marchés, prospects, fournisseurs, sous-traitants, équipe, forfaits d'heures, HACCP, EPI, formations, échéances TPE, notes de frais, dépôt-vente, lots prod., livrables photo, contrats entretien, conciergerie, livraisons, bons cadeaux, sinistres)
+- **2. Les 4 Régimes Temporels Transversaux** — *`[Transversal]` Portée : créneaux horaires stricts, journées entières, périodes multi-journées et fiches intemporelles sans date*
+- **3. Interactions et Maillage Inter-Carnets** — *Portée : mécanismes transversaux partagés entre Carnets, liens croisés, règles statuts/états et regroupements de conception*
+  - 3.1. Gestion native des Prêts & Emprunts — *Portée : suivi d'objets prêtés/empruntés lié à l'Annuaire et rappels de restitution*
+  - 3.2. Maillage d'éléments et références croisées (« Liens transversaux ») — *`[Transversal]` Portée : fiches parent/enfant et ponts cliquables entre Carnets différents*
+  - 3.3. Détection préventive des chevauchements horaires — *`[Transversal]` Portée : alerte douce non bloquante en cas de conflit horaire inter-Carnets*
+  - 3.4. Transformateur d'éléments inter-types — *Portée : conversion en 1 clic d'une note ou d'un objet vers un rendez-vous ou un projet*
+  - 3.5. Scan de codes-barres 100 % hors-ligne — *Portée : lecture ISBN/EAN locale par caméra pour inventaires et stocks*
+  - 3.6. Séparation « Statuts système » / Module « États personnalisés » — *`[Transversal]` Portée : 7 statuts système verrouillés (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`), états libres utilisateur, modèles, badges, récurrences*
+  - 3.7. Boucle `Cuisine ⇄ Listes de Courses` & Connecteurs gratuits — *Portée : passerelle frigo/recettes/courses et propositions web optionnelles*
+  - 3.8. Notice explicative particulière par template d'archétype — *`[Transversal]` Portée : fiche d'accueil à la première ouverture et notices HTML autonomes*
+  - 3.9. Regroupement n°3 — Pivot Central & 6 Bassins de Ponts Inter-Carnets — *Portée : socle d'agenda central et 6 groupes d'échanges fonctionnels entre Carnets*
+  - 3.10. Regroupements complémentaires de conception (`n°4 à n°7`) — *Portée : gabarits d'écran, confidentialité/valeur probante, capteurs terrain et 4 vagues de priorité*
+- **4. Modèles Fonctionnels Approfondis des Cas Complexes** — *Portée : règles métier et formules exactes des cas financiers, matériels et collectifs*
+  - 4.1. Le cas du Voilier — Modèle des 4 facettes — *Portée : poste unique comptable, étiquettes/biens hérités sans double comptage et rendement locatif net*
+  - 4.2. Livre des Comptes, Patrimoine & Simulateur « Et si ? » — *Portée : 4 poches, quote-part `%`, quantité × valeur et simulation pluriannuelle 1–10 ans non destructive*
+  - 4.3. Comptes Vacances & Séjours entre Amis — *Portée : répartition équitable, dettes avec calcul d'intérêt journalier exact, remboursement anticipé et apports en nature*
+- **5. Les 9 Vues d'Interface Cibles & Gabarits d'Export** — *Portée : vues calendaires/listes/inventaires, impressions A4 et exports HTML autonome, `.xlsx`, `.zip`*
+- **6. Personnalisation Guidée des Thèmes & Occurrences Récurrentes (`Lot E.2.2`)** — *Portée : couleurs par teinte d'accentuation, contraste automatique et mémorisation des occurrences par thème*
+- **7. Spécification Fonctionnelle — Annuaire Email (`Lot A`) & Passerelle `.ics` (`Lot B`)** — *Portée : lot précurseur d'invitations et de transfert vers agendas externes sans API*
+  - 7.1. Volet A — Champ `Email` intégré en dur dans l'Annuaire — *Portée : saisie, validation douce, tableau, brouillons et fiche imprimable de `#modal-personnes`*
+  - 7.2. Volet B — Passerelle Universelle vers agendas externes (`.ics`) — *Portée : export RFC 5545, icône `73B`, notes décochées par défaut, listes de destinataires, Télécharger et Partager `.ics`*
 
 ---
 

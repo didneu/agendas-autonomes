@@ -2,7 +2,29 @@
 
 > **RÔLE DE CE FICHIER (ANNEXE DU FICHIER MAÎTRE `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`) :**
 > Ce document formalise l'architecture technique modulaire, le moteur de stockage local décentralisé `SQLite-Wasm + OPFS`, le protocole différentiel `DeltaSync`, la double distribution hors-ligne (PWA + APK Android) et l'optimisation CPU/RAM/Batterie pour petits appareils.
-> **Plafond strict de volumétrie :** ce document doit demeurer sous le plafond de **400 lignes**.
+> **Gouvernance :** sans plafond global de lignes (`REGLES_EVOLUTIONS.md §1.3`). Lire intégralement toute section marquée `[Transversal]` applicable au contexte ainsi que chaque section dont la `Portée` correspond au besoin.
+
+---
+
+## Table des matières
+
+- **1. Architecture Modulaire : Application Mère & Modules Satellites** — *`[Transversal]` Portée : séparation Application Mère (< 20 % au démarrage) / chargement dynamique `import()`, isolation des couches sans cycle*
+- **2. Socle Relationnel Local-First : `SQLite-Wasm + OPFS`** — *Portée : base SQLite en Web Worker, système de fichiers navigateur `opfs-sahpool` sans en-têtes `COOP/COEP` (compatible GitHub Pages), verrous multi-onglets et indexation*
+- **3. Protocole Unifié de Synchronisation Différentielle : `DeltaSync`** — *Portée : journalisation différentielle unique `sync_outbox` et synchronisation multi-appareils*
+  - 3.1. Transport 1 : Sans serveur (Drives virtuels / Android SAF) — *Portée : snapshots périodiques et fichiers de deltas séparés par appareil sur stockage virtuel*
+  - 3.2. Transport 2 : Serveur externe optionnel (`PHP / MySQL`) — *Portée : API externe hébergée avec autorisation CORS pour GitHub Pages*
+- **4. Double Distribution 100 % Autonome Hors Réseau** — *`[Transversal]` Portée : exécution sans réseau, chemins strictement relatifs `./` et sauvegarde des données utilisateur*
+  - 4.1. Progressive Web App (PWA) — *Portée : Service Worker `sw.js`, manifeste et précache des notices HTML autonomes*
+  - 4.2. Encapsulation Android `.apk` autonome (`Capacitor`) — *Portée : application Android réinstallable hors-ligne, conservation des données et builds PC/GitHub Actions*
+- **5. Stratégie d'Économie CPU, RAM & Batterie sur Petits Appareils** — *`[Transversal]` Portée : rendu virtualisé, gouverneur d'énergie `powerGovernor.ts` et allègement des médias en OPFS*
+- **6. Cadre Standard des Modules Indépendants (« Briques ») & Templates d'Archétypes** — *`[Transversal]` Portée : contrat obligatoire de création de tout module optionnel et de tout modèle de Carnet*
+  - 6.1. Règles générales de création de tout futur Module indépendant — *Portée : registre modulaire, séparation des responsabilités, cycle d'activation/purge*
+  - 6.2. Règles générales de création de tout futur Template d'archétype — *Portée : gabarits de configuration, champs initiaux, vues et tables de référence*
+  - 6.3. Application au 1er Module Indépendant (« États personnalisés ») — *Portée : implémentation de référence du module États et de sa sélection*
+  - 6.4. Regroupement n°2 — Cartographie `56 templates ⇄ 10 Briques` — *Portée : partage des 10 briques architecturales entre les 56 modèles*
+- **7. Persistance Durable des Préférences de Thèmes & Couleurs (`Lot E.2.2`)** — *Portée : table dédiée synchronisée résistant aux mises à jour pour teintes et couleurs de récurrences*
+- **8. Connecteurs Web Gratuits Non Figés & Notices HTML Autonomes par Archétype** — *Portée : requêtes optionnelles externes (recettes, plantes) avec repli hors-ligne et documentation HTML autonome*
+- **9. Architecture Technique — Passerelle Universelle `.ics` & Presets Destinataires** — *Portée : modules `calendarTransferGateway.ts`, `calendarTransferModal.ts`, générateur RFC 5545 et stockage des listes d'emails*
 
 ---
 

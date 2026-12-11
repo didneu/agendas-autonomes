@@ -5,6 +5,20 @@
 
 ---
 
+## Table des matières
+
+- **1. Synthèse des Bénéfices Métier & Techniques** — *Portée : portabilité multi-appareils, spécialisation par archétype et intégrité de schéma*
+- **2. Inventaire Exhaustif par Domaine Fonctionnel** — *Portée : les 26 réglages codés en dur ou en stockage navigateur local et leur clé cible dans `AppState.parametres`*
+  - 2.1. Création d'éléments & Valeurs par défaut — *Portée : priorité, statut, responsable, durée prévue et limites/résolution des médias*
+  - 2.2. Vues, Navigation & Démarrage — *Portée : vue initiale, masquage terminés/récurrences, glisser-déposer et dépliage WBS*
+  - 2.3. Gestion Temporelle & Calendriers — *Portée : plage horaire de journée, pas des créneaux et capacité journalière*
+  - 2.4. Impression & Exports — *Portée : format papier, orientation, marges, contenu imprimable et tableur par défaut*
+  - 2.5. Stockage, Synchronisation & Sécurité — *Portée : dossier racine Drive/SAF, rotation `.zip`, fréquence synchro et itérations de chiffrement*
+  - 2.6. Règles Métier & Agendas Universels (`E.1` à `E.6`) — *Portée : devise, calcul d'intérêts, barème kilométrique et report automatique des éléments échus*
+- **3. Plan d'Intégration et Respect des Plafonds** — *`[Transversal]` Portée : rattachement dans la modale Paramètres et normalisation défensive rétrocompatible (`filtersSearchAndSort.ts`)*
+
+---
+
 ## 1. Synthèse des Bénéfices Métier & Techniques
 
 1. **Portabilité intégrale multi-appareils :** Lors du partage, de l'export ou de la synchronisation d'un agenda (sur smartphone, tablette ou PC via Google Drive, OneDrive ou SAF Android), tous les réglages opérationnels (vue de démarrage, format d'impression, filtres d'ouverture) suivent désormais l'agenda plutôt que d'être cantonnés au navigateur d'origine.

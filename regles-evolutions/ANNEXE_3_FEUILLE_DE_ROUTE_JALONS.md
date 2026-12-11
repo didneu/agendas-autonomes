@@ -2,7 +2,25 @@
 
 > **RÔLE DE CE FICHIER (ANNEXE DU FICHIER MAÎTRE `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`) :**
 > Ce document définit la séquence logique stricte de réalisation des grands jalons cohérents (Phase 1 d'assainissement préalable et Jalons d'évolution E.1 à E.6 de la Phase 5), leurs livrables associés et les règles de calibrage des lots.
-> **Plafond strict de volumétrie :** ce document doit demeurer sous le plafond de **350 lignes**.
+> **Gouvernance :** sans plafond global de lignes (`REGLES_EVOLUTIONS.md §1.3`). Lire intégralement toute section marquée `[Transversal]` applicable au contexte ainsi que chaque section dont la `Portée` correspond au besoin.
+
+---
+
+## Table des matières
+
+- **1. Phase 1 — Jalons d'Assainissement Préalable (« Socle Sain »)** — *Portée : remise à niveau complète du code existant avant les grandes évolutions*
+  - Jalon S.1 : Audit & Assainissement du Domaine Métier Pur — *Portée : dates, récurrences, arborescence WBS et tests de non-régression dans `src/domain/`*
+  - Jalon S.2 : Audit Stockage, Synchronisation & Robustesse Virtual SAF — *Portée : écritures atomiques, conflits multi-appareils, Google Drive/Android SAF et coffre-fort chiffré*
+  - Jalon S.3 : Élagage des Options Grisées & Factorisation Vectorielle — *Portée : retrait des entrées factices, préservation PHP/PIN et refactorisation SVG `<symbol>`*
+- **2. Phase 5 — Feuille de Route des Jalons d'Évolution (`E.1` à `E.6`)** — *Portée : ordonnancement des priorités, contenu et mode IA recommandé de chaque jalon*
+  - Lot Précurseur Urgent : Annuaire Email (`Lot A`) & Passerelle `.ics` (`Lot B`) — *Portée : champ email dans l'Annuaire, transfert `.ics` multi-destinataires et découpage en 7 étapes*
+  - Jalon E.1 : Socle Technique, Application Mère & 1er Module Satellite — *Portée : allègement du démarrage, chargement dynamique et calculs financiers exacts aux centimes*
+  - Jalon E.2 : Ergonomie Générale, Thème « Léger » & Gabarits d'Édition — *Portée : thème Léger (accompli), personnalisation différée des couleurs/récurrences (`Lot E.2.2`) et exports HTML autonomes*
+  - Jalon E.3 : Régimes Temporels, Tables Partagées, Paramètres & SQLite-Wasm — *Portée : 4 régimes, tables partagées `SharedCatalogs`, 26 paramètres, base SQLite-Wasm + OPFS et `DeltaSync`*
+  - Jalon E.4 : Les 56 Archétypes de Carnets, Prêts, Scan & Fusions — *Portée : identité « Cami le Carmalin », déploiement en 4 vagues des 56 Carnets, notices, connecteurs web, prêts et scan caméra*
+  - Jalon E.5 : Nouvelles Vues Calendaires & Restructuration d'Affichage — *Portée : vue Semaine par colonnes, Planning multi-semaines, Année thermique et défilement fluide*
+  - Jalon E.6 : Finances Personnelles, Amis, Alarmes & APK Android — *Portée : Livre des comptes/Patrimoine, Comptes entre amis, alarmes locales et empaquetage `.apk` Capacitor*
+- **3. Règles de Calibrage Strict des Lots (Phase 6) et des Étapes (Phase 8)** — *`[Transversal]` Portée : limite d'une couche, max 1 à 3 fichiers par étape, interdiction de modifier plusieurs modules lourds simultanément et ordre des tests*
 
 ---
 

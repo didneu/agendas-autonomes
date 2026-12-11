@@ -2,7 +2,31 @@
 
 > **RÔLE DE CE FICHIER (APPELÉ DEPUIS `/REGLES_PROJET.md §2.0` ET `/regles-evolutions/REGLES_EVOLUTIONS.md §1.3`) :**
 > Ce document rassemble et formalise en source unique l'ensemble des règles d'ergonomie, de design visuel, de chartes graphiques, de gestion des modales, des menus, des poignées invisibles et des interactions tactiles/souris du projet *Cami le Carmalin* *(ex-Mes Agendas Autonomes)*.
-> **Plafond strict de volumétrie :** ce fichier doit demeurer synthétique et strictement **< 150 lignes**.
+> **Gouvernance :** sans plafond global de lignes (`REGLES_EVOLUTIONS.md §1.3`). Lors de toute tâche touchant à un élément visuel, consulter cette table puis lire intégralement toute section marquée `[Transversal]` ainsi que chaque section dont la `Portée` correspond au composant modifié.
+
+---
+
+## Table des matières
+
+- **1. Principes Cardinaux d'Ergonomie & Sobriété Visuelle** — *`[Transversal]` Portée : vocabulaire « élément / sous-élément » et « Carnet », écrans aérés, divulgation progressive, zéro bouton grisé factice, zéro emoji corbeille `🗑️`, zéro zoom `scale()`, icônes Clay 3D distinctes*
+  - 1.1. Règle absolue de vocabulaire métier
+  - 1.2. Aération visuelle et divulgation progressive
+  - 1.3. Interdiction des options et boutons grisés (« Zéro élément factice »)
+  - 1.4. Invariants graphiques et vectoriels
+- **2. Thèmes Graphiques, Couleurs & Contrastes** — *`[Transversal]` Portée : 4 thèmes officiels (`dark`, `light`, `forest`, `leger`), fonds tempérés et contrastes WCAG AA du thème « Léger », accès unifié dans Paramètres*
+  - 2.1. Thèmes officiels supportés
+  - 2.2. Spécifications du Thème « Léger »
+  - 2.3. Accès unifié aux thèmes
+- **3. Modales, Formulaires & Notifications** — *Portée : structure des modales, bouton `×`, touche `Échap`, interdiction `window.alert`/`confirm`/`open`, erreurs persistantes, libellés et focus formulaires*
+  - 3.1. Structure standardisée des modales
+  - 3.2. Proscription des boîtes système bloquantes
+  - 3.3. Ergonomie des formulaires
+- **4. Interactions Tactiles, Souris & Déplacement d'Éléments** — *Portée : poignées de déplacement invisibles, glisser-déposer naturel, cibles tactiles mobiles `44 × 44 px`, prévention des clics pendant le scroll*
+  - 4.1. Poignées de déplacement invisibles
+  - 4.2. Cibles tactiles et usage mobile
+- **5. Menus, En-Tête & Tiroirs de Navigation** — *Portée : en-tête respirant, découplage `#btn-header-auth` / `#header-sync-badge`, tiroirs repliables, sélecteur d'archétypes en 2 onglets + recherche rapide*
+  - 5.1. En-tête respirant et découpé
+  - 5.2. Tiroirs et panneaux repliables
 
 ---
 

@@ -256,16 +256,10 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
     'REGLES_PROJET.md doit consigner les règles du Mode Génération de Prompts'
   );
 
-  // 6. Plafonds stricts sur les fichiers de règles et de suivi
+  // 6. Plafonds stricts sur les points d'entrée/règles cadres et présence des Tables des matières enrichies
   const ruleCeilings: Array<{ rel: string; max: number }> = [
     { rel: 'REGLES_PROJET.md', max: 160 },
     { rel: 'regles-evolutions/REGLES_EVOLUTIONS.md', max: 220 },
-    { rel: 'regles-evolutions/REGLES_UI.md', max: 150 },
-    { rel: 'regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md', max: 250 },
-    { rel: 'regles-evolutions/ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md', max: 400 },
-    { rel: 'regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md', max: 400 },
-    { rel: 'regles-evolutions/ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md', max: 350 },
-    { rel: 'regles-evolutions/Resume_Sequentiel_Evolution_Agendas.md', max: 150 },
     { rel: 'REPRISE_TRAVAIL.md', max: 25 },
   ];
   for (const { rel, max } of ruleCeilings) {
@@ -276,6 +270,45 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
       lineCount < max,
       true,
       `${rel} doit rester strictement sous son plafond de ${max} lignes (actuel : ${lineCount} lignes)`
+    );
+  }
+
+  const masterDocPath = path.join(rootDir, 'regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md');
+  assert.equal(fs.existsSync(masterDocPath), true, 'Reflexion_Generalisation_Agendas_Universels.md doit exister');
+  const masterLines = fs.readFileSync(masterDocPath, 'utf8').split('\n');
+  const idxSec1 = masterLines.findIndex((line) => line.startsWith('## 1. '));
+  const idxSec2 = masterLines.findIndex((line) => line.startsWith('## 2. '));
+  assert.equal(idxSec1 > 0 && idxSec2 > idxSec1, true, 'Reflexion_Generalisation_Agendas_Universels.md doit contenir ## 1. et ## 2.');
+  assert.equal(
+    idxSec2 < 120,
+    true,
+    `La tête de Reflexion_Generalisation_Agendas_Universels.md avant ## 2. doit rester < 120 lignes (actuel : ${idxSec2} lignes)`
+  );
+  const execBlockLines = idxSec2 - idxSec1;
+  assert.equal(
+    execBlockLines < 90,
+    true,
+    `Le Bloc Exécutif §1 de Reflexion_Generalisation_Agendas_Universels.md doit rester < 90 lignes (actuel : ${execBlockLines} lignes)`
+  );
+
+  const tocRequiredDocs = [
+    'regles-evolutions/REGLES_UI.md',
+    'regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md',
+    'regles-evolutions/ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md',
+    'regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md',
+    'regles-evolutions/ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md',
+    'regles-evolutions/Resume_Sequentiel_Evolution_Agendas.md',
+    'regles-evolutions/Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md',
+    'regles-evolutions/Resume_Suivi_Global_Projet.md',
+  ];
+  for (const rel of tocRequiredDocs) {
+    const fileAbs = path.join(rootDir, rel);
+    assert.equal(fs.existsSync(fileAbs), true, `Le document ${rel} doit exister`);
+    const content = fs.readFileSync(fileAbs, 'utf8');
+    assert.equal(
+      content.includes('## Table des matières'),
+      true,
+      `${rel} doit comporter une ## Table des matières enrichie en début de fichier`
     );
   }
 

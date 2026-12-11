@@ -3,15 +3,34 @@
 > **RAPPEL AU LECTEUR & CARTOGRAPHIE DU DOSSIER D'ÉVOLUTION (`/regles-evolutions/`) :**
 > Ce document constitue le **Fichier Maître Cockpit** du projet d'évolution. Il offre la vision synthétique de l'état d'avancement, résume la stratégie globale et gère la grille d'arbitrage vivante.
 > Pour le détail technique, fonctionnel ou opérationnel, se référer aux 3 annexes spécialisées du dossier :
-> - **[`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md)** : 56 archétypes de Carnets à parité (28+28 — à approfondir 1 par 1), **7 regroupements** (`§1` public, `ANNEXE_2 §6.4` briques, `§3.9` ponts, `§3.10` gabarits/confidentialité/capteurs/4 vagues), 4 régimes, 9 vues `[< 400 l.]`.
-> - **[`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)** : Application Mère, SQLite-Wasm + OPFS, DeltaSync bi-transport, PWA & .apk Android, gouverneur d'énergie, Regroupement n°2 en 10 Briques `[< 400 l.]`.
-> - **[`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md)** : Jalons d'assainissement S.1–S.3 et Jalons d'évolution E.1–E.6, règles de calibrage des lots `[< 350 l.]`.
-- **[`Resume_Sequentiel_Evolution_Agendas.md`](./Resume_Sequentiel_Evolution_Agendas.md)** : Synthèse séquentielle et exhaustive des actions prévues et des éléments manquants (en gras) `[< 150 l.]`.
-- **[`Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md`](./Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md)** : Inventaire des 26 éléments codés en dur / locaux à migrer dans `AppState.parametres` `[< 160 l.]`.
-- **[`REGLES_UI.md`](./REGLES_UI.md)** : Recueil d'ergonomie, thèmes (dont Léger), modales, poignées invisibles, WCAG AA `[< 150 l.]`.
-- **[`REGLES_EVOLUTIONS.md`](./REGLES_EVOLUTIONS.md)** : Méthodologie officielle du Pipeline en 10 phases et règles d'arbitrage `[< 220 l.]`.
-- **[`Planning_Execution_Prompts_FreeTier.md`](./Planning_Execution_Prompts_FreeTier.md)** : Planning journalier prudent des prompts courants de `Nouveaux_Prompts.md` (Free Tier & anti-compaction) `[< 120 l.]`.
-> **Plafond strict de volumétrie :** ce fichier maître doit demeurer strictement sous le plafond de **250 lignes**.
+> - **[`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md)** : 56 archétypes de Carnets à parité (28 Particuliers + 28 Petites entreprises, à approfondir 1 par 1), 7 regroupements transversaux, 4 régimes temporels et 9 vues.
+> - **[`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)** : Application Mère & Modules Satellites, base locale `SQLite-Wasm + OPFS`, synchronisation `DeltaSync`, PWA hors-ligne & `.apk` Android, gouverneur d'énergie et cadre standard des briques.
+> - **[`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md)** : Jalons d'assainissement préalable (`S.1`–`S.3`), feuille de route des jalons d'évolution (`E.1`–`E.6`) et calibrage strict des lots et étapes.
+> - **[`Resume_Sequentiel_Evolution_Agendas.md`](./Resume_Sequentiel_Evolution_Agendas.md)** : Synthèse séquentielle et exhaustive des actions prévues et des éléments manquants (en gras) phase par phase.
+> - **[`Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md`](./Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md)** : Inventaire des 26 paramètres codés en dur ou locaux à migrer dans la table unifiée `AppState.parametres`.
+> - **[`REGLES_UI.md`](./REGLES_UI.md)** : Recueil d'ergonomie, thèmes (dont Léger), modales, poignées invisibles et contrastes WCAG AA (sans plafond de lignes).
+> - **[`REGLES_EVOLUTIONS.md`](./REGLES_EVOLUTIONS.md)** : Méthodologie officielle du Pipeline en 10 phases, lecture dynamique anti-oubli, Juste Verbalisation et règles d'arbitrage `[< 220 l.]`.
+> - **[`Planning_Execution_Prompts_FreeTier.md`](./Planning_Execution_Prompts_FreeTier.md)** : Planning journalier prudent des prompts courants de `Nouveaux_Prompts.md` (Free Tier & anti-compaction).
+> **Plafond de lecture rapide :** seule la tête de ce fichier (`Table des matières` + `§1 Bloc Exécutif < 90 l.`) reste synthétique (`< 120 l.`) ; les sections `§2` à `§4` ainsi que `REGLES_UI.md` et les annexes croissent librement sans plafond global (`REGLES_EVOLUTIONS.md §1.3`).
+
+---
+
+## Table des matières
+
+- **1. Bloc Exécutif de Reprise Rapide (Niveau 1 — Lecture Économique)** — *`[Transversal]` Portée : état courant du Pipeline, synthèse des 13 arbitrages validés et actions en attente*
+- **2. Résumé Exécutif de la Situation & Synthèse Stratégique** — *Portée : vision globale « Cami le Carmalin », 6 axes d'évolution, cas concrets clés, Pipeline et répartition des documents*
+  - 2.1. Évolution générale vers « Cami le Carmalin » (Carnets universels hors-ligne)
+  - 2.2. Les 6 grands axes d'évolution prévus (Métier, Ergonomie, App Mère, SQLite-Wasm, DeltaSync, PWA/.apk)
+  - 2.3. Exemples et cas concrets clés (Voilier, Amis, Prêts, Maillage, Scan caméra)
+  - 2.4. Pipeline officiel d'action en 10 phases
+  - 2.5. Feuille de route des jalons d'assainissement et d'évolution
+  - 2.6. Typologie et répartition entre Fichier Maître et Annexes
+  - 2.7. Plan détaillé du dossier d'évolution
+- **3. Protocole d'Intégration des Demandes Additionnelles** — *`[Transversal]` Portée : audit critique préalable, détection de redondances et intégration synthétique après accord*
+- **4. Grille d'Arbitrage Vivante** — *Portée : historique figé des décisions du développeur (`4.1`), questions ouvertes de l'IA (`4.2`) et renvoi vers l'inventaire séquentiel (`4.3`)*
+  - 4.1. Questions du développeur et arbitrages actés *(4.1.1 Phase 1 préalable · 4.1.2 App Mère + Satellites · 4.1.3 SQLite-Wasm + DeltaSync · 4.1.4 Thème Léger & REGLES_UI · 4.1.5 Zéro bouton grisé · 4.1.6 Archives 1M+ & Synchro Drive · 4.1.7 APK Android hors-ligne · 4.1.8 Ouverture TPE/Artisans 56 Carnets · 4.1.9 Remplacement PDF par HTML autonome · 4.1.10 Annuaire Email & Passerelle `.ics` · 4.1.11 Identité « Cami le Carmalin » & vocable « Carnet »)*
+  - 4.2. Questions de l'IA en suspens *(régies par le protocole de traitement en 7 temps)*
+  - 4.3. Liste résumée des choses faites et restantes à faire *(renvoi vers le Résumé Séquentiel)*
 
 ---
 
@@ -33,11 +52,6 @@
   12. **Lot Précurseur Urgent — Annuaire Email (en dur) & Passerelle universelle d'éléments vers agendas (`.ics`) :** aucune API supplémentaire ; champ `email` câblé partout dans l'Annuaire ; déclenchement via icône Clay 3D dédiée (`73B`, sans libellé) dans `#selection-action-bar` et `#modal-element` ; description et notes de suivi **décochées par défaut** (séparateur `────────────────────`) ; destinataires (Annuaire + plusieurs emails libres séparés par espace + **listes enregistrées réutilisables/modifiables** en `AppState.parametres`) ; uniquement 2 sorties fiables : **Télécharger `.ics`** (toujours) + **Partager `.ics`** (`navigator.canShare`, masqué si non supporté) [`Annexe 1 §7` ; `Annexe 2 §9`].
   13. **Identité cible « Cami le Carmalin », Vocabulaire « Carnet » & 7 Regroupements (`56` modèles `28+28`) :** le logiciel devient **« Cami le Carmalin »** (*« Le Carnet Malin à votre Image — L'ami de vos journées, projets et activités »*) ; chaque modèle s'appelle un **Carnet** (*Agenda* réservé à `#1` et aux vues calendaires), sans modifier les clés internes historiques (`§4.1.11`), et structuré en **7 regroupements** (`Annexe 1 §1, §3.9–§3.10` ; `Annexe 2 §6.4`) à approfondir 1 par 1.
 - **En attente de votre validation :** exécution des **Prompts 1 à 7/7** du lot prioritaire *Annuaire Email + Passerelle `.ics`* dans [`/Invitations-agenda-ICS-Nouveaux_Prompts.md`](../Invitations-agenda-ICS-Nouveaux_Prompts.md), finalisation des étapes `7/11`–`11/11` (*États personnalisés*, `1/11`–`6/11` ✅ accomplies dont `4–6/11` le 11/12/2026), **approfondissement unitaire des 56 Carnets (`Annexe 1`)** avant clôture de la **Phase 3**, et exécution de la **Phase 1 (`S.1`–`S.3`)**.
-- **Index des sections du Fichier Maître :**
-  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 18–42**
-  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 44–80**
-  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 81–90**
-  - `§4` Grille d'Arbitrage Vivante (`§4.1.1`–`§4.1.11` Développeur / `§4.2` IA / `§4.3` Liste résumée) : **lignes 91–157**
 
 ---
 
@@ -74,7 +88,7 @@ Ordonnancement logique formalisé dans l'Annexe 3 :
 - **Annexes spécialisées :** Définitions complètes des archétypes et formules de calcul (Annexe 1), spécifications d'architecture et de synchronisation (Annexe 2), découpage détaillé des jalons et calibrage des lots (Annexe 3).
 
 ### 2.7. Plan détaillé du fichier principal et de ses 3 annexes
-Cartographie des sections consultable dans l'Index du Bloc Exécutif (`§1`) et dans les en-têtes respectifs de chaque annexe.
+Cartographie des sections consultable dans la table des matières en tête du présent fichier et de chaque annexe.
 
 ---
 
