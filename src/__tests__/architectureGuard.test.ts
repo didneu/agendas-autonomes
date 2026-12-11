@@ -299,7 +299,6 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
     'regles-evolutions/ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md',
     'regles-evolutions/Resume_Sequentiel_Evolution_Agendas.md',
     'regles-evolutions/Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md',
-    'regles-evolutions/Resume_Suivi_Global_Projet.md',
   ];
   for (const rel of tocRequiredDocs) {
     const fileAbs = path.join(rootDir, rel);

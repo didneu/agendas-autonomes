@@ -4,21 +4,6 @@
 
 ---
 
-## Table des matières
-
-- **1. Phase 1 — Assainissement préalable du socle (« Socle sain »)** — *Portée : avancement des Jalons `S.1` à `S.3`*
-- **2. Phase 2 — Cadrage stratégique et périmètre (`🔒 VERROUILLÉE`)** — *Portée : acquis de cadrage (« Cami le Carmalin », 56 Carnets, PWA hors-ligne)*
-- **3. Phase 3 — Spécifications fonctionnelles détaillées (Annexe 1)** — *Portée : regroupements faits et approfondissement unitaire à terminer*
-- **4. Phase 4 — Spécifications techniques & Contrats d'architecture (Annexe 2)** — *Portée : socle validé et schéma SQL / interfaces restants*
-- **5. Phase 5 — Feuille de route globale des Jalons (Annexe 3)** — *Portée : enchaînement `E.1`–`E.6`, Lot Précurseur et acquis `E.2`*
-- **6. Phase 6 — Découpage en lots du jalon actif** — *Portée : règle de séquencement DAG des lots*
-- **7. Phase 7 — Préparation des ressources** — *Portée : prérequis techniques (Android, OPFS, clés, environnements)*
-- **8. Phase 8 — Préparation du contexte & Rédaction des Prompts** — *Portée : prompts générés (`États personnalisés`, `Annuaire Email & .ics`)*
-- **9. Phase 9 — Implémentation chirurgicale** — *Portée : avancement du code livré (`Prompts 1 à 6/11` États) et prochains lots*
-- **10. Phase 10 — Validation, Verrouillage & Boucles de progression** — *Portée : chaîne de tests, recette humaine et publication GitHub*
-
----
-
 ## 1. Phase 1 — Assainissement préalable du socle existant (« Socle sain »)
 - **1.1. Jalon S.1 :** Audit et correction des cas limites de calculs dans le domaine pur *(À venir)*.
 - **1.2. Jalon S.2 :** Audit et renforcement du moteur de stockage et du coffre-fort chiffré *(À venir)*.
