@@ -1,25 +1,27 @@
 # Annexe 1 — Spécifications Fonctionnelles & Métier Approfondies
 
 > **RÔLE DE CE FICHIER (ANNEXE DU FICHIER MAÎTRE `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`) :**
-> Ce document consigne l'ensemble des règles métier détaillées, les 18 archétypes d'agendas universels, les 4 régimes temporels, les modèles mathématiques d'arbitrage (Voilier, Comptes entre amis, Livre des comptes) et les spécifications d'affichage et d'export.
+> Ce document consigne l'ensemble des règles métier détaillées, les 56 archétypes de Carnets universels (28 Grand public + 28 Petites entreprises), les 4 régimes temporels, les modèles mathématiques d'arbitrage (Voilier, Comptes entre amis, Livre des comptes) et les spécifications d'affichage et d'export.
 > **Plafond strict de volumétrie :** ce document doit demeurer sous le plafond de **400 lignes**.
 
 ---
 
-## 1. Les Archétypes d'Agendas Universels pour « Monsieur et Madame Tout le Monde »
+## 1. Les 56 Archétypes de Carnets Universels (28 Grand public + 28 Petites entreprises)
 
-Conformément à la règle cardinale de simplicité grand public (`REGLES_EVOLUTIONS.md §1.5`) et au cadre standard de création des modules et templates ([`ANNEXE_2 §6`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)), chaque archétype est conçu pour être immédiatement compréhensible par un particulier ou une famille, sans aucun jargon technique ou commercial :
+Conformément à la règle d'accessibilité universelle sans jargon ERP (`REGLES_EVOLUTIONS.md §1.5`), au cadre de non-redondance ([`ANNEXE_2 §6`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)) et au sélecteur en **2 onglets + filtre rapide** ([`REGLES_UI.md §5.2`](./REGLES_UI.md)), les 56 archétypes sont classés ci-dessous selon le **Regroupement n°1 (par public / UI)**, mappés techniquement selon le **Regroupement n°2 (10 Briques fonctionnelles, [`ANNEXE_2 §6.4`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md))** et structurés transversalement selon les **Regroupements n°3 à n°7 (`§3.9`–`§3.10`)**. *Statut de cadrage : base de travail complète à approfondir template par template en Phase 3–4 avant développement.*
+
+### 1.1. Volet « Particuliers & Famille » (1 à 28)
 
 1. **Rendez-vous & Événements Quotidiens :** gestion horaire claire (début, fin, durée), alertes douces de rappel, détection automatique des chevauchements inter-agendas et vue journalière / hebdomadaire aérée.
 2. **Bibliothèque, Objets & Collections Familiales :** inventaire de livres, disques, outillage ou collections, scan de codes-barres ISBN/EAN sans réseau par la caméra, et module de Prêts & Emprunts rattaché à l'Annuaire.
-3. **Carnet d'Idées, Notes & Pense-bête :** capture rapide de mémos texte, notes vocales et listes d'envies sans contrainte de date, convertible en 1 clic vers un rendez-vous ou une action.
+3. **Idées, Notes & Pense-bête :** capture rapide de mémos texte, notes vocales et listes d'envies sans contrainte de date, convertible en 1 clic vers un rendez-vous ou une action.
 4. **Projets Personnels, Bricolage & Chantiers de la Maison :** découpage simple en sous-éléments hiérarchiques (`parentId`), étapes clés, photos d'avancement et suivi pas à pas des travaux.
 5. **Livre des Comptes du Foyer & Patrimoine Simple :** finances personnelles accessibles (trésorerie disponible, dépenses récurrentes, épargne, valeur estimée des biens du foyer).
 6. **Vacances, Sorties & Comptes entre Amis :** répartition équitable des dépenses partagées, valorisation simple des apports en nature (voiture, hébergement, matériel) et règlement des dettes amicales.
 7. **Santé & Suivi Médical Familial (Coffre Chiffré) :** prises médicamenteuses, renouvellement d'ordonnances, relevés de constantes (tension, poids) et stockage sécurisé des ordonnances.
 8. **Achats & Ventes en Ligne / Petites Annonces (LeBonCoin, Vinted, Brocante, Neuf/Occasion) :** cycle complet de bout en bout pour particuliers (*1. Annonce/Recherche ➔ 2. Contact acheteur/vendeur ➔ 3. Accord & Paiement ➔ 4. Colis expédié avec n° de suivi ➔ 5. Réception & Transaction validée*), prix convenu, frais de port et photos de l'état de l'objet.
 9. **Locations & Prêts de Biens entre Particuliers (Vacances, Véhicules, Matériel) :** suivi bi-directionnel immédiat (*« Je mets en location »* ou *« Je prends en location »*), option de gratuité totale (prêt gracieux entre proches), module d'**États** adapté (*Proposition ➔ Réservé ➔ En cours ➔ Restitué ➔ Clôturé*), dates de séjour multi-journées (`date_debut` ➔ `date_fin`), calcul automatique du solde restant dû (Loyer total − Acompte versé), suivi de la caution et photos de l'état des lieux d'entrée/sortie.
-10. **Carnet d'Entretien de la Maison & des Véhicules :** rappels hybrides temps / compteur (vidange auto à X km ou 12 mois, contrôle technique, révision chaudière, ramonage, factures d'artisans).
+10. **Entretien de la Maison & des Véhicules :** rappels hybrides temps / compteur (vidange auto à X km ou 12 mois, contrôle technique, révision chaudière, ramonage, factures d'artisans).
 11. **Abonnements & Contrats du Foyer :** suivi des charges fixes (téléphonie, streaming, assurances, énergie), coût annuel consolidé et alerte 1 mois avant la date limite de résiliation.
 12. **Fêtes, Cérémonies & Événements Familiaux :** compte à rebours jusqu'au jour J (mariage, anniversaire, cousinade), déroulé minute par minute du jour J et liste des intervenants/convives.
 13. **Cuisine, Repas de la Semaine & Anti-Gaspi (Garde-manger / Congélateur) :** créneaux Midi/Soir, alertes de péremption (`À finir vite`), stock frigo/congélateur, matching 100 % hors-ligne sur les recettes déjà enregistrées + bouton de proposition de **recettes sur Internet** avec les ingrédients disponibles.
@@ -28,12 +30,52 @@ Conformément à la règle cardinale de simplicité grand public (`REGLES_EVOLUT
 16. **Potager, Jardin & Soin des Plantes d'Intérieur :** suivi biologique saisonnier (semis, arrosage, rempotage, taille, récolte, hivernage), luminosité + option de **pré-remplissage automatique d'une fiche plante sur Internet** à partir de sa dénomination ou d'une photo.
 17. **Habitudes, Rythme de Vie & Petits Défis Personnels :** suivi de régularité hebdomadaire sans culpabilité, séries réussies et bouton *« Pause / Vacances »*.
 18. **Valises, Trousses & Checklists Réutilisables :** listes par contenant/sac réinitialisables en 1 clic avant chaque départ et rappel de péremption des trousses d'urgence.
+19. **Voyages, Road-trips & Itinéraires Multi-Étapes :** étapes chronologiques multi-fuseaux horaires, titres de transport/QR accessibles hors-ligne et budget prévisionnel *(ponts `#18` Valises, `#1` RDV, `#6` Amis)*.
+20. **Animaux de Compagnie & Suivi Vétérinaire :** fiches multi-animaux (puce, poids, vaccins/vermifuges cycliques, rations et consignes pet-sitter) *(ponts `#1` RDV, `#14` Courses, `#5` Comptes)*.
+21. **Cadeaux, Attentions & Mémoire Anti-Doublon :** matrice Personne × Occasion verrouillable par PIN, pipeline *Idée ➔ Acheté ➔ Emballé ➔ Offert* et historique anti-doublon inter-années *(ponts `Annuaire`, `#12` Fêtes)*.
+22. **Ménage, Rangement & Corvées Tournantes (Foyer / Colocation) :** rotation automatique équitable entre personnes par pièce/zone et bilan hebdomadaire équilibré *(ponts `#14` Courses, `#36` Gîtes)*.
+23. **Apprentissage, Langues & Révisions Espacées :** planification automatique par intervalles croissants (`J+1`, `J+3`, `J+7`, `J+21`, `J+60`), cartes recto-verso et niveau de maîtrise *(ponts `#2` Bibliothèque, `#1` RDV)*.
+24. **Sport, Entraînements & Usure d'Équipement :** séries, répétitions, allures, records personnels, minuteur de repos local et compteur km d'usure matériel *(ponts `#7` Santé, `#10` Renouvellement)*.
+25. **Cave à Vin, Bocaux & Stock Longue Durée (Maturité FIFO) :** fenêtres d'apogée (*À garder ➔ Apogée ➔ À finir*), emplacement casier/étagère et décrémentation en 1 tap *(ponts `#13` Cuisine, `#12` Fêtes)*.
+26. **Garde Alternée, Vie Scolaire & Coordination Familiale / Aidants :** alternance asymétrique + vacances scolaires et fiches de transmission parent/aidant *(ponts `#1` Calendrier, `#18` Sacs, `#7` Santé, `#6` Partage frais)*.
+27. **Congés, RTT, Heures Supplémentaires & Ponts Optimisés :** compteurs de soldes en jours/heures et suggestion automatique des ponts optimisés autour des jours fériés *(ponts `#1` Calendrier, `#19` Voyages)*.
+28. **Bénévolat, Association & Planning de Permanences :** créneaux d'engagement avec jauge de places disponibles et suivi des adhésions/cotisations *(ponts `Annuaire`, `.ics`, `#5` Comptes)*.
+
+### 1.2. Volet « Petites entreprises, Artisans & Indépendants » (29 à 56)
+29. **Interventions, Dépannages & Fiches Chantier Clients :** heure début/fin réelle vs prévue, photos Avant/Après, pièces posées et récapitulatif client HTML imprimable *(ponts `Annuaire`, `.ics`, `#30` Stock, `#31` Devis)*.
+30. **Stock d'Atelier, Camionnette & Réapprovisionnement sur Seuils :** quantité consommable, seuil d'alerte mini, emplacement bac/camionnette et scan EAN entrée/sortie *(ponts `#29` Chantiers, `#40` Fournisseurs)*.
+31. **Devis, Factures & Relances Clients TPE (Simple, sans usine comptable) :** pipeline *Demande ➔ Devis ➔ Acompte ➔ Réalisé ➔ Facture ➔ Payée*, compteur de retard et document A4 HTML *(ponts `#29`, `#5` Comptes, `#56` Litiges)*.
+32. **Flotte de Véhicules & Matériel Partagé d'Équipe :** réservation anti-double-affectation entre équipiers, relevé km/heures et signalement de panne *(ponts `#10` Entretien, `#1` Calendrier, `#48` Indemnités km)*.
+33. **Calendrier Éditorial, Contenus & Communication Locale :** pipeline *Idée ➔ Rédaction ➔ Visuels ➔ Programmé ➔ Publié* multi-supports et recyclage saisonnier *(ponts `#3` Idées, `#29` Photos chantiers)*.
+34. **Prises de RDV Clientèle & Fiches Habitudes (Salon, Cabinet, Bien-être) :** durée par prestation, temps tampon nettoyage/désinfection, préférences client et relance de retour à X semaines *(ponts `Annuaire`, `.ics`)*.
+35. **Commandes Sur-Mesure & Fabrications Atelier :** cotes/personnalisation/allergènes, date butoir de retrait, acompte versé et suivi *Atelier ➔ Finitions ➔ Prêt à retirer ➔ Remis* *(pont `#31` Factures)*.
+36. **Gîtes, Chambres d'Hôtes & Meublés :** calendrier multi-hébergements sans chevauchement, battement automatique de ménage (`#22`), calcul de taxe de séjour et arrivée autonome *(ponts `#22`, `#5` Comptes)*.
+37. **SAV Comptoir, Réparations & Matériel de Courtoisie :** ticket de dépôt client, panne déclarée, attente pièce, prêt d'un appareil de remplacement et avis de mise à disposition *(ponts `#2` Prêts, `Annuaire`)*.
+38. **Marchés, Foires, Salons & Ventes Éphémères :** calendrier d'emplacements avec n° de place, redevance, météo prévue, checklist chargement stand (`#18`) et rentabilité nette par marché *(ponts `#18`, `#5` Comptes)*.
+39. **Prospects, Demandes Entrantes & Bouche-à-Oreille :** pipeline commercial doux avant devis (*Premier contact ➔ Visite calée ➔ Relance J+7 ➔ Converti / Sans suite*) et suivi d'apporteur d'affaires *(ponts `Annuaire`, `#31`)*.
+40. **Fournisseurs, Commandes Réassort & Comparatif Délais/Prix :** franco de port, délais réels constatés, historique des prix unitaires et contrôle de réception partielle *(ponts `#30` Stock, `#5` Comptes)*.
+41. **Sous-Traitants & Coordination Inter-Corps de Métier :** enchaînement et dépendance bloquante entre intervenants d'un même chantier, plus validité des attestations *(ponts `Annuaire`, `#29`)*.
+42. **Planning d'Équipe, Astres & Remplacements :** répartition des plages d'ouverture, tours de garde/astreinte rémunérés et repos compensateurs pour petite équipe *(ponts `#1` Calendrier, `#27`)*.
+43. **Pointage & Forfaits d'Heures Prépayés :** chronomètre local ou saisie par tranches sur enveloppes prépayées (`X h / forfait`), alerte à 80 % et justificatif vers facture *(pont `#31`)*.
+44. **Traçabilité Hygiène, Chaîne du Froid & Nettoyage (HACCP simplifié) :** relevés horodatés de températures frigo/congélateur, DLC d'ouverture et fiches de désinfection signables pour contrôle sanitaire.
+45. **Sécurité, Équipements de Protection (EPI) & Habilitations :** échéances CACES, SST, extincteurs, harnais et vérifications réglementaires avec alerte d'interdiction d'emploi si expiré.
+46. **Formations, Ateliers & Suivi des Participants :** sessions datées avec jauge d'inscrits/liste d'attente, feuille d'émargement HTML imprimable et attestation de présence *(ponts `Annuaire`, `.ics`)*.
+47. **Échéances Fiscales, Sociales, Assurances & Baux TPE :** calendrier TVA, URSSAF, CFE, RC Pro, décennale et loyers avec estimation de provision à mettre de côté *(pont `#5` Trésorerie)*.
+48. **Notes de Frais, Indemnités Kilométriques & Export Comptable :** photo rapide du ticket terrain, ventilation HT/TVA simple, barème km véhicule (`#32`) et lot mensuel prêt pour le comptable *(ponts `#32`, `#5`)*.
+49. **Dépôt-Vente, Consignation & Rétrocession Créateurs :** suivi des articles confiés, taux de commission, état vendu/invendu et bordereau de reversement périodique *(ponts `Annuaire`, `#5`)*.
+50. **Lots de Production, Récoltes & Artisanat Alimentaire :** numéros de lots de production/récolte, rendement par parcelle/ruche/fournée et calibrage pour vente directe *(ponts `#38` Marchés, `#44` Traçabilité)*.
+51. **Tournages, Séances Photo & Livraison de Livrables :** repérage, autorisation d'image, checklist matériel (`#18`), suivi *Tri ➔ Retouche ➔ Galerie envoyée ➔ Archivé* et échéance sauvegarde *(ponts `#18`, `#31`)*.
+52. **Contrats d'Entretien & Maintenance Clientèle Récurrents :** portefeuille de contrats payés par les clients (visites trimestrielles/annuelles), génération automatique de la prochaine visite et reconduction *(ponts `#29`, `#31`)*.
+53. **Tournées de Nettoyage & Conciergerie Multi-Sites :** tournée par adresse avec codes d'accès/boîte à clés en coffre chiffré, checklist du site et signalement incident avec photo *(ponts `#22`, `#36`)*.
+54. **Livraisons Locales, Tournées & Emballages Consignés :** ordre de passage par secteur, créneau promis, preuve de dépôt (photo/nom) et suivi des bacs/emballages consignés *(pont `#35`)*.
+55. **Bons Cadeaux, Avoirs & Fidélité Locale :** suivi des bons émis (n°, solde restant, date d'expiration) et opérations promotionnelles locales sans logiciel de caisse lourd *(pont `#5` Comptes)*.
+56. **Réclamations Clients, Sinistres & Litiges Assurance Pro :** ouverture de dossier SAV/sinistre client, chronologie horodatée, photos constat, suivi expertise et avoir/geste accordé *(ponts `#31`, `Annuaire`)*.
 
 ---
 
 ## 2. Les 4 Régimes Temporels Transversaux
 
-Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que soit l'agenda d'appartenance :
+Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que soit le Carnet d'appartenance :
 
 1. **Horaire strict :** date et créneau horaire définis (`YYYY-MM-DD HH:mm` ➔ `HH:mm`), avec calcul de durée en minutes et détection des chevauchements.
 2. **Journée entière :** actif sur une date donnée du matin au soir, sans heure bloquante (ex. anniversaire, fête, jalon quotidien).
@@ -42,19 +84,19 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
 
 ---
 
-## 3. Interactions et Maillage Inter-Agendas
+## 3. Interactions et Maillage Inter-Carnets
 
 ### 3.1. Gestion native des Prêts & Emprunts
-- Tout élément d'un agenda *Bibliothèque / Objets* peut être marqué comme **Prêté** ou **Emprunté**.
+- Tout élément d'un Carnet *Bibliothèque / Objets* peut être marqué comme **Prêté** ou **Emprunté**.
 - Liaison directe avec une fiche de la **Table des Ressources / Annuaire des Personnes** (*« Prêté à : Marc D. — Date limite de restitution : 15/12/2026 »*).
 - L'échéance de restitution apparaît automatiquement dans la vue fusionnée de l'utilisateur à la date prévue avec un rappel visuel, sans double saisie.
 
 ### 3.2. Maillage d'éléments et références croisées (« Liens transversaux »)
-- Possibilité d'associer un élément d'un agenda donné à un ou plusieurs éléments d'autres agendas (*ex. un Rendez-vous « RDV Notaire » lié à un élément de Carnet d'idées « Questions succession » et à une Archive « Titre de propriété »*).
-- Un clic sur la puce de référence croisée ouvre directement la fiche liée dans son agenda respectif.
+- Possibilité d'associer un élément d'un Carnet donné à un ou plusieurs éléments d'autres Carnets (*ex. un Rendez-vous « RDV Notaire » lié à un élément de Idées « Questions succession » et à une Archive « Titre de propriété »*).
+- Un clic sur la puce de référence croisée ouvre directement la fiche liée dans son Carnet respectif.
 
 ### 3.3. Détection préventive des chevauchements horaires
-- Lors de la saisie d'un créneau horaire dans un agenda actif, l'application vérifie en local les autres agendas ouverts et affiche un avertissement discret non bloquant en cas de collision (*« Conflit détecté : Dentiste (14h00–14h45) dans Agenda Perso »*).
+- Lors de la saisie d'un créneau horaire dans un Carnet actif, l'application vérifie en local les autres Carnets ouverts et affiche un avertissement discret non bloquant en cas de collision (*« Conflit détecté : Dentiste (14h00–14h45) dans Agenda Perso »*).
 
 ### 3.4. Transformateur d'éléments inter-types
 - Commande *« Transférer / Convertir vers… »* permettant de transformer une note rapide en rendez-vous horaire ou en élément de projet sans perte de métadonnées, descriptions ou médias attachés.
@@ -68,16 +110,52 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
   - *Usage universel et liberté totale :* étapes d'avancement ou états matériels (`cassé`, `réparable`, `disparu`, `neuf`, `emballé`, etc.) — **aucun état n'est verrouillé**.
   - *Modèles prêts à l'emploi + Modèle `Vierge` :* Standard, Achats & Ventes entre particuliers, Prêts & Locations, État matériel & Entretien, et un modèle **`Vierge`** enrichissable de zéro ; double confirmation avant modification/fusion/suppression si un modèle existait déjà.
   - *Affichage sobre :* badge d'état affiché **juste à gauche du badge de statut** (zéro encombrement de la ligne 1, zéro interaction rapide tactile/clic sur le badge).
-  - *Cycle de vie par agenda :* sur agendas existants, activé automatiquement si l'agenda disposait déjà de libellés personnalisés et désactivé sinon ; à la désélection, **double confirmation** puis purge propre des données d'états sans toucher aux Statuts système.
-  - *Propriétés financières :* les notions de *solde restant dû* et de *gratuité totale* restent propres aux archétypes financiers/transactionnels (§1 points 5, 6, 8, 9) et ne font pas partie de ce module.
+  - *Cycle de vie par Carnet :* sur Carnets existants, activé automatiquement si le Carnet disposait déjà de libellés personnalisés et désactivé sinon ; à la désélection, **double confirmation** puis purge propre des données d'états sans toucher aux Statuts système.
+  - *Propriétés financières :* les notions de *solde restant dû* et de *gratuité totale* restent propres aux archétypes financiers/transactionnels (§1 points 5, 6, 8, 9 et équivalents TPE 31, 35, 36, 48, 49, 55) et ne font pas partie de ce module.
 
 ### 3.7. Boucle bidirectionnelle `Cuisine ⇄ Listes de Courses` & Connecteurs gratuits non figés
-- **Aller-retour `Cuisine ⇄ Courses` :** *Sens 1 (`Cuisine ➔ Courses`)* envoie les ingrédients manquants (quantité + unité) vers l'agenda Listes de Courses ; *Sens 2 (`Courses ➔ Cuisine`)* à la clôture du caddie réapprovisionne automatiquement l'inventaire Cuisine pour les rayons alimentaires configurés, y compris les nouveaux produits ajoutés librement en magasin.
+- **Aller-retour `Cuisine ⇄ Courses` :** *Sens 1 (`Cuisine ➔ Courses`)* envoie les ingrédients manquants (quantité + unité) vers le Carnet Listes de Courses ; *Sens 2 (`Courses ➔ Cuisine`)* à la clôture du caddie réapprovisionne automatiquement l'inventaire Cuisine pour les rayons alimentaires configurés, y compris les nouveaux produits ajoutés librement en magasin.
 - **Connecteurs Internet gratuits, optionnels et non figés (`Cuisine` & `Plantes`) :** matching 100 % hors-ligne sur les données locales ; en ligne, annuaire de sources ouvertes gratuites et connecteur photo optionnel (type *Pl@ntNet*) configurables, ordonnables et modifiables par l'utilisateur avec bascule automatique et mise en cache locale à vie.
 
 ### 3.8. Notice explicative particulière de chaque template d'archétype
 - Tout archétype proposé sous forme de template embarque sa propre notice claire présentée automatiquement à la **1ʳᵉ ouverture** (avec option *« Ne plus afficher automatiquement »*).
 - Dans le **Menu Principal ➔ section `Documentation`** (au même endroit que `Mode d'emploi complet (HTML)`, précaché hors-ligne et ouvert dans un nouvel onglet), l'utilisateur accède à l'**ensemble des notices HTML autonomes de tous les archétypes disponibles** (avec mise en avant de l'archétype actif) pour découvrir librement toutes les possibilités de l'application.
+
+### 3.9. Regroupement n°3 — Pivot Central de Convergence & 6 Bassins de Ponts Inter-Carnets
+S'appuyant sur des **tables relationnelles unifiées** (`elements`, `annuaire`, `ref_tables`, sans silo entre Carnets), les 56 archétypes échangent leurs données sans double saisie autour d'un **Pivot Central** et de **6 Bassins fonctionnels** :
+- **Pivot Central de Convergence *(+ `Annuaire` & `.ics` transversaux)* :**
+  - *Temps (`#1` Rendez-vous & Calendrier fusionné / Agenda) :* lecture directe de toutes les dates/échéances émises par les autres Carnets (`#2`, `#20`, `#23`, `#29`, `#34`, `#36`, `#46`, `#47`, `.ics`).
+  - *Argent (`#5` Livre des Comptes & Trésorerie) :* consolidation sans double comptage de tous les flux financiers (`#8`, `#9`, `#11`, `#19`, `#28`, `#31`, `#38`, `#40`, `#48`, `#49`, `#55`).
+  - *Sas d'entrée (`#3` Idées, Notes & Pense-bête) :* capture rapide convertible en 1 clic vers tout autre Carnet (`#4`, `#13`, `#21`, `#33`, `#39`).
+- **Les 6 Bassins de Ponts Inter-Carnets :**
+  1. *Flux Matières, Consommation, DLC & Réassort :* Foyer (`#16` Potager ➔ `#13` Cuisine ⇄ `#14` Courses ; `#25` Cave FIFO ⇄ `#13` / `#12` ; `#20` Animaux & `#22` Ménage ➔ `#14`) et TPE (`#50` Lots prod. ➔ `#44` HACCP / `#38` Marchés / `#54` Livraisons ; `#30` Stock Atelier ⇄ `#40` Fournisseurs ➔ `#29` / `#35` / `#37`).
+  2. *Chaîne Commerciale & Prestation Clientèle :* `#39` Prospects ➔ `#31` Devis ➔ (`#29` Chantiers / `#35` Sur-Mesure / `#43` Heures / `#51` Photo) ➔ `#31` Factures ➔ `#5` Comptes *(repli `#37` SAV / `#56` Litiges Pro)* ; plus `#41` Sous-Traitants ⇄ `#29`, `#52` Contrats ➔ `#29`, `#33` Éditorial ⇄ `#29`/`#51`.
+  3. *Biens Physiques, Flotte, Usure & Checklists :* `#2` Objets ⇄ `#9` Locations / `#37` Courtoisie / `#49` Dépôt-Vente ; `#10` Entretien ⇄ `#32` Flotte ➔ `#48` Indemnités Km *(+ `#24` Usure sport, `#45` EPI)* ; `#18` Valises/Checklists ➔ `#19` Voyages, `#26` Sacs garde, `#38` Stand marchés, `#51` Sac photo.
+  4. *Foyer, Séjours, Famille & Coordination Humaine :* `#12` Fêtes ⇄ `#21` Cadeaux / `#13` Cuisine / `#25` Cave / `#6` Amis ; `#19` Voyages ⇄ `#27` Congés + `#6` Amis + `#20` Pet-sitting ; `#26` Garde alternée/Aidants ⇄ `#1` + `#7` Santé + `#6` ; `#22` Ménage tournant ➔ `#36` Gîtes *(battement)* & `#53` Conciergerie.
+  5. *Temps Humain, Équipes, Droits & Contrats :* `#27` Congés/RTT ⇄ `#42` Planning d'Équipe ; `#28` Bénévolat ⇄ `#46` Formations *(jauges + `.ics`)* ; `#43` Heures ➔ `#31` ; `#47` Échéances TPE ➔ `#5` ; `#11` Abonnements Foyer ⇄ `#15` Garanties/Litiges Perso.
+  6. *Connaissance, Habitudes & Fidélisation :* `#2` Bibliothèque ➔ `#23` Révisions Espacées ; `#17` Habitudes ⇄ `#24` Sport / `#7` Santé ; `#55` Bons Cadeaux/Avoirs ⇄ `#34` RDV Clientèle / `#35` Sur-Mesure.
+
+### 3.10. Regroupements Complémentaires de Conception (`n°4 à n°7` — à intégrer à l'approfondissement)
+1. **Regroupement n°4 — Par Gabarit d'Écran d'ouverture (`6` gabarits visuels) :**
+   - *Grille horaire / Calendrier :* `#1`, `#19`, `#27`, `#28`, `#32`, `#34`, `#36`, `#42`, `#46`.
+   - *Tableau / Colonnes d'avancement (`Étape 1 ➔ N`) :* `#4`, `#8`, `#15`, `#29`, `#33`, `#35`, `#39`, `#41`, `#51`, `#56`.
+   - *Compteurs rapides `+1 / -1` au pouce (Stock & Seuils) :* `#13`, `#14`, `#25`, `#30`, `#40`, `#44`, `#50`.
+   - *Checklist 1-clic & Tournées :* `#17`, `#18`, `#22`, `#38`, `#53`, `#54`.
+   - *Galerie visuelle / Fiches illustrées :* `#2`, `#16`, `#20`, `#37`, `#49`.
+   - *Tableau chiffré / Matrice :* `#5`, `#6`, `#9`, `#21`, `#31`, `#43`, `#47`, `#48`, `#55` *(+ saisie libre `#3`)*.
+2. **Regroupement n°5 — Par Niveau de Confidentialité & Valeur Probante :**
+   - *Partage facile (famille/équipe/public) :* `#13`, `#14`, `#18`, `#28`, `#33`, `#46`.
+   - *Coffre chiffré / Code PIN recommandé par défaut :* `#7` Santé, `#21` Cadeaux *(anti-indiscrétion)*, `#53` Codes d'accès conciergerie, `#5`/`#47` Finances & Fisc, `#56` Sinistres.
+   - *Archive horodatée non modifiable (valeur justificative) :* `#44` HACCP, `#45` Sécurité/EPI, `#31` Factures, `#48` Notes de frais.
+3. **Regroupement n°6 — Par Capteurs Matériels & Terrain :**
+   - *Photo / Scan Caméra (ISBN/EAN, Avant/Après, tickets) :* `#2`, `#8`, `#9`, `#16`, `#29`, `#30`, `#48`, `#51`, `#54`.
+   - *Dictée vocale rapide mains prises :* `#3` Idées au vol, `#14` Courses, `#29` Compte-rendu chantier, `#39` Mémo prospect.
+   - *Chronomètre / Minuteur local :* `#24` Sport, `#43` Pointage heures, `#13` Cuisine *(cuisson)*.
+4. **Regroupement n°7 — Par Vagues de Priorité de Développement :**
+   - *Vague 1 (Noyau Pivot) :* `#1` Agenda/RDV, `#3` Idées, `#5` Comptes, `#2` Objets/Prêts, `#4` Projets.
+   - *Vague 2 (Champions quotidien & artisans) :* `#13`/`#14` *(Cuisine ⇄ Courses)*, `#10`/`#11` *(Entretien/Abonnements)*, `#29`/`#30`/`#31` *(Chantiers + Stock + Devis/Factures)*.
+   - *Vague 3 (Grappes rapides via briques V1–V2) :* `#8`, `#9`, `#19`, `#22`, `#34`, `#36`, `#48`, etc.
+   - *Vague 4 (Spécialistes de niche) :* `#25` Cave FIFO, `#44` HACCP, `#49` Dépôt-vente, `#50` Lots production, etc.
 
 ---
 
@@ -135,7 +213,7 @@ Pour résoudre le rattachement multicritères sans jargon complexe ni double com
 *Exécuté uniquement après validation complète des étapes en cours de `Nouveaux_Prompts.md` :*
 - **Adaptation guidée des thèmes (`🎨 Thèmes de couleurs` / `menu-themes`) :** choix d'une **teinte d'accentuation / dominante** par thème (`Sombre`, `Clair`, `Léger`) avec dérivation automatique des fonds/bordures et garantie stricte de lisibilité WCAG AA (`REGLES_UI.md §2.2`), plus bouton *« Couleurs d'origine »*.
 - **Couleur des occurrences d'éléments récurrents :** personnalisation libre **mémorisée séparément pour chaque thème** (`--color-recurrence-text`, `-border`, `-bg`), avec adaptation du contraste et réinitialisation en un clic.
-- **Portée & Persistance durable :** réglage global à l'application (homogène entre agendas), conservé en table persistante et synchronisée (hors `localStorage` volatile) pour survivre aux mises à jour comme à la suppression/réinstallation de l'application.
+- **Portée & Persistance durable :** réglage global à l'application (homogène entre Carnets), conservé en table persistante et synchronisée (hors `localStorage` volatile) pour survivre aux mises à jour comme à la suppression/réinstallation de l'application.
 
 ---
 

@@ -1,4 +1,4 @@
-# Règles Système Personnalisées du Projet — « Mes Agendas Autonomes »
+# Règles Système Personnalisées du Projet — « Cami le Carmalin » *(ex-« Mes Agendas Autonomes »)*
 
 > **INSTRUCTION IMPÉRATIVE PERMANENTE :** Ce fichier consigne les règles système personnalisées du projet afin qu'elles restent accessibles en permanence dans l'espace de travail, y compris après compaction du contexte ou lorsque l'environnement n'injecte pas le panneau externe des instructions système. **Lis intégralement ce fichier, `/ARCHITECTURE_MAP.md` et `/REPRISE_TRAVAIL.md` (< 25 lignes) avant toute analyse, génération de prompts ou modification du dépôt — au démarrage d'une session comme immédiatement après toute compaction de contexte (si `STATUT: EN_COURS`, reprends directement à l'étape `[>]` sans refaire les étapes `[x]`, et mets à jour `/REPRISE_TRAVAIL.md` à chaque étape d'une intervention multi-étapes jusqu'à remise à `INACTIF`). Lis impérativement `/regles-evolutions/REGLES_EVOLUTIONS.md` dès que le « Mode d'évolution du projet » défini en section 5 est actif.**
 
@@ -78,7 +78,7 @@
 
 ## 3. Invariants Métier, Techniques, Stockage Virtuel & Autonomie PWA Hors-Ligne
 
-1. **Vocabulaire métier exclusif :** Emploie uniquement **« élément / sous-élément »** (jamais *« tâche / sous-tâche »*) dans tous les textes visibles, boutons, infobulles, messages d'erreur, impressions, documentations et exports HTML autonomes (`src/userManualHtml.ts` inclus).
+1. **Vocabulaire métier exclusif :** Emploie uniquement **« élément / sous-élément »** (jamais *« tâche / sous-tâche »*) dans tous les textes visibles, boutons, infobulles, messages d'erreur, impressions, documentations et exports HTML autonomes (`src/userManualHtml.ts` inclus). En évolution cible (`Cami le Carmalin`, `Jalon E.4+`), chaque contenant/modèle porte le nom générique **« Carnet »** *(« Agenda » étant réservé au modèle `#1` et aux vues calendaires)*, tout en préservant les clés techniques historiques (`agendaId`, `mes_agendas_*`, `metadata.json` `"name"`).
 2. **Icônes, ergonomie et rendu UI verrouillés (régis par [`/regles-evolutions/REGLES_UI.md`](./regles-evolutions/REGLES_UI.md)) :**
    - Zéro caractère/emoji corbeille `🗑️` dans le DOM ou les chaînes UI : utilise exclusivement l'icône vectorielle SVG `.trash-icon-svg`.
    - Aucun effet d'agrandissement `scale()` au survol ou au toucher sur l'interface (à la seule exception ludique de `#brand-logo`).

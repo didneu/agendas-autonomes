@@ -15,7 +15,7 @@ Afin de préserver une empreinte mémoire minimale sur smartphone et petits ordi
   - Initialisation de la persistance locale et ouverture du Worker de stockage.
   - Registre central d'état réactif (`appStateStore.ts`) et système de notifications/modales.
 - **Modules Satellites dynamiques (chargés via `import()` à la demande) :**
-  - *Satellite Rendez-vous & Vues Calendriers :* chargé uniquement lors de l'ouverture d'un agenda temporel ou de vues Semaine/Mois.
+  - *Satellite Rendez-vous & Vues Calendriers :* chargé uniquement lors de l'ouverture d'un Carnet temporel ou de vues Semaine/Mois.
   - *Satellite Collections, Bibliothèque & Scan caméra :* embarquant le moteur de décodage de codes-barres.
   - *Satellite Livre des Comptes & Prévisionnels :* moteur de calcul financier exact aux centimes (`financialEngine.ts`).
   - *Satellite Vacances entre Amis :* algorithme de balance et de compensation de dettes.
@@ -61,7 +61,7 @@ Le moteur de synchronisation s'appuie sur une table locale de journalisation des
 ### 3.1. Transport 1 : Sans serveur (Drives virtuels / Android SAF)
 - Adapté aux utilisateurs sans hébergement web (Google Drive, OneDrive, dossier partagé local, carte SD).
 - **Zéro conflit multi-appareils :** chaque appareil écrit exclusivement dans son propre fichier de deltas incrémental (`deltas/dev_<id_appareil>.jsonl` en mode append-only).
-- **Snapshots consolidés :** création périodique d'archives compactes (`base_active.pack` et `archive_YYYY.pack`) permettant de restaurer l'intégralité d'un agenda sur un nouvel appareil sans rejouer des millions de deltas.
+- **Snapshots consolidés :** création périodique d'archives compactes (`base_active.pack` et `archive_YYYY.pack`) permettant de restaurer l'intégralité d'un Carnet sur un nouvel appareil sans rejouer des millions de deltas.
 - **Compatibilité Android SAF :** utilisation exclusive des primitives défensives de `src/storageEngine.ts` (`readSafCompatibleBytes`, `openSafCompatibleWritable`) surmontant les limitations du framework SAF d'Android.
 
 ### 3.2. Transport 2 : Serveur externe optionnel (`PHP / MySQL`)
@@ -100,12 +100,12 @@ L'application garantit une utilisation et une réinstallation complètes même e
 
 ## 6. Cadre Standard des Modules Indépendants (« Briques ») & Templates d'Archétypes
 
-Afin de préserver la légèreté du code et de permettre à chaque utilisateur d'activer uniquement les outils utiles à son agenda, les fonctionnalités spécialisées deviennent des **modules archétypaux sélectionnables par agenda** via l'entrée **`Sélection de modules`** (*Menu Principal ➔ Configuration & Outils* ➔ modale `#modal-modules-selection`).
+Afin de préserver la légèreté du code et de permettre à chaque utilisateur d'activer uniquement les outils utiles à son Carnet, les fonctionnalités spécialisées deviennent des **modules archétypaux sélectionnables par Carnet** via l'entrée **`Sélection de modules`** (*Menu Principal ➔ Configuration & Outils* ➔ modale `#modal-modules-selection`).
 
 ### 6.1. Règles générales de création de tout futur Module indépendant (Brique)
 - **Réutilisation & non-redondance préalable :** avant de créer une nouvelle brique, auditer obligatoirement le catalogue des briques existantes ; si une brique existante peut couvrir le besoin par simple adaptation/généralisation rétrocompatible (sans alourdir ni casser ses usages actuels), la **modifier/adapter** plutôt que de créer un doublon.
 - **Invariants transversaux :** simplicité grand public (*Monsieur et Madame tout le monde*, 3–5 champs essentiels), vocabulaire exclusif **« élément / sous-élément »**, zéro bouton grisé/factice (`REGLES_UI.md §1.3`), le socle permanent (**7 Statuts système verrouillés**) reste intact hors modules, et zéro mélange de domaines (pas de champ financier dans un module générique).
-- **Encapsulation & DAG :** activation réversible à la création ou sur agenda existant (`Sélection de modules`), création paresseuse (*lazy init*) des données au premier usage, UI/modale/champs auto-portés (apparaissent à la sélection, disparaissent à la désélection sans clic rapide piégeux), code isolé en **sous-module court (`< 400–600` l.)** chargé via `import()` pour les briques lourdes, respectant le graphe DAG.
+- **Encapsulation & DAG :** activation réversible à la création ou sur Carnet existant (`Sélection de modules`), création paresseuse (*lazy init*) des données au premier usage, UI/modale/champs auto-portés (apparaissent à la sélection, disparaissent à la désélection sans clic rapide piégeux), code isolé en **sous-module court (`< 400–600` l.)** chargé via `import()` pour les briques lourdes, respectant le graphe DAG.
 - **Protection des données & Persistance durable :** modèles prêts à l'emploi + modèle `Vierge` libre (aucun libellé utilisateur verrouillé), **double confirmation** obligatoire avant fusion/écrasement d'un modèle ou purge à la désactivation, détection automatique sur agendas existants, rétrocompatibilité 100 % descendante et sauvegarde en table persistante/synchronisée (hors `localStorage` volatile).
 - **Frontière « Socle en dur vs Brique modulaire » :** lorsqu'une évolution fait apparaître une donnée transversale utile à plusieurs usages de l'application (ex. `Email` dans l'Annuaire), l'intégrer en dur dans le socle commun (saisie, tableau, brouillons, impression) ; n'encapsuler dans la brique modulaire que le traitement métier spécialisé.
 - **Standards ouverts & Autonomie hors-ligne :** pour toute brique impliquant un échange de données avec l'extérieur, privilégier en priorité un format standard ouvert et interopérable fonctionnant 100 % hors-ligne sans connexion API ni fournisseur figé ; si un service Web reste pertinent, il demeure strictement optionnel avec repli local (`§8`), et seules les sorties 100 % fiables sur l'appareil courant sont affichées (`REGLES_EVOLUTIONS.md §1.5` ; `REGLES_UI.md §1.3`).
@@ -127,11 +127,24 @@ Afin de préserver la légèreté du code et de permettre à chaque utilisateur 
   - *Désactivation / Changement de modèle :* **double confirmation** obligatoire avant purge complète des données d'états (`etats`, `etat`, `etatId`) ou fusion/écrasement d'un modèle existant.
   - *Propriétés financières :* `solde_du`, `gratuit`, acomptes et intérêts restent portés par les briques financières des archétypes concernés, totalement découplés de ce module.
 
+### 6.4. Regroupement n°2 — Cartographie par Briques Fonctionnelles Architecturales (`56 templates ⇄ 10 Briques`)
+Afin d'éviter 56 développements isolés, chaque archétype de l'`ANNEXE_1 §1` résulte de l'assemblage déclaratif d'un socle commun (`WBS`, `7 Statuts`, `Médias OPFS`, `Annuaire`, `.ics`) et des **10 Briques réutilisables** ci-dessous (les 56 fiches restent des définitions initiales à approfondir individuellement avant codage) :
+1. **Brique A — Temps, Collisions & Tampons (`9` templates) :** `#1` RDV, `#12` Fêtes, `#19` Voyages *(fuseaux)*, `#27` Congés/RTT, `#28` Bénévolat, `#32` Flotte partagée, `#34` RDV Clientèle *(temps tampon)*, `#36` Gîtes *(anti-collision + battement)*, `#42` Planning d'équipe/Astres.
+2. **Brique B — Cycles Hybrides Date / Compteur & Alertes (`10` templates) :** `#10` Entretien Maison/Auto, `#11` Abonnements Foyer, `#16` Jardin/Plantes, `#17` Habitudes, `#20` Animaux/Vétérinaire, `#23` Révisions Espacées *(J+1…J+60)*, `#24` Sport & Usure matériel, `#45` Sécurité/EPI/Habilitations, `#47` Échéances Fiscales/Assurances TPE, `#52` Contrats Entretien Clientèle.
+3. **Brique C — Stock Quantifié, Seuils Mini, FIFO/DLC & Réassort (`7` templates) :** `#13` Cuisine/Anti-Gaspi, `#14` Courses, `#25` Cave/Bocaux *(FIFO)*, `#30` Stock Atelier/Camionnette, `#40` Fournisseurs, `#44` Traçabilité Hygiène/HACCP, `#50` Lots de Production/Récoltes.
+4. **Brique D — Catalogue, Scan Caméra (ISBN/EAN) & Prêts / Consignation (`4` templates) :** `#2` Bibliothèque/Objets, `#18` Valises/Checklists *(reset 1 clic)*, `#37` SAV Comptoir & Courtoisie, `#49` Dépôt-Vente & Consignation.
+5. **Brique E — Pipelines d'Avancement / Module « États personnalisés » (`10` templates) :** `#4` Projets/Chantiers (`WBS`), `#8` Achats/Ventes occasion, `#15` Garanties/Litiges perso, `#29` Interventions/Chantiers pro, `#33` Éditorial, `#35` Commandes Sur-Mesure, `#39` Prospects, `#41` Sous-Traitants *(dépendances)*, `#51` Photo/Livrables, `#56` Réclamations/Sinistres pro.
+6. **Brique F — Moteur Financier Exact (Centimes, Acompte, Km, Patrimoine) (`6` templates) :** `#5` Comptes & Patrimoine, `#6` Comptes entre Amis, `#9` Locations Particuliers, `#31` Devis/Factures/Relances TPE, `#48` Notes de Frais & Km, `#55` Bons Cadeaux & Avoirs.
+7. **Brique G — Rotation Équitable, Alternance & Tournées Multi-Sites (`5` templates) :** `#22` Ménage/Corvées tournantes, `#26` Garde alternée/Aidants, `#38` Marchés/Foires, `#53` Conciergerie Multi-Sites, `#54` Livraisons locales/Consignes.
+8. **Brique H — Jauge d'Inscrits & Chrono / Forfaits d'Heures (`2` templates) :** `#43` Pointage & Forfaits d'heures prépayés, `#46` Formations & Émargement *(mutualise la jauge de `#28` et le chrono de `#24`)*.
+9. **Brique I — Capture Libre, Matrice Relationnelle & Coffre Chiffré (`3` templates) :** `#3` Idées & Notes *(convertisseur inter-types)*, `#7` Santé *(Coffre AES-GCM)*, `#21` Cadeaux Anti-Doublon *(Matrice Personne × Occasion + PIN)*.
+10. **Brique transverse J — Exports & Documents HTML A4 Autonomes :** devis/factures (`#31`), fiches chantier (`#29`), émargement (`#46`), bordereaux (`#49`), fiches transmission (`#26`), états de lieux (`#9`), notices templates.
+
 ---
 
 ## 7. Persistance Durable des Préférences de Thèmes & Couleurs (`Lot E.2.2`)
 
-- **Existant :** le thème actif (`AppState.parametres.theme`) est déjà sauvegardé dans la table `parametres` de chaque agenda (JSON / `.zip`), et non dans le seul `localStorage`.
+- **Existant :** le thème actif (`AppState.parametres.theme`) est déjà sauvegardé dans la table `parametres` de chaque Carnet (JSON / `.zip`), et non dans le seul `localStorage`.
 - **Évolution prévue (`Lot E.2.2`) :** les réglages globaux de teinte d'accentuation et de couleur des occurrences d'éléments récurrents (stockés **par thème**) sont enregistrés dans une **table dédiée persistante et synchronisée** (`index_agendas.json` / future table `app_preferences` SQLite + archives `.zip` et dossier Drive/SAF), garantissant leur conservation après mise à jour comme après suppression/réinstallation de l'application.
 
 ---
@@ -139,7 +152,7 @@ Afin de préserver la légèreté du code et de permettre à chaque utilisateur 
 ## 8. Connecteurs Web Gratuits Non Figés & Notices HTML Autonomes par Archétype
 
 - **Annuaire de connecteurs configurables (zéro dépendance figée) :** les sources en ligne pour les propositions de recettes (`Cuisine`) et l'identification/pré-remplissage botanique par nom ou photo (`Plantes`) sont décrites dans un registre éditable par l'utilisateur (ordre de priorité, bascule automatique sur source suivante si une API change ou disparaît, cache local SQLite/OPFS des fiches importées).
-- **Flux inter-agendas `Cuisine ⇄ Courses` :** échanges atomiques par lot (détection par rayon alimentaire configurable) sans duplication de code entre templates.
+- **Flux inter-Carnets `Cuisine ⇄ Courses` :** échanges atomiques par lot (détection par rayon alimentaire configurable) sans duplication de code entre templates.
 - **Notices particulières de templates :** contenus embarqués hors-ligne pour la modale de 1ʳᵉ ouverture et générés en fichiers HTML 100 % autonomes (`docs/*.html`, à l'image de `docs/mode-d-emploi.html`), mis à jour uniquement si modifié au build, précachés par `sw.js` et ouverts dans un nouvel onglet depuis `Menu Principal ➔ Documentation`.
 
 ---

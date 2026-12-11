@@ -1,7 +1,7 @@
-# Règles Officielles d'Ergonomie et d'Interface Utilisateur (UI / UX) — « Mes Agendas Autonomes »
+# Règles Officielles d'Ergonomie et d'Interface Utilisateur (UI / UX) — « Cami le Carmalin »
 
 > **RÔLE DE CE FICHIER (APPELÉ DEPUIS `/REGLES_PROJET.md §2.0` ET `/regles-evolutions/REGLES_EVOLUTIONS.md §1.3`) :**
-> Ce document rassemble et formalise en source unique l'ensemble des règles d'ergonomie, de design visuel, de chartes graphiques, de gestion des modales, des menus, des poignées invisibles et des interactions tactiles/souris du projet *Mes Agendas Autonomes*.
+> Ce document rassemble et formalise en source unique l'ensemble des règles d'ergonomie, de design visuel, de chartes graphiques, de gestion des modales, des menus, des poignées invisibles et des interactions tactiles/souris du projet *Cami le Carmalin* *(ex-Mes Agendas Autonomes)*.
 > **Plafond strict de volumétrie :** ce fichier doit demeurer synthétique et strictement **< 150 lignes**.
 
 ---
@@ -10,6 +10,7 @@
 
 ### 1.1. Règle absolue de vocabulaire métier
 - Emploie exclusivement les termes **« élément / sous-élément »** (jamais *« tâche / sous-tâche »*) dans l'intégralité des textes visibles de l'interface : libellés, boutons, titres de modales, infobulles, messages de confirmation, impressions et exports.
+- En évolution cible (`Cami le Carmalin`, `Jalon E.4+`), chaque espace/modèle porte le terme générique **« Carnet »** *(ex. « Créer un Carnet »)* ; le mot **« Agenda »** est réservé au Carnet `#1` (*Rendez-vous & Calendrier*) et aux vues calendaires.
 
 ### 1.2. Aération visuelle et divulgation progressive
 - Les écrans doivent être aérés, épurés et respirants, sans surcharge d'informations ou de commandes secondaires, en évitant de multiplier les boutons redondants ou points d'entrée en double pour une même action.
@@ -82,3 +83,4 @@ L'application supporte 4 thèmes officiels commutables via l'attribut racine `da
 
 ### 5.2. Tiroirs et panneaux repliables
 - Les filtres avancés, les critères de tri secondaires et les panneaux d'outils contextuels se logent dans des tiroirs repliables ou des volets latéraux qui ne s'ouvrent que sur sollicitation explicite de l'utilisateur, libérant ainsi l'espace central pour la vue principale.
+- **Sélecteur d'archétypes en 2 onglets (`56` modèles) :** lors de la création d'un Carnet, les archétypes sont obligatoirement séparés en **2 onglets distincts** (*« Particuliers & Famille »* | *« Petites entreprises & Indépendants »*) accompagnés d'un champ de filtre rapide, évitant tout défilement excessif sur smartphone.

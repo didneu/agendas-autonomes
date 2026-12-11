@@ -1,10 +1,10 @@
-# Étude Stratégique, Fonctionnelle & Architecturale — Généralisation vers des « Agendas Universels Multi-Usages »
+# Étude Stratégique, Fonctionnelle & Architecturale — « Cami le Carmalin » (56 Carnets Universels Multi-Usages)
 
 > **RAPPEL AU LECTEUR & CARTOGRAPHIE DU DOSSIER D'ÉVOLUTION (`/regles-evolutions/`) :**
 > Ce document constitue le **Fichier Maître Cockpit** du projet d'évolution. Il offre la vision synthétique de l'état d'avancement, résume la stratégie globale et gère la grille d'arbitrage vivante.
 > Pour le détail technique, fonctionnel ou opérationnel, se référer aux 3 annexes spécialisées du dossier :
-> - **[`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md)** : 18 archétypes, 4 régimes temporels, boucle Cuisine ⇄ Courses, notices par template, cas complexes (Voilier, Amis, Comptes), 9 vues UI `[< 400 l.]`.
-> - **[`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)** : Application Mère, SQLite-Wasm + OPFS, DeltaSync bi-transport, PWA & .apk Android, gouverneur d'énergie `[< 400 l.]`.
+> - **[`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md)** : 56 archétypes de Carnets à parité (28+28 — à approfondir 1 par 1), **7 regroupements** (`§1` public, `ANNEXE_2 §6.4` briques, `§3.9` ponts, `§3.10` gabarits/confidentialité/capteurs/4 vagues), 4 régimes, 9 vues `[< 400 l.]`.
+> - **[`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)** : Application Mère, SQLite-Wasm + OPFS, DeltaSync bi-transport, PWA & .apk Android, gouverneur d'énergie, Regroupement n°2 en 10 Briques `[< 400 l.]`.
 > - **[`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md)** : Jalons d'assainissement S.1–S.3 et Jalons d'évolution E.1–E.6, règles de calibrage des lots `[< 350 l.]`.
 - **[`Resume_Sequentiel_Evolution_Agendas.md`](./Resume_Sequentiel_Evolution_Agendas.md)** : Synthèse séquentielle et exhaustive des actions prévues et des éléments manquants (en gras) `[< 150 l.]`.
 - **[`Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md`](./Inventaire_Elements_Codes_En_Dur_Et_Parametrage.md)** : Inventaire des 26 éléments codés en dur / locaux à migrer dans `AppState.parametres` `[< 160 l.]`.
@@ -27,26 +27,27 @@
   6. **Biens mixtes (Voilier / Locatif) :** calcul automatisé du rendement locatif net ($\text{Recettes} - \text{Charges}$) et indicateur de taux de couverture des charges annuelles (Annexe 1 §4.1).
   7. **Dettes entre amis avec intérêts :** calcul journalier exact au centime près ($C \times t \times \frac{j}{365}$), amortissement à mensualités fixes ou *in fine*, supplément forfaitaire, multi-prêteurs, recalcul immédiat sur remboursement anticipé et rappel doux d'échéance (Annexe 1 §4.3).
   8. **Apports en nature entre amis :** crédit direct, barèmes unitaires paramétrables (km, nuitée, matériel), abattement de quote-part et fiches modèles mémorisées dans l'Annuaire (Annexe 1 §4.3).
-  9. **Simplicité grand public pour « Monsieur et Madame tout le monde » :** rejet strict du public et du jargon professionnels ; tous les archétypes sont conçus pour les particuliers et le quotidien (achats/ventes d'occasion LeBonCoin/Vinted, petites locations, entretien maison, abonnements) [`REGLES_EVOLUTIONS.md §1.5`].
+  9. **Simplicité universelle (« Monsieur et Madame tout le monde » + Petites entreprises / Artisans / Indépendants) :** ouverture autorisée aux TPE, artisans, indépendants et associations en complément des particuliers, tout en conservant une prise en main immédiate et zéro jargon ERP/technocratique [`REGLES_EVOLUTIONS.md §1.5`, révision actée en `§4.1.8`].
   10. **1er Module indépendant « États personnalisés » & « Sélection de modules » :** séparation stricte entre **Statuts** (7 système permanents hors modules) et **États** (libres utilisateur, avancement ou matériel, zéro verrouillage, badge affiché juste à gauche du badge de statut, modèles + modèle `Vierge`, double confirmation sur changement de modèle ou purge). Les propriétés financières (*solde restant dû*, *gratuité totale*) restent rattachées à leurs archétypes d'agendas [Annexe 1 §1 & §3.6 ; Annexe 2 §6].
   11. **Comptabilité, Patrimoine & Paramétrage :** **Poste unique comptable** (balances exactes) + **Étiquettes/Biens héritées** sans double comptage (`Annexe 1 §4.1`) ; **quote-part `%`**, **suivi unitaire `Quantité × Valeur`** et **simulateur pluriannuel 1–10 ans non destructif** (`Annexe 1 §4.2`) ; **découplage progressif des 26 paramètres** vers `AppState.parametres` avec rétrocompatibilité 100 % descendante.
   12. **Lot Précurseur Urgent — Annuaire Email (en dur) & Passerelle universelle d'éléments vers agendas (`.ics`) :** aucune API supplémentaire ; champ `email` câblé partout dans l'Annuaire ; déclenchement via icône Clay 3D dédiée (`73B`, sans libellé) dans `#selection-action-bar` et `#modal-element` ; description et notes de suivi **décochées par défaut** (séparateur `────────────────────`) ; destinataires (Annuaire + plusieurs emails libres séparés par espace + **listes enregistrées réutilisables/modifiables** en `AppState.parametres`) ; uniquement 2 sorties fiables : **Télécharger `.ics`** (toujours) + **Partager `.ics`** (`navigator.canShare`, masqué si non supporté) [`Annexe 1 §7` ; `Annexe 2 §9`].
-- **En attente de votre validation :** exécution des **Prompts 1 à 7/7** du lot prioritaire *Annuaire Email + Passerelle `.ics`* dans [`/Nouveaux_Prompts.md`](../Nouveaux_Prompts.md), puis reprise des étapes `5/11`–`11/11` (*États personnalisés*) et clôture de la **Phase 3** et de la **Phase 1 (`S.1`–`S.3`)**.
+  13. **Identité cible « Cami le Carmalin », Vocabulaire « Carnet » & 7 Regroupements (`56` modèles `28+28`) :** le logiciel devient **« Cami le Carmalin »** (*« Le Carnet Malin à votre Image — L'ami de vos journées, projets et activités »*) ; chaque modèle s'appelle un **Carnet** (*Agenda* réservé à `#1` et aux vues calendaires), sans modifier les clés internes historiques (`§4.1.11`), et structuré en **7 regroupements** (`Annexe 1 §1, §3.9–§3.10` ; `Annexe 2 §6.4`) à approfondir 1 par 1.
+- **En attente de votre validation :** exécution des **Prompts 1 à 7/7** du lot prioritaire *Annuaire Email + Passerelle `.ics`* dans [`/Nouveaux_Prompts.md`](../Nouveaux_Prompts.md), reprise des étapes `5/11`–`11/11` (*États personnalisés*), **approfondissement unitaire des 56 Carnets (`Annexe 1`)** avant clôture de la **Phase 3**, et exécution de la **Phase 1 (`S.1`–`S.3`)**.
 - **Index des sections du Fichier Maître :**
-  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 18–41**
-  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 43–79**
-  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 80–89**
-  - `§4` Grille d'Arbitrage Vivante (`§4.1.1`–`§4.1.10` Développeur / `§4.2` IA / `§4.3` Liste résumée) : **lignes 90–147**
+  - `§1` Bloc Exécutif de Reprise Rapide : **lignes 18–42**
+  - `§2` Résumé Exécutif de la Situation & Synthèse Stratégique : **lignes 44–80**
+  - `§3` Protocole d'Intégration des Demandes Additionnelles : **lignes 81–90**
+  - `§4` Grille d'Arbitrage Vivante (`§4.1.1`–`§4.1.11` Développeur / `§4.2` IA / `§4.3` Liste résumée) : **lignes 91–157**
 
 ---
 
 ## 2. Résumé Exécutif de la Situation & Synthèse Stratégique
 
 ### 2.1. Résumé bref de l'évolution générale prévue
-Transformation de l'application d'une liste hiérarchique d'éléments vers une plateforme complète d'**Agendas Universels Multi-Usages 100 % autonomes hors-ligne** (rendez-vous précis, bibliothèques/inventaires, carnet d'idées, projets, finances personnelles, vacances partagées), avec fusions virtuelles dynamiques et coloration distinctive par agenda.
+Transformation de l'application historique (*Mes Agendas Autonomes*) vers **Cami le Carmalin** — une plateforme complète de **Carnets Universels Multi-Usages 100 % autonomes hors-ligne** (rendez-vous précis, bibliothèques/inventaires, idées, projets, finances personnelles, vacances partagées, suivi TPE/artisans), avec fusions virtuelles dynamiques et coloration distinctive par Carnet.
 
 ### 2.2. Résumé succinct des 6 grands axes d'évolution prévus
-1. **Axe A (Métier & Temps) :** 18 archétypes grand public (avec notices particulières, boucle Cuisine ⇄ Courses et connecteurs gratuits non figés) et 4 régimes temporels transversaux. *[Détail : Annexe 1 §1–§3]*
+1. **Axe A (Métier & Temps) :** 56 archétypes de Carnets à parité stricte (28 Grand public + 28 Petites entreprises / Artisans / Indépendants, structurés selon **7 regroupements** — public 2 onglets, 10 briques architecturales, pivot + 6 bassins de ponts, 6 gabarits d'écran, confidentialité/valeur probante, capteurs/terrain, 4 vagues de priorité — à approfondir 1 par 1) et 4 régimes temporels transversaux. *[Détail : Annexe 1 §1–§3 & Annexe 2 §6.4]*
 2. **Axe B (Ergonomie & Design) :** écrans aérés, divulgation progressive, thème tempéré « Léger », poignées de déplacement invisibles, modales standardisées avec croix `×`, contrastes WCAG AA. *[Détail : `REGLES_UI.md`]*
 3. **Axe C (Architecture logicielle) :** découpage en « Application Mère ultra-légère (< 20 %) + Modules Satellites chargés à la demande (`import()`) » respectant le graphe DAG strict sans cycle. *[Détail : Annexe 2 §1]*
 4. **Axe D (Stockage Local-First) :** base relationnelle locale `SQLite-Wasm + OPFS` via `opfs-sahpool` sans `COOP/COEP` (compatible sous-dossier GitHub Pages), capable de conserver 1 000 000 d'éléments pour 15–25 Mo de RAM. *[Détail : Annexe 2 §2]*
@@ -120,9 +121,9 @@ Conformément à [`/REGLES_PROJET.md §2.1`](../REGLES_PROJET.md), toute nouvell
 - **Question développeur :** Protection contre la désinstallation accidentelle de la PWA et compilation autonome d'un `.apk` hors-ligne.
 - **Réponse actée :** Solution validée : coquille native `Capacitor` avec `android:hasFragileUserData="true"`, sauvegardes visibles dans `Documents/`, clé `keystore.jks` partagée et double chaîne de compilation (workflow GitHub Actions en ligne + script local `npm run build:apk`). *[Annexe 2 §4]*
 
-#### 4.1.8 Simplicité grand public pour « Monsieur et Madame tout le monde » et rejet du public professionnel
-- **Question développeur :** Adapter tous les modèles pour que Monsieur et Madame tout le monde puissent s'en servir aisément, sans viser les professionnels qui ont déjà des outils payants dédiés.
-- **Réponse actée :** Règle officielle inscrite dans `REGLES_EVOLUTIONS.md §1.5` et déclinée sur les 12 archétypes de l'Annexe 1 §1 (achats/ventes d'occasion LeBonCoin/Vinted de bout en bout de l'annonce à la livraison, petites locations, entretien maison/auto, abonnements du foyer). Proscription totale du jargon B2B/commercial.
+#### 4.1.8 Simplicité universelle : ouverture maîtrisée « Monsieur et Madame tout le monde » + Petites entreprises, artisans & indépendants
+- **Question développeur :** Assurer que « Monsieur et Madame tout le monde » puissent tout utiliser aisément, puis élargir aux archétypes couvrant aussi les petites entreprises, artisans et indépendants *(révision de règle explicitement autorisée par le développeur)*.
+- **Réponse actée :** Règle mise à jour dans `REGLES_EVOLUTIONS.md §1.5` : maintien impératif d'une simplicité immédiate sans jargon ERP ou comptable lourd, tout en autorisant une **parité stricte à 56 archétypes** dans `Annexe 1 §1` (`28` modèles du quotidien *Particuliers & Famille* + `28` modèles *Petites entreprises, Artisans & Indépendants*, organisés en 2 onglets).
 
 #### 4.1.9 Remplacement intégral des PDF par du HTML 100 % autonome hors-ligne
 - **Question développeur :** Remplacer les documentations et exports PDF par des fichiers HTML entièrement autonomes en un seul fichier, pré-téléchargés et mis à jour (uniquement si nécessaire) en même temps que l'application, ouverts dans un nouvel onglet, et supprimer les deux entrées obsolètes (`Cahier des charges`, `Captures d'écran`).
@@ -131,6 +132,15 @@ Conformément à [`/REGLES_PROJET.md §2.1`](../REGLES_PROJET.md), toute nouvell
 #### 4.1.10 Annuaire Email en dur & Passerelle universelle d'éléments vers agendas externes (`.ics`)
 - **Question développeur :** Pouvoir transférer un élément ou une sélection d'éléments vers Google Calendar et autres agendas externes (standard `.ics`, zéro API supplémentaire), avec choix d'inclusion des descriptions/notes, envoi vers des destinataires (Annuaire doté d'adresses `email` en dur + plusieurs emails libres séparés par espace + listes enregistrées réutilisables/modifiables), en restant simple et fiable (`REGLES_EVOLUTIONS.md §1.5`) via un lot prioritaire découpé en prompts.
 - **Réponse actée :** Spécification complète consignée en [`Annexe 1 §7`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md), [`Annexe 2 §9`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md) et [`Annexe 3 §2`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md) : Lot A (`email` Annuaire dans `#modal-personnes`, brouillons et fiche A4) + Lot B (Passerelle `.ics` RFC 5545 sans `mailto:` ni SAF, icône dédiée `73B` dans `#selection-action-bar` et `#modal-element`, options notes/description décochées par défaut, presets destinataires dans `AppState.parametres`, actions strictes Télécharger `.ics` + Partager `.ics` si supporté), séquencés en 7 étapes dans [`/Nouveaux_Prompts.md`](../Nouveaux_Prompts.md).
+
+#### 4.1.11 Identité officielle « Cami le Carmalin » & Terme générique « Carnet »
+- **Question développeur :** Comme tous les modèles n'ont pas de date, remplacer le terme générique *« agenda »* par **« Carnet »**, et renommer l'application **« Cami le Carmalin »** *(ex-« Mes Agendas Autonomes »)*.
+- **Réponse actée :** Identité validée pour le passage cible (`REGLES_EVOLUTIONS.md §1.5` & `REGLES_UI.md §1.1`, sans modifier les clés internes `agendaId` / `mes_agendas_*` ni `"name"` de `metadata.json`) :
+  - *Nom officiel / Nom court (icône & en-tête) :* **`Cami le Carmalin`** *(forme compacte : `Cami · Carmalin`)* ;
+  - *Slogan :* **`Cami, le Carmalin — L'ami de vos journées, projets et activités`** ;
+  - *Définition courte (accueil / bienvenue) :* **`Cami, le Carmalin — Le Carnet Malin à votre Image`** ;
+  - *Présentation complète (« À propos » / store / documentation) :* *« Cami, c'est le premier Carmalin (Carnet Malin à votre Image) : un compagnon gratuit sur mesure, jamais perdu même sans son web, qui réunit 56 Carnets prêts à l'emploi et tout plein d'autres en libre création. Pour Monsieur et Madame tout le monde comme pour les petites entreprises — avec liens complets faciles à configurer entre tous vos repères, moments de vie, idées, porte-monnaie en tous genres, connaissances et amis. »*
+  - *Ajustements de cohérence :* `#3 Idées, Notes & Pense-bête`, `#10 Entretien Maison & Véhicules`, `#43 Pointage & Forfaits d'Heures Prépayés` ; « Agenda » réservé à `#1` et aux vues calendaires.
 
 ---
 

@@ -1,5 +1,6 @@
 # Point de Reprise Automatique (Anti-Interruption)
 
 - **STATUT :** `INACTIF`
-- **DERNIER LOT TERMINÉ :** `Lot E.2.1` — Thème officiel « Léger » (`data-theme="leger"`, 6/6 étapes validées en `v1.8.0.8`)
-- **PROCHAIN LOT EN ATTENTE :** En attente d'instruction utilisateur (`Phase 1` ou arbitrage `§7.1` de `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md`)
+- **DERNIER LOT CODE TERMINÉ :** `Lot E.2.1` — Thème officiel « Léger » + Docs/Exports HTML autonomes (`v1.8.0.8`)
+- **DERNIER CADRAGE DOCUMENTAIRE CONSIGNÉ :** Identité cible **« Cami le Carmalin »**, vocable **« Carnet »**, **56 archétypes (`28+28`)** et **7 regroupements** (`ANNEXE_1 §1, §3.9–§3.10`, `ANNEXE_2 §6.4`, `REGLES_EVOLUTIONS.md §1.5`, `REGLES_UI.md §1.1 & §5.2`)
+- **EN ATTENTE DE SUITE (CHAT VIERGE) :** Exécution des lots prompts en cours (*Passerelle `.ics`* et *États personnalisés*), ou reprise Phase 3 (**approfondissement unitaire des 56 Carnets**), ou démarrage Phase 1 (`S.1`–`S.3`). *(Lire `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md §1` en Niveau 1.)*

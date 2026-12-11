@@ -1,4 +1,4 @@
-# Résumé Séquentiel et Exhaustif des Évolutions — « Mes Agendas Autonomes »
+# Résumé Séquentiel et Exhaustif des Évolutions — « Cami le Carmalin » *(ex-« Mes Agendas Autonomes »)*
 
 > **Demande initiale du développeur : (à respecter pour les mises à jour de ce document)** 
 >  *« En te basant Sur les fichiers descriptifs d'évolution (Fichier principal des réflexions et ses annexes), Fais-moi un résumé (inclus et détaille individuellement chacune des phases prévues) séquentiel Simple court et exhaustifs De toutes les choses à faire Qui sont déjà prévues. Intercale En gras Les paragraphes (avec le même niveau de résumé) de tout ce qu'il manque pour arriver À finaliser l'évolution de l'application. »  
@@ -24,7 +24,7 @@
 ## 2. Phase 2 — Cadrage stratégique et périmètre de l'évolution (`🔒 VERROUILLÉE`)
 
 ### Déjà prévu au plan d'action (Fichier Maître §1–§2)
-- Cadrage de la vision d'une plateforme d'Agendas Universels multi-usages 100 % autonomes hors réseau (18 archétypes d'agendas avec notices particulières, 4 régimes temporels transversaux, double distribution PWA installable + APK Android, base locale relationnelle `SQLite-Wasm + OPFS` et moteur de synchronisation différentielle `DeltaSync`).
+- Cadrage de la vision de **« Cami le Carmalin »** (*Le Carnet Malin à votre Image*), plateforme de **56 Carnets Universels à parité** (28 Grand public + 28 Petites entreprises avec notices particulières, 4 régimes temporels, PWA + APK Android, `SQLite-Wasm + OPFS` et `DeltaSync`).
 - Enregistrement de 9 arbitrages structurants déjà validés et verrouillés :
   1. *Socle sain préalable :* audit, correction et élagage des boutons grisés en Phase 1 ;
   2. *Distribution PWA + APK :* abandon définitif du monolithe HTML de l'application entière (les documentations et exports passent en HTML autonome hors-ligne précaché dans `docs/`) ;
@@ -44,12 +44,12 @@
 ## 3. Phase 3 — Spécifications fonctionnelles détaillées (Annexe 1)
 
 ### Déjà prévu au plan d'action (Annexe 1 §1–§5)
-- Spécification des 18 archétypes d'agendas grand public (Rendez-vous, Objets, Notes, Projets, Comptes, Amis, Santé, Achats/Ventes, Locations, Entretien, Abonnements, Fêtes, Cuisine & Anti-Gaspi, Listes de Courses par types/magasins, Garanties/SAV, Jardin & Plantes, Habitudes, Valises/Checklists réutilisables).
+- Spécification des **56 archétypes de Carnets à parité** présentés en **2 onglets + filtre** (*Particuliers & Famille* `#1`–`#28` : RDV, Objets, Idées, Projets, Comptes, Amis, Santé, Occasion, Locations, Entretien, Abonnements, Fêtes, Cuisine/Anti-Gaspi, Courses, Garanties, Jardin/Plantes, Habitudes, Valises, Voyages, Animaux, Cadeaux, Corvées, Révisions, Sport, Cave FIFO, Garde alternée/Aidants, Congés/RTT, Bénévolat ; *Petites entreprises & Indépendants* `#29`–`#56` : Chantiers, Stock seuils, Devis/Factures, Flotte, Éditorial, RDV clientèle, Sur-mesure, Gîtes, SAV comptoir, Marchés, Prospects, Fournisseurs, Sous-traitants, Équipe, Forfaits d'heures, HACCP, EPI, Formations, Échéances TPE, Notes de frais, Dépôt-vente, Lots prod., Photo/Livrables, Contrats entretien, Conciergerie, Livraisons, Bons cadeaux, Sinistres).
 - Définition des 4 régimes temporels transversaux : Horaire strict, Journée entière, Multi-journées, Intemporel sans date.
-- Spécification des fonctionnalités transversales : boucle bidirectionnelle `Cuisine ⇄ Courses`, connecteurs Internet gratuits optionnels et non figés (recettes, plantes par nom/photo), notices particulières par template (1ʳᵉ ouverture + `Documentation` HTML hors-ligne dans un nouvel onglet), Prêts & Emprunts, chevauchements, références croisées, scan caméra hors-ligne, 9 vues et exports (`.zip`, `.xlsx`, `.ics`, `.html` autonome).
+- Spécification des fonctionnalités transversales : **7 regroupements documentés** (public 2 onglets, 10 briques `Annexe 2 §6.4`, **Pivot central + 6 bassins de ponts inter-Carnets** `Annexe 1 §3.9`, gabarits d'écran, confidentialité/valeur probante, capteurs/terrain et 4 vagues `§3.10`), boucle `Cuisine ⇄ Courses`, connecteurs gratuits non figés, notices HTML (`Documentation`), Prêts & Emprunts, scan caméra hors-ligne, 9 vues et exports (`.zip`, `.xlsx`, `.ics`, `.html`).
 
 ### Ce qu'il manque pour finaliser cette étape
-**Il manque la rédaction formelle des cas limites fonctionnels accompagnés de jeux d'exemples chiffrés d'entrée/sortie précis et vérifiés (exemples complets de balances d'équité entre amis avec arrondis au centime, simulation patrimoniale chiffrée, fiches santé chiffrées), puis votre validation formelle et le verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 3.**
+**Il manque l'approfondissement unitaire des 56 fiches d'archétypes et la rédaction des cas limites fonctionnels accompagnés d'exemples chiffrés d'entrée/sortie vérifiés (balances d'équité entre amis au centime près, simulation patrimoniale chiffrée, fiches santé), puis votre validation formelle et le verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 3.**
 
 ---
 
@@ -74,7 +74,7 @@
   - *Jalon E.1 :* Socle technique, Application Mère et moteur financier exact aux centimes (`financialEngine.ts`).
   - *Jalon E.2 :* Ergonomie générale, recueil `REGLES_UI.md`, gabarits A4 + passage complet des docs/exports au HTML autonome hors-ligne (`v1.8.0.8`, retrait `jsPDF` et 2 entrées PDF obsolètes) ; **Lot E.2.2 différé** (personnalisation guidée des couleurs de thèmes et occurrences récurrentes conservée en table persistante/synchronisée).
   - *Jalon E.3 :* Régimes temporels, tables de référence partagées (`SharedCatalogs`), Annuaire, socle SQLite-Wasm + OPFS et connecteur DeltaSync.
-  - *Jalon E.4 :* 18 archétypes/templates (avec notices HTML autonomes dédiées et connecteurs gratuits non figés), Prêts & Emprunts, scan caméra et fusions virtuelles colorées.
+  - *Jalon E.4 :* Identité « Cami le Carmalin » (terme **Carnet**), 56 templates à parité en 2 onglets (28 Grand public + 28 TPE/Artisans, notices HTML autonomes dédiées, connecteurs gratuits non figés), Prêts & Emprunts, scan caméra et fusions virtuelles colorées.
   - *Jalon E.5 :* Nouvelles vues calendaires (Semaine par colonnes, Planning multi-semaines, Année thermique).
   - *Jalon E.6 :* Finances personnelles (Livre des comptes & Patrimoine), Comptes entre amis, alarmes locales et chaîne de compilation APK Android.
 
