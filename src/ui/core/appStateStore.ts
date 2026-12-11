@@ -16,6 +16,12 @@ import {
   normalizeMaxServerBackups,
   ensureReferenceTablesForElements,
   resolveRefItemForElement,
+  migrateLegacyAgendaStatusesAndModules,
+  normalizeEnabledModuleIds,
+  isArchetypeModuleEnabled,
+  getEtatCycleTemplate,
+  applyEtatTemplateToList,
+  purgeEtatsModuleData,
   getEffectiveStatusSystemCode,
   getPrioritySortWeight,
   getElementCategoryIds,
@@ -90,7 +96,9 @@ import {
   type Parametres,
   type AgendaReferenceTables,
   type RefTableKind,
+  type ExtendedRefTableKind,
   type RefTableItem,
+  type EtatCycleTemplateId,
   type SortRule,
   type MultiCriteriaFilterState,
   type AppTheme,
@@ -321,6 +329,9 @@ export interface UiCoreCallbacks {
   hideTouchTooltipImmediate?: () => void;
   clearUnlockedTouchTextElement?: () => void;
   getParametresModalDraftSnapshot?: () => Parametres;
+  openModulesSelectionModal?: () => void;
+  openEtatsManagerModal?: () => void;
+  syncModuleVisibilityInDom?: () => void;
 }
 
 const registeredCallbacks: UiCoreCallbacks = {};
@@ -457,8 +468,8 @@ export const FALLBACK_REF_TABLES: AgendaReferenceTables = {
     { id: 'prio_urgent', nom: 'Urgent', couleur: '#2563eb', systemCode: 'urgent', ordre: 4 },
   ],
   statuts: [
-    { id: 'stat_active', nom: 'Active', couleur: '#2563eb', systemCode: 'active', ordre: 1 },
-    { id: 'stat_blocage', nom: 'Blocage', couleur: '#dc2626', systemCode: 'blocage', ordre: 2 },
+    { id: 'stat_active', nom: 'Activé', couleur: '#2563eb', systemCode: 'active', ordre: 1 },
+    { id: 'stat_blocage', nom: 'Bloqué', couleur: '#dc2626', systemCode: 'blocage', ordre: 2 },
     { id: 'stat_en_attente', nom: 'En attente', couleur: '#f59e0b', systemCode: 'en_attente', ordre: 3 },
     { id: 'stat_nouveau', nom: 'Nouveau', couleur: '#eab308', systemCode: 'nouveau', ordre: 4 },
     { id: 'stat_reporte', nom: 'Reporté', couleur: '#8b5cf6', systemCode: 'reporte', ordre: 5 },
@@ -753,6 +764,7 @@ export const AppState: AppStateShape = {
     categories: [],
     priorites: [],
     statuts: [],
+    etats: [],
     unites_periodicite: [],
     personnes: [],
     onlyDuplicates: false,
@@ -1576,16 +1588,72 @@ export function getBusinessDaysConfig(): { enabled: boolean; nonWorkingDays: Wee
   };
 }
 
+function clearActiveEtatFiltersIfNeeded(validEtatIds?: Set<string>): void {
+  const etatsEnabled = isEtatsModuleEnabledLocal();
+  if (!etatsEnabled) {
+    if (AppState.multiCriteriaFilter) {
+      AppState.multiCriteriaFilter.etats = [];
+      delete AppState.multiCriteriaFilter.filter_etats;
+    }
+    AppState.multiCriteriaExpandedGroups?.header?.delete('etats');
+    if (
+      typeof AppState.currentFilter === 'string' &&
+      (AppState.currentFilter.startsWith('etat:') || AppState.currentFilter.startsWith('etatId:'))
+    ) {
+      AppState.currentFilter = 'toutes';
+    }
+    return;
+  }
+
+  if (validEtatIds) {
+    if (Array.isArray(AppState.multiCriteriaFilter?.etats) && AppState.multiCriteriaFilter.etats.length > 0) {
+      AppState.multiCriteriaFilter.etats = AppState.multiCriteriaFilter.etats.filter(
+        (id) => id === '__none__' || validEtatIds.has(String(id))
+      );
+    }
+    if (
+      Array.isArray(AppState.multiCriteriaFilter?.filter_etats) &&
+      AppState.multiCriteriaFilter.filter_etats.length > 0
+    ) {
+      AppState.multiCriteriaFilter.filter_etats = AppState.multiCriteriaFilter.filter_etats.filter(
+        (id) => id === '__none__' || validEtatIds.has(String(id))
+      );
+    }
+    if (typeof AppState.currentFilter === 'string' && AppState.currentFilter.startsWith('etatId:')) {
+      const targetId = AppState.currentFilter.slice(7).trim();
+      if (targetId && targetId !== '__none__' && !validEtatIds.has(targetId)) {
+        AppState.currentFilter = 'toutes';
+      }
+    }
+  }
+}
+
 export function syncRefTablesAndElements(): void {
+  const migrated = migrateLegacyAgendaStatusesAndModules(
+    AppState.refTables,
+    AppState.elements,
+    AppState.parametres
+  );
+  AppState.parametres = {
+    ...(AppState.parametres || INITIAL_PARAMETRES),
+    ...migrated.parametres,
+  };
+  if (!isArchetypeModuleEnabled(AppState.parametres, 'etats_personnalises')) {
+    delete AppState.parametres.etats_template_id;
+  }
+
   const sanitized = sanitizeAgendaRelationalIntegrity({
     parametres: AppState.parametres,
     personnes: AppState.personnes,
-    elements: AppState.elements,
-    refTables: AppState.refTables,
+    elements: migrated.elements,
+    refTables: migrated.refTables,
   });
   AppState.personnes = sanitized.personnes;
   AppState.elements = sanitized.elements;
   AppState.refTables = sanitized.refTables;
+
+  const validEtatIds = new Set((AppState.refTables?.etats || []).map((e) => String(e.id)));
+  clearActiveEtatFiltersIfNeeded(validEtatIds);
 
   const validPersonIdStrings = new Set((AppState.personnes || []).map((p) => String(p.id_personne)));
   if (Array.isArray(AppState.multiCriteriaFilter?.personnes) && AppState.multiCriteriaFilter.personnes.length > 0) {
@@ -1610,8 +1678,143 @@ export function syncRefTablesAndElements(): void {
   }
 }
 
-export function findRefItem(kind: RefTableKind, valueOrId: unknown): RefTableItem | null {
-  const list = AppState.refTables?.[kind] || FALLBACK_REF_TABLES[kind] || [];
+export function isEtatsModuleEnabledLocal(): boolean {
+  return (
+    isArchetypeModuleEnabled(AppState.parametres, 'etats_personnalises') ||
+    normalizeEnabledModuleIds(AppState.parametres?.enabled_modules).includes('etats_personnalises')
+  );
+}
+
+function normalizeEtatLookupKeyLocal(raw: unknown): string {
+  return String(raw ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function reconcileElementsAgainstEtatsList(
+  elements: AgendaElement[],
+  nextEtats: readonly RefTableItem[]
+): AgendaElement[] {
+  const byId = new Map<string, RefTableItem>();
+  const byName = new Map<string, RefTableItem>();
+  for (const item of nextEtats) {
+    if (!item) continue;
+    byId.set(item.id, item);
+    const key = normalizeEtatLookupKeyLocal(item.nom);
+    if (key && !byName.has(key)) {
+      byName.set(key, item);
+    }
+  }
+  return (elements || []).map((el) => {
+    if (!el || typeof el !== 'object') return el;
+    const rawId = typeof el.etatId === 'string' ? el.etatId.trim() : '';
+    const rawNom = typeof el.etat === 'string' ? el.etat.trim() : '';
+    if (!rawId && !rawNom) {
+      return el;
+    }
+    const matched =
+      (rawId ? byId.get(rawId) : undefined) ||
+      (rawNom ? byName.get(normalizeEtatLookupKeyLocal(rawNom)) : undefined);
+    if (matched) {
+      return { ...el, etatId: matched.id, etat: matched.nom };
+    }
+    const nextEl: AgendaElement = { ...el, etatId: null };
+    delete nextEl.etat;
+    return nextEl;
+  });
+}
+
+function markAgendaDirtyAndRefreshEtatsUI(): void {
+  defaultIncrementalProjectionCache.clear();
+  AppState.dirty = true;
+  const win = typeof window !== 'undefined' ? (window as any) : undefined;
+  win?.OfflineDB?.markDirty?.();
+  const cb = getUiCoreCallbacks();
+  cb.syncModuleVisibilityInDom?.();
+  cb.refreshDynamicRefControls?.();
+  cb.refreshMultiCriteriaFilterUI?.();
+  cb.updateHeaderUI?.();
+  cb.updateCounters?.();
+  cb.renderActiveView?.();
+  void cb.saveStateToStorage?.({ markDirty: true });
+}
+
+export function activateEtatsModuleLocal(
+  templateId: string = 'standard',
+  mergeMode: 'replace' | 'merge' = 'merge'
+): RefTableItem[] {
+  const tpl = getEtatCycleTemplate(templateId) || getEtatCycleTemplate('standard');
+  const resolvedTemplateId: EtatCycleTemplateId = (tpl?.id || 'standard') as EtatCycleTemplateId;
+
+  if (!AppState.parametres || typeof AppState.parametres !== 'object') {
+    AppState.parametres = { ...INITIAL_PARAMETRES };
+  }
+  const nextModules = normalizeEnabledModuleIds(AppState.parametres.enabled_modules);
+  if (!nextModules.includes('etats_personnalises')) {
+    nextModules.push('etats_personnalises');
+  }
+  AppState.parametres.enabled_modules = nextModules;
+  AppState.parametres.etats_template_id = resolvedTemplateId;
+
+  const currentEtats = Array.isArray(AppState.refTables?.etats) ? AppState.refTables.etats : undefined;
+  const nextEtats = applyEtatTemplateToList(currentEtats, resolvedTemplateId, mergeMode);
+  AppState.refTables = {
+    ...(AppState.refTables || createDefaultRefTablesLocal()),
+    etats: nextEtats,
+  };
+  AppState.elements = reconcileElementsAgainstEtatsList(AppState.elements, nextEtats);
+
+  syncRefTablesAndElements();
+  markAgendaDirtyAndRefreshEtatsUI();
+  return AppState.refTables.etats || [];
+}
+
+export function applyEtatTemplateToActiveAgendaLocal(
+  templateId: string,
+  mode: 'replace' | 'merge' = 'replace'
+): RefTableItem[] {
+  const tpl = getEtatCycleTemplate(templateId) || getEtatCycleTemplate('standard');
+  const resolvedTemplateId: EtatCycleTemplateId = (tpl?.id || 'standard') as EtatCycleTemplateId;
+
+  if (!AppState.parametres || typeof AppState.parametres !== 'object') {
+    AppState.parametres = { ...INITIAL_PARAMETRES };
+  }
+  const nextModules = normalizeEnabledModuleIds(AppState.parametres.enabled_modules);
+  if (!nextModules.includes('etats_personnalises')) {
+    nextModules.push('etats_personnalises');
+  }
+  AppState.parametres.enabled_modules = nextModules;
+  AppState.parametres.etats_template_id = resolvedTemplateId;
+
+  const nextEtats = applyEtatTemplateToList(AppState.refTables?.etats, resolvedTemplateId, mode);
+  AppState.refTables = {
+    ...(AppState.refTables || createDefaultRefTablesLocal()),
+    etats: nextEtats,
+  };
+  AppState.elements = reconcileElementsAgainstEtatsList(AppState.elements, nextEtats);
+
+  syncRefTablesAndElements();
+  markAgendaDirtyAndRefreshEtatsUI();
+  return AppState.refTables.etats || [];
+}
+
+export function deactivateAndPurgeEtatsModuleLocal(): void {
+  const purged = purgeEtatsModuleData(AppState.refTables, AppState.elements, AppState.parametres);
+  AppState.refTables = purged.refTables as AgendaReferenceTables;
+  AppState.elements = purged.elements;
+  AppState.parametres = purged.parametres as Parametres & Record<string, any>;
+
+  clearActiveEtatFiltersIfNeeded();
+  syncRefTablesAndElements();
+  markAgendaDirtyAndRefreshEtatsUI();
+}
+
+export function findRefItem(kind: ExtendedRefTableKind, valueOrId: unknown): RefTableItem | null {
+  const fallbackList = kind === 'etats' ? [] : FALLBACK_REF_TABLES[kind] || [];
+  const list = AppState.refTables?.[kind] || fallbackList;
   const raw = String(valueOrId ?? '').trim();
   if (!raw) return null;
   return (
@@ -1636,10 +1839,13 @@ export function resolveRefItemBySystemCode(
 }
 
 export function getElementRefItem(
-  kind: RefTableKind,
+  kind: ExtendedRefTableKind,
   element: AgendaElement | null | undefined
 ): RefTableItem | null {
   if (!element) return null;
+  if (kind === 'etats' && !Array.isArray(AppState.refTables?.etats)) {
+    return null;
+  }
   return resolveRefItemForElement(AppState.refTables, kind, element);
 }
 
@@ -2383,9 +2589,7 @@ export function applyAgendaRecordToAppState(rawRecord: any): void {
         })
       : [...INITIAL_PERSONNES];
 
-  AppState.refTables = cloneReferenceTables(record.refTables);
-
-  AppState.elements = (record.elements || [])
+  const rawElementsForLoad = (record.elements || [])
     .filter((t: any) => !t.isVirtualRecurrence)
     .map((t: any) => {
       const medias = normalizeMediaListLocal(t.medias, t.photo);
@@ -2393,17 +2597,45 @@ export function applyAgendaRecordToAppState(rawRecord: any): void {
       return { ...t, photo, ...(medias.length > 0 ? { medias } : {}) };
     });
 
+  const legacyMigration = migrateLegacyAgendaStatusesAndModules(
+    record.refTables,
+    rawElementsForLoad,
+    AppState.parametres
+  );
+  if (legacyMigration.migratedCustomEtats) {
+    AppState.dirty = true;
+    win?.OfflineDB?.markDirty?.();
+  }
+  AppState.parametres = {
+    ...AppState.parametres,
+    ...legacyMigration.parametres,
+  };
+  if (!isArchetypeModuleEnabled(AppState.parametres, 'etats_personnalises')) {
+    delete AppState.parametres.etats_template_id;
+  }
+
+  AppState.refTables = cloneReferenceTables(legacyMigration.refTables);
+  AppState.elements = legacyMigration.elements;
+
   syncRefTablesAndElements();
   applyTrashRetentionPurgeLocal();
+  defaultIncrementalProjectionCache.clear();
   AppState.elements = sortElementsWithAppState(AppState.elements);
 
   if (previousAgendaId !== AppState.activeAgendaId) {
     AppState.filterPersonId = null;
     AppState.filterCategoryId = '';
+    if (
+      typeof AppState.currentFilter === 'string' &&
+      (AppState.currentFilter.startsWith('etat:') || AppState.currentFilter.startsWith('etatId:'))
+    ) {
+      AppState.currentFilter = 'toutes';
+    }
     AppState.multiCriteriaFilter = {
       categories: [],
       priorites: [],
       statuts: [],
+      etats: [],
       unites_periodicite: [],
       personnes: [],
       onlyDuplicates: false,
@@ -2453,6 +2685,7 @@ export function applyAgendaRecordToAppState(rawRecord: any): void {
   win?.StandaloneStorage?.setMaxServerBackups?.(maxBackups);
 
   win?.__refreshMainMenuFavoritesUI?.();
+  cb.syncModuleVisibilityInDom?.();
   cb.refreshDynamicRefControls?.();
   cb.applyTheme?.(normalizedTheme, false);
   cb.updateHeaderUI?.();
