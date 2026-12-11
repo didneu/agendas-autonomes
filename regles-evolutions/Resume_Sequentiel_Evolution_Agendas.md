@@ -70,7 +70,7 @@
 
 ### Déjà prévu au plan d'action (Annexe 3 §2)
 - Ordonnancement séquentiel formel des 6 grands jalons d'évolution (+ **Lot Précurseur Urgent** prioritaire) :
-  - *Lot Précurseur Urgent (Annuaire Email + Passerelle `.ics`) :* champ `email` intégré partout dans l'Annuaire (`Lot A`) et passerelle universelle `.ics` RFC 5545 sans API (`Lot B`, icône `73B`, notes/description décochées par défaut, listes de destinataires sauvegardées, téléchargement + partage natif si supporté), séquencé en 7 étapes avant reprise du module `États personnalisés` (`5/11–11/11`).
+  - *Lot Précurseur Urgent (Annuaire Email + Passerelle `.ics`) :* champ `email` intégré partout dans l'Annuaire (`Lot A`) et passerelle universelle `.ics` RFC 5545 sans API (`Lot B`, icône `73B`, notes/description décochées par défaut, listes de destinataires sauvegardées, téléchargement + partage natif si supporté), séquencé en 7 étapes ; module `États personnalisés` à `6/11 ✅` (`4–6/11` le 11/12/2026, reste `7/11–11/11`).
   - *Jalon E.1 :* Socle technique, Application Mère et moteur financier exact aux centimes (`financialEngine.ts`).
   - *Jalon E.2 :* Ergonomie générale, recueil `REGLES_UI.md`, gabarits A4 + passage complet des docs/exports au HTML autonome hors-ligne (`v1.8.0.8`, retrait `jsPDF` et 2 entrées PDF obsolètes) ; **Lot E.2.2 différé** (personnalisation guidée des couleurs de thèmes et occurrences récurrentes conservée en table persistante/synchronisée).
   - *Jalon E.3 :* Régimes temporels, tables de référence partagées (`SharedCatalogs`), Annuaire, socle SQLite-Wasm + OPFS et connecteur DeltaSync.
@@ -79,7 +79,7 @@
   - *Jalon E.6 :* Finances personnelles (Livre des comptes & Patrimoine), Comptes entre amis, alarmes locales et chaîne de compilation APK Android.
 
 ### Ce qu'il manque pour finaliser cette étape
-**Il manque l'exécution prioritaire des 7 étapes `Annuaire Email + Passerelle .ics` puis la reprise des étapes `5/11–11/11` (*États personnalisés*) dans `Nouveaux_Prompts.md`, la formalisation consolidée de la feuille de route et son verrouillage officiel (`🔒 VERROUILLÉE`) au titre de la Phase 5.**
+**Il manque l'exécution prioritaire des 7 étapes `Annuaire Email + Passerelle .ics` puis la finalisation des étapes `7/11–11/11` (*États personnalisés*, `1–6/11 ✅` dont `4–6/11` le 11/12/2026), la formalisation consolidée de la feuille de route et son verrouillage officiel (`🔒 VERROUILLÉE`) au titre de la Phase 5.**
 
 ---
 

@@ -36,8 +36,8 @@
 - **8.2. FAIT :** Rédaction des 7 prompts d'exécution du Lot Précurseur (*Annuaire Email & Passerelle `.ics`*) dans `/Nouveaux_Prompts.md`.
 
 ## 9. Phase 9 — Implémentation chirurgicale
-- **9.1. FAIT :** Implémentation des **Prompts 1 à 3 / 11** du module « États personnalisés » (catalogue modulaire, verrouillage des 7 statuts système, migration rétrocompatible, récurrences et entrée menu).
-- **9.2. Restant module États :** Implémentation des **Prompts 4 à 11 / 11** restants du module « États personnalisés ».
+- **9.1. FAIT :** Implémentation des **Prompts 1 à 6 / 11** du module « États personnalisés » (1–3/11 : socle modulaire, 7 statuts verrouillés, migration, récurrences, entrée menu ; **4–6/11 exécutés le 11/12/2026** : filtres/recherche/tri Domaine, stockage/ZIP/fusion 3-voies et couche UI Core `appStateStore.ts`).
+- **9.2. Restant module États :** Implémentation des **Prompts 7 à 11 / 11** restants du module « États personnalisés ».
 - **9.3. Lot Précurseur :** Implémentation des **Prompts 1 à 7** du Lot Précurseur (*Annuaire Email & Passerelle `.ics`*).
 - **9.4. Jalons E :** Implémentation séquentielle des Jalons E.1 à E.6.
 

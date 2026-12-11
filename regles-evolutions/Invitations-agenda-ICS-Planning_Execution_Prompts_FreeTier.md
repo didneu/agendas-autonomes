@@ -9,7 +9,7 @@
 ## 1. Planning prioritaire en cours : Annuaire Email (Lot A) & Passerelle Universelle `.ics` (Lot B) — 7 Étapes
 
 - **Source :** [`/Nouveaux_Prompts.md`](../Nouveaux_Prompts.md) (`Section 1 : Étape 1/7` à `Étape 7/7`)
-- **Durée prudente recommandée :** **4 jours** *(puis reprise sur 2–3 jours des étapes `5/11` à `11/11` en attente en Section 2 pour le module « États personnalisés »)*
+- **Durée prudente recommandée :** **4 jours** *(puis reprise sur 2 jours des étapes `7/11` à `11/11` restantes pour le module « États personnalisés », `1/11`–`6/11 ✅` dont `4–6/11` le 11/12/2026)*
 
 ### Jour 1 — Couche Domaine pur & Tests unitaires RFC 5545 (Prompts 1 à 2)
 1. **Prompt 1 (`Étape 1/7`)** — `Mode Plan` *(ou `Défaut` rigoureux)* : création de `src/domain/calendarTransferGateway.ts` (< 400 l.), extension rétrocompatible de `Parametres` dans `src/domain/datesAndIdentity.ts` et ré-export dans `src/logic.ts`.
@@ -33,7 +33,7 @@
 
 ## 2. Suite planifiée après validation du Lot Passerelle `.ics`
 
-- **Reprise du module « États personnalisés » (`Nouveaux_Prompts.md`, Section 2) :** les étapes Domaine `1/11` à `4/11` sont **déjà présentes** dans `src/domain/` ; il ne restera qu'à exécuter les **Étapes `5/11` à `11/11`** au rythme prudent de **2 prompts/jour** avec chat vierge entre chaque module `⚠`.
+- **Reprise du module « États personnalisés » (`Module-Etats-personalisés-Nouveaux_Prompts.md`) :** les étapes `1/11` à `6/11` sont **déjà accomplies** (dont **Prompts 4, 5 et 6/11 exécutés le 11/12/2026** : fin Domaine, Stockage/ZIP/fusion 3-voies et `appStateStore.ts`) ; il ne restera qu'à exécuter les **Étapes `7/11` à `11/11`** au rythme prudent de **2 prompts/jour** avec chat vierge entre chaque module `⚠`.
 
 ---
 

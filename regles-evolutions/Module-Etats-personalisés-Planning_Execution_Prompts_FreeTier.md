@@ -11,15 +11,15 @@
 - **Source :** [`/Nouveaux_Prompts.md`](../Nouveaux_Prompts.md) (`Étape 1/11` à `Étape 11/11`)
 - **Durée prudente recommandée :** **4 jours** (5 jours si vous forcez le mode `Plan`/`Max` sur les gros modules `⚠`)
 
-### Jour 1 — Socle Domaine cœur (Prompts 1 à 3)
-1. **Prompt 1 (`Étape 1/11`)** — `Mode Plan` *(ou `Défaut` rigoureux)* : `src/domain/modulesAndStates.ts` + `src/domain/datesAndIdentity.ts` (contrats TypeScript et modèles d'États).
-2. *(Ouvrir un **nouveau chat vierge**, puis repasser en Mode `Défaut`)* **Prompt 2 (`Étape 2/11`)** — `Mode Défaut` : `src/domain/referenceTablesAndSchema.ts` (7 Statuts système verrouillés, migration `'Active'`/`'Blocage'`, séparation vers `etats`).
-3. **Prompt 3 (`Étape 3/11`)** — `Mode Défaut` : `recurrenceEngine.ts` (statut présent avant cochage), `uiLayoutAndTypography.ts` (entrée menu `menu-modules`), façade `src/logic.ts`. *(Ouvrir un nouveau chat si le contexte approche la compaction après le Prompt 2.)*
+### Jour 1 — Socle Domaine cœur (Prompts 1 à 3) — `✅ Exécutés`
+1. ✅ **Prompt 1 (`Étape 1/11`)** — `Mode Plan` *(ou `Défaut` rigoureux)* : `src/domain/modulesAndStates.ts` + `src/domain/datesAndIdentity.ts` (contrats TypeScript et modèles d'États).
+2. ✅ *(Ouvrir un **nouveau chat vierge**, puis repasser en Mode `Défaut`)* **Prompt 2 (`Étape 2/11`)** — `Mode Défaut` : `src/domain/referenceTablesAndSchema.ts` (7 Statuts système verrouillés, migration `'Active'`/`'Blocage'`, séparation vers `etats`).
+3. ✅ **Prompt 3 (`Étape 3/11`)** — `Mode Défaut` : `recurrenceEngine.ts` (statut présent avant cochage), `uiLayoutAndTypography.ts` (entrée menu `menu-modules`), façade `src/logic.ts`. *(Ouvrir un nouveau chat si le contexte approche la compaction après le Prompt 2.)*
 
-### Jour 2 — Fin Domaine, Stockage & UI Core (Prompts 4 à 6)
-1. *(Ouvrir un **nouveau chat vierge**)* **Prompt 4 (`Étape 4/11`)** — `Mode Défaut` : `src/domain/filtersSearchAndSort.ts` (`⚠`) + tests Domaine (`datesAndRecurrence.test.ts`, `hierarchyAndFilters.test.ts`).
-2. *(Ouvrir un **nouveau chat vierge** pour libérer la couche Domaine du contexte)* **Prompt 5 (`Étape 5/11`)** — `Mode Défaut` : `src/zipLocalSync.ts` + contrôle `storageSyncEngine.ts` (`⚠`) + `importExportAndSecurity.test.ts`.
-3. **Prompt 6 (`Étape 6/11`)** — `Mode Défaut` : `src/ui/core/appStateStore.ts` (> 1 500 l., état réactif et cycle de vie du module). *(Ouvrir un nouveau chat avant le Prompt 6 si le Prompt 5 a nécessité plusieurs échanges.)*
+### Jour 2 — Fin Domaine, Stockage & UI Core (Prompts 4 à 6) — `✅ Exécutés le 11/12/2026`
+1. ✅ *(Exécuté le 11/12/2026)* **Prompt 4 (`Étape 4/11`)** — `Mode Défaut` : `src/domain/filtersSearchAndSort.ts` (`⚠`) + tests Domaine (`datesAndRecurrence.test.ts`, `hierarchyAndFilters.test.ts`).
+2. ✅ *(Exécuté le 11/12/2026)* **Prompt 5 (`Étape 5/11`)** — `Mode Défaut` : `src/zipLocalSync.ts` + contrôle `storageSyncEngine.ts` (`⚠`) + `importExportAndSecurity.test.ts`.
+3. ✅ *(Exécuté le 11/12/2026)* **Prompt 6 (`Étape 6/11`)** — `Mode Défaut` : `src/ui/core/appStateStore.ts` (> 1 500 l., état réactif et cycle de vie du module).
 
 ### Jour 3 — Interface Modales (Prompts 7 à 9)
 > **Consigne critique :** les modules de modales dépassent 1 500 à 2 500 lignes (`⚠`). Ouvrir impérativement un **nouveau chat vierge avant CHAQUE prompt** ci-dessous.
