@@ -1122,23 +1122,23 @@ test('v1.7.1.13 Phase 2 : refonte définitive hybride de #modal-main-menu (Accè
   assert.ok(idxToggleAll > idxResetFavs, '#btn-main-menu-toggle-all placé après #btn-mm-reset-favorites dans le pied du menu');
   assert.ok(idxCloseMenu > idxToggleAll, 'Fermer le menu placé après les 2 boutons centrés dans le pied du menu');
 
-  // Parité des 30 commandes et des 23 étoiles d'épinglage actives (sans menu-download-app, menu-doc-cdc ni menu-doc-shots)
+  // Parité des 31 commandes et des 24 étoiles d'épinglage actives (sans menu-download-app, menu-doc-cdc ni menu-doc-shots)
   const htmlMenuIds: string[] = [];
   const itemRegex = /data-menu-item-id="(menu-[^"]+)"/g;
   let m: RegExpExecArray | null;
   while ((m = itemRegex.exec(mainMenuHtml)) !== null) {
     htmlMenuIds.push(m[1]);
   }
-  assert.equal(htmlMenuIds.length, 30, '#modal-main-menu doit exposer exactement ses 30 commandes');
+  assert.equal(htmlMenuIds.length, 31, '#modal-main-menu doit exposer exactement ses 31 commandes');
   assert.equal(htmlMenuIds.includes('menu-download-app'), false, 'La commande menu-download-app doit être absente du menu');
   assert.equal(htmlMenuIds.includes('menu-doc-cdc'), false, 'La commande menu-doc-cdc doit être absente du menu');
   assert.equal(htmlMenuIds.includes('menu-doc-shots'), false, 'La commande menu-doc-shots doit être absente du menu');
   assert.equal(htmlMenuIds.includes('menu-export-pdf'), false, 'La commande menu-export-pdf doit être remplacée par menu-export-html');
   assert.equal(htmlMenuIds.includes('menu-export-html'), true, 'La commande menu-export-html doit être présente dans le menu');
   assert.equal(
-    mainMenuHtml.includes('<span id="mm-acc-count-config">6 commandes</span>'),
+    mainMenuHtml.includes('<span id="mm-acc-count-config">7 commandes</span>'),
     true,
-    'Le compteur #mm-acc-count-config doit afficher 6 commandes'
+    'Le compteur #mm-acc-count-config doit afficher 7 commandes'
   );
   assert.equal(
     mainMenuHtml.includes('<span id="mm-acc-count-docs">1 commande</span>'),
@@ -1151,11 +1151,11 @@ test('v1.7.1.13 Phase 2 : refonte définitive hybride de #modal-main-menu (Accè
   while ((m = pinRegex.exec(mainMenuHtml)) !== null) {
     pinIds.push(m[1]);
   }
-  assert.equal(pinIds.length, 23, 'Les 23 commandes actives doivent disposer de leur étoile d’épinglage data-fav-pin');
+  assert.equal(pinIds.length, 24, 'Les 24 commandes actives doivent disposer de leur étoile d’épinglage data-fav-pin');
 
   const { ALL_MAIN_MENU_ITEM_IDS, ALL_UNLOCKED_MAIN_MENU_ITEM_IDS } = await import( '../logic');
-  assert.deepEqual([...htmlMenuIds].sort(), [...ALL_MAIN_MENU_ITEM_IDS.filter((id) => id !== 'menu-modules')].sort());
-  assert.deepEqual([...pinIds].sort(), [...ALL_UNLOCKED_MAIN_MENU_ITEM_IDS.filter((id) => id !== 'menu-modules')].sort());
+  assert.deepEqual([...htmlMenuIds].sort(), [...ALL_MAIN_MENU_ITEM_IDS].sort());
+  assert.deepEqual([...pinIds].sort(), [...ALL_UNLOCKED_MAIN_MENU_ITEM_IDS].sort());
 
   // Glisser-déposer et persistance des favoris dans Accès rapide (#main-menu-favorites-grid)
   const htmlAndUi = readIndexHtmlWithStylesAndUi(rootDir);
