@@ -20,6 +20,7 @@ Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le be
 | :--- | :--- |
 | **Identité, version `APP_VERSION`, dates ISO/FR, jours ouvrés, moteur hiérarchique de périodicité & cache incrémental** | `src/domain/datesAndIdentity.ts`, `src/domain/recurrenceMath.ts`, `src/domain/recurrenceEngine.ts`, `src/domain/incrementalViewCache.ts` |
 | **Modèles TypeScript, tables de référence (Priorités, Statuts, Catégories), CSV, migration schéma, transfert inter-agendas** | `src/domain/referenceTablesAndSchema.ts` |
+| **Modules archétypaux (`etats_personnalises`), 7 statuts système verrouillés & 5 modèles d'États libres** | `src/domain/modulesAndStates.ts` |
 | **Arborescence WBS illimitée (`parentId`), compteurs feuilles, ordres manuels `intra_day_order_map`, arbitrage sélection/DnD** | `src/domain/hierarchyAndSelection.ts` *(⚠)* |
 | **Filtres multicritères, recherche Regex contextuelle exclusive, doublons, tri personnalisé & fusion 3-voies** | `src/domain/filtersSearchAndSort.ts` *(⚠)* |
 | **Disposition de l'en-tête 5 lignes, thèmes (dont Léger), tailles par groupes, hauteur de cadre, polices système (`REGLES_UI.md`)** | `src/domain/uiLayoutAndTypography.ts`, `/regles-evolutions/REGLES_UI.md` |
@@ -45,6 +46,7 @@ Ce guide synthétique indique **quel fichier ouvrir immédiatement** selon le be
 | **Modale Stockage, Hébergement & Sécurité, déverrouillage PIN et arbitrage des conflits multi-appareils** | `src/ui/modals/storageVaultAndConflictModals.ts` *(⚠)* |
 | **Éditeur d'élément, sélecteur d'élément parent en arbre, médias/caméra/visionneuse, dictée vocale & édition en lot** | `src/ui/modals/elementEditorAndMediaModal.ts` *(⚠)* |
 | **Paramètres de l'agenda, éditeur des 3 tables de référence (Priorités, Statuts, Catégories), annuaire des acteurs & tri personnalisé** | `src/ui/modals/settingsAndRefTablesModal.ts` *(⚠)* |
+| **Sélection de modules par agenda (`#modal-modules-selection`) & Gestionnaire des États personnalisés (`#modal-etats`)** | `src/ui/modals/modulesSelectionModal.ts`, `src/ui/modals/etatsManagerModal.ts` |
 | **Menu Principal Hybride (Favoris + Accordéons), Filtres / Regex exclusive, impression fiches/période** | `src/ui/modals/mainMenuAndPrintModals.ts` |
 | **Séquence de démarrage `initApp()` / `bootAgendaApp()`** | `src/ui/bootstrapApp.ts` |
 | **Feuilles de styles CSS modulaires (thèmes, en-tête, arborescence, calendriers, modales, poignées invisibles `REGLES_UI.md`)** | `src/styles/01-themes-and-base.css` … `src/styles/06-print-touch-responsive.css`, `/regles-evolutions/REGLES_UI.md` |

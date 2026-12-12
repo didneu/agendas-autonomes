@@ -156,6 +156,14 @@ import {
   openDisplaySizesModal,
   syncDisplaySizesModalUI,
 } from './modals/displaySizesModal.ts';
+import {
+  bindModulesSelectionModalEvents,
+  openModulesSelectionModal,
+} from './modals/modulesSelectionModal.ts';
+import {
+  bindEtatsManagerModalEvents,
+  openEtatsManagerModal,
+} from './modals/etatsManagerModal.ts';
 
 export function registerAllModalCallbacks(): void {
   registerUiCoreCallbacks({
@@ -182,6 +190,8 @@ export function registerAllModalCallbacks(): void {
     buildNestedElementTreeLocal,
     syncDisplaySizesModalUI,
     openDisplaySizesModal,
+    openModulesSelectionModal,
+    openEtatsManagerModal,
     applySavedCalendarZoomsToDOM,
   });
 }
@@ -324,10 +334,7 @@ export async function initApp(): Promise<void> {
     applyTheme(AppState.parametres?.theme || 'sombre', false);
     applyElementColorCriterionToDOM(AppState.parametres?.element_color_criterion);
     applyElementFrameHeightToDOM(AppState.parametres?.element_frame_height);
-    applyViewTypographyToDOM(
-      AppState.parametres?.view_font_family,
-      AppState.parametres?.view_font_size
-    );
+    applyViewTypographyToDOM(AppState.parametres?.view_font_family, AppState.parametres?.view_font_size);
     applyDisplaySizesToDOM(
       AppState.parametres?.menu_button_scale,
       AppState.parametres?.checkbox_size,
@@ -423,17 +430,11 @@ export async function initApp(): Promise<void> {
     });
   }
 
-  document
-    .getElementById('btn-header-succinct-tree')
-    ?.addEventListener('click', toggleGlobalSuccinctSubElementsUI);
-  document
-    .getElementById('btn-header-dnd-nesting')
-    ?.addEventListener('click', toggleDndNestingModeUI);
+  document.getElementById('btn-header-succinct-tree')?.addEventListener('click', toggleGlobalSuccinctSubElementsUI);
+  document.getElementById('btn-header-dnd-nesting')?.addEventListener('click', toggleDndNestingModeUI);
 
   // 2. Cases à cocher d'affichage explicite (Prompt 03 — Sections 2 & 3)
-  const checkHideCompleted = document.getElementById(
-    'check-hide-completed'
-  ) as HTMLInputElement | null;
+  const checkHideCompleted = document.getElementById('check-hide-completed') as HTMLInputElement | null;
   if (checkHideCompleted) {
     checkHideCompleted.checked = !AppState.hideCompleted;
     checkHideCompleted.addEventListener('change', (e) => {
@@ -445,9 +446,7 @@ export async function initApp(): Promise<void> {
     });
   }
 
-  const checkHideOccurrences = document.getElementById(
-    'check-hide-occurrences'
-  ) as HTMLInputElement | null;
+  const checkHideOccurrences = document.getElementById('check-hide-occurrences') as HTMLInputElement | null;
   if (checkHideOccurrences) {
     checkHideOccurrences.checked = !AppState.hideRecurrences;
     checkHideOccurrences.addEventListener('change', (e) => {
@@ -478,6 +477,8 @@ export async function initApp(): Promise<void> {
   bindSettingsDirectoryAndSortEvents();
   bindMainMenuSearchFilterAndPrintEvents();
   bindDisplaySizesModalEvents();
+  bindModulesSelectionModalEvents();
+  bindEtatsManagerModalEvents();
   bindExcelImportModalEvents();
   bindGoogleSheetsModalEvents();
   bindFormDraftAutosaveEvents();
@@ -515,10 +516,7 @@ export async function initApp(): Promise<void> {
   applyTheme(AppState.parametres?.theme || 'sombre', false);
   applyElementColorCriterionToDOM(AppState.parametres?.element_color_criterion);
   applyElementFrameHeightToDOM(AppState.parametres?.element_frame_height);
-  applyViewTypographyToDOM(
-    AppState.parametres?.view_font_family,
-    AppState.parametres?.view_font_size
-  );
+  applyViewTypographyToDOM(AppState.parametres?.view_font_family, AppState.parametres?.view_font_size);
   applyDisplaySizesToDOM(
     AppState.parametres?.menu_button_scale,
     AppState.parametres?.checkbox_size,

@@ -25,6 +25,7 @@ import {
   normalizeCheckboxSize,
   normalizeCollapseButtonSize,
   normalizeElementBadgeButtonScale,
+  normalizeHexColor,
   normalizeMappingProfilesList,
   normalizeMaxServerBackups,
   normalizeMenuButtonScale,
@@ -61,6 +62,7 @@ import {
   getBusinessDaysConfig,
   getElementCategoriesMeta,
   getElementRecurrenceLabelLocal,
+  getElementRefItem,
   getElementStatusCode,
   getFormattedElementTitleLocal,
   getPrimaryPhotoFromMediasLocal,
@@ -68,6 +70,7 @@ import {
   getSubElementCompletionRatioLocal,
   getTodayISO,
   getUiCoreCallbacks,
+  isEtatsModuleEnabledLocal,
   normalizeMaxElementsPerDayValue,
   normalizeNonWorkingDays,
   showToast,
@@ -110,6 +113,30 @@ function filterPrintElements(elements: AgendaElement[]): AgendaElement[] {
   return typeof cb.applyUnifiedFilters === 'function'
     ? cb.applyUnifiedFilters(elements)
     : elements;
+}
+
+function resolvePrintStatutLabel(element: AgendaElement | null | undefined): string {
+  if (!element) return 'Activé';
+  const statItem = getElementRefItem('statuts', element);
+  return String(statItem?.nom || element.statut || 'Activé').trim() || 'Activé';
+}
+
+function buildPrintEtatPrefixHtml(
+  element: AgendaElement | null | undefined,
+  variant: 'table' | 'fiche' | 'inline'
+): string {
+  if (!element || !isEtatsModuleEnabledLocal()) return '';
+  const etatItem = getElementRefItem('etats', element);
+  const etatLabel = String(etatItem?.nom || '').trim();
+  if (!etatLabel) return '';
+  const safeHex = normalizeHexColor(etatItem?.couleur, '#475569');
+  if (variant === 'fiche') {
+    return `<span class="badge-element-etat" style="display: inline-block; padding: 1px 6px; border-radius: 4px; border: 1px solid #cbd5e1; border-left: 3px solid ${escapeHtml(safeHex)}; background: #f8fafc; color: #334155; font-size: 10.5px;"><strong>État :</strong> ${escapeHtml(etatLabel)}</span> &nbsp;|&nbsp; `;
+  }
+  if (variant === 'inline') {
+    return `<span class="badge-element-etat" style="display: inline-block; padding: 0 4px; border-radius: 3px; border: 1px solid #cbd5e1; border-left: 2.5px solid ${escapeHtml(safeHex)}; background: #f8fafc; color: #475569; font-size: 8.5px; margin-right: 3px;">${escapeHtml(etatLabel)}</span>`;
+  }
+  return `<span class="badge-element-etat" style="display: inline-block; padding: 1px 5px; border-radius: 3px; border: 1px solid #cbd5e1; border-left: 3px solid ${escapeHtml(safeHex)}; background: #f8fafc; color: #475569; font-size: 9.5px; margin-right: 5px;">${escapeHtml(etatLabel)}</span>`;
 }
 
 function generatePrintRecurrences(
@@ -323,7 +350,8 @@ export function generatePrintDocumentHtml(): string {
                       const padLeft = entry.depth * 14;
                       const bullet = entry.depth > 0 ? '↳ ' : '• ';
                       const isNouveau = getElementStatusCode(t) === 'nouveau';
-                      return `<div style="margin-bottom: 3px; padding-left: ${padLeft}px;"><strong style="color: ${pColor};">${bullet}${escapeHtml(entry.formattedTitle)}</strong> <span style="font-size: 9px; color: #64748b;">[${isNouveau ? `${escapeHtml(t.statut || 'Nouveau')} - ` : ''}${escapeHtml(pMeta.label)} - ${escapeHtml(getElementRecurrenceLabelLocal(t, true))}]</span></div>`;
+                      const etatInline = buildPrintEtatPrefixHtml(t, 'inline');
+                      return `<div style="margin-bottom: 3px; padding-left: ${padLeft}px;"><strong style="color: ${pColor};">${bullet}${escapeHtml(entry.formattedTitle)}</strong> <span style="font-size: 9px; color: #64748b;">[${etatInline}${isNouveau ? `${escapeHtml(resolvePrintStatutLabel(t))} - ` : ''}${escapeHtml(pMeta.label)} - ${escapeHtml(getElementRecurrenceLabelLocal(t, true))}]</span></div>`;
                     })
                     .join('')
             }
@@ -369,7 +397,7 @@ export function generatePrintDocumentHtml(): string {
                     const titleWeight = entry.isBranch ? '700' : '500';
                     return `
                       <tr style="background: ${rowBg};">
-                        <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10.5px;">${escapeHtml(t.statut || 'Active')}</td>
+                        <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10.5px;">${buildPrintEtatPrefixHtml(t, 'table')}${escapeHtml(resolvePrintStatutLabel(t))}</td>
                         <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10.5px; font-weight: 600; color: ${pColor};">${escapeHtml(pMeta.label)}</td>
                         <td style="border: 1px solid #cbd5e1; padding: 6px; padding-left: ${6 + padLeft}px; font-size: 10.5px;">
                           <span style="color: ${pColor}; font-weight: ${titleWeight};">${entry.depth > 0 ? '↳ ' : ''}${escapeHtml(entry.formattedTitle)}</span>
@@ -489,7 +517,7 @@ export function generatePrintDocumentHtml(): string {
                         </td>
                         <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10.5px;">${escapeHtml(getElementRecurrenceLabelLocal(t, true))}</td>
                         <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10.5px;">${escapeHtml(formatPersonName(t.id_responsable))}</td>
-                        <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10.5px;">${escapeHtml(t.statut)}</td>
+                        <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 10.5px;">${buildPrintEtatPrefixHtml(t, 'table')}${escapeHtml(resolvePrintStatutLabel(t))}</td>
                       </tr>
                     `;
                   })
@@ -796,7 +824,7 @@ export function generateElementFicheInnerHtml(element: AgendaElement, todayStr: 
           <div style="font-size: 11px; color: #64748b; font-weight: 700;">Élément #${element.id_element} • Date prévue : ${escapeHtml(formatDateFR(element.date_prevue) || '—')}${parentInfo}</div>
           <h3 style="margin: 3px 0 4px 0; font-size: 15px; color: ${pColor};">${escapeHtml(getFormattedElementTitleLocal(element) || '(Sans titre)')}</h3>
           <div style="font-size: 11.5px; color: #334155;">
-            <strong>Statut :</strong> ${escapeHtml(element.statut || 'Active')} &nbsp;|&nbsp;
+            ${buildPrintEtatPrefixHtml(element, 'fiche')}<strong>Statut :</strong> ${escapeHtml(resolvePrintStatutLabel(element))} &nbsp;|&nbsp;
             <strong>Priorité :</strong> <span style="color: ${pColor}; font-weight: 700;">${escapeHtml(pMeta.label)}</span> &nbsp;|&nbsp;
             <strong>Période :</strong> ${escapeHtml(getElementRecurrenceLabelLocal(element, false))}${catsSuffix}${ratioSuffix}
           </div>
@@ -1350,7 +1378,7 @@ function renderMissingFieldRulesList(): void {
 
   if (entries.length === 0) {
     listEl.innerHTML =
-      '<div style="font-size: 11.5px; color: var(--color-text-muted); font-style: italic;">Aucune règle active — les champs non mappés recevront leurs valeurs standard (Priorité Normale, Statut Active, Ponctuel).</div>';
+      '<div style="font-size: 11.5px; color: var(--color-text-muted); font-style: italic;">Aucune règle active — les champs non mappés recevront leurs valeurs standard (Priorité Normale, Statut Activé, Ponctuel).</div>';
     return;
   }
 

@@ -4842,4 +4842,117 @@ test('Invisibilité permanente de toutes les poignées de déplacement des élé
   );
 });
 
+test('Prompt 11 — Audit UI/DOM complet du module « États personnalisés », modales #modal-modules-selection / #modal-etats, câblage bootstrapApp, ordre des badges et impressions/tableurs', async () => {
+  const rootDir = process.cwd();
+  const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const bootstrapSrc = fs.readFileSync(path.join(rootDir, 'src/ui/bootstrapApp.ts'), 'utf8');
+  const modulesModalSrc = fs.readFileSync(path.join(rootDir, 'src/ui/modals/modulesSelectionModal.ts'), 'utf8');
+  const etatsModalSrc = fs.readFileSync(path.join(rootDir, 'src/ui/modals/etatsManagerModal.ts'), 'utf8');
+  const printUiSrc = fs.readFileSync(path.join(rootDir, 'src/ui/core/printAndSpreadsheetUi.ts'), 'utf8');
 
+  assert.equal(indexHtml.includes('data-menu-item-id="menu-modules"'), true);
+  assert.equal(indexHtml.includes('id="modal-modules-selection"'), true);
+  assert.equal(indexHtml.includes('id="modal-etats"'), true);
+
+  const modModalBlockMatch = indexHtml.match(/id="modal-modules-selection"[\s\S]*?id="modal-etats"/);
+  assert.ok(modModalBlockMatch);
+  assert.match(modModalBlockMatch[0], /class="modal-close-btn"\s+data-close-modal="modal-modules-selection"/);
+  assert.doesNotMatch(modModalBlockMatch[0], /\bdisabled\b|is-untested-option-locked|pointer-events:\s*none/i);
+
+  const etatsModalBlockMatch = indexHtml.match(/id="modal-etats"[\s\S]*?id="toast-container"/);
+  assert.ok(etatsModalBlockMatch);
+  assert.match(etatsModalBlockMatch[0], /class="modal-close-btn"\s+data-close-modal="modal-etats"/);
+
+  for (const [label, src] of [['index.html', indexHtml], ['modulesSelectionModal.ts', modulesModalSrc], ['etatsManagerModal.ts', etatsModalSrc], ['bootstrapApp.ts', bootstrapSrc], ['printAndSpreadsheetUi.ts', printUiSrc]] as const) {
+    assert.equal(src.includes('🗑️'), false, `Zéro emoji 🗑️ dans ${label}`);
+  }
+  assert.doesNotMatch(modulesModalSrc, /\bdisabled\b|is-untested-option-locked|pointer-events:\s*none|Bientôt disponible/i);
+  assert.equal(bootstrapSrc.includes('bindModulesSelectionModalEvents'), true);
+  assert.equal(bootstrapSrc.includes('bindEtatsManagerModalEvents'), true);
+  assert.match(bootstrapSrc, /registerAllModalCallbacks[\s\S]*?openModulesSelectionModal[\s\S]*?openEtatsManagerModal/);
+  assert.doesNotMatch(printUiSrc, /\|\|\s*['"]Active['"]/);
+
+  const Core = await import('../ui/core/appStateStore');
+  const SP = await import('../ui/views/surgicalAndProgressiveView');
+  const Print = await import('../ui/core/printAndSpreadsheetUi');
+  const Settings = await import('../ui/modals/settingsAndRefTablesModal');
+  const L = await import('../logic');
+
+  const prevDoc = (globalThis as { document?: unknown }).document;
+  const prevWin = (globalThis as { window?: unknown }).window;
+  const savedElements = [...Core.AppState.elements];
+  const savedParams = { ...Core.AppState.parametres };
+  const savedRefs = L.cloneReferenceTables(Core.AppState.refTables);
+  const savedView = Core.AppState.activeView;
+  const savedCalDate = new Date(Core.AppState.calDate.getTime());
+
+  try {
+    const paramContainer = { innerHTML: '', children: [] as unknown[], querySelectorAll: () => [], querySelector: () => null };
+    (globalThis as { document?: unknown }).document = {
+      getElementById: (id: string) => (id === 'param-ref-tables-manager' ? paramContainer : null),
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      addEventListener: () => {},
+    };
+    (globalThis as { window?: unknown }).window = { addEventListener: () => {} };
+    Core.AppState.parametres = { ...savedParams, enabled_modules: [] };
+    Core.AppState.refTables = L.createDefaultReferenceTables();
+    Core.AppState.elements = [{ id_element: 901, selection: false, titre_element: 'Livraison Audit Prompt 11', date_prevue: '2026-12-12', duree_prevue: 45, duree_reelle: 10, id_responsable: 1, priorite: 'Normale', prioriteId: 'prio_normale', statut: 'Activé', statutId: 'stat_active', recursif: false, parentId: null }];
+
+    // A) Module activé + élément doté d'un état : .badge-element-etat juste à gauche de .badge-element-status & impressions/tableurs
+    const etatsList = Core.activateEtatsModuleLocal('standard', 'replace');
+    assert.ok(etatsList.length > 0);
+    const chosenEtat = etatsList[0];
+    Core.AppState.elements[0] = { ...Core.AppState.elements[0], etatId: chosenEtat.id, etat: chosenEtat.nom };
+    Core.setListCardExpanded(Core.AppState.elements[0], true);
+
+    const hIdxActive = L.defaultIncrementalProjectionCache.getHierarchyIndex(Core.AppState.elements, Core.AppState.refTables);
+    const treeActive = L.buildNestedElementTree(Core.AppState.elements, Core.AppState.elements, Core.AppState.refTables, { hierarchyIndex: hIdxActive });
+    const activeCardHtml = SP.buildListCardNodeHtml(treeActive[0], hIdxActive, '2026-12-12');
+    assert.match(activeCardHtml, /<span class="badge-element-etat"[^>]*>[\s\S]*?<\/span>\s*<span class="badge-element-status">/);
+    assert.equal(activeCardHtml.includes(chosenEtat.nom), true);
+
+    const activeFicheHtml = Print.generateElementFicheInnerHtml(Core.AppState.elements[0], '2026-12-12');
+    assert.match(activeFicheHtml, /class="badge-element-etat"[^>]*><strong>État :<\/strong>[^<]+<\/span>\s*&nbsp;\|&nbsp;\s*<strong>Statut :<\/strong>\s*Activé/);
+
+    Core.AppState.activeView = 'list_succinct';
+    assert.match(Print.generatePrintDocumentHtml(), new RegExp(`class="badge-element-etat"[^>]*>${chosenEtat.nom}<\\/span>Activé`));
+    Core.AppState.activeView = 'cal_daily';
+    Core.AppState.calDate = new Date(2026, 11, 12);
+    assert.match(Print.generatePrintDocumentHtml(), new RegExp(`class="badge-element-etat"[^>]*>${chosenEtat.nom}<\\/span>Activé`));
+
+    Settings.renderParamRefTablesManager();
+    assert.equal(paramContainer.innerHTML.includes('id="btn-param-open-etats"'), true);
+
+    // B) Module désactivé + purge : absence totale de .badge-element-etat et du bouton Paramètres des états
+    Core.deactivateAndPurgeEtatsModuleLocal();
+    Core.setListCardExpanded(Core.AppState.elements[0], true);
+    const hIdxOff = L.defaultIncrementalProjectionCache.getHierarchyIndex(Core.AppState.elements, Core.AppState.refTables);
+    const treeOff = L.buildNestedElementTree(Core.AppState.elements, Core.AppState.elements, Core.AppState.refTables, { hierarchyIndex: hIdxOff });
+    const offCardHtml = SP.buildListCardNodeHtml(treeOff[0], hIdxOff, '2026-12-12');
+    assert.equal(offCardHtml.includes('badge-element-etat'), false);
+    assert.equal(offCardHtml.includes('badge-element-status'), true);
+
+    const offFicheHtml = Print.generateElementFicheInnerHtml(Core.AppState.elements[0], '2026-12-12');
+    assert.equal(offFicheHtml.includes('badge-element-etat'), false);
+    assert.equal(offFicheHtml.includes('<strong>Statut :</strong> Activé'), true);
+
+    Core.AppState.activeView = 'list_succinct';
+    assert.equal(Print.generatePrintDocumentHtml().includes('badge-element-etat'), false);
+
+    Settings.renderParamRefTablesManager();
+    assert.equal(paramContainer.innerHTML.includes('btn-param-open-etats'), false);
+    assert.equal(paramContainer.innerHTML.includes('btn-param-open-modules'), true);
+  } finally {
+    Core.resetAllListAndDailyExpandedCards();
+    Core.AppState.elements = savedElements;
+    Core.AppState.parametres = savedParams;
+    Core.AppState.refTables = savedRefs;
+    Core.AppState.activeView = savedView;
+    Core.AppState.calDate = savedCalDate;
+    if (prevDoc === undefined) delete (globalThis as { document?: unknown }).document;
+    else (globalThis as { document?: unknown }).document = prevDoc;
+    if (prevWin === undefined) delete (globalThis as { window?: unknown }).window;
+    else (globalThis as { window?: unknown }).window = prevWin;
+  }
+});

@@ -3873,5 +3873,125 @@ body.is-dnd-dragging * {
   color: var(--color-success-text, #10b981);
 }
 
+/* ==========================================================================
+   MODULE ÉTATS PERSONNALISÉS : BADGE D'ÉTAT, MODALES & POIGNÉES INVISIBLES
+   ========================================================================== */
+.badge-element-etat {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--elem-badge-min-h, 20px);
+  font-size: var(--elem-badge-font-size, 11px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-text, #f8fafc);
+  background: color-mix(in srgb, var(--etat-accent, #475569) 16%, var(--color-surface, #1e293b));
+  border: 1px solid color-mix(in srgb, var(--etat-accent, #475569) 48%, var(--color-border));
+  border-left: 3px solid var(--etat-accent, #475569);
+  padding: var(--elem-badge-pad-y, 2px) var(--elem-badge-pad-x, 6px);
+  gap: var(--elem-badge-gap, 4px);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  cursor: default;
+  user-select: text;
+  -webkit-user-select: text;
+  transform: none !important;
+}
+.badge-element-etat strong {
+  font-weight: 700;
+  color: inherit;
+}
+.badge-element-status {
+  cursor: default;
+  transform: none !important;
+}
+
+:is([data-theme="clair"], [data-theme="light"]) .badge-element-etat {
+  color: #0f172a;
+  background: color-mix(in srgb, var(--etat-accent, #475569) 11%, #ffffff);
+  border-color: color-mix(in srgb, var(--etat-accent, #475569) 45%, #cbd5e1);
+  border-left-color: var(--etat-accent, #475569);
+}
+
+[data-theme="forest"] .badge-element-etat {
+  color: var(--color-text, #f8fafc);
+  background: color-mix(in srgb, var(--etat-accent, #34d399) 16%, #14261d);
+  border-color: color-mix(in srgb, var(--etat-accent, #34d399) 50%, #2d4f3c);
+  border-left-color: var(--etat-accent, #34d399);
+}
+
+[data-theme="leger"] .badge-element-etat {
+  color: #1e293b;
+  background: color-mix(in srgb, var(--etat-accent, #475569) 12%, #edf1f7);
+  border-color: color-mix(in srgb, var(--etat-accent, #475569) 45%, #94a3b8);
+  border-left-color: var(--etat-accent, #475569);
+}
+
+/* Cartes et doubles confirmations intégrées (#modal-modules-selection & #modal-etats) */
+#modal-modules-selection article,
+#modal-etats .param-ref-row {
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+  transform: none !important;
+}
+#modal-modules-selection article:hover,
+#modal-etats .param-ref-row:hover {
+  border-color: var(--color-border-dark);
+  transform: none !important;
+}
+#modal-modules-selection .btn,
+#modal-etats .btn,
+#modal-modules-selection article,
+#modal-etats .param-ref-row-wrap {
+  transform: none !important;
+}
+#modal-modules-selection .btn:hover,
+#modal-modules-selection .btn:active,
+#modal-etats .btn:hover,
+#modal-etats .btn:active {
+  transform: none !important;
+}
+
+#mod-etats-deactivate-confirm-box,
+#etats-template-confirm-box {
+  box-shadow: var(--shadow-sm);
+  line-height: 1.45;
+  transform: none !important;
+}
+[data-theme="leger"] #modal-modules-selection article,
+[data-theme="leger"] #modal-etats .param-ref-row {
+  color: #1e293b;
+  background: #edf1f7;
+  border-color: #b9c4d4;
+}
+[data-theme="leger"] #mod-etats-deactivate-confirm-box,
+[data-theme="leger"] #etats-template-confirm-box {
+  color: #1e293b !important;
+}
+[data-theme="forest"] #modal-modules-selection article,
+[data-theme="forest"] #modal-etats .param-ref-row {
+  color: #f8fafc;
+  border-color: #2d4f3c;
+}
+#modal-modules-selection :is(button, select, input):focus-visible,
+#modal-etats :is(button, select, input):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Poignées de déplacement invisibles à l'écran (REGLES_UI.md §4.1) */
+#modal-etats .param-ref-drag-handle,
+#modal-etats [data-etat-drag-handle],
+.drag-handle,
+.cal-drag-handle,
+.element-drag-handle {
+  opacity: 0 !important;
+  display: none !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
 
 

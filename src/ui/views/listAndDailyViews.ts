@@ -127,6 +127,7 @@ import {
   buildExtendedMediaStripMarkup,
   cancelPendingProgressiveListRender,
   registerSurgicalViewHostHooks,
+  renderElementEtatBadgeHtml,
   renderListRootTreeWithProgressiveSupport,
   trySurgicalSingleCardUpdate,
 } from './surgicalAndProgressiveView.ts';
@@ -3572,7 +3573,7 @@ export function renderCalendarDailyView(): void {
     const dateFR = formatDateFR(t.date_prevue || curDateStr);
     const perLabel = getElementRecurrenceLabelLocal(t, true);
     const perLongLabel = isExpanded ? getElementRecurrenceLabelLocal(t, false) : perLabel;
-    const statLabel = getElementRefItem('statuts', t)?.nom || t.statut || 'Active';
+    const statLabel = getElementRefItem('statuts', t)?.nom || t.statut || 'Activé';
     const activeDescCount =
       !isVirtual && t.id_element > 0
         ? hierarchyIndex?.activeDescendantCountById
@@ -3668,6 +3669,7 @@ export function renderCalendarDailyView(): void {
                   isExpanded
                     ? `
                   <div class="daily-element-controls-meta element-second-line">
+                    ${renderElementEtatBadgeHtml(t)}
                     <span class="badge-element-status"><strong>Statut :</strong> ${escapeHtml(statLabel)}</span>
                     ${t.date_prevue ? `<span class="element-col-date ${isOverdue ? 'overdue' : ''}" title="Date prévue">${escapeHtml(dateFR)}</span>` : ''}
                     <span class="badge-priority ${pMeta.colorClass}" ${pMeta.customStyle ? `style="${pMeta.customStyle}"` : ''}>${escapeHtml(pMeta.label)}</span>

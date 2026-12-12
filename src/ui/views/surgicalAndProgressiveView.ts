@@ -13,6 +13,7 @@ import {
   canApplySurgicalCardPatch,
   computeProgressiveRootSlices,
   formatElementDisplayTitle,
+  normalizeHexColor,
   shouldSuppressElementClickForTextSelection,
   type AgendaElement,
   type ElementsHierarchyIndex,
@@ -39,6 +40,7 @@ import {
   getTodayISO,
   getUiCoreCallbacks,
   isCompletedFilterActiveLocal,
+  isEtatsModuleEnabledLocal,
   isListCardExpanded,
   isLongPressSuppressingClick,
   normalizeMediaListLocal,
@@ -206,6 +208,15 @@ export function buildElementTitleWithCounterMarkup(
   return `${prefix}${escapeHtml(cleanTitle)}`;
 }
 
+export function renderElementEtatBadgeHtml(element: AgendaElement | null | undefined): string {
+  if (!element || !isEtatsModuleEnabledLocal()) return '';
+  const etatItem = getElementRefItem('etats', element);
+  const etatLabel = String(etatItem?.nom || '').trim();
+  if (!etatLabel) return '';
+  const safeHex = normalizeHexColor(etatItem?.couleur, '#475569');
+  return `<span class="badge-element-etat" style="--etat-accent: ${escapeHtml(safeHex)};"><strong>État :</strong> ${escapeHtml(etatLabel)}</span>`;
+}
+
 /* ==========================================================================
    GÉNÉRATION HTML D'UNE CARTE DU CARNET DE ROUTE & DE LA VUE JOURNALIÈRE
    ========================================================================== */
@@ -257,7 +268,7 @@ export function buildListCardNodeHtml(
   const dateFR = formatDateFR(element.date_prevue);
   const perLabel = getElementRecurrenceLabelLocal(element, true);
   const perLongLabel = getElementRecurrenceLabelLocal(element, false);
-  const statLabel = getElementRefItem('statuts', element)?.nom || element.statut || 'Active';
+  const statLabel = getElementRefItem('statuts', element)?.nom || element.statut || 'Activé';
   const activeDescCount =
     !isVirtual && element.id_element > 0
       ? hierarchyIndex?.activeDescendantCountById
@@ -357,6 +368,7 @@ export function buildListCardNodeHtml(
                 isExpanded
                   ? `
                 <div class="element-row-bottom element-second-line">
+                  ${renderElementEtatBadgeHtml(element)}
                   <span class="badge-element-status"><strong>Statut :</strong> ${escapeHtml(statLabel)}</span>
                   <span class="badge-priority ${pMeta.colorClass}" ${pMeta.customStyle ? `style="${pMeta.customStyle}"` : ''}>${escapeHtml(pMeta.label)}</span>
                   <span class="element-col-period" title="${escapeHtml(perLongLabel)}">${escapeHtml(perLabel)}</span>
