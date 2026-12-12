@@ -63,7 +63,7 @@ Avant de lancer le développement des nouveaux archétypes de Carnets, le socle 
 L'ordre logique de succession des jalons garantit que chaque brique repose sur des fondations préalablement testées et verrouillées :
 
 ### Lot Précurseur Urgent (Priorité immédiate) : Annuaire Email (`Lot A`) & Passerelle Universelle `.ics` (`Lot B`)
-- **Positionnement :** livrable autonome sans changement de version de schéma (`1.7.1.7`), intercalé avant l'achèvement de la séquence `États personnalisés` (`Étapes 1/11–6/11 ✅ accomplies` dont `4–6/11` le 11/12/2026 ; `Étapes 7/11–11/11` restantes) et préparant les échanges externes du futur Jalon `E.4`.
+- **Positionnement :** livrable autonome sans changement de version de schéma (`1.7.1.7`), intercalé avant l'achèvement de la séquence `États personnalisés` (`Étapes 1/11–9/11 ✅ accomplies` dont `4–6/11` le 11/12/2026 et `7–9/11` le 12/12/2026 ; `Étapes 10/11–11/11` restantes) et préparant les échanges externes du futur Jalon `E.4`.
 - **Contenu :**
   - *Lot A (en dur dans l'Annuaire) :* saisie, validation douce, colonne tableau, persistance brouillon et fiche imprimable du champ `email` des acteurs (`#modal-personnes`).
   - *Lot B (Passerelle `.ics` RFC 5545) :* module domaine `calendarTransferGateway.ts` + modale `calendarTransferModal.ts` + icône dédiée `73B` (`#selection-action-bar` et `#modal-element`), options description/notes décochées par défaut, destinataires multi-emails & listes enregistrées dans `AppState.parametres`, actions strictes Télécharger `.ics` + Partager `.ics` (si supporté).

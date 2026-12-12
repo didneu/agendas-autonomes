@@ -21,12 +21,12 @@
 2. ✅ *(Exécuté le 11/12/2026)* **Prompt 5 (`Étape 5/11`)** — `Mode Défaut` : `src/zipLocalSync.ts` + contrôle `storageSyncEngine.ts` (`⚠`) + `importExportAndSecurity.test.ts`.
 3. ✅ *(Exécuté le 11/12/2026)* **Prompt 6 (`Étape 6/11`)** — `Mode Défaut` : `src/ui/core/appStateStore.ts` (> 1 500 l., état réactif et cycle de vie du module).
 
-### Jour 3 — Interface Modales (Prompts 7 à 9)
+### Jour 3 — Interface Modales (Prompts 7 à 9) — `✅ Exécutés le 12/12/2026`
 > **Consigne critique :** les modules de modales dépassent 1 500 à 2 500 lignes (`⚠`). Ouvrir impérativement un **nouveau chat vierge avant CHAQUE prompt** ci-dessous.
 
-1. *(Nouveau chat vierge)* **Prompt 7 (`Étape 7/11`)** — `Mode Défaut` : `index.html` + nouveaux contrôleurs courts `modulesSelectionModal.ts` et `etatsManagerModal.ts`.
-2. *(Nouveau chat vierge)* **Prompt 8 (`Étape 8/11`)** — `Mode Défaut` : `settingsAndRefTablesModal.ts` (`⚠`) + `mainMenuAndPrintModals.ts`.
-3. *(Nouveau chat vierge)* **Prompt 9 (`Étape 9/11`)** — `Mode Défaut` : `elementEditorAndMediaModal.ts` (`⚠`).
+1. ✅ *(Exécuté le 12/12/2026)* **Prompt 7 (`Étape 7/11`)** — `Mode Défaut` : `index.html` + nouveaux contrôleurs courts `modulesSelectionModal.ts` et `etatsManagerModal.ts`.
+2. ✅ *(Exécuté le 12/12/2026)* **Prompt 8 (`Étape 8/11`)** — `Mode Défaut` : `settingsAndRefTablesModal.ts` (`⚠`) + `mainMenuAndPrintModals.ts`.
+3. ✅ *(Exécuté le 12/12/2026)* **Prompt 9 (`Étape 9/11`)** — `Mode Défaut` : `elementEditorAndMediaModal.ts` (`⚠`).
 
 ### Jour 4 — Vues, Styles, Câblage & Recette Finale (Prompts 10 à 11)
 1. *(Nouveau chat vierge)* **Prompt 10 (`Étape 10/11`)** — `Mode Défaut` : `listAndDailyViews.ts` (`⚠`), `surgicalAndProgressiveView.ts`, CSS (badge d'État juste à gauche du badge de Statut).
