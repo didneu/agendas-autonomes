@@ -26,11 +26,11 @@ import {
   findRefItem, formatDateFR, formatPersonName, getActiveDescendantIdsLocal, getAllDescendantIdsLocal,
   getBusinessDaysConfig, getElementCategoriesMeta, getElementRefItem, getElementStatusCode,
   getElementTreeNodeKindLocal, getFormattedElementTitleLocal, getPrimaryPhotoFromMediasLocal,
-  getSubElementCountsLocal, getTodayISO, getUiCoreCallbacks, isLongPressSuppressingClick,
-  isSafeMediaUrlLocal, isTrashFilterActiveLocal, normalizeMediaListLocal, registerUiCoreCallbacks,
-  renderPersistentInlineError, resolveRefItemBySystemCode, saveIntraDayOrderMap,
-  shiftBulkMovedElementsDescendantsDatesLocal, shiftElementDescendantsDatesLocal,
-  showToast, validateParentTransitionLocal,
+  getSubElementCountsLocal, getTodayISO, getUiCoreCallbacks, isEtatsModuleEnabledLocal,
+  isLongPressSuppressingClick, isSafeMediaUrlLocal, isTrashFilterActiveLocal, normalizeMediaListLocal,
+  registerUiCoreCallbacks, renderPersistentInlineError, resolveRefItemBySystemCode,
+  saveIntraDayOrderMap, shiftBulkMovedElementsDescendantsDatesLocal,
+  shiftElementDescendantsDatesLocal, showToast, validateParentTransitionLocal,
 } from '../core/appStateStore.ts';
 import { saveStateToStorage } from '../core/persistenceAndSyncUi.ts';
 import {
@@ -58,8 +58,8 @@ export const FILTER_BASE_LABELS: Record<string, string> = {
   selectionnees: 'Sélectionnés (☑)', recurrentes: 'Récurrents (🔁)',
   uniques: 'Ponctuels / Uniques', avec_medias: 'Avec photo / vidéo (🖼️)',
   doublons: 'Doublons potentiels (même titre)', statut_nouveau: 'Statut : Nouveau (★)',
-  statut_active: 'Statut : Active', statut_en_attente: 'Statut : En attente',
-  statut_blocage: 'Statut : Blocage', statut_reporte: 'Statut : Reporté',
+  statut_active: 'Statut : Activé', statut_en_attente: 'Statut : En attente',
+  statut_blocage: 'Statut : Bloqué', statut_reporte: 'Statut : Reporté',
   terminees: 'Statut : Terminé (✓)', supprimees: 'Statut : Supprimé / Corbeille',
   super_critique: 'Priorité : Super Critique', critique: 'Priorité : Critique (dynamique)',
   urgent: 'Priorité : Urgent', important: 'Priorité : Important', normale: 'Priorité : Normale',
@@ -172,30 +172,58 @@ export function refreshDynamicRefControls(): void {
     const sel = document.getElementById(elId) as HTMLSelectElement | null;
     if (!sel) return;
     const prev = sel.value;
-    sel.innerHTML = (items || [])
-      .map((it) => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.nom)}</option>`)
-      .join('');
-    if (prev && (items || []).some((it) => it.id === prev)) {
-      sel.value = prev;
-    }
+    sel.innerHTML = (items || []).map((it) => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.nom)}</option>`).join('');
+    if (prev && (items || []).some((it) => it.id === prev)) sel.value = prev;
   };
   fillElementRefSelect('element-form-priorite', refs.priorites);
   fillElementRefSelect('element-form-statut', refs.statuts);
+  const etatsEnabled = isEtatsModuleEnabledLocal();
+  const etatItems = Array.isArray(refs.etats) ? refs.etats : [];
+  const syncEtatDom = (groupEl: HTMLElement | null, selEl: HTMLSelectElement | null, emptyLabel: string, withNoneOpt: boolean) => {
+    if (groupEl) {
+      groupEl.hidden = !etatsEnabled;
+      if (etatsEnabled) groupEl.removeAttribute?.('hidden');
+      else groupEl.setAttribute?.('hidden', '');
+    }
+    if (!selEl) return;
+    if (!etatsEnabled) { selEl.innerHTML = ''; selEl.value = ''; return; }
+    const prev = selEl.value;
+    selEl.innerHTML = [
+      `<option value="">${emptyLabel}</option>`,
+      ...(withNoneOpt ? [`<option value="__NONE__">(Aucun état / Retirer)</option>`] : []),
+      ...etatItems.map((it) => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.nom)}</option>`),
+    ].join('');
+    selEl.value = prev && ((withNoneOpt && prev === '__NONE__') || etatItems.some((it) => it.id === prev)) ? prev : '';
+  };
+  syncEtatDom(document.getElementById('element-form-etat-group'), document.getElementById('element-form-etat') as HTMLSelectElement | null, '(Aucun état)', false);
 
   renderElementFormCategoriesSelector(getSelectedElementFormCategoryIds());
 
   const fillBulkRefSelect = (elId: string, items: ReferenceTableItem[] | undefined) => {
     const sel = document.getElementById(elId) as HTMLSelectElement | null;
     if (!sel) return;
-    sel.innerHTML = [
-      `<option value="">— Ne pas modifier —</option>`,
-      ...(items || []).map(
-        (it) => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.nom)}</option>`
-      ),
-    ].join('');
+    sel.innerHTML = [`<option value="">— Ne pas modifier —</option>`, ...(items || []).map((it) => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.nom)}</option>`)].join('');
   };
   fillBulkRefSelect('bulk-edit-priorite', refs.priorites);
   fillBulkRefSelect('bulk-edit-statut', refs.statuts);
+  let bulkEtatSel = document.getElementById('bulk-edit-etat') as HTMLSelectElement | null;
+  let bulkEtatGrp = (document.getElementById('bulk-edit-etat-group') || bulkEtatSel?.parentElement || null) as HTMLElement | null;
+  if (!bulkEtatSel && typeof document.createElement === 'function') {
+    const statGrp = document.getElementById('bulk-edit-statut')?.parentElement;
+    if (statGrp?.parentElement) {
+      bulkEtatGrp = document.createElement('div');
+      bulkEtatGrp.className = 'form-group';
+      bulkEtatGrp.id = 'bulk-edit-etat-group';
+      const lbl = document.createElement('label');
+      lbl.className = 'form-label'; lbl.htmlFor = 'bulk-edit-etat'; lbl.textContent = 'État personnalisé';
+      bulkEtatSel = document.createElement('select');
+      bulkEtatSel.id = 'bulk-edit-etat'; bulkEtatSel.className = 'form-select';
+      bulkEtatGrp.appendChild(lbl); bulkEtatGrp.appendChild(bulkEtatSel);
+      if (typeof statGrp.parentElement.insertBefore === 'function') statGrp.parentElement.insertBefore(bulkEtatGrp, statGrp.nextSibling);
+      else statGrp.parentElement.appendChild(bulkEtatGrp);
+    }
+  }
+  syncEtatDom(bulkEtatGrp, bulkEtatSel, '— Ne pas modifier —', true);
 
   const bulkCatSel = document.getElementById('bulk-edit-categorie') as HTMLSelectElement | null;
   if (bulkCatSel) {
@@ -408,6 +436,18 @@ export function reopenAncestorsForActiveElementsLocal(targetIds: Iterable<number
     return res.reopenedParentIds || [];
   }
   return [];
+}
+
+function resolvePreservedRecurringStatus(
+  el: AgendaElement,
+  activeStat: ReferenceTableItem | null
+): { statutId: string; statut: string } {
+  const prevRef = getElementRefItem('statuts', el);
+  const rawNom = el.statut === 'Active' ? 'Activé' : el.statut === 'Blocage' ? 'Bloqué' : el.statut;
+  return {
+    statutId: el.statutId || prevRef?.id || activeStat?.id || 'stat_active',
+    statut: rawNom || prevRef?.nom || activeStat?.nom || 'Activé',
+  };
 }
 
 export function toggleElementComplete(id: number): boolean {
@@ -687,6 +727,7 @@ export function openElementModal(
   const catSelect = document.getElementById('element-form-categorie') as HTMLInputElement | null;
   const prioSelect = document.getElementById('element-form-priorite') as HTMLSelectElement | null;
   const statSelect = document.getElementById('element-form-statut') as HTMLSelectElement | null;
+  const etatSelect = document.getElementById('element-form-etat') as HTMLSelectElement | null;
 
   const fallbackRespId = AppState.personnes[0]?.id_personne || 1;
   refreshElementFormActorSelectsPreservingValues();
@@ -726,20 +767,13 @@ export function openElementModal(
       extraOpt.textContent = formatPersonName(respId);
       respSelect.appendChild(extraOpt);
     }
-    const prioItem =
-      getElementRefItem('priorites', t) ||
-      resolveRefItemBySystemCode('priorites', 'normale', 'Normale');
-    const statItem =
-      getElementRefItem('statuts', t) || resolveRefItemBySystemCode('statuts', 'active', 'Active');
-
+    const prioItem = getElementRefItem('priorites', t) || resolveRefItemBySystemCode('priorites', 'normale', 'Normale');
+    const statItem = getElementRefItem('statuts', t) || resolveRefItemBySystemCode('statuts', 'active', 'Activé');
     const titleHdr = document.getElementById('modal-element-title');
     if (titleHdr) titleHdr.textContent = `Éditer l'Élément #${t.id_element}`;
     const idInp = document.getElementById('element-form-id') as HTMLInputElement | null;
     const dateInp = document.getElementById('element-form-date') as HTMLInputElement | null;
-    const titreInp = document.getElementById('element-form-titre') as
-      | HTMLInputElement
-      | HTMLTextAreaElement
-      | null;
+    const titreInp = document.getElementById('element-form-titre') as HTMLInputElement | HTMLTextAreaElement | null;
     const descInp = document.getElementById('element-form-desc') as HTMLTextAreaElement | null;
     const notesInp = document.getElementById('element-form-notes') as HTMLTextAreaElement | null;
     const durPrevInp = document.getElementById('element-form-duree-prevue') as HTMLInputElement | null;
@@ -750,6 +784,10 @@ export function openElementModal(
     if (prioSelect && prioItem) prioSelect.value = prioItem.id;
     if (titreInp) titreInp.value = t.titre_element || '';
     if (statSelect && statItem) statSelect.value = statItem.id;
+    if (etatSelect) {
+      const matchedEtat = isEtatsModuleEnabledLocal() ? getElementRefItem('etats', t) : null;
+      etatSelect.value = matchedEtat?.id || '';
+    }
     const editCatIds = getElementCategoriesMeta(t).map((c) => c.id);
     renderElementFormCategoriesSelector(editCatIds);
     if (catSelect) catSelect.value = editCatIds[0] || '';
@@ -787,7 +825,7 @@ export function openElementModal(
     }
   } else {
     const defPrio = resolveRefItemBySystemCode('priorites', 'normale', 'Normale');
-    const defStat = resolveRefItemBySystemCode('statuts', 'active', 'Active');
+    const defStat = resolveRefItemBySystemCode('statuts', 'active', 'Activé');
     const parentRef = defaultParentId
       ? AppState.elements.find((x) => x.id_element === Number(defaultParentId))
       : null;
@@ -808,6 +846,7 @@ export function openElementModal(
     if (dateInp) dateInp.value = resolvedInitialDate;
     if (prioSelect && defPrio) prioSelect.value = defPrio.id;
     if (statSelect && defStat) statSelect.value = defStat.id;
+    if (etatSelect) etatSelect.value = '';
     ensureRecurrenceBuilder(
       'element-recurrence-builder',
       createInitialRecurrenceDraftForNewElement(resolvedInitialDate, '')
@@ -893,7 +932,10 @@ export function handleElementFormSubmit(e: Event): void {
     resolveRefItemBySystemCode('priorites', 'normale', 'Normale');
   const statItem =
     findRefItem('statuts', rawStatVal) ||
-    resolveRefItemBySystemCode('statuts', 'active', 'Active');
+    resolveRefItemBySystemCode('statuts', 'active', 'Activé');
+  const etatsEnabled = isEtatsModuleEnabledLocal();
+  const rawEtatVal = etatsEnabled ? ((document.getElementById('element-form-etat') as HTMLSelectElement | null)?.value?.trim() || '') : '';
+  const etatItem = etatsEnabled && rawEtatVal ? findRefItem('etats', rawEtatVal) : null;
 
   const candidateParentId = rawParentVal ? Number(rawParentVal) : null;
   const canAssignFn = win?.AgendaLogic?.canAssignParentElement || canAssignParentElement;
@@ -923,22 +965,10 @@ export function handleElementFormSubmit(e: Event): void {
   const medias = normalizeMediaListLocal(elementFormMedias, photoHiddenVal);
   const primaryPhoto = getPrimaryPhotoFromMediasLocal(medias);
 
-  const dateVal =
-    (document.getElementById('element-form-date') as HTMLInputElement | null)?.value ||
-    getTodayISO();
-  const titreVal =
-    (
-      document.getElementById('element-form-titre') as
-        | HTMLInputElement
-        | HTMLTextAreaElement
-        | null
-    )?.value?.trim() || '';
-  const descVal =
-    (document.getElementById('element-form-desc') as HTMLTextAreaElement | null)?.value?.trim() ||
-    '';
-  const notesVal =
-    (document.getElementById('element-form-notes') as HTMLTextAreaElement | null)?.value?.trim() ||
-    '';
+  const dateVal = (document.getElementById('element-form-date') as HTMLInputElement | null)?.value || getTodayISO();
+  const titreVal = (document.getElementById('element-form-titre') as HTMLInputElement | HTMLTextAreaElement | null)?.value?.trim() || '';
+  const descVal = (document.getElementById('element-form-desc') as HTMLTextAreaElement | null)?.value?.trim() || '';
+  const notesVal = (document.getElementById('element-form-notes') as HTMLTextAreaElement | null)?.value?.trim() || '';
   const readActorSel = (id: string) => {
     const v = (document.getElementById(id) as HTMLSelectElement | null)?.value || '';
     return v === CREATE_NEW_PERSON_OPTION_VALUE ? '' : v;
@@ -952,36 +982,10 @@ export function handleElementFormSubmit(e: Event): void {
   const durReelVal = Number((document.getElementById('element-form-duree-reelle') as HTMLInputElement | null)?.value);
 
   const recBuilder = getRecurrenceBuilder('element-recurrence-builder');
-  if (recBuilder) {
-    recBuilder.updateContext({ referenceDateIso: dateVal, previewTitle: titreVal });
-  }
-  const recPatch = recBuilder
-    ? buildElementRecurrencePatchFromDraft(recBuilder.getState(), AppState.refTables)
-    : null;
+  if (recBuilder) recBuilder.updateContext({ referenceDateIso: dateVal, previewTitle: titreVal });
+  const recPatch = recBuilder ? buildElementRecurrencePatchFromDraft(recBuilder.getState(), AppState.refTables) : null;
 
-  const elementData: Partial<AgendaElement> & {
-    date_prevue: string;
-    prioriteId: string;
-    priorite: string;
-    titre_element: string;
-    photo: string;
-    medias: MediaItem[];
-    statutId: string;
-    statut: string;
-    categoryIds: string[];
-    categorieId: string | null;
-    parentId: number | null;
-    desc: string;
-    notes: string;
-    id_responsable: number;
-    id_demandeur: number | null;
-    id_executant: number | null;
-    id_fournisseur: number | null;
-    id_sous_traitant: number | null;
-    duree_prevue: number;
-    duree_reelle: number;
-    recursif: boolean;
-  } = {
+  const elementData: Omit<AgendaElement, 'id_element' | 'selection'> = {
     date_prevue: dateVal,
     prioriteId: prioItem?.id || 'prio_normale',
     priorite: prioItem?.nom || 'Normale',
@@ -989,7 +993,8 @@ export function handleElementFormSubmit(e: Event): void {
     photo: primaryPhoto,
     medias,
     statutId: statItem?.id || 'stat_active',
-    statut: statItem?.nom || 'Active',
+    statut: statItem?.nom || 'Activé',
+    ...(etatItem ? { etatId: etatItem.id, etat: etatItem.nom } : {}),
     categoryIds: selectedCatIds,
     categorieId: selectedCatIds[0] || null,
     parentId: candidateParentId && candidateParentId > 0 ? candidateParentId : null,
@@ -1025,25 +1030,21 @@ export function handleElementFormSubmit(e: Event): void {
         prevCode !== 'termine' && statItem?.systemCode === 'termine' && effectiveIsRecurring;
 
       if (becomesCompletedRecurring) {
-        const activeStat = resolveRefItemBySystemCode('statuts', 'active', 'Active');
-        const nextDate = calculateNextOccurrence(
-          elementData.date_prevue,
-          elementData,
-          getBusinessDaysConfig()
-        );
+        const activeStat = resolveRefItemBySystemCode('statuts', 'active', 'Activé');
+        const nextDate = calculateNextOccurrence(elementData.date_prevue, elementData, getBusinessDaysConfig());
         const maxId = Math.max(...AppState.elements.map((t) => t.id_element || 0), 0);
         const nextOccurrence: AgendaElement = {
           ...prevElement,
           ...elementData,
           id_element: maxId + 1,
           date_prevue: nextDate,
-          statutId: activeStat?.id || 'stat_active',
-          statut: activeStat?.nom || 'Active',
+          ...resolvePreservedRecurringStatus(prevElement, activeStat),
           selection: false,
           duree_reelle: 0,
           recursif: true,
           medias: medias.map((m) => ({ ...m })),
         };
+        if (etatsEnabled && !etatItem) { delete nextOccurrence.etat; delete nextOccurrence.etatId; }
         delete nextOccurrence.ordre;
         if (AppState.intraDayOrderMap) {
           const mig = migrateIntraDayOrderMapOnRecurringAdvance(AppState.intraDayOrderMap, editId, nextOccurrence.id_element, nextDate);
@@ -1051,7 +1052,9 @@ export function handleElementFormSubmit(e: Event): void {
           if (typeof mig.promotedNextMasterOrder === 'number') nextOccurrence.ordre = mig.promotedNextMasterOrder;
           saveIntraDayOrderMap(AppState.activeAgendaId, AppState.intraDayOrderMap, { persistState: false });
         }
-        AppState.elements[idx] = resetElementRecurrenceToNone({ ...prevElement, ...elementData, id_element: editId, recursif: false });
+        const completedMaster = resetElementRecurrenceToNone({ ...prevElement, ...elementData, id_element: editId, recursif: false });
+        if (etatsEnabled && !etatItem) { delete completedMaster.etat; delete completedMaster.etatId; }
+        AppState.elements[idx] = completedMaster;
         AppState.elements.push(nextOccurrence);
         if (prevDate && elementData.date_prevue && prevDate !== elementData.date_prevue) {
           shiftElementDescendantsDatesLocal(editId, prevDate, elementData.date_prevue);
@@ -1059,10 +1062,11 @@ export function handleElementFormSubmit(e: Event): void {
         showToast(`Élément #${editId} terminé (passé en ponctuel) et prochaine occurrence planifiée le ${formatDateFR(nextDate)}.`, 'success');
       } else {
         AppState.elements = AppState.elements.filter((t, i) => i === idx || t.id_element !== editId);
-        const mergedUpdated = {
+        const mergedUpdated: AgendaElement = {
           ...prevElement, ...elementData, id_element: editId,
           ...(statItem?.systemCode === 'supprime' ? { updatedAt: new Date().toISOString() } : {}),
         };
+        if (etatsEnabled && !etatItem) { delete mergedUpdated.etat; delete mergedUpdated.etatId; }
         AppState.elements[idx] = mergedUpdated.recurrence_unit === 'aucune' ? resetElementRecurrenceToNone(mergedUpdated) : mergedUpdated;
         if (!effectiveIsRecurring && isElementEffectivelyRecurring(prevElement, AppState.refTables) && AppState.intraDayOrderMap) {
           AppState.intraDayOrderMap = purgeObsoleteVirtualIntraDayKeys(AppState.intraDayOrderMap, [editId]);
@@ -1757,7 +1761,7 @@ export function simulateParentPickerElementsLocal(
         id_element: 999999,
         titre_element: '__draft__',
         parentId: normParent,
-        statut: 'Active',
+        statut: 'Activé',
         priorite: 'Normale',
         recurrence_unit: 'aucune',
         date_prevue: '2099-01-01',
@@ -2561,12 +2565,14 @@ export function openBulkEditModal(): void {
   const dateEl = document.getElementById('bulk-edit-date') as HTMLInputElement | null;
   const prioEl = document.getElementById('bulk-edit-priorite') as HTMLSelectElement | null;
   const statEl = document.getElementById('bulk-edit-statut') as HTMLSelectElement | null;
+  const etatEl = document.getElementById('bulk-edit-etat') as HTMLSelectElement | null;
   const catEl = document.getElementById('bulk-edit-categorie') as HTMLSelectElement | null;
   if (fixedModeRadio) fixedModeRadio.checked = true;
   if (refDateEl) refDateEl.value = defaultRef;
   if (dateEl) dateEl.value = '';
   if (prioEl) prioEl.value = '';
   if (statEl) statEl.value = '';
+  if (etatEl) etatEl.value = '';
   if (catEl) catEl.value = '';
   refreshBulkEditDateUI();
 
@@ -2985,6 +2991,8 @@ export function bindElementMediaVoiceAndBulkEvents(): void {
     const newPrio = (document.getElementById('bulk-edit-priorite') as HTMLSelectElement | null)?.value || '';
     const readBulkSel = (id: string) => (document.getElementById(id) as HTMLSelectElement | null)?.value || '';
     const newStatut = readBulkSel('bulk-edit-statut');
+    const etatsEnabled = isEtatsModuleEnabledLocal();
+    const newEtat = etatsEnabled ? readBulkSel('bulk-edit-etat') : '';
     const newCat = readBulkSel('bulk-edit-categorie');
     const newResp = readBulkSel('bulk-edit-responsable');
     const newDem = readBulkSel('bulk-edit-demandeur');
@@ -3007,6 +3015,7 @@ export function bindElementMediaVoiceAndBulkEvents(): void {
 
     const prioItem = newPrio ? findRefItem('priorites', newPrio) : null;
     const statItem = newStatut ? findRefItem('statuts', newStatut) : null;
+    const bulkEtatItem = etatsEnabled && newEtat && newEtat !== '__NONE__' ? findRefItem('etats', newEtat) : null;
 
     const selectedElements = getSelectedElementsForBulkActionLocal();
     if (selectedElements.length === 0) {
@@ -3047,7 +3056,7 @@ export function bindElementMediaVoiceAndBulkEvents(): void {
           ])
         : null;
     const movedDateEntries: Array<{ id: number; oldDate: string; newDate: string }> = [];
-    const statActive = resolveRefItemBySystemCode('statuts', 'active', 'Active');
+    const statActive = resolveRefItemBySystemCode('statuts', 'active', 'Activé');
     const generatedBulkOccurrences: AgendaElement[] = [];
     let nextGeneratedId = Math.max(...AppState.elements.map((t) => t.id_element || 0), 0);
 
@@ -3103,6 +3112,10 @@ export function bindElementMediaVoiceAndBulkEvents(): void {
         if (newExec) t.id_executant = newExec === '__NONE__' ? null : Number(newExec);
         if (newFour) t.id_fournisseur = newFour === '__NONE__' ? null : Number(newFour);
         if (newSousTraitant) t.id_sous_traitant = newSousTraitant === '__NONE__' ? null : Number(newSousTraitant);
+        if (etatsEnabled && newEtat) {
+          if (newEtat === '__NONE__') { delete t.etat; delete t.etatId; }
+          else if (bulkEtatItem) { t.etatId = bulkEtatItem.id; t.etat = bulkEtatItem.nom; }
+        }
         if (statItem) {
           const becomesCompletedRecurring =
             prevStatusCode !== 'termine' &&
@@ -3111,17 +3124,18 @@ export function bindElementMediaVoiceAndBulkEvents(): void {
           if (becomesCompletedRecurring) {
             nextGeneratedId += 1;
             const nextDate = calculateNextOccurrence(t.date_prevue, t, getBusinessDaysConfig());
-            generatedBulkOccurrences.push({
+            const nextBulkOcc: AgendaElement = {
               ...t,
               id_element: nextGeneratedId,
               date_prevue: nextDate,
-              statut: statActive?.nom || 'Active',
-              statutId: statActive?.id || 'stat_active',
+              ...resolvePreservedRecurringStatus(t, statActive),
               selection: false,
               duree_reelle: 0,
               recursif: true,
               updatedAt: nowStampIso,
-            });
+            };
+            delete nextBulkOcc.ordre;
+            generatedBulkOccurrences.push(nextBulkOcc);
             const cleanedDone = resetElementRecurrenceToNone(t);
             Object.keys(t).forEach((k) => {
               if (k.startsWith('recurrence_')) delete (t as any)[k];
@@ -3202,7 +3216,7 @@ export function bindElementMediaVoiceAndBulkEvents(): void {
     }
 
     const statTermine = resolveRefItemBySystemCode('statuts', 'termine', 'Terminé');
-    const statActive = resolveRefItemBySystemCode('statuts', 'active', 'Active');
+    const statActive = resolveRefItemBySystemCode('statuts', 'active', 'Activé');
     const selectedIdSet = new Set(selected.map((t) => t.id_element));
 
     let count = 0;
@@ -3215,16 +3229,17 @@ export function bindElementMediaVoiceAndBulkEvents(): void {
         if (wasActiveRecurring) {
           nextId += 1;
           const nextDate = calculateNextOccurrence(t.date_prevue, t, getBusinessDaysConfig());
-          generatedOccurrences.push({
+          const nextOcc: AgendaElement = {
             ...t,
             id_element: nextId,
             date_prevue: nextDate,
-            statut: statActive?.nom || 'Active',
-            statutId: statActive?.id || 'stat_active',
+            ...resolvePreservedRecurringStatus(t, statActive),
             selection: false,
             duree_reelle: 0,
             recursif: true,
-          });
+          };
+          delete nextOcc.ordre;
+          generatedOccurrences.push(nextOcc);
           const cleanedDone = resetElementRecurrenceToNone(t);
           Object.keys(t).forEach((k) => {
             if (k.startsWith('recurrence_')) delete (t as any)[k];
@@ -3259,12 +3274,12 @@ export function bindElementMediaVoiceAndBulkEvents(): void {
     const selected = getSelectedElementsForBulkActionLocal();
     if (selected.length === 0) return;
     const selectedIdSet = new Set(selected.map((t) => t.id_element));
-    const statActive = resolveRefItemBySystemCode('statuts', 'active', 'Active');
+    const statActive = resolveRefItemBySystemCode('statuts', 'active', 'Activé');
     let count = 0;
     AppState.elements.forEach((t) => {
       if (selectedIdSet.has(t.id_element)) {
         delete t.isTrash;
-        t.statut = statActive?.nom || 'Active';
+        t.statut = statActive?.nom || 'Activé';
         t.statutId = statActive?.id || 'stat_active';
         t.selection = false;
         count++;
