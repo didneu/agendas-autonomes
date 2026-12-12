@@ -17,9 +17,11 @@ import {
   countElementsUsingRefItem,
   deletePersonneWithReassignment,
   deleteReferenceTableItemWithReassignment,
+  getSystemLockedStatusSpec,
   isDefaultSortConfig,
   isLegacyDefaultHeaderLayout,
   isRefTableCustomOrdered,
+  isSystemLockedStatusItem,
   normalizeCalendarZoom,
   normalizeCheckboxSize,
   normalizeCollapseButtonSize,
@@ -69,6 +71,7 @@ import {
   formatPersonName,
   getPrimaryPhotoFromMediasLocal,
   getUiCoreCallbacks,
+  isEtatsModuleEnabledLocal,
   normalizeMaxElementsPerDayValue,
   normalizeMediaListLocal,
   normalizeNonWorkingDays,
@@ -123,6 +126,8 @@ import { applyMonthlyZoomUI, applyWeeklyZoomUI } from '../views/calendarZoomAndT
 
 import { closeModal, openConfirmDeleteModal, openModal, registerModalCloseHook } from './modalManager.ts';
 import { renderAgendasList } from './agendasManagerModal.ts';
+import { openEtatsManagerModal } from './etatsManagerModal.ts';
+import { openModulesSelectionModal } from './modulesSelectionModal.ts';
 import {
   getPersonFormMedias,
   handleMediaFilesSelection,
@@ -391,7 +396,19 @@ function rollbackParametresModalSnapshot(): void {
   const snap = parametresModalSnapshot;
   const cb = getUiCoreCallbacks();
   const win = typeof window !== 'undefined' ? (window as any) : undefined;
+  const liveEnabledModules = Array.isArray(AppState.parametres?.enabled_modules)
+    ? [...AppState.parametres.enabled_modules]
+    : undefined;
+  const liveEtatsTemplateId = AppState.parametres?.etats_template_id;
   const restoredParams: Parametres = JSON.parse(JSON.stringify(snap.parametres));
+  if (liveEnabledModules !== undefined) {
+    restoredParams.enabled_modules = liveEnabledModules;
+  }
+  if (liveEtatsTemplateId !== undefined) {
+    restoredParams.etats_template_id = liveEtatsTemplateId;
+  } else {
+    delete restoredParams.etats_template_id;
+  }
 
   if (typeof document !== 'undefined' && document.body) {
     document.body.removeAttribute('data-preview-color-criterion');
@@ -903,6 +920,36 @@ export function renderParamRefTablesManager(): void {
       .join('') +
     `<button type="button" class="param-ref-tab-btn ${activeParamRefTab === 'favoris_menu' ? 'is-active' : ''}" data-ref-tab="favoris_menu" aria-pressed="${activeParamRefTab === 'favoris_menu' ? 'true' : 'false'}">★ Favoris du Menu (${currentMenuFavIds.length})</button>`;
 
+  const etatsModuleEnabled = isEtatsModuleEnabledLocal();
+  const modulesBarHtml = `
+    <div class="param-modules-actions-bar" id="param-modules-actions-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--color-border);">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        ${
+          etatsModuleEnabled
+            ? `<button type="button" class="btn btn-primary btn-sm" id="btn-param-open-etats" title="Gérer les États personnalisés de l'agenda actif">🏷️ Gérer les États personnalisés…</button>`
+            : ''
+        }
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-param-open-modules" title="Activer ou désactiver les modules de l'agenda actif">🧩 Sélection de modules…</button>
+      </div>
+      <span style="font-size: 11px; color: var(--color-text-muted);">
+        ${
+          etatsModuleEnabled
+            ? 'Module « États personnalisés » actif sur cet agenda.'
+            : 'Statuts système verrouillés · Activez « États personnalisés » pour des libellés libres.'
+        }
+      </span>
+    </div>
+  `;
+
+  const bindParamModulesBarEvents = () => {
+    document.getElementById('btn-param-open-etats')?.addEventListener('click', () => {
+      openEtatsManagerModal({ returnToParametres: true });
+    });
+    document.getElementById('btn-param-open-modules')?.addEventListener('click', () => {
+      openModulesSelectionModal({ returnToParametres: true });
+    });
+  };
+
   if (activeParamRefTab === 'favoris_menu') {
     const catalog = win?.AgendaLogic?.MAIN_MENU_FAVORITE_CATALOG || MAIN_MENU_FAVORITE_CATALOG;
     const favSet = new Set(currentMenuFavIds);
@@ -970,7 +1017,9 @@ export function renderParamRefTablesManager(): void {
       <div class="param-ref-list" id="param-menu-favorites-list">
         ${favRowsHtml}
       </div>
+      ${modulesBarHtml}
     `;
+    bindParamModulesBarEvents();
 
     container.querySelectorAll<HTMLButtonElement>('.param-ref-tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1177,8 +1226,12 @@ export function renderParamRefTablesManager(): void {
       : list
           .map((item, idx) => {
             const usedCount = countUsage(item);
+            const lockedStatusSpec =
+              activeRefKind === 'statuts' ? getSystemLockedStatusSpec(item) : null;
+            const isLockedSystemStatus = Boolean(lockedStatusSpec);
+            const displayNom = lockedStatusSpec ? lockedStatusSpec.nom : item.nom;
             const isLastProtected = activeRefKind !== 'categories' && list.length <= 1;
-            const isReassignOpen = pendingRefDeleteId === item.id;
+            const isReassignOpen = !isLockedSystemStatus && pendingRefDeleteId === item.id;
             const remainingItems = list.filter((other) => other.id !== item.id);
             const reassignOptionsHtml = [
               ...(activeRefKind === 'categories'
@@ -1189,19 +1242,30 @@ export function renderParamRefTablesManager(): void {
               ),
             ].join('');
 
+            const labelControlHtml = isLockedSystemStatus
+              ? `<div class="param-ref-name-locked" data-locked-system-statut="${escapeHtml(item.id)}" style="flex: 1 1 130px; min-width: 110px; display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px;">
+                  <span class="param-ref-locked-label" style="font-size: 12.5px; font-weight: 700; color: var(--color-text);">${escapeHtml(displayNom)}</span>
+                  <span class="param-ref-system-badge" style="font-size: 10.5px; font-weight: 600; color: var(--color-text-muted); border: 1px solid var(--color-border); border-radius: 999px; padding: 1px 7px; white-space: nowrap;">Système</span>
+                </div>`
+              : `<input type="text" class="form-input param-ref-name-input ref-edit-name" data-ref-id="${escapeHtml(item.id)}" value="${escapeHtml(item.nom)}" maxlength="80" aria-label="Libellé de ${escapeHtml(item.nom)}">`;
+
+            const deleteBtnHtml = isLockedSystemStatus
+              ? ''
+              : `<button type="button" class="btn btn-secondary btn-sm btn-delete-ref-item btn-trash-icon" data-ref-id="${escapeHtml(item.id)}" ${isLastProtected ? 'disabled title="Au moins un élément doit être conservé dans cette table."' : `title="Supprimer « ${escapeHtml(item.nom)} »"`} aria-label="Supprimer ${escapeHtml(item.nom)}">${TRASH_ICON_SVG_HTML}</button>`;
+
             return `
               <div class="param-ref-row-wrap" data-ref-id="${escapeHtml(item.id)}" draggable="true">
                 <div class="param-ref-row">
-                  <span class="param-ref-drag-handle" data-ref-drag-handle="${escapeHtml(item.id)}" title="Glisser-déposer pour classer « ${escapeHtml(item.nom)} »" aria-hidden="true">⋮⋮</span>
-                  ${renderRefColorPickerControlHtml(item.id, item.couleur, item.nom, false)}
-                  <input type="text" class="form-input param-ref-name-input ref-edit-name" data-ref-id="${escapeHtml(item.id)}" value="${escapeHtml(item.nom)}" maxlength="80" aria-label="Libellé de ${escapeHtml(item.nom)}">
+                  <span class="param-ref-drag-handle" data-ref-drag-handle="${escapeHtml(item.id)}" title="Glisser-déposer pour classer « ${escapeHtml(displayNom)} »" aria-hidden="true">⋮⋮</span>
+                  ${renderRefColorPickerControlHtml(item.id, item.couleur, displayNom, false)}
+                  ${labelControlHtml}
                   <span class="param-ref-usage" title="Nombre d'éléments liés à cette entrée">${usedCount} élément${usedCount > 1 ? 's' : ''}</span>
                   <span class="param-ref-move-btns">
-                    <button type="button" class="btn btn-secondary btn-sm btn-move-ref-item btn-move-ref-up" data-ref-id="${escapeHtml(item.id)}" ${idx === 0 ? 'disabled' : ''} title="Monter « ${escapeHtml(item.nom)} »" aria-label="Monter ${escapeHtml(item.nom)}">${clayIconSvg('35B', { size: 16 })}</button>
-                    <button type="button" class="btn btn-secondary btn-sm btn-move-ref-item btn-move-ref-down" data-ref-id="${escapeHtml(item.id)}" ${idx === list.length - 1 ? 'disabled' : ''} title="Descendre « ${escapeHtml(item.nom)} »" aria-label="Descendre ${escapeHtml(item.nom)}">${clayIconSvg('36B', { size: 16 })}</button>
+                    <button type="button" class="btn btn-secondary btn-sm btn-move-ref-item btn-move-ref-up" data-ref-id="${escapeHtml(item.id)}" ${idx === 0 ? 'disabled' : ''} title="Monter « ${escapeHtml(displayNom)} »" aria-label="Monter ${escapeHtml(displayNom)}">${clayIconSvg('35B', { size: 16 })}</button>
+                    <button type="button" class="btn btn-secondary btn-sm btn-move-ref-item btn-move-ref-down" data-ref-id="${escapeHtml(item.id)}" ${idx === list.length - 1 ? 'disabled' : ''} title="Descendre « ${escapeHtml(displayNom)} »" aria-label="Descendre ${escapeHtml(displayNom)}">${clayIconSvg('36B', { size: 16 })}</button>
                   </span>
-                  <button type="button" class="btn btn-secondary btn-sm btn-save-ref-item" data-ref-id="${escapeHtml(item.id)}" title="Enregistrer le nom et la couleur de « ${escapeHtml(item.nom)} »" aria-label="Enregistrer ${escapeHtml(item.nom)}">${clayIconSvg('6B', { size: 18 })}</button>
-                  <button type="button" class="btn btn-secondary btn-sm btn-delete-ref-item btn-trash-icon" data-ref-id="${escapeHtml(item.id)}" ${isLastProtected ? 'disabled title="Au moins un élément doit être conservé dans cette table."' : `title="Supprimer « ${escapeHtml(item.nom)} »"`} aria-label="Supprimer ${escapeHtml(item.nom)}">${TRASH_ICON_SVG_HTML}</button>
+                  <button type="button" class="btn btn-secondary btn-sm btn-save-ref-item" data-ref-id="${escapeHtml(item.id)}" title="${isLockedSystemStatus ? `Enregistrer la couleur de « ${escapeHtml(displayNom)} »` : `Enregistrer le nom et la couleur de « ${escapeHtml(displayNom)} »`}" aria-label="Enregistrer ${escapeHtml(displayNom)}">${clayIconSvg('6B', { size: 18 })}</button>
+                  ${deleteBtnHtml}
                 </div>
                 ${
                   isReassignOpen
@@ -1226,6 +1290,17 @@ export function renderParamRefTablesManager(): void {
           })
           .join('');
 
+  const bottomSectionHtml =
+    activeRefKind === 'statuts'
+      ? `<div class="param-ref-locked-note" id="param-statuts-locked-note" style="margin-top: 8px; padding: 9px 11px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-hover); font-size: 12px; line-height: 1.45; color: var(--color-text-muted);">
+          🔒 Les 7 statuts système (<strong>Activé</strong>, <strong>Nouveau</strong>, <strong>En attente</strong>, <strong>Bloqué</strong>, <strong>Reporté</strong>, <strong>Terminé</strong>, <strong>Supprimé</strong>) sont verrouillés : leurs couleurs et leur ordre restent personnalisables, mais leurs libellés ne sont ni modifiables ni supprimables. Pour créer vos propres libellés libres, utilisez le module <strong>« États personnalisés »</strong>.
+        </div>`
+      : `<div class="param-ref-add-bar">
+          ${renderRefColorPickerControlHtml('__new__', currentDef.defaultColor, 'nouvel élément', true)}
+          <input type="text" id="param-ref-new-name" class="form-input param-ref-name-input" placeholder="${escapeHtml(currentDef.addPlaceholder)}" maxlength="80" aria-label="Nom du nouvel élément">
+          <button type="button" id="btn-param-ref-add" class="btn btn-primary btn-sm" title="Ajouter une nouvelle entrée à cette table">${clayIconSvg('39B')} Ajouter</button>
+        </div>`;
+
   container.innerHTML = `
     <div class="param-ref-tabs" role="tablist" aria-label="Tables de référence">
       ${tabsHtml}
@@ -1242,12 +1317,10 @@ export function renderParamRefTablesManager(): void {
     <div class="param-ref-list">
       ${rowsHtml}
     </div>
-    <div class="param-ref-add-bar">
-      ${renderRefColorPickerControlHtml('__new__', currentDef.defaultColor, 'nouvel élément', true)}
-      <input type="text" id="param-ref-new-name" class="form-input param-ref-name-input" placeholder="${escapeHtml(currentDef.addPlaceholder)}" maxlength="80" aria-label="Nom du nouvel élément">
-      <button type="button" id="btn-param-ref-add" class="btn btn-primary btn-sm" title="Ajouter une nouvelle entrée à cette table">${clayIconSvg('39B')} Ajouter</button>
-    </div>
+    ${bottomSectionHtml}
+    ${modulesBarHtml}
   `;
+  bindParamModulesBarEvents();
 
   container.querySelectorAll<HTMLButtonElement>('.param-ref-tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1543,6 +1616,11 @@ export function renderParamRefTablesManager(): void {
   };
 
   const executeUpdateRefRow = (refId: string) => {
+    const existingItem = (AppState.refTables[activeRefKind] || []).find((it) => it.id === refId);
+    const lockedSpec =
+      activeRefKind === 'statuts' && existingItem
+        ? getSystemLockedStatusSpec(existingItem)
+        : null;
     const nameInput = container.querySelector<HTMLInputElement>(
       `.ref-edit-name[data-ref-id="${CSS.escape(refId)}"]`
     );
@@ -1552,7 +1630,7 @@ export function renderParamRefTablesManager(): void {
     const hexInput = container.querySelector<HTMLInputElement>(
       `.ref-edit-color-hex[data-ref-id="${CSS.escape(refId)}"]`
     );
-    const nom = nameInput ? nameInput.value.trim() : '';
+    const nom = lockedSpec ? lockedSpec.nom : nameInput ? nameInput.value.trim() : '';
     const parsedFromHex = hexInput ? parseFlexibleHexInput(hexInput.value) : null;
     const couleur = normalizeHexColor(parsedFromHex || colorInput?.value, '#64748b');
     if (!nom) {
@@ -1746,6 +1824,10 @@ export function renderParamRefTablesManager(): void {
   });
 
   const executeConfirmDeleteRefItem = (refId: string, fallbackId: string | null) => {
+    if (activeRefKind === 'statuts' && isSystemLockedStatusItem(refId)) {
+      showToast('Les 7 statuts système sont verrouillés et ne peuvent pas être supprimés.', 'warning');
+      return;
+    }
     const deleteFn =
       win?.AgendaLogic?.deleteReferenceTableItemWithReassignment ||
       deleteReferenceTableItemWithReassignment;
@@ -1814,6 +1896,10 @@ export function renderParamRefTablesManager(): void {
       if (!refId) return;
       const item = (AppState.refTables[activeRefKind] || []).find((it) => it.id === refId);
       if (!item) return;
+      if (activeRefKind === 'statuts' && isSystemLockedStatusItem(item)) {
+        showToast('Les 7 statuts système sont verrouillés et ne peuvent pas être supprimés.', 'warning');
+        return;
+      }
       const used = countUsage(item);
       if (used > 0) {
         pendingRefDeleteId = pendingRefDeleteId === refId ? null : refId;
@@ -1844,6 +1930,13 @@ export function renderParamRefTablesManager(): void {
   });
 
   const executeAddRefItem = () => {
+    if (activeRefKind === 'statuts') {
+      showToast(
+        'Les 7 statuts système sont verrouillés. Activez le module « États personnalisés » pour créer des libellés libres.',
+        'info'
+      );
+      return;
+    }
     const newNameEl = document.getElementById('param-ref-new-name') as HTMLInputElement | null;
     const newColorEl = document.getElementById('param-ref-new-color') as HTMLInputElement | null;
     const newHexEl = document.getElementById('param-ref-new-color-hex') as HTMLInputElement | null;
@@ -2764,10 +2857,21 @@ registerModalCloseHook((id) => {
   }
 });
 
+export function syncModuleVisibilityInParametresDOM(): void {
+  if (typeof document === 'undefined') return;
+  const modalEl = document.getElementById('modal-parametres');
+  const container = document.getElementById('param-ref-tables-manager');
+  if (!container) return;
+  if (modalEl?.classList.contains('is-open') || container.children.length > 0) {
+    renderParamRefTablesManager();
+  }
+}
+
 registerUiCoreCallbacks({
   renderPersonnesTable,
   openPersonModalFromElementActor,
   confirmAndResetCriteriaOrder,
   confirmAndResetElementsManualOrder,
   getParametresModalDraftSnapshot: buildDraftParametresFromModalForm,
+  syncModuleVisibilityInDom: syncModuleVisibilityInParametresDOM,
 });

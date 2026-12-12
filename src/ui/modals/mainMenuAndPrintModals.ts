@@ -127,6 +127,7 @@ import {
   renderParamRefTablesManager,
   renderPersonnesTable,
 } from './settingsAndRefTablesModal.ts';
+import { openModulesSelectionModal } from './modulesSelectionModal.ts';
 
 let mainMenuSearchFilterAndPrintBound = false;
 
@@ -1265,6 +1266,10 @@ export function bindMainMenuSearchFilterAndPrintEvents(): void {
   document.getElementById('menu-btn-parametres')?.addEventListener('click', () => {
     closeModal('modal-main-menu');
     openParametresModal();
+  });
+  document.getElementById('menu-btn-modules')?.addEventListener('click', () => {
+    closeModal('modal-main-menu');
+    openModulesSelectionModal();
   });
   document.getElementById('menu-btn-check-revision')?.addEventListener('click', () => {
     closeModal('modal-main-menu');
