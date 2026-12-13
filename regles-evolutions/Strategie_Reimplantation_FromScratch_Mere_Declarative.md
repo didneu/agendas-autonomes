@@ -1,8 +1,8 @@
 # Stratégie Fondatrice de Bascule `v1 ➔ Remix` (« Cami le Carmalin »)
 
-> **STATUT DU DOCUMENT :** Feuille de route stratégique adoptée le `12/12/2026`, **en cours d'approfondissement** (non verrouillée tant que le développeur ne l'a pas formellement déclarée comme telle). Ce document constitue la **source unique de vérité pour le protocole de transition `v1.8.0.8 ➔ Remix AI Studio`**, le diagnostic comparatif `Voie A vs Voie B` et l'inventaire d'extraction depuis `/reference_historique_v1/`.
-> **Répartition avec les annexes :** les règles d'ergonomie et d'interface résident dans [`REGLES_UI.md`](./REGLES_UI.md), les spécifications métier/écrans dans [`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md), les contrats techniques, partitions et briques dans [`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md) (`§1`, `§2`, `§6`), et le découpage incrémental en paliers/jalons dans [`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md) (`§2`).
-> **Lien Fichier Maître :** Rattaché à [`Reflexion_Generalisation_Agendas_Universels.md`](./Reflexion_Generalisation_Agendas_Universels.md) (`§4.1.12`).
+> **STATUT DU DOCUMENT :** Feuille de route stratégique adoptée le `12/12/2026` — **Étape 0 `🔒 VERROUILLÉE` (`13/12/2026`) et Plan chronologique de l'Étape 1 (`Phases 1A–1D`, `v2.0.0.0`) validé (`13/12/2026`)**, Étapes 2 et 3 prêtes à suivre. Ce document constitue la **source unique de vérité pour le protocole de transition `v1.8.0.8 ➔ Remix AI Studio`**, le diagnostic comparatif `Voie A vs Voie B` et l'inventaire d'extraction depuis `/reference_historique_v1/`.
+> **Répartition avec les annexes :** les règles d'ergonomie et d'interface résident dans [`REGLES_UI.md`](./REGLES_UI.md), les spécifications métier/écrans dans [`ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md), les contrats techniques, partitions et briques dans [`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md) (`§1` Architecture Mère, `§2` 6 Partitions, `§6` Contrats Briques/Templates), et le découpage incrémental en paliers/jalons dans [`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md) (`§2` Paliers `3A–3C` & Jalons `E.1–E.6`).
+> **Lien Fichier Maître :** Rattaché à l'arbitrage stratégique de [`Reflexion_Generalisation_Agendas_Universels.md`](./Reflexion_Generalisation_Agendas_Universels.md) (*Grille d'arbitrage, `§4.1.12`*).
 
 ---
 
@@ -11,9 +11,9 @@
 - **1. Origine & Question Fondatrice du Développeur** — *Portée : contexte d'arbitrage après le 1er module « États personnalisés » et décision stratégique vers la Mère Déclarative*
 - **2. Constat Factuel & Diagnostic de l'Existant (`v1.8.0.8`)** — *Portée : volumétrie réelle mesurée (`99 081` l. TS, `2 602` l. HTML, `275/275` tests), saturation de l'UI impérative vs capital algorithmique des couches basses*
 - **3. Analyse Comparative des Voies (`Voie A` vs `Voie B adoptée`)** — *Portée : comparaison maintenabilité, rapidité/risque et factorisation utilisateur*
-- **4. Protocole Officiel de Bascule `v1 ➔ Remix` en 4 Étapes** — *`[Transversal]` Portée : séquence officielle (`Étape 0` à `Étape 3`), gel `v1.8.0.8`, report du `Lot Précurseur`, archivage `/reference_historique_v1/`, protocole préalable d'adaptation des règles (`1b`) et renvoi vers les paliers `3A–3C`*
+- **4. Protocole Officiel de Bascule `v1 ➔ Remix` en 4 Étapes** — *`[Transversal]` Portée : séquence officielle (`Étape 0` à `Étape 3`), gel `v1.8.0.8`, report du `Lot Précurseur`, archivage `/reference_historique_v1/`, protocole préalable d'adaptation des règles (`1C`), révision de la documentation (`1D`) et renvoi vers les paliers `3A–3C`*
   - 4.1. Étape 0 : Sanctuarisation & Figeage du Référentiel d'Or (`v1.8.0.8`) — `🔒 VERROUILLÉE (13/12/2026)`
-  - 4.2. Étape 1 : Remix AI Studio, Archivage Historique & Protocole d'Adaptation des Règles (`1b`) — *Plan chronologique `1A–1C` validé (`13/12/2026`)*
+  - 4.2. Étape 1 : Remix AI Studio, Archivage Historique, Adaptation des Règles (`1C`) & Révision de la Documentation (`1D`) — *Plan `1A–1D` validé (`13/12/2026`)*
   - 4.3. Étape 2 : Définition Prioritaire du Look & Feel & Verrouillage de `REGLES_UI.md`
   - 4.4. Étape 3 : Lancement de la (Ré)implantation Incrémentale (`Paliers 3A, 3B, 3C`)
 - **5. Inventaire Chirurgical d'Extraction depuis `/reference_historique_v1/` vs Conceptions Neuves** — *Portée : algorithmes éprouvés à transplanter sans réécriture à l'aveugle et modules neufs à prompter*
@@ -68,11 +68,12 @@ L'audit direct du dépôt (`v1.8.0.8`, `275/275` tests réussis) révèle une ne
 - **Statut :** **`🔒 VALIDÉE ET VERROUILLÉE` le `13/12/2026` par le développeur.** Le correctif `Option B & Zéro Trace` sur les États personnalisés et la synchro CSV locale étant achevé (`/REPRISE_TRAVAIL.md` `INACTIF`, `275/275` tests validés), la **`v1.8.0.8` est officiellement gelée et sanctuarisée comme Référentiel d'Or** (le `Jalon S.4` est gelé pour toute retouche cosmétique et réservé aux seuls éventuels bogues bloquants).
 - **Report acté du Lot Précurseur (`Annuaire Email + Passerelle .ics`) :** afin de préserver un gel propre de la `v1.8.0.8`, le Lot Précurseur est **reporté pour être intégré directement dans le Palier `3B`** de la nouvelle implantation, en réutilisant intégralement sa spécification verrouillée ([`ANNEXE_1 §7`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md) ; [`ANNEXE_2 §9`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)).
 
-### 4.2. Étape 1 : Remix AI Studio, Archivage Historique & Protocole d'Adaptation des Règles (`1b`) — *Plan chronologique `1A–1C` validé (`13/12/2026`)*
+### 4.2. Étape 1 : Remix AI Studio, Archivage Historique, Adaptation des Règles (`1C`) & Révision de la Documentation (`1D`) — *Plan `1A–1D` validé (`13/12/2026`)*
 - **Conseil — Choix du modèle IA (Plan gratuit Free Tier : `Flash Lite`, `Flash`, `Hydrogen`, `Neon`) :**
-  - *Phase `1A` (`[Développeur]`) :* aucun modèle requis.
-  - *Phase `1B` (archivage `/reference_historique_v1/`, exclusions `tsconfig`/`vite`, coquille minimale, identité `v2.0.0.0`) :* utiliser **`Flash`** *(fiable et économe pour les opérations fichiers/config ; éviter `Flash Lite` qui risque d'omettre une exclusion ou un détail de compilation)*.
-  - *Phase `1C` / `Étape 1b` (analyse et proposition d'adaptation des règles cadres et du nouveau `architectureGuard.test.ts`) :* utiliser **`Neon`** pour la conception et la cohérence globale *(ou **`Hydrogen`** en alternative si le quota `Neon` est entamé)*, puis revenir sur **`Flash`** pour appliquer les ajustements validés ou effectuer des retouches simples *(réserver **`Flash Lite`** aux questions courtes ou petites relectures sans modification critique)*.
+  - *Règle générale en 2 temps (Génération de prompts ➔ Exécution du code) :*
+    - **Pour générer les prompts (`Phase 8` / `Nouveaux_Prompts.md`) :** privilégier **`Neon`** *(ou **`Hydrogen`** sur sujet moyen / quota `Neon` entamé ; **`Flash`** uniquement pour un micro-prompt évident sur 1 seul fichier ; éviter `Flash Lite`)*.
+    - **Pour exécuter un prompt validé et générer le code (`Phases 9–10`) :** utiliser **`Flash`** par défaut *(≈ 70–80 % des cas : UI, vues, modales, thèmes, formulaires, exports, petits modules bien cadrés)*, **`Hydrogen`** pour une logique métier intermédiaire, et **`Neon`** pour le cœur critique *(`SQLite-Wasm / OPFS`, `DeltaSync`, calculs financiers exacts, chiffrement, socle Application Mère, ou escalade après 1 échec de `Flash`)* ; réserver **`Flash Lite`** aux questions courtes ou relectures simples sans écriture de code.
+  - *Application spécifique à l'Étape 1 :* **Phase `1A`** (`[Développeur]`, aucun modèle requis) ; **Phase `1B`** (`Flash`) ; **Phase `1C` / `Étape 1b`** (`Neon` ou `Hydrogen` pour la proposition, puis `Flash` pour l'application validée) ; **Phase `1D`** (`Flash`, ou `Hydrogen` si arbitrage transversal dense).
 - **Arbitrages validés pour le nouveau dépôt Remix (`13/12/2026`) :**
   - *Version initiale du nouveau projet :* **`v2.0.0.0`** *(distincte de la `v1.8.0.8` figée)* ;
   - *Identité `metadata.json` :* passage du champ `"name"` à **`"Cami le Carmalin"`** dès la Phase `1B` *(en plus du titre HTML, du manifeste PWA et de la description)* ;
@@ -90,10 +91,10 @@ L'audit direct du dépôt (`v1.8.0.8`, `275/275` tests réussis) révèle une ne
 #### Phase 1B — Archivage du Référentiel d'Or et coquille neuve *(par l'IA)*
 8. **`[IA] -`** Lire `/REGLES_PROJET.md`, `/REPRISE_TRAVAIL.md`, `/regles-evolutions/REGLES_EVOLUTIONS.md` et la présente Stratégie de bascule.
 9. **`[IA] -`** Vérifier que `/reference_historique_v1/` n'existe pas encore, puis déplacer l'ancien `src/` *(84 fichiers, tests inclus)* et l'ancien `index.html` vers `/reference_historique_v1/` *(~170 opérations fichiers, bien sous la limite GitHub de 500 fichiers)*.
-10. **`[IA] -`** Archiver aussi dans `/reference_historique_v1/` les anciens fichiers de prompts terminés de la racine, tout en laissant intact le dossier actif `/regles-evolutions/`.
+10. **`[IA] -`** Archiver dans `/reference_historique_v1/` les anciens fichiers de prompts racine (`Module-Etats-personalisés-Nouveaux_Prompts.md` terminé et `Invitations-agenda-ICS-Nouveaux_Prompts.md` conservé en référence pour le `Palier 3B`), ainsi que `firebase-applet-config.json` s'il reste inutilisé ; conserver actifs à la racine `/regles-evolutions/`, `.github/`, `scripts/` *(adaptés ensuite)* et les assets utiles de `public/` *(icônes PWA, `sw.js`, `storage_bridge.php`, `manifest.webmanifest`)*.
 11. **`[IA] -`** Exclure `/reference_historique_v1/` dans `tsconfig.json` et `vite.config.ts` afin que le compilateur et la PWA ne chargent plus l'ancien code.
 12. **`[IA] -`** Poser une coquille neutre minimale et compilable (`index.html` < 150 lignes + `src/appEntry.ts` minimal affichant un écran temporaire *« Cami le Carmalin — Socle en préparation (`v2.0.0.0`) »*) afin que l'aperçu AI Studio reste sain sans erreur.
-13. **`[IA] -`** Mettre à jour l'identité du nouveau projet : version initiale **`v2.0.0.0`**, `metadata.json` (`"name": "Cami le Carmalin"` + description), `index.html` (`<title>` et métadonnées) et `public/manifest.webmanifest`.
+13. **`[IA] -`** Mettre à jour l'identité du nouveau projet : version initiale **`v2.0.0.0`**, `metadata.json` (`"name": "Cami le Carmalin"` + description), `index.html` (`<title>` et métadonnées), `public/manifest.webmanifest` et `/README.md`.
 14. **`[IA] -`** Vérifier la compilation propre (`compile_applet` + `lint_applet`) et fournir au développeur un message de commit prêt à copier.
 15. **`[Développeur] -`** Vérifier rapidement que l'aperçu affiche l'écran temporaire sans erreur, puis faire un **Push** vers le **nouveau dépôt GitHub** avec le message fourni.
 
@@ -103,19 +104,27 @@ L'audit direct du dépôt (`v1.8.0.8`, `275/275` tests réussis) révèle une ne
     - `/regles-evolutions/REGLES_EVOLUTIONS.md` *(intégration du cycle Mère ➔ Templates ➔ Briques et Paliers `3A–3C`)* ;
     - `/ARCHITECTURE_MAP.md` *(carte vierge prête pour la nouvelle arborescence)* ;
     - `/REGLE_SYSTEME_AI_STUDIO.md` *(vérification si un ajustement est utile)* ;
-    - un nouveau `src/__tests__/architectureGuard.test.ts` adapté aux nouveaux plafonds *(en gardant `REGLES_UI.md` ouvert pour l'Étape 2)*.
+    - un nouveau `src/__tests__/architectureGuard.test.ts` adapté aux nouveaux plafonds et à la nouvelle liste de TOC *(en gardant `REGLES_UI.md` ouvert pour l'Étape 2)*.
 17. **`[IA] -`** **S'arrêter et attendre** la validation écrite explicite du développeur.
 18. **`[Développeur] -`** Relire les propositions d'adaptation, demander d'éventuelles corrections, puis donner son accord écrit (*« J'approuve les adaptations des règles de l'Étape 1b »*).
-19. **`[IA] -`** Appliquer exactement les adaptations validées, exécuter le nouveau `architectureGuard.test.ts`, mettre à jour l'avancement dans la documentation et fournir le message de commit.
-20. **`[Développeur] -`** Si `/REGLE_SYSTEME_AI_STUDIO.md` a changé, copier-coller la nouvelle version dans le panneau **System Instructions** d'AI Studio.
-21. **`[Développeur] -`** Faire un **Push** sur le nouveau dépôt GitHub, puis donner son accord pour **verrouiller l'Étape 1 (`🔒 VERROUILLÉE`)** et passer à l'**Étape 2** (*Look & Feel* et verrouillage de `REGLES_UI.md`) dans un **nouveau chat vierge**.
+19. **`[IA] -`** Appliquer exactement les adaptations validées, exécuter le nouveau `architectureGuard.test.ts` et fournir le message de commit.
+20. **`[Développeur] -`** Si `/REGLE_SYSTEME_AI_STUDIO.md` a changé, copier-coller la nouvelle version dans le panneau **System Instructions** d'AI Studio, puis faire un **Push** sur le nouveau dépôt GitHub.
+
+#### Phase 1D — Révision et adaptation de la documentation d'évolution pour le déroulement Remix
+21. **`[IA] -`** Auditer et adapter l'ensemble du dossier `/regles-evolutions/` au nouveau point de départ `v2.0.0.0` du dépôt Remix :
+    - actualiser les références d'emplacements de code *(renvoi vers `/reference_historique_v1/` pour les références v1 dans `Inventaire`, `ANNEXE_2 §9`, `ANNEXE_1 §7`)* ;
+    - aligner les statuts du Pipeline et des jalons dans `Reflexion`, `ANNEXE_3`, `Resume_Sequentiel` et `Resume_Suivi_Global` sur la trajectoire active **Étape 2 ➔ Paliers `3A` ➔ `3B` ➔ `3C`** *(sans redites v1 inutiles)* ;
+    - préparer l'ordre du jour opérationnel de l'**Étape 2** *(revue et verrouillage de `REGLES_UI.md`)* ;
+    - vérifier la cohérence inter-fichiers, les liens Markdown et toutes les `## Table des matières`, puis exécuter `architectureGuard.test.ts`.
+22. **`[IA] -`** Présenter le récapitulatif des adaptations documentaires effectuées et fournir le message de commit prêt à copier.
+23. **`[Développeur] -`** Relire la documentation d'évolution adaptée, faire un **Push** sur le nouveau dépôt GitHub, puis donner son accord pour **verrouiller l'Étape 1 (`🔒 VERROUILLÉE`)** et passer à l'**Étape 2** (*Look & Feel* et verrouillage de `REGLES_UI.md`) dans un **nouveau chat vierge**.
 
 ### 4.3. Étape 2 : Définition Prioritaire du Look & Feel & Verrouillage de `REGLES_UI.md`
 Avant de coder l'Application Mère Déclarative, l'identité visuelle, l'ergonomie tactile et les gabarits d'interface sont consolidés à partir des acquis de la `v1.8.0.8` (catalogue des 72+1 icônes Clay 3D, Thème « Léger », contrastes WCAG AA, poignées invisibles, zéro `scale()`, croix `×`, `VisualSignature`) et des inspirations ergonomiques de référence consignés dans [`REGLES_UI.md`](./REGLES_UI.md) (`§1`–`§5`).
 - **Porte de sortie formelle :** **verrouillage officiel de [`REGLES_UI.md`](./REGLES_UI.md)** par le développeur avant le démarrage de l'Étape 3.
 
 ### 4.4. Étape 3 : Lancement de la (Ré)implantation Incrémentale (`Paliers 3A, 3B, 3C`)
-La construction démarre sur une coquille vierge (`index.html < 150 l.`) selon les contrats de [`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md) (`§1`, `§2`, `§6`) et la progression en **3 paliers testables (`3A ➔ 3B ➔ 3C`)** articulée avec les jalons `E.1`–`E.6` dans [`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md §2`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md) :
+La construction démarre sur une coquille vierge (`index.html < 150 l.`) selon les contrats de [`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md) (`§1` Mère Déclarative, `§2` 6 Partitions, `§6` Contrats Briques/Templates) et la progression en **3 paliers testables (`3A ➔ 3B ➔ 3C`)** articulée avec les jalons `E.1`–`E.6` dans [`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md §2`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md) :
 - **Palier `3A` :** Socle technique (`SQLite-Wasm + OPFS` sans `COOP/COEP`, `DeltaSync`, OAuth2/SAF, coffre, `shared_catalogs`), Application Mère Déclarative & Écran d'Accueil premier lancement ;
 - **Palier `3B` :** Parité fonctionnelle v1 (**Template `#1 Carnet d'échéances`**, Socle Commun complet, `carnet1LegacyMigrator.ts`, **Brique E `États personnalisés`** et **Lot Précurseur reporté `Annuaire Email + .ics`**) ;
 - **Palier `3C` :** Montée en gamme modulaire (**Briques `A`–`J`**, **Templates `#2–#56`** selon les 4 vagues et **Lot `E.2.2`**).
@@ -127,11 +136,11 @@ La construction démarre sur une coquille vierge (`index.html < 150 l.`) selon l
 | Nature | Composants concernés | Origine / Traitement cible |
 | :--- | :--- | :--- |
 | **Algorithmes transplantés** *(éprouvés en `v1.8.0.8`)* | Moteur hiérarchique de récurrences (`recurrenceMath.ts`, `recurrenceEngine.ts`) · Primitives FSA / Android SAF (`readSafCompatibleBytes`, `openSafCompatibleWritable`, repli Base64, `writable_file_v1`) · Fusion 3-voies & résolution de conflits · Connecteurs OAuth2 Google Drive / OneDrive & coffre `PBKDF2 / AES-GCM` (`CredentialVault`) · Catalogue des 72+1 icônes Clay 3D & générateur HTML autonome (`docs/*.html`, impressions A4) · Moteur ZIP (`DeflateRaw`) & adaptateurs `.xlsx` / CSV. | Extraction chirurgicale et adaptation aux contrats de [`ANNEXE_2`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md) sans réécriture spéculative, accompagnée de leurs suites de tests de non-régression. |
-| **Conceptions neuves** *(prompts dédiés)* | Application Mère Déclarative, coquille `< 150` l., `UniversalRenderer` et Écran d'Accueil · Socle `SQLite-Wasm + OPFS` (`opfs-sahpool`) & `DeltaSync` · Générateur de vignettes légères côté client (`Canvas`) & gouverneur d'énergie · Module `.ics` RFC 5545 (`ANNEXE_1 §7` / `ANNEXE_2 §9`, intégré au `Palier 3B`) · Moteur financier exact aux centimes (`financialEngine.ts`), scan caméra hors-ligne et module isolé `carnet1LegacyMigrator.ts`. | Conception neuve en sous-modules courts (`150` à `400–600` l.) conformes au DAG et aux garde-fous de parité « Zéro Trace » (`ANNEXE_2 §1 & §6.1`). |
+| **Conceptions neuves** *(prompts dédiés)* | Application Mère Déclarative, coquille `< 150` l., `UniversalRenderer` et Écran d'Accueil · Socle `SQLite-Wasm + OPFS` (`opfs-sahpool`) & `DeltaSync` · Générateur de vignettes légères côté client (`Canvas`) & gouverneur d'énergie · Module `.ics` RFC 5545 (spécifié en `Annexe 1 §7` et `Annexe 2 §9`, intégré au `Palier 3B`) · Moteur financier exact aux centimes (`financialEngine.ts`), scan caméra hors-ligne et module isolé `carnet1LegacyMigrator.ts`. | Conception neuve en sous-modules courts (`150` à `400–600` l.) conformes au DAG et aux garde-fous de parité « Zéro Trace » (`ANNEXE_2 §1 & §6.1`). |
 
 ---
 
 ## 6. Statut Vivant du Document & Prochain Point d'Action
 
-1. **Statut :** **Étape 0 `🔒 VALIDÉE ET VERROUILLÉE` le `13/12/2026`** (`v1.8.0.8` sanctuarisée comme Référentiel d'Or) ; **Plan chronologique détaillé de l'Étape 1 (`Phases 1A–1C`, `v2.0.0.0`, `"name": "Cami le Carmalin"`) validé et consigné le `13/12/2026`** ; Étapes 2 et 3 prêtes à suivre.
-2. **Prochain point d'action :** exécution de la **Phase `1A`** par le développeur (dernier Push v1, création du nouveau dépôt GitHub vide, Remix AI Studio, vérification des System Instructions), puis lancement de la **Phase `1B`** par l'IA dans un nouveau chat vierge du projet Remix.
+1. **Statut :** **Étape 0 `🔒 VALIDÉE ET VERROUILLÉE` le `13/12/2026`** (`v1.8.0.8` sanctuarisée comme Référentiel d'Or) ; **Plan chronologique détaillé de l'Étape 1 (`Phases 1A–1D`, `v2.0.0.0`, `"name": "Cami le Carmalin"`) validé et consigné le `13/12/2026`** ; Étapes 2 et 3 prêtes à suivre.
+2. **Prochain point d'action :** exécution de la **Phase `1A`** par le développeur (dernier Push v1, création du nouveau dépôt GitHub vide, Remix AI Studio, vérification des System Instructions), puis lancement de la **Phase `1B`** par l'IA (`Flash`) dans un nouveau chat vierge du projet Remix.

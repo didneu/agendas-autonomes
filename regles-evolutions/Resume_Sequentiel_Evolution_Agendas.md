@@ -13,7 +13,7 @@
 
 - **1. Phase 1 — Assainissement préalable du socle existant (« Socle sain »)** — *Portée : Jalons `S.1` à `S.3`, retrait `jsPDF` (`v1.8.0.8`), `Jalon S.4` gelé pour l'UI et arbitrage de bascule*
   - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
-- **2. Phase 2 — Cadrage stratégique et périmètre de l'évolution (`🔒 VERROUILLÉE`)** — *Portée : vision « Cami le Carmalin » (56 Carnets) et synthèse des 10 arbitrages validés*
+- **2. Phase 2 — Cadrage stratégique et périmètre de l'évolution (`🔒 VERROUILLÉE`)** — *Portée : vision « Cami le Carmalin » (56 Carnets) et synthèse des 10 blocs / 14 arbitrages validés*
   - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
 - **3. Phase 3 — Spécifications fonctionnelles détaillées (Annexe 1)** — *Portée : 56 archétypes, 4 régimes, 7 regroupements, transfert inter-Carnets, Écran d'Accueil et fiches unitaires restantes*
   - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
@@ -43,7 +43,7 @@
 - **Jalon S.4 (Volet Développeur) :** Finitions utilisateur *(gelé pour toute retouche cosmétique sur l'ancienne UI suite à la stratégie de bascule `v1 ➔ Remix`, strictement réservé aux éventuels bogues bloquants)*.
 
 ### Ce qu'il manque pour finaliser cette étape
-**L'Étape 0 (`Figeage et sanctuarisation de la v1.8.0.8 comme Référentiel d'Or`, `275/275` tests, `/REPRISE_TRAVAIL.md` `INACTIF`) est officiellement validée et verrouillée (`🔒 VERROUILLÉE` le `13/12/2026`), et le plan chronologique détaillé de l'Étape 1 (`Phases 1A–1C`, démarrage `v2.0.0.0`, `"name": "Cami le Carmalin"`) est consigné dans [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4.2`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md). Il ne reste plus qu'à lancer la Phase `1A` (dernier Push v1, nouveau dépôt GitHub vide et Remix AI Studio) pour exécuter l'Étape 1.**
+**L'Étape 0 (`Figeage et sanctuarisation de la v1.8.0.8 comme Référentiel d'Or`, `275/275` tests, `/REPRISE_TRAVAIL.md` `INACTIF`) est officiellement validée et verrouillée (`🔒 VERROUILLÉE` le `13/12/2026`), et le plan chronologique détaillé de l'Étape 1 (`Phases 1A–1D`, démarrage `v2.0.0.0`, `"name": "Cami le Carmalin"`) est consigné dans [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4.2`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md). Il ne reste plus qu'à lancer la Phase `1A` (dernier Push v1, nouveau dépôt GitHub vide et Remix AI Studio) pour exécuter l'Étape 1.**
 
 ---
 
@@ -51,11 +51,11 @@
 
 ### Déjà prévu au plan d'action (Fichier Maître §1–§2)
 - Cadrage de la vision de **« Cami le Carmalin »** (*Le Carnet Malin à votre Image*), plateforme de **56 Carnets Universels à parité** (28 Grand public + 28 Petites entreprises avec notices particulières, 4 régimes temporels, PWA + APK Android, `SQLite-Wasm + OPFS` et `DeltaSync`).
-- Enregistrement des 10 arbitrages structurants validés et verrouillés :
+- Enregistrement des **10 blocs structurants** regroupant les **14 arbitrages** validés et verrouillés (`Reflexion §1`) :
   1. *Socle sain préalable :* audit, correction et élagage des boutons grisés en Phase 1 ;
   2. *Distribution PWA + APK :* abandon définitif du monolithe HTML de l'application entière (les documentations et exports passent en HTML autonome hors-ligne précaché dans `docs/`) ;
   3. *Architecture mobile Local-First :* Application Mère (< 20 %) + Satellites dynamiques, base SQLite-Wasm OPFS (`opfs-sahpool` sans en-têtes COOP/COEP) et DeltaSync bi-transport ;
-  4. *Invariants métier :* **7 Statuts système verrouillés** (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`) + **1er module indépendant « États personnalisés »** (`Sélection de modules`), tables partagées (`SharedCatalogs`), Thème « Léger » et poignées invisibles (`REGLES_UI.md`) ;
+  4. *Invariants métier :* **7 Statuts système verrouillés** (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`) + **1er module indépendant « États personnalisés »** (`Sélection de modules`), tables partagées (`shared_catalogs`), Thème « Léger » et poignées invisibles (`REGLES_UI.md`) ;
   5. *Ordonnancement séquentiel des jalons :* enchaînement logique validé de E.1 à E.6 ;
   6. *Biens mixtes (Voilier / Locatif) :* **Poste unique comptable** + **Étiquettes/Biens héritées** sans double comptage, rendement locatif net ($\text{Recettes} - \text{Charges}$) et couverture des charges ;
   7. *Patrimoine & Simulateur :* 4 poches, **quote-part `%`**, **suivi unitaire `Quantité × Valeur`** hors-ligne et **simulateur pluriannuel « Et si ? »** (1–10 ans) non destructif ;
@@ -73,7 +73,7 @@
 ### Déjà prévu au plan d'action (Annexe 1 §1–§5)
 - Spécification des **56 archétypes de Carnets à parité** présentés en **2 onglets + filtre** (*Particuliers & Famille* `#1`–`#28` : RDV, Objets, Idées, Projets, Comptes, Amis, Santé, Occasion, Locations, Entretien, Abonnements, Fêtes, Cuisine/Anti-Gaspi, Courses, Garanties, Jardin/Plantes, Habitudes, Valises, Voyages, Animaux, Cadeaux, Corvées, Révisions, Sport, Cave FIFO, Garde alternée/Aidants, Congés/RTT, Bénévolat ; *Petites entreprises & Indépendants* `#29`–`#56` : Chantiers, Stock seuils, Devis/Factures, Flotte, Éditorial, RDV clientèle, Sur-mesure, Gîtes, SAV comptoir, Marchés, Prospects, Fournisseurs, Sous-traitants, Équipe, Forfaits d'heures, HACCP, EPI, Formations, Échéances TPE, Notes de frais, Dépôt-vente, Lots prod., Photo/Livrables, Contrats entretien, Conciergerie, Livraisons, Bons cadeaux, Sinistres).
 - Définition des 4 régimes temporels transversaux : Horaire strict, Journée entière, Multi-journées, Intemporel sans date.
-- Spécification des fonctionnalités transversales : **7 regroupements documentés** (public 2 onglets, 10 briques `Annexe 2 §6.4`, **Pivot central + 6 bassins de ponts inter-Carnets** `Annexe 1 §3.9`, gabarits d'écran, confidentialité/valeur probante, capteurs/terrain et 4 vagues `§3.10`), boucle `Cuisine ⇄ Courses`, connecteurs gratuits non figés, notices HTML (`Documentation`), Prêts & Emprunts, scan caméra hors-ligne, 9 vues et exports (`.zip`, `.xlsx`, `.ics`, `.html`).
+- Spécification des fonctionnalités transversales : **7 regroupements documentés** (public 2 onglets, cartographie des 10 briques `Annexe 2 §6.4`, **Pivot central + 6 bassins de ponts inter-Carnets** `Annexe 1 §3.9`, gabarits d'écran, confidentialité/valeur probante, capteurs/terrain et 4 vagues de priorité `Annexe 1 §3.10`), boucle `Cuisine ⇄ Courses`, connecteurs gratuits non figés, notices HTML (`Documentation`), Prêts & Emprunts, scan caméra hors-ligne, 9 vues et exports (`.zip`, `.xlsx`, `.ics`, `.html`).
 
 ### Ce qu'il manque pour finaliser cette étape
 **Il manque l'approfondissement unitaire des 56 fiches d'archétypes et la rédaction des cas limites fonctionnels accompagnés d'exemples chiffrés d'entrée/sortie vérifiés (balances d'équité entre amis au centime près, simulation patrimoniale chiffrée, fiches santé), puis votre validation formelle et le verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 3.**

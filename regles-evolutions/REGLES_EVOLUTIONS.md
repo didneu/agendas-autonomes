@@ -2,7 +2,7 @@
 
 > **RÔLE DE CE FICHIER (APPELÉ DEPUIS `/REGLES_PROJET.md §5`) :**
 > Ce document constitue la source unique des règles méthodologiques et du Pipeline lorsque le **« Mode d'évolution du projet »** est actif. Dès son ouverture (imposée intégralement par `/REGLES_PROJET.md §5`), **applique le protocole de lecture intégrale de la Stratégie Fondatrice (`Strategie_Reimplantation_FromScratch_Mere_Declarative.md`), de la tête du Fichier Maître et de la sélection ciblée dynamique via les Tables des matières (`§1.1`) sur `REGLES_UI.md` et les documents d'évolution** avant toute analyse, proposition, génération de prompts ou modification.
-> **Plafond strict de volumétrie :** ce document doit demeurer sous le plafond de **220 lignes**.
+> **Plafond strict de volumétrie :** ce document doit demeurer sous le plafond de **300 lignes** (`REGLES_PROJET.md §2.2`).
 
 ---
 
@@ -45,10 +45,10 @@ Pour proscrire toute ambiguïté de vocabulaire dans les échanges, les plans et
 
 ### 1.6. Pilotage des modes IA, Économie Free Tier & Contraintes d'envoi/hébergement GitHub
 Pour mener à terme toute la feuille de route avec un modèle plus léger, un quota journalier limité et un hébergement GitHub fiable :
-- **Matrice officielle des modes (`Défaut` / `Plan` / `Max`) :**
-  1. **Mode `Plan` (ou `Max` si quota disponible)** : réservé aux **Phases 2 à 6** (cadrage, spécifications, schéma SQLite, découpage en lots) et aux **4 lots à haute criticité technique** (*audit synchro `S.2`*, *moteur exact centimes `E.1.3`*, *socle `SQLite-Wasm + OPFS` `E.1.4`*, *moteur `DeltaSync` `E.3.4`* et *cœur financier/équité `E.6.1`–`E.6.4`*).
-  2. **Mode `Défaut`** : recommandé pour la **Phase 1 (`S.1`, `S.3`)** et l'ensemble des **lots/étapes UI, vues, tables de critères, exports et impressions** une fois leurs spécifications verrouillées en Phase 8 (`1 à 3 fichiers` max).
-  3. **Escalade dynamique sur blocage (`Défaut ➔ Max ➔ Défaut`) & arbitrage du chat :** régie par [`/REGLES_PROJET.md §2.2`](../REGLES_PROJET.md).
+- **Matrice officielle des modes (`Défaut` / `Plan` / `Max`) & Correspondance Free Tier en 2 temps (`Flash Lite`, `Flash`, `Hydrogen`, `Neon`) :**
+  1. **Génération des prompts (`Phase 8` / `Nouveaux_Prompts.md`) & Conception (`Phases 2 à 6` — Mode `Plan` / `Max`) :** privilégier **`Neon`** *(ou **`Hydrogen`** sur sujet moyen / quota `Neon` entamé ; **`Flash`** uniquement pour un micro-prompt évident sur 1 seul fichier ; éviter `Flash Lite`)*. **Proposition préalable (Option `M1`) :** avant toute rédaction de prompts, annoncer explicitement le modèle recommandé au développeur ; **suspendre la rédaction uniquement si le modèle actif est inférieur au modèle conseillé** *(afin que le développeur puisse basculer de modèle)*, sinon indiquer que le modèle actif convient et enchaîner directement.
+  2. **Exécution d'un prompt validé vers le code (`Phases 9–10`) :** utiliser **`Flash`** par défaut *(Mode `Défaut`, ≈ 70–80 % des cas : UI, vues, modales, thèmes, formulaires, exports, petits modules bien cadrés)*, **`Hydrogen`** pour une logique métier intermédiaire, et **`Neon`** *(Mode `Max`)* pour le cœur critique *(`SQLite-Wasm + OPFS`, `DeltaSync`, moteur exact centimes/équité, chiffrement, socle Application Mère, ou escalade après 1 échec de `Flash`)* ; réserver **`Flash Lite`** aux questions courtes ou relectures simples sans écriture de code.
+  3. **Escalade dynamique sur blocage (`Flash / Défaut ➔ Neon / Max ➔ Flash / Défaut`) & arbitrage du chat :** régie par [`/REGLES_PROJET.md §2.2`](../REGLES_PROJET.md).
 - **Économie de requêtes et de jetons :** appliquer le protocole cyclique de questions-réponses ou le bloc d'arbitrage selon **[`/REGLES_PROJET.md §2.3`](../REGLES_PROJET.md)** ; privilégier la lecture ciblée (`grep` + fenêtre de lignes) sur les fichiers `⚠` ; ne déclencher `npm test` complet et les vérifications navigateur lourdes qu'en fin de Lot (tests ciblés uniquement sur les étapes intermédiaires).
 - **Contraintes d'envoi GitHub (`Push` AI Studio) & Filet de sécurité Git :**
   - Effectuer un **commit / push GitHub après chaque Étape ou Lot validé** (et un **Pull** préalable si le dépôt distant est en avance) pour garder un point de repli immédiat et rester très en dessous du plafond de **500 fichiers par envoi**.
@@ -89,11 +89,12 @@ Identification et vérification préalable de toutes les ressources externes, AP
 - 🔒 *Porte de sortie Phase 7 : Confirmation que toutes les ressources requises sont opérationnelles et documentées, validation par l'utilisateur et **verrouillage de la Phase 7** avant passage à la Phase 8.*
 
 ### 2.8. Phase 8 — Préparation du contexte & Rédaction des Prompts (subdivision systématique en micro-étapes si besoin)
+- **Proposition préalable du modèle (`§1.6`, Option `M1`) :** avant de rédiger les prompts, proposer le modèle Free Tier adapté à cette génération et suspendre uniquement si le modèle actif est insuffisant ;
 - Vérification dans le **Bloc Exécutif + section active** de `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` et dans `/ARCHITECTURE_MAP.md` (ainsi que lecture obligatoire de [`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md §6`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md) pour tout nouveau module indépendant ou template d'archétype), suivie de l'inspection ciblée (`grep` + plage de lignes) des seuls fichiers du dépôt concernés par le lot ;
-- Rédaction dans `/Nouveaux_Prompts.md` (au format Obsidian à quatre accents graves ```` sans nom de langage), en mentionnant le **mode IA conseillé (`Défaut` vs `Plan/Max`)**, les **plages de lignes des fichiers `⚠`**, les **cas limites explicites** et la **commande de test ciblée** :
+- Rédaction dans `/Nouveaux_Prompts.md` (au format Obsidian à quatre accents graves ```` sans nom de langage), en mentionnant le **modèle Free Tier conseillé pour l'exécution (`Flash` / `Hydrogen` / `Neon`, `§1.6`)**, les **plages de lignes des fichiers `⚠`**, les **cas limites explicites** et la **commande de test ciblée** :
   - **1 prompt unique** uniquement si le lot reste `<= 3 fichiers`, sur `1 seule couche DAG` et `<= 400 lignes modifiées` sans logique critique ;
   - **sinon, subdivision obligatoire en `N` étapes autonomes plus petites** (`Étape 1/N`, `Étape 2/N`…), chacune laissant l'application compilable et saine (sans incrément automatique de `APP_VERSION` ; procédure `/REGLES_PROJET.md §4` exécutée uniquement sur demande explicite).
-- Mettre à jour en remplacement intégral `/regles-evolutions/Planning_Execution_Prompts_FreeTier.md` et afficher le planning journalier prudent selon [`/REGLES_PROJET.md §1.2`](../REGLES_PROJET.md).
+- Mettre à jour en remplacement intégral `/regles-evolutions/Planning_Execution_Prompts_FreeTier.md` et afficher le planning journalier prudent en inscrivant le **modèle IA recommandé en tête de ligne pour chaque prompt** *(ex. `- [Flash] Prompt 1 : ...`, `- [Neon] Prompt 2 : ...`)* selon [`/REGLES_PROJET.md §1.2`](../REGLES_PROJET.md).
 - 🔒 *Porte de sortie Phase 8 : Validation du prompt (ou de la séquence d'étapes) par l'utilisateur et **verrouillage de la Phase 8** avant tout lancement de la Phase 9.*
 
 ### 2.9. Phase 9 — Implémentation

@@ -41,7 +41,7 @@
 
 ### 1.2. Aération visuelle, divulgation progressive et vignettes légères
 - Les écrans doivent être aérés, épurés et respirants, sans surcharge d'informations ou de commandes secondaires, en évitant de multiplier les boutons redondants ou points d'entrée en double pour une même action.
-- **Divulgation progressive :** les vues et formulaires présentent en premier plan les champs et actions essentiels (3 à 5 champs principaux adaptés au type d'agenda) ; les options avancées sont accessibles via des sections dépliables fluides ou des tiroirs dédiés.
+- **Divulgation progressive :** les vues et formulaires présentent en premier plan les champs et actions essentiels (3 à 5 champs principaux adaptés au type de Carnet) ; les options avancées sont accessibles via des sections dépliables fluides ou des tiroirs dédiés.
 - **Affichage allégé des médias :** les listes, tableaux et galeries chargent et affichent exclusivement des vignettes optimisées (`loading="lazy"`) ; le média original pleine résolution n'est chargé en mémoire qu'à la demande explicite lors de l'agrandissement plein écran ou pour l'impression [`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md §5`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md).
 
 ### 1.3. Interdiction des options et boutons grisés (« Zéro élément factice »)

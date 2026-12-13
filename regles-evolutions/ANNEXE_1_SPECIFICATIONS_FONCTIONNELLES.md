@@ -37,7 +37,7 @@
 
 ## 1. Les 56 Archétypes de Carnets Universels (28 Grand public + 28 Petites entreprises)
 
-Conformément à la règle d'accessibilité universelle sans jargon ERP (`REGLES_EVOLUTIONS.md §1.5`), au cadre de non-redondance ([`ANNEXE_2 §6`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)) et au sélecteur en **2 onglets + filtre rapide** ([`REGLES_UI.md §5.2`](./REGLES_UI.md)), chaque modèle d'usine (**Template d'archétype**, immuable dans le catalogue) instancie librement un ou plusieurs **Carnets utilisateur** (librement renommables et personnalisables en titre, icône, couleur et briques actives — par exemple plusieurs Carnets distincts issus du même modèle `#1`). Les 56 archétypes sont classés ci-dessous selon le **Regroupement n°1 (par public / UI)**, mappés techniquement selon le **Regroupement n°2 (10 Briques fonctionnelles, [`ANNEXE_2 §6.4`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md))** et structurés transversalement selon les **Regroupements n°3 à n°7 (`§3.9`–`§3.10`)**. *Statut de cadrage : base de travail complète à approfondir template par template en Phase 3–4 avant développement.*
+Conformément à la règle d'accessibilité universelle sans jargon ERP (`REGLES_EVOLUTIONS.md §1.5`), au cadre de non-redondance des briques ([`ANNEXE_2 §6`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)) et au sélecteur en **2 onglets + filtre rapide** ([`REGLES_UI.md §5.2`](./REGLES_UI.md)), chaque modèle d'usine (**Template d'archétype**, immuable dans le catalogue) instancie librement un ou plusieurs **Carnets utilisateur** (librement renommables et personnalisables en titre, icône, couleur et briques actives — par exemple plusieurs Carnets distincts issus du même modèle `#1`). Les 56 archétypes sont classés ci-dessous selon le **Regroupement n°1 (par public / UI)**, mappés techniquement selon le **Regroupement n°2 (10 Briques fonctionnelles, [`ANNEXE_2 §6.4`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md))** et structurés transversalement selon les **Regroupements n°3 à n°7 (bassins de ponts, gabarits, confidentialité, capteurs et 4 vagues, `§3.9`–`§3.10`)**. *Statut de cadrage : base de travail complète à approfondir template par template en Phase 3–4 avant développement.*
 
 ### 1.1. Volet « Particuliers & Famille » (1 à 28)
 
@@ -135,7 +135,7 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
 - Intégration de l'API navigateur native `BarcodeDetector` (avec repli local Wasm léger) pour lire les codes ISBN / EAN via la caméra sans connexion internet et pré-remplir les fiches d'inventaire.
 
 ### 3.6. Séparation « Statuts système » / 1er Module indépendant « États personnalisés »
-- **Socle permanent des 7 Statuts système (hors modules) :** présents en permanence dans tous les agendas avec gestion complète conservée dans `#modal-parametres` : **`Activé`** *(ex-`Active`)*, **`Nouveau`** *(création vocale micro)*, **`En attente`**, **`Bloqué`** *(ex-`Blocage`)*, **`Reporté`**, **`Terminé`**, **`Supprimé`**. Aucun repli si un élément est créé directement à `Terminé` ou `Supprimé` ; les occurrences récurrentes conservent toujours le statut présent de l'élément source (statut avant cochage lors de la complétion).
+- **Socle permanent des 7 Statuts système (hors modules) :** présents en permanence dans tous les Carnets avec gestion complète conservée dans `#modal-parametres` : **`Activé`** *(ex-`Active`)*, **`Nouveau`** *(création vocale micro)*, **`En attente`**, **`Bloqué`** *(ex-`Blocage`)*, **`Reporté`**, **`Terminé`**, **`Supprimé`**. Aucun repli si un élément est créé directement à `Terminé` ou `Supprimé` ; les occurrences récurrentes conservent toujours le statut présent de l'élément source (statut avant cochage lors de la complétion).
 - **1er Module indépendant sélectionnable « États personnalisés » (`Sélection de modules`) :**
   - *Usage universel et liberté totale :* étapes d'avancement ou états matériels (`cassé`, `réparable`, `disparu`, `neuf`, `emballé`, etc.) — **aucun état n'est verrouillé**.
   - *Modèles prêts à l'emploi + Modèle `Vierge` :* Standard, Achats & Ventes entre particuliers, Prêts & Locations, État matériel & Entretien, et un modèle **`Vierge`** enrichissable de zéro ; double confirmation avant modification/fusion/suppression si un modèle existait déjà.
@@ -152,7 +152,7 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
 - Dans le **Menu Principal ➔ section `Documentation`** (au même endroit que `Mode d'emploi complet (HTML)`, précaché hors-ligne et ouvert dans un nouvel onglet), l'utilisateur accède à l'**ensemble des notices HTML autonomes de tous les archétypes disponibles** (avec mise en avant de l'archétype actif) pour découvrir librement toutes les possibilités de l'application.
 
 ### 3.9. Regroupement n°3 — Pivot Central de Convergence & 6 Bassins de Ponts Inter-Carnets
-S'appuyant sur des **tables relationnelles unifiées** (`elements`, `annuaire`, `ref_tables`, sans silo entre Carnets), les 56 archétypes échangent leurs données sans double saisie autour d'un **Pivot Central** et de **6 Bassins fonctionnels** :
+S'appuyant sur les **partitions relationnelles unifiées** (`carnet_<id>_elements`, `shared_catalogs`, `brique_<id>_data`, sans silo entre Carnets — [`ANNEXE_2 §2`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)), les 56 archétypes échangent leurs données sans double saisie autour d'un **Pivot Central** et de **6 Bassins fonctionnels** :
 - **Pivot Central de Convergence *(+ `Annuaire` & `.ics` transversaux)* :**
   - *Temps (`#1` Carnet d'échéances & Calendriers fusionnés) :* lecture directe de toutes les dates/échéances émises par les autres Carnets (`#2`, `#20`, `#23`, `#29`, `#34`, `#36`, `#46`, `#47`, `.ics`).
   - *Argent (`#5` Livre des Comptes & Trésorerie) :* consolidation sans double comptage de tous les flux financiers (`#8`, `#9`, `#11`, `#19`, `#28`, `#31`, `#38`, `#40`, `#48`, `#49`, `#55`).
@@ -227,13 +227,13 @@ Pour résoudre le rattachement multicritères sans jargon complexe ni double com
 - **Écran d'Accueil au premier lancement (`First-Run`) :** lorsqu'aucun Carnet n'existe encore dans la base locale, l'application accueille l'utilisateur avec un message rassurant sur son fonctionnement libre, gratuit et 100 % hors-ligne sans compte obligatoire, et propose deux actions immédiates : **`[ + Créer mon premier Carnet ]`** (ouverture du catalogue des 56 modèles avec mise en avant du modèle `#1 Carnet d'échéances`) et **`[ 📥 Importer une sauvegarde v1 ou externe ]`** (reprise complète d'une ancienne archive *Mes Agendas Autonomes* ; présentation visuelle définie dans [`REGLES_UI.md §5.3`](./REGLES_UI.md)).
 1. **Vue Liste Hiérarchique (WBS) :** arborescence dépliable, filtres par colonnes, glisser-déposer sans poignée visible.
 2. **Vue Journée Détaillée :** fil conducteur horaire, éléments de la journée et rappels en un coup d'œil.
-3. **Vue Semaine par Colonnes :** grille temporelle 7 jours avec affichage simultané des agendas fusionnés et repérage couleur.
+3. **Vue Semaine par Colonnes :** grille temporelle 7 jours avec affichage simultané des Carnets fusionnés et repérage couleur.
 4. **Vue Planning Multi-Semaines :** vision synthétique des éléments multi-journées et des jalons.
 5. **Vue Mois Calendrier :** cases journalières compactes avec indicateurs visuels de densité.
 6. **Vue Année Thermique :** carte de chaleur et volume d'activité sur 12 mois.
 7. **Vue Galerie & Collections :** affichage en cartes imagées pour les bibliothèques et inventaires d'objets.
 8. **Vue Balance & Équité Financière :** matrice des soldes *« Qui doit quoi à qui »* et graphiques de dépenses.
-9. **Vue Fusions Virtuelles Multi-Agendas :** superposition temporaire d'agendas choisis avec coloration personnalisée.
+9. **Vue Fusions Virtuelles Multi-Carnets :** superposition temporaire de Carnets choisis avec coloration personnalisée.
 - **Rapports d'impression A4 :** paginés, aérés, conformes aux styles épurés de `REGLES_UI.md`.
 - **Exports universels :** `.zip` (base locale + médias), `.xlsx` multi-onglets typé, `.csv`, `.ics` (iCalendar standard) et `.html` autonome 100 % hors-ligne (impression/PDF natif navigateur conservé).
 
@@ -250,7 +250,7 @@ Pour résoudre le rattachement multicritères sans jargon complexe ni double com
 
 ## 7. Spécification Fonctionnelle — Annuaire Email (Lot A) & Passerelle Universelle `.ics` (Lot B)
 
-Conformément à la directive de simplicité et de fiabilité (`REGLES_EVOLUTIONS.md §1.5`) et dans l'attente du déploiement complet des 4 régimes temporels (`E.3`) et des connecteurs de `E.4`, un **lot précurseur prioritaire** couvre deux volets complémentaires :
+Conformément à la directive de simplicité et de fiabilité (`REGLES_EVOLUTIONS.md §1.5`), ce **lot précurseur verrouillé** — **reporté pour intégration directe au `Palier 3B`** de la nouvelle implantation ([`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4.1`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)) — couvre deux volets complémentaires :
 
 ### 7.1. Volet A — Champ `Email` intégré en dur dans l'Annuaire des Personnes
 - **Périmètre :** ajout complet de la saisie, de l'affichage et de la conservation du champ `email` (déjà prévu dans le type `Personne` sans rupture de schéma `STORAGE_SCHEMA_VERSION`) :

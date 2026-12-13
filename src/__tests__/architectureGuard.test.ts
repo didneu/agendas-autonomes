@@ -296,6 +296,7 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes alignés sur
   const tocRequiredDocs = [
     'regles-evolutions/REGLES_UI.md',
     'regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md',
+    'regles-evolutions/Strategie_Reimplantation_FromScratch_Mere_Declarative.md',
     'regles-evolutions/ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md',
     'regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md',
     'regles-evolutions/ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md',

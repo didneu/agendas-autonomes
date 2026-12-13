@@ -9,10 +9,10 @@
 - **1.2. Jalon S.2 :** Audit et renforcement du moteur de stockage et du coffre-fort chiffré *(en attente ; repris par les suites de non-régression de la nouvelle implantation)*.
 - **1.3. FAIT partiel (Jalon S.3) :** Factorisation SVG `<symbol>` accomplie en `v1.8.0.6` ; suppression de `jsPDF` et des 2 entrées PDF obsolètes accomplie en `v1.8.0.8` *(retrait des boutons grisés restants gelé avec la `v1.8.0.8` : la coquille vierge `index.html < 150` l. de la Mère Déclarative élimine nativement tout HTML mort)*.
 - **1.4. Jalon S.4 (Volet Développeur) :** Finitions utilisateur et retouches visuelles *(gelé pour les retouches cosmétiques suite à l'arbitrage vers la Mère Déclarative, réservé aux éventuels bogues bloquants ; [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4.1`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md))*.
-- **1.5. FAIT — Étape 0 du Protocole de Bascule (`🔒 VERROUILLÉE` le `13/12/2026`) :** Validation et figeage officiel de la `v1.8.0.8` (`275/275` tests, module `États personnalisés` + `Option B / Zéro Trace` achevés, `/REPRISE_TRAVAIL.md` `INACTIF`) comme **Référentiel d'Or** prêt pour le Remix de l'Étape 1.
+- **1.5. FAIT — Étape 0 (`🔒 VERROUILLÉE`) & Plan Étape 1 (`1A–1D`) validés le `13/12/2026` :** Figeage officiel de la `v1.8.0.8` (`275/275` tests, `/REPRISE_TRAVAIL.md` `INACTIF`) comme **Référentiel d'Or**, et consignation du plan chronologique de bascule (`Phases 1A–1D`, version initiale **`v2.0.0.0`**, `"name": "Cami le Carmalin"` dès `1B`, conseil Free Tier `Flash Lite / Flash / Hydrogen / Neon`, [`Strategie §4.2`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)).
 
 ## 2. Phase 2 — Cadrage stratégique et périmètre de l'évolution (`🔒 VERROUILLÉE`)
-- **2.1. FAIT :** Cadrage de l'identité cible « Cami le Carmalin », du vocable « Carnet », des 56 archétypes (`28 + 28`) et des 10 arbitrages structurants.
+- **2.1. FAIT :** Cadrage de l'identité cible « Cami le Carmalin », du vocable « Carnet », des 56 archétypes (`28 + 28`) et des **10 blocs / 14 arbitrages** structurants.
 - **2.2. FAIT :** Abandon du monolithe HTML et adoption de la PWA 100 % hors-ligne + documentation HTML autonome (`v1.8.0.8`).
 - **2.3. FAIT :** Arbitrage stratégique vers la **Mère Déclarative from scratch** via Remix AI Studio (`Voie B`), sanctuarisation prévue de la `v1.8.0.8` dans `/reference_historique_v1/` et protocole officiel de bascule en 4 étapes consignés dans [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md).
 
@@ -35,10 +35,10 @@
 - **7.1. Prérequis :** Identification et vérification préalable des prérequis (dépôt Remix AI Studio, SDK Android `.apk`, hébergement PHP/MySQL CORS optionnel).
 
 ## 8. Phase 8 — Préparation du contexte & Rédaction des Prompts
-- **8.1. FAIT :** Rédaction des 11 prompts du module « États personnalisés » dans `/Module-Etats-personalisés-Nouveaux_Prompts.md` et des 7 prompts du Lot Précurseur (*Annuaire Email & Passerelle `.ics`*) dans `/Nouveaux_Prompts.md` *(prêts à être adaptés au `Palier 3B`)*.
+- **8.1. FAIT :** Rédaction des 11 prompts du module « États personnalisés » (`/Module-Etats-personalisés-Nouveaux_Prompts.md`) et des 7 prompts du Lot Précurseur *Annuaire Email & Passerelle `.ics`* (`/Invitations-agenda-ICS-Nouveaux_Prompts.md`, conservé en référence pour réadaptation au `Palier 3B`).
 
 ## 9. Phase 9 — Implémentation chirurgicale
-- **9.1. FAIT :** Implémentation complète des **Prompts 1 à 11 / 11** du module « États personnalisés » (`4–6/11` le `11/12/2026`, `7–11/11` et correctif intégral `Option B & Zéro Trace` le `12/12/2026`, `275/275` tests validés sur `v1.8.0.8`, `/REPRISE_TRAVAIL.md` `INACTIF`).
+- **9.1. FAIT :** Implémentation intégrale du module **« États personnalisés »** (`1–11/11 ✅` achevés les `11–12/12/2026`) et de son correctif **Option B & parité « Zéro Trace »** (`275/275` tests validés sur `v1.8.0.8`, `/REPRISE_TRAVAIL.md` `INACTIF`).
 - **9.2. Lot Précurseur (`Annuaire Email & Passerelle .ics`) :** Reporté pour intégration directe dans le **Palier `3B`** de la Mère Déclarative ([`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4.1`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)).
 - **9.3. Paliers `3A ➔ 3B ➔ 3C` (`E.1`–`E.6`) :** Implémentation incrémentale à lancer après validation des Étapes `0`, `1` et `2` (`verrouillage REGLES_UI.md`).
 
