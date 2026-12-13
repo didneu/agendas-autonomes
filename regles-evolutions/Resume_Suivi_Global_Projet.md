@@ -1,47 +1,46 @@
 # Résumé du Suivi Global du Projet — « Cami le Carmalin » (Pipeline en 10 Phases & État d'Avancement)
 
-> **RÉFÉRENTIEL OFFICIEL :** Ce document synthétise la feuille de route consolidée du projet « Cami le Carmalin » ordonnée selon le Pipeline officiel en 10 phases, retraçant précisément ce qui a déjà été accompli (**FAIT**) et ce qui reste à exécuter.
+> **RÉFÉRENTIEL OFFICIEL :** Ce document synthétise la feuille de route consolidée du projet « Cami le Carmalin » ordonnée selon le Pipeline officiel en 10 phases, retraçant précisément ce qui a déjà été accompli (**FAIT**) et ce qui reste à exécuter. *(Exempté de Table des matières au titre de [`REGLES_EVOLUTIONS.md §1.3`](./REGLES_EVOLUTIONS.md) en tant que sommaire global en 10 phases.)*
 
 ---
 
 ## 1. Phase 1 — Assainissement préalable du socle existant (« Socle sain »)
-- **1.1. Jalon S.1 :** Audit et correction des cas limites de calculs dans le domaine pur *(À venir)*.
-- **1.2. Jalon S.2 :** Audit et renforcement du moteur de stockage et du coffre-fort chiffré *(À venir)*.
-- **1.3. Jalon S.3 :** Élagage du code mort et retrait des boutons/onglets factices *(Partiellement fait en v1.8.0.6, à finaliser)*.
-- **1.4. Jalon S.4 (Volet Développeur) :** Finitions utilisateur, retouches visuelles et derniers ajouts ou suppressions ciblés de fonctionnalités *(Ouvert de manière souple sur vos retours avant verrouillage de la Phase 1)*.
+- **1.1. Jalon S.1 :** Audit et correction des cas limites de calculs dans le domaine pur *(en attente ; bascule vers la nouvelle implantation décidée le 12/12/2026)*.
+- **1.2. Jalon S.2 :** Audit et renforcement du moteur de stockage et du coffre-fort chiffré *(en attente ; repris par les suites de non-régression de la nouvelle implantation)*.
+- **1.3. FAIT partiel (Jalon S.3) :** Factorisation SVG `<symbol>` accomplie en `v1.8.0.6` ; suppression de `jsPDF` et des 2 entrées PDF obsolètes accomplie en `v1.8.0.8` *(retrait des boutons grisés restants gelé avec la `v1.8.0.8` : la coquille vierge `index.html < 150` l. de la Mère Déclarative élimine nativement tout HTML mort)*.
+- **1.4. Jalon S.4 (Volet Développeur) :** Finitions utilisateur et retouches visuelles *(gelé pour les retouches cosmétiques suite à l'arbitrage vers la Mère Déclarative, réservé aux éventuels bogues bloquants ; [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4.1`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md))*.
 
 ## 2. Phase 2 — Cadrage stratégique et périmètre de l'évolution (`🔒 VERROUILLÉE`)
-- **2.1. FAIT :** Cadrage de l'identité cible « Cami le Carmalin », du vocable « Carnet », des 56 archétypes (`28 + 28`) et des 9 arbitrages structurants.
+- **2.1. FAIT :** Cadrage de l'identité cible « Cami le Carmalin », du vocable « Carnet », des 56 archétypes (`28 + 28`) et des 10 arbitrages structurants.
 - **2.2. FAIT :** Abandon du monolithe HTML et adoption de la PWA 100 % hors-ligne + documentation HTML autonome (`v1.8.0.8`).
+- **2.3. FAIT :** Arbitrage stratégique vers la **Mère Déclarative from scratch** via Remix AI Studio (`Voie B`), sanctuarisation prévue de la `v1.8.0.8` dans `/reference_historique_v1/` et protocole officiel de bascule en 4 étapes consignés dans [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md).
 
 ## 3. Phase 3 — Spécifications fonctionnelles détaillées (Annexe 1)
-- **3.1. FAIT :** Formalisation des 56 archétypes de Carnets et des 7 regroupements documentés.
-- **3.2. Approfondissement unitaire :** Rédaction des fiches individuelles et cas limites fonctionnels *(À finaliser avant verrouillage Phase 3)*.
+- **3.1. FAIT :** Formalisation des 56 archétypes de Carnets, des 7 regroupements documentés, de l'Écran d'Accueil au premier lancement et de la préparation modulaire lors des transferts inter-Carnets.
+- **3.2. Approfondissement unitaire :** Rédaction des fiches individuelles, cas limites et exemples chiffrés d'entrée/sortie *(à finaliser avant verrouillage Phase 3)*.
 
 ## 4. Phase 4 — Spécifications techniques & Contrats d'architecture (Annexe 2)
-- **4.1. FAIT :** Formalisation de l'architecture « App Mère + Satellites », de la base `SQLite-Wasm + OPFS`, du protocole `DeltaSync` et de l'encapsulation `.apk` Android.
-- **4.2. Schéma & Contrats :** Rédaction complète du schéma relationnel SQL et des interfaces TypeScript de transition *(À finaliser)*.
+- **4.1. FAIT :** Consolidation de l'Application Mère Déclarative (`index.html < 150` l., `UniversalRenderer`), de la **Matrice des 6 partitions synchronisées** (`SQLite-Wasm + OPFS` sans `COOP/COEP`), de `DeltaSync`, de `.apk` Capacitor, du `Triptyque Universel`, du contrat `BriquePlugin` (Zéro Trace, `Option B`, transfert inter-Carnets, audit pré-récupération anciens Carnets), de `CarnetBlueprint`/`CarnetInstance` et de `carnet1LegacyMigrator.ts`.
+- **4.2. Schéma & Contrats finaux :** Rédaction complète du DDL SQL des 6 partitions et des signatures TypeScript finales de transition *(à finaliser avant verrouillage Phase 4)*.
 
-## 5. Phase 5 — Feuille de route globale des Jalons d'Évolution (Annexe 3)
-- **5.1. FAIT :** Validation de l'enchaînement séquentiel des jalons E.1 à E.6 et du Lot Précurseur Urgent.
-- **5.2. FAIT :** Intégration du Jalon E.2 (Thème officiel « Léger », recueil `REGLES_UI.md`, exports HTML autonomes en `v1.8.0.8`).
+## 5. Phase 5 — Feuille de route globale des Paliers et Jalons d'Évolution (Annexe 3)
+- **5.1. FAIT :** Consolidation des **Paliers `3A ➔ 3B ➔ 3C`** (incluant le report du `Lot Précurseur` en `Palier 3B` et du `Lot E.2.2` en `Palier 3C`) articulés avec les jalons `E.1` à `E.6` (`ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md §2`).
+- **5.2. FAIT :** Intégration du socle `E.2` (`REGLES_UI.md` avec `VisualSignature` et inspirations ergonomiques, thème « Léger », exports HTML autonomes en `v1.8.0.8`).
 
 ## 6. Phase 6 — Découpage en lots du jalon actif
-- **6.1. Séquencement :** Découpage séquentiel des jalons et lots en modules autonomes respectant le DAG (< 350 lignes par étape).
+- **6.1. Séquencement :** Découpage séquentiel des paliers/jalons en lots et sous-modules équilibrés (`150` à `400–600` l.) respectant le DAG sans cycle (`ANNEXE_3 §3`).
 
 ## 7. Phase 7 — Préparation des ressources
-- **7.1. Prérequis :** Identification et configuration des prérequis externes (SDK Android, OPFS Worker, clés et environnements de test).
+- **7.1. Prérequis :** Identification et vérification préalable des prérequis (dépôt Remix AI Studio, SDK Android `.apk`, hébergement PHP/MySQL CORS optionnel).
 
 ## 8. Phase 8 — Préparation du contexte & Rédaction des Prompts
-- **8.1. FAIT :** Rédaction des 11 prompts d'exécution du module « États personnalisés » dans `/Module-Etats-personalisés-Nouveaux_Prompts.md`.
-- **8.2. FAIT :** Rédaction des 7 prompts d'exécution du Lot Précurseur (*Annuaire Email & Passerelle `.ics`*) dans `/Nouveaux_Prompts.md`.
+- **8.1. FAIT :** Rédaction des 11 prompts du module « États personnalisés » dans `/Module-Etats-personalisés-Nouveaux_Prompts.md` et des 7 prompts du Lot Précurseur (*Annuaire Email & Passerelle `.ics`*) dans `/Nouveaux_Prompts.md` *(prêts à être adaptés au `Palier 3B`)*.
 
 ## 9. Phase 9 — Implémentation chirurgicale
-- **9.1. FAIT :** Implémentation des **Prompts 1 à 9 / 11** du module « États personnalisés » (1–3/11 : socle modulaire, 7 statuts verrouillés, migration, récurrences, entrée menu ; **4–6/11 exécutés le 11/12/2026** : filtres/recherche/tri Domaine, stockage/ZIP/fusion 3-voies et couche UI Core `appStateStore.ts` ; **7–9/11 exécutés le 12/12/2026** : HTML et contrôleurs `modulesSelectionModal.ts` / `etatsManagerModal.ts`, modales Paramètres & Menu Principal `settingsAndRefTablesModal.ts` / `mainMenuAndPrintModals.ts`, et éditeur d'élément / édition en lot `elementEditorAndMediaModal.ts`).
-- **9.2. Restant module États :** Implémentation des **Prompts 10 et 11 / 11** restants du module « États personnalisés ».
-- **9.3. Lot Précurseur :** Implémentation des **Prompts 1 à 7** du Lot Précurseur (*Annuaire Email & Passerelle `.ics`*).
-- **9.4. Jalons E :** Implémentation séquentielle des Jalons E.1 à E.6.
+- **9.1. FAIT :** Implémentation complète des **Prompts 1 à 11 / 11** du module « États personnalisés » (`4–6/11` le `11/12/2026`, `7–11/11` et correctif intégral `Option B & Zéro Trace` le `12/12/2026`, `275/275` tests validés sur `v1.8.0.8`, `/REPRISE_TRAVAIL.md` `INACTIF`).
+- **9.2. Lot Précurseur (`Annuaire Email & Passerelle .ics`) :** Reporté pour intégration directe dans le **Palier `3B`** de la Mère Déclarative ([`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4.1`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)).
+- **9.3. Paliers `3A ➔ 3B ➔ 3C` (`E.1`–`E.6`) :** Implémentation incrémentale à lancer après validation des Étapes `0`, `1` et `2` (`verrouillage REGLES_UI.md`).
 
 ## 10. Phase 10 — Validation, Verrouillage & Boucles de progression
-- **10.1. Vérification :** Exécution systématique de la chaîne de vérification (`npm run lint`, tests unitaires ciblés, `npm test`, build PWA et vérification des plafonds modulaires `architectureGuard.test.ts`).
+- **10.1. Vérification :** Exécution systématique de la chaîne de vérification (`npm run lint`, tests unitaires ciblés, `npm test`, parité « Zéro Trace », build PWA et garde-fous `architectureGuard.test.ts`).
 - **10.2. Recette & Publication :** Recette fonctionnelle humaine, mise à jour documentaire, commit et push sur GitHub.

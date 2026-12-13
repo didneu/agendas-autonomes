@@ -28,10 +28,10 @@
 2. ✅ *(Exécuté le 12/12/2026)* **Prompt 8 (`Étape 8/11`)** — `Mode Défaut` : `settingsAndRefTablesModal.ts` (`⚠`) + `mainMenuAndPrintModals.ts`.
 3. ✅ *(Exécuté le 12/12/2026)* **Prompt 9 (`Étape 9/11`)** — `Mode Défaut` : `elementEditorAndMediaModal.ts` (`⚠`).
 
-### Jour 4 — Vues, Styles, Câblage & Recette Finale (Prompts 10 à 11)
-1. *(Nouveau chat vierge)* **Prompt 10 (`Étape 10/11`)** — `Mode Défaut` : `listAndDailyViews.ts` (`⚠`), `surgicalAndProgressiveView.ts`, CSS (badge d'État juste à gauche du badge de Statut).
-2. *(Nouveau chat vierge)* **Prompt 11 (`Étape 11/11`)** — `Mode Défaut` : `bootstrapApp.ts`, `printAndSpreadsheetUi.ts` (`⚠`), `standaloneBundleAndUiAudit.test.ts`, `/ARCHITECTURE_MAP.md`, puis validation intégrale (`npm test` et `npm run build && npm run test:bundle`).
-3. *(Fin de quota du Jour 4 réservée au contrôle visuel manuel de l'application et aux éventuels micro-correctifs.)*
+### Jour 4 — Vues, Styles, Câblage & Recette Finale (Prompts 10 à 11) — `✅ Exécutés le 12/12/2026`
+1. ✅ *(Exécuté le 12/12/2026)* **Prompt 10 (`Étape 10/11`)** — `Mode Défaut` : `listAndDailyViews.ts` (`⚠`), `surgicalAndProgressiveView.ts`, CSS (badge d'État juste à gauche du badge de Statut).
+2. ✅ *(Exécuté le 12/12/2026)* **Prompt 11 (`Étape 11/11`)** — `Mode Défaut` : `bootstrapApp.ts`, `printAndSpreadsheetUi.ts` (`⚠`), `standaloneBundleAndUiAudit.test.ts`, `/ARCHITECTURE_MAP.md`, puis validation intégrale (`npm test` et `npm run build && npm run test:bundle`).
+3. *(Séquence complète `1/11` à `11/11` signée et clôturée le 12/12/2026.)*
 
 ---
 

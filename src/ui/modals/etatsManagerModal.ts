@@ -28,6 +28,7 @@ const ETAT_SWATCHES: readonly { hex: string; label: string }[] = [
 ];
 
 const boundBodies = new WeakSet<HTMLElement>();
+const boundBackBtns = new WeakSet<HTMLElement>();
 let etatsManagerGlobalBound = false;
 let returnToParametresMode = false;
 let pendingEtatDeleteId: string | null = null;
@@ -36,6 +37,71 @@ let templateConfirmStep: 0 | 1 | 2 = 0;
 let templateApplyMode: 'replace' | 'merge' = 'replace';
 let draggedEtatId: string | null = null;
 let lastPointerDownOnInput = false;
+
+export function unmountEtatsManagerModal(): void {
+  pendingEtatDeleteId = null;
+  templateConfirmStep = 0;
+  draggedEtatId = null;
+  lastPointerDownOnInput = false;
+  returnToParametresMode = false;
+  if (typeof document === 'undefined') return;
+  const bodyEl = document.getElementById('etats-manager-body');
+  if (bodyEl) {
+    bodyEl.innerHTML = '';
+  }
+  const modalEl = document.getElementById('modal-etats');
+  if (modalEl) {
+    modalEl.classList?.remove?.('is-open');
+    modalEl.remove?.();
+  }
+}
+
+export function mountEtatsManagerModalDom(): HTMLElement | null {
+  if (typeof document === 'undefined') return null;
+  if (!isEtatsModuleEnabledLocal()) {
+    unmountEtatsManagerModal();
+    return null;
+  }
+  let modalEl = document.getElementById('modal-etats');
+  if (!modalEl && typeof document.createElement === 'function') {
+    modalEl = document.createElement('div');
+    modalEl.className = 'modal-backdrop';
+    modalEl.id = 'modal-etats';
+    modalEl.setAttribute('role', 'dialog');
+    modalEl.setAttribute('aria-modal', 'true');
+    modalEl.setAttribute('aria-labelledby', 'modal-etats-title');
+    modalEl.dataset.allowBackdropClose = '1';
+    modalEl.innerHTML = `
+      <div class="modal-card" style="max-width: 780px;">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modal-etats-title">🏷️ États personnalisés de l'agenda</h3>
+          <button type="button" class="modal-close-btn" data-close-modal="modal-etats" title="Fermer" aria-label="Fermer">${clayIconSvg('44B')}</button>
+        </div>
+        <div class="modal-body" id="etats-manager-body"></div>
+        <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" id="btn-etats-back-parametres" hidden>◂ Retour aux Paramètres</button>
+          <button type="button" class="btn btn-primary" data-close-modal="modal-etats" style="margin-left: auto;">Fermer</button>
+        </div>
+      </div>
+    `;
+    const toastContainer = document.getElementById('toast-container');
+    if (toastContainer?.parentElement && typeof toastContainer.parentElement.insertBefore === 'function') {
+      toastContainer.parentElement.insertBefore(modalEl, toastContainer);
+    } else {
+      document.body?.appendChild?.(modalEl);
+    }
+  }
+  const backBtn = modalEl?.querySelector?.<HTMLElement>('#btn-etats-back-parametres') || document.getElementById('btn-etats-back-parametres');
+  if (backBtn && !boundBackBtns.has(backBtn)) {
+    boundBackBtns.add(backBtn);
+    backBtn.addEventListener('click', () => {
+      returnToParametresMode = false;
+      closeModal('modal-etats');
+      openModal('modal-parametres');
+    });
+  }
+  return modalEl;
+}
 
 const getContrastTextHex = (bgHex: string): string => {
   const lum = computeCssColorRelativeLuminance(bgHex);
@@ -95,17 +161,14 @@ function renderColorPickerHtml(key: string, rawHex: string | undefined, labelNam
 
 export function renderEtatsManagerModal(): void {
   if (typeof document === 'undefined') return;
+  if (!isEtatsModuleEnabledLocal()) {
+    unmountEtatsManagerModal();
+    return;
+  }
+  mountEtatsManagerModalDom();
   syncReturnToParametresButton();
   const bodyEl = document.getElementById('etats-manager-body');
   if (!bodyEl) return;
-  if (!isEtatsModuleEnabledLocal()) {
-    bodyEl.innerHTML = `<div style="padding: 16px; border: 1px solid var(--color-border); border-radius: 10px; text-align: center;">
-      <p style="margin: 0 0 12px 0; color: var(--color-text);">Le module « États personnalisés » n'est pas activé sur cet agenda.</p>
-      <button type="button" class="btn btn-primary btn-sm" id="btn-etat-open-modules">Ouvrir Sélection de modules…</button>
-    </div>`;
-    bindEtatsManagerModalEvents();
-    return;
-  }
 
   const agendaName = String(AppState.parametres?.liste_nom || '').trim() || 'Mon agenda';
   const list: RefTableItem[] = Array.isArray(AppState.refTables?.etats) ? AppState.refTables.etats : [];
@@ -203,21 +266,15 @@ export function renderEtatsManagerModal(): void {
 
 export function bindEtatsManagerModalEvents(): void {
   if (typeof document === 'undefined') return;
-  const bodyEl = document.getElementById('etats-manager-body');
-  if (!bodyEl) return;
-
   if (!etatsManagerGlobalBound) {
     etatsManagerGlobalBound = true;
-    document.getElementById('btn-etats-back-parametres')?.addEventListener('click', () => {
-      returnToParametresMode = false;
-      closeModal('modal-etats');
-      openModal('modal-parametres');
-    });
     registerModalCloseHook((id) => { if (id === 'modal-etats') { pendingEtatDeleteId = null; templateConfirmStep = 0; draggedEtatId = null; } });
     document.addEventListener('click', (ev) => {
       if (!(ev.target as HTMLElement | null)?.closest?.('.ref-color-picker-group')) closeEtatPalettes(document.getElementById('etats-manager-body'));
     });
   }
+  const bodyEl = document.getElementById('etats-manager-body');
+  if (!bodyEl) return;
   if (boundBodies.has(bodyEl)) return;
   boundBodies.add(bodyEl);
 
@@ -429,7 +486,7 @@ export function bindEtatsManagerModalEvents(): void {
 export function openEtatsManagerModal(options?: { returnToParametres?: boolean }): void {
   if (typeof document === 'undefined') return;
   if (!isEtatsModuleEnabledLocal()) {
-    closeModal('modal-etats');
+    unmountEtatsManagerModal();
     showToast("Le module « États personnalisés » est désactivé sur cet agenda. Activez-le ici.", 'info');
     getUiCoreCallbacks().openModulesSelectionModal?.();
     return;
@@ -438,8 +495,12 @@ export function openEtatsManagerModal(options?: { returnToParametres?: boolean }
   pendingEtatDeleteId = null;
   templateConfirmStep = 0;
   selectedTemplateId = (getEtatCycleTemplate(String(AppState.parametres?.etats_template_id || ''))?.id || 'standard') as EtatCycleTemplateId;
+  mountEtatsManagerModalDom();
   renderEtatsManagerModal();
   openModal('modal-etats');
 }
 
-registerUiCoreCallbacks({ openEtatsManagerModal: () => openEtatsManagerModal() });
+registerUiCoreCallbacks({
+  openEtatsManagerModal: () => openEtatsManagerModal(),
+  unmountEtatsManagerModal,
+});

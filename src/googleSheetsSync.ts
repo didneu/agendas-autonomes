@@ -166,9 +166,13 @@ export const GoogleSheetsSync = {
     });
   },
 
-  async inspectSpreadsheet(idOrUrl: string, requestedSheetTitle?: string): Promise<InspectedGoogleSheetResult> {
+  async inspectSpreadsheet(
+    idOrUrl: string,
+    requestedSheetTitle?: string,
+    options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
+  ): Promise<InspectedGoogleSheetResult> {
     return appActivityTracker.trackPromise('read', 'Lecture Google Sheets…', async () => {
-      const inspected = await googleSheetsEngine.inspectRemoteSpreadsheet(idOrUrl, requestedSheetTitle);
+      const inspected = await googleSheetsEngine.inspectRemoteSpreadsheet(idOrUrl, requestedSheetTitle, options);
       return {
         spreadsheetId: inspected.spreadsheetId || idOrUrl,
         spreadsheetUrl: inspected.spreadsheetUrl || '',
@@ -255,10 +259,11 @@ export const GoogleSheetsSync = {
    */
   async inspectLocalSpreadsheetFile(
     file: File,
-    requestedSheetTitle?: string
+    requestedSheetTitle?: string,
+    options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
   ): Promise<InspectedGoogleSheetResult> {
     return appActivityTracker.trackPromise('read', 'Lecture du tableur local…', async () => {
-      const inspected = await googleSheetsEngine.inspectLocalSpreadsheet(file);
+      const inspected = await googleSheetsEngine.inspectLocalSpreadsheet(file, options);
       const selectedTab =
         requestedSheetTitle && inspected.tabs
           ? inspected.tabs.find((t) => t.name === requestedSheetTitle)
@@ -299,7 +304,8 @@ export const GoogleSheetsSync = {
     mapping: Record<string, string>,
     mode: 'merge' | 'replace',
     existingRefTables?: Partial<AgendaReferenceTables>,
-    importedRefTables?: Partial<AgendaReferenceTables>
+    importedRefTables?: Partial<AgendaReferenceTables>,
+    options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
   ) {
     return googleSheetsEngine.applyMappingAndIntegrate(
       existingElements,
@@ -307,7 +313,8 @@ export const GoogleSheetsSync = {
       mapping,
       mode,
       existingRefTables,
-      importedRefTables
+      importedRefTables,
+      options
     );
   },
 };

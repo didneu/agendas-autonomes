@@ -8,11 +8,13 @@
 
 ## Table des matières
 
-- **1. Principes Cardinaux d'Ergonomie & Sobriété Visuelle** — *`[Transversal]` Portée : vocabulaire « élément / sous-élément » et « Carnet », écrans aérés, divulgation progressive, zéro bouton grisé factice, zéro emoji corbeille `🗑️`, zéro zoom `scale()`, icônes Clay 3D distinctes*
+- **1. Principes Cardinaux d'Ergonomie & Sobriété Visuelle** — *`[Transversal]` Portée : vocabulaire « élément / sous-élément » et « Carnet », écrans aérés, vignettes légères, zéro bouton grisé factice, zéro emoji corbeille `🗑️`, zéro zoom `scale()`, empreinte visuelle par Carnet et inspirations ergonomiques*
   - 1.1. Règle absolue de vocabulaire métier
-  - 1.2. Aération visuelle et divulgation progressive
+  - 1.2. Aération visuelle, divulgation progressive et vignettes légères
   - 1.3. Interdiction des options et boutons grisés (« Zéro élément factice »)
   - 1.4. Invariants graphiques et vectoriels
+  - 1.5. Empreinte visuelle par Carnet (`VisualSignature`)
+  - 1.6. Inspirations ergonomiques de référence (Étape 2)
 - **2. Thèmes Graphiques, Couleurs & Contrastes** — *`[Transversal]` Portée : 4 thèmes officiels (`dark`, `light`, `forest`, `leger`), fonds tempérés et contrastes WCAG AA du thème « Léger », accès unifié dans Paramètres*
   - 2.1. Thèmes officiels supportés
   - 2.2. Spécifications du Thème « Léger »
@@ -24,9 +26,10 @@
 - **4. Interactions Tactiles, Souris & Déplacement d'Éléments** — *Portée : poignées de déplacement invisibles, glisser-déposer naturel, cibles tactiles mobiles `44 × 44 px`, prévention des clics pendant le scroll*
   - 4.1. Poignées de déplacement invisibles
   - 4.2. Cibles tactiles et usage mobile
-- **5. Menus, En-Tête & Tiroirs de Navigation** — *Portée : en-tête respirant, découplage `#btn-header-auth` / `#header-sync-badge`, tiroirs repliables, sélecteur d'archétypes en 2 onglets + recherche rapide*
+- **5. Menus, En-Tête & Tiroirs de Navigation** — *Portée : en-tête respirant, découplage `#btn-header-auth` / `#header-sync-badge`, tiroirs repliables, sélecteur d'archétypes en 2 onglets et écran d'accueil au premier lancement*
   - 5.1. En-tête respirant et découpé
   - 5.2. Tiroirs et panneaux repliables
+  - 5.3. Écran d'Accueil au Premier Lancement (First-Run)
 
 ---
 
@@ -34,11 +37,12 @@
 
 ### 1.1. Règle absolue de vocabulaire métier
 - Emploie exclusivement les termes **« élément / sous-élément »** (jamais *« tâche / sous-tâche »*) dans l'intégralité des textes visibles de l'interface : libellés, boutons, titres de modales, infobulles, messages de confirmation, impressions et exports.
-- En évolution cible (`Cami le Carmalin`, `Jalon E.4+`), chaque espace/modèle porte le terme générique **« Carnet »** *(ex. « Créer un Carnet »)* ; le mot **« Agenda »** est réservé au Carnet `#1` (*Rendez-vous & Calendrier*) et aux vues calendaires.
+- En évolution cible (`Cami le Carmalin`), chaque modèle porte le nom générique **« Carnet »** *(ex. « Créer un Carnet »)* ; les vues temporelles s'appellent des **« Calendriers »**, et le mot **« Agenda »** n'est plus réservé par le système (nom d'usage éventuel pour de futurs carnets à grille horaire précise).
 
-### 1.2. Aération visuelle et divulgation progressive
+### 1.2. Aération visuelle, divulgation progressive et vignettes légères
 - Les écrans doivent être aérés, épurés et respirants, sans surcharge d'informations ou de commandes secondaires, en évitant de multiplier les boutons redondants ou points d'entrée en double pour une même action.
 - **Divulgation progressive :** les vues et formulaires présentent en premier plan les champs et actions essentiels (3 à 5 champs principaux adaptés au type d'agenda) ; les options avancées sont accessibles via des sections dépliables fluides ou des tiroirs dédiés.
+- **Affichage allégé des médias :** les listes, tableaux et galeries chargent et affichent exclusivement des vignettes optimisées (`loading="lazy"`) ; le média original pleine résolution n'est chargé en mémoire qu'à la demande explicite lors de l'agrandissement plein écran ou pour l'impression [`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md §5`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md).
 
 ### 1.3. Interdiction des options et boutons grisés (« Zéro élément factice »)
 - **Règle stricte :** interdiction absolue de livrer à l'utilisateur des boutons, icônes, options ou entrées de menu grisées avec mention « réservé pour développement ultérieur ».
@@ -49,6 +53,18 @@
 - **Aucun effet de grossissement `scale()` :** interdiction de tout effet d'agrandissement `scale()` au survol (`:hover`) ou au toucher sur les boutons, cartes ou éléments interactifs (à la seule exception ludique du logo `#brand-logo`).
 - Les retours visuels d'interaction s'effectuent par de légères variations de teinte d'arrière-plan, de bordure ou d'élévation d'ombre douce.
 - **Icônes dédiées et distinctes :** chaque nouvelle commande ou brique reçoit une icône vectorielle Clay 3D visuellement distincte (jamais réutilisée à contre-emploi) avec infobulle explicite (`title` / `aria-label`) ; sur une barre déjà dense, un bouton icône seule (`§4.2`) peut être utilisé dès lors que le pictogramme et son infobulle restent immédiatement compréhensibles.
+
+### 1.5. Empreinte visuelle par Carnet (`VisualSignature`)
+- Chaque Carnet affirme son identité propre par un **liseré supérieur d'accentuation**, un **cartouche d'en-tête cliquable** `[ Icône Clay 3D + Nom ]` et un **tampon de contexte** rappelé dans chaque modale (`Nouvel élément ▸ [ Nom du Carnet ]`).
+- Les vues temporelles associées s'intitulent **« Calendriers »** (le mot *Agenda* n'étant plus réservé par le système).
+
+### 1.6. Inspirations ergonomiques de référence (Étape 2)
+Pour la consolidation visuelle de la nouvelle interface, les références suivantes guident les choix ergonomiques sans alourdir l'écran :
+- **Notion & Craft (Modularité et Vues) :** blocs fluides, divulgation progressive et bascule naturelle entre vue Liste, Cartes/Galerie et Calendriers.
+- **Apple Reminders & Things 3 (Clarté et Tactile) :** listes aérées, typographie hiérarchisée, pastilles nettes et manipulation immédiate au doigt sur smartphone.
+- **Google Calendar & TimeTree (Lisibilité calendaire) :** grilles temporelles claires sans troncature de texte, séparateurs de journées distincts et badges colorés lisibles.
+- **Tricount & Splitwise (Simplicité d'équité) :** matrices de soldes limpides indiquant en un coup d'œil *« qui doit combien à qui »* sans jargon comptable.
+- **Obsidian & Bear (Sobriété et Liens) :** fiches de notes épurées avec séparateurs fins et liens croisés cliquables entre un bien, une personne et un Carnet.
 
 ---
 
@@ -108,3 +124,6 @@ L'application supporte 4 thèmes officiels commutables via l'attribut racine `da
 ### 5.2. Tiroirs et panneaux repliables
 - Les filtres avancés, les critères de tri secondaires et les panneaux d'outils contextuels se logent dans des tiroirs repliables ou des volets latéraux qui ne s'ouvrent que sur sollicitation explicite de l'utilisateur, libérant ainsi l'espace central pour la vue principale.
 - **Sélecteur d'archétypes en 2 onglets (`56` modèles) :** lors de la création d'un Carnet, les archétypes sont obligatoirement séparés en **2 onglets distincts** (*« Particuliers & Famille »* | *« Petites entreprises & Indépendants »*) accompagnés d'un champ de filtre rapide, évitant tout défilement excessif sur smartphone.
+
+### 5.3. Écran d'Accueil au Premier Lancement (First-Run)
+- Lors du tout premier démarrage de l'application neuve (quand aucun Carnet n'existe encore), l'interface présente un Écran d'Accueil bienveillant et aéré : logo vectoriel officiel avec animation ludique douce au clic/survol, numéro de version de l'application, texte d'accueil chaleureux rappelant la gratuité et la vie privée 100 % hors réseau, et deux boutons d'action majeurs mis en valeur (`[ + Créer mon premier Carnet ]` et `[ 📥 Importer une sauvegarde v1 ou externe ]`).

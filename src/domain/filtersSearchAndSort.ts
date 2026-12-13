@@ -85,6 +85,7 @@ import {
 } from './referenceTablesAndSchema.ts';
 import {
   type ArchetypeModuleId,
+  ARCHETYPE_MODULES_CATALOG,
   getSystemLockedStatusSpec,
   isArchetypeModuleEnabled,
   normalizeEnabledModuleIds,
@@ -112,6 +113,26 @@ export const ALL_SORT_CRITERION_FIELDS: readonly SortCriterionField[] = [
   'notes',
   'duree_prevue',
 ];
+
+export function getAvailableSortCriterionFields(options?: {
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
+}): SortCriterionField[] {
+  const activeModules = new Set<string>(
+    options?.enabledModules !== undefined
+      ? normalizeEnabledModuleIds(options.enabledModules)
+      : normalizeEnabledModuleIds(options?.parametres?.enabled_modules)
+  );
+  const blockedFields = new Set<string>();
+  for (const mod of ARCHETYPE_MODULES_CATALOG) {
+    if (!activeModules.has(mod.id)) {
+      for (const field of mod.sortCriterionFields) {
+        blockedFields.add(field);
+      }
+    }
+  }
+  return ALL_SORT_CRITERION_FIELDS.filter((field) => !blockedFields.has(field));
+}
 
 export const DEFAULT_SORT_CONFIG: CustomSortConfig = [
   { field: 'date_prevue', direction: 'asc' },
@@ -3833,12 +3854,21 @@ export interface MultiCriteriaGroupMeta {
   options: MultiCriteriaOptionItem[];
 }
 
-export function createEmptyMultiCriteriaFilter(): MultiCriteriaFilterState {
+export function createEmptyMultiCriteriaFilter(options?: {
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
+}): MultiCriteriaFilterState {
+  const includeEtats =
+    options === undefined
+      ? true
+      : options.enabledModules !== undefined
+        ? normalizeEnabledModuleIds(options.enabledModules).includes('etats_personnalises')
+        : isArchetypeModuleEnabled(options.parametres, 'etats_personnalises');
   return {
     categories: [],
     priorites: [],
     statuts: [],
-    etats: [],
+    ...(includeEtats ? { etats: [] } : {}),
     unites_periodicite: [],
     personnes: [],
     onlyDuplicates: false,
@@ -3932,8 +3962,9 @@ export function normalizeMultiCriteriaFilter(
   state?: Partial<MultiCriteriaFilterState> | null,
   groups?: MultiCriteriaGroupMeta[]
 ): MultiCriteriaFilterState {
+  const hasEtatsGroup = Array.isArray(groups) ? groups.some((g) => g.key === 'etats') : true;
   if (!state || typeof state !== 'object') {
-    return createEmptyMultiCriteriaFilter();
+    return createEmptyMultiCriteriaFilter(hasEtatsGroup ? undefined : { enabledModules: [] });
   }
   const groupByKey = new Map<MultiCriteriaGroupKey, MultiCriteriaGroupMeta>();
   if (Array.isArray(groups)) {
@@ -3966,7 +3997,7 @@ export function normalizeMultiCriteriaFilter(
     categories: normalizeList('categories'),
     priorites: normalizeList('priorites'),
     statuts: normalizeList('statuts'),
-    etats: normalizeList('etats'),
+    ...(hasEtatsGroup ? { etats: normalizeList('etats') } : {}),
     unites_periodicite: normalizeList('unites_periodicite'),
     personnes: normalizeList('personnes'),
     onlyDuplicates: Boolean(state.onlyDuplicates),

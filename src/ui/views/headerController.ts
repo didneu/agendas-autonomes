@@ -33,6 +33,7 @@ import {
   isDefaultSortConfig,
   countGlobalHeaderElements,
   formatGlobalHeaderElementsBadge,
+  normalizeEnabledModuleIds,
   remapLegacyMainMenuItemId,
   type HeaderLayoutMap,
   type HeaderRowsVisibilityMap,
@@ -220,11 +221,12 @@ export function isMultiCriteriaFilterActiveLocal(): boolean {
   const mc = AppState.multiCriteriaFilter;
   if (!mc || typeof mc !== 'object') return false;
   const win = typeof window !== 'undefined' ? (window as any) : undefined;
+  const ctx = { refTables: AppState.refTables, parametres: AppState.parametres };
   if (win?.AgendaLogic?.isMultiCriteriaFilterActive) {
-    return win.AgendaLogic.isMultiCriteriaFilterActive(mc);
+    return win.AgendaLogic.isMultiCriteriaFilterActive(mc, ctx);
   }
   try {
-    return isMultiCriteriaFilterActive(mc);
+    return isMultiCriteriaFilterActive(mc, ctx);
   } catch {
     if (Boolean(mc.onlyDuplicates)) return true;
     return (['categories', 'priorites', 'statuts', 'unites_periodicite', 'personnes'] as const).some(
@@ -258,6 +260,7 @@ export function getFilterSearchSignatureLocal(): string {
     AppState.filterPersonId ?? '',
     AppState.filterCategoryId || '',
     AppState.multiCriteriaFilter || {},
+    normalizeEnabledModuleIds(AppState.parametres?.enabled_modules),
     AppState.searchIsRegexMode ? 'regex' : 'bool',
     AppState.searchIsRegexMode
       ? AppState.regexFilter instanceof RegExp
@@ -270,12 +273,13 @@ export function getFilterSearchSignatureLocal(): string {
 export function buildMultiCriteriaGroupsLocal(): any[] {
   const refs = AppState.refTables || createDefaultRefTablesLocal();
   const personnes = AppState.personnes || [];
+  const opts = { parametres: AppState.parametres };
   const win = typeof window !== 'undefined' ? (window as any) : undefined;
   if (win?.AgendaLogic?.buildMultiCriteriaGroups) {
-    return win.AgendaLogic.buildMultiCriteriaGroups(refs, personnes);
+    return win.AgendaLogic.buildMultiCriteriaGroups(refs, personnes, opts);
   }
   try {
-    return buildMultiCriteriaGroups(refs, personnes);
+    return buildMultiCriteriaGroups(refs, personnes, opts);
   } catch {
     return [
       {
@@ -516,8 +520,8 @@ export function resetAllFiltersAndSearchesUI(
   AppState.filterPersonId = null;
   AppState.filterCategoryId = '';
   AppState.multiCriteriaFilter = win?.AgendaLogic?.createEmptyMultiCriteriaFilter
-    ? win.AgendaLogic.createEmptyMultiCriteriaFilter()
-    : createEmptyMultiCriteriaFilter();
+    ? win.AgendaLogic.createEmptyMultiCriteriaFilter({ parametres: AppState.parametres })
+    : createEmptyMultiCriteriaFilter({ parametres: AppState.parametres });
   AppState.regexFilter = null;
   AppState.searchRawInput = '';
   AppState.searchActiveQuery = '';

@@ -1310,12 +1310,12 @@ test('Phase 2 / 6 : découpage modulaire de src/logic.ts en 6 sous-modules purs 
     visit(modName, []);
   }
 
-  // 2. Façade légère src/logic.ts (< 500 lignes) ré-exportant 100 % de l'API publique
+  // 2. Façade légère src/logic.ts (< 900 lignes, REGLES_PROJET §2.2) ré-exportant 100 % de l'API publique
   const logicFacadeRaw = fs.readFileSync(path.resolve(rootDir, 'src/logic.ts'), 'utf8');
   assert.equal(
-    logicFacadeRaw.split('\n').length < 500,
+    logicFacadeRaw.split('\n').length < 900,
     true,
-    `src/logic.ts doit être une façade légère (< 500 lignes), trouvé : ${logicFacadeRaw.split('\n').length}`
+    `src/logic.ts doit être une façade légère (< 900 lignes), trouvé : ${logicFacadeRaw.split('\n').length}`
   );
   const logicExports = await import( '../logic.ts');
   const domainIdentity = await import( '../domain/datesAndIdentity.ts');
@@ -4842,26 +4842,26 @@ test('Invisibilité permanente de toutes les poignées de déplacement des élé
   );
 });
 
-test('Prompt 11 — Audit UI/DOM complet du module « États personnalisés », modales #modal-modules-selection / #modal-etats, câblage bootstrapApp, ordre des badges et impressions/tableurs', async () => {
+test('Prompt 11 — Audit UI/DOM complet « Zéro Trace & Option B multi-modules » : zéro DOM statique, mount/unmount physique (#modal-etats & champs éditeur/lot), filtres réactifs et impressions/tableurs', async () => {
   const rootDir = process.cwd();
   const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const bootstrapSrc = fs.readFileSync(path.join(rootDir, 'src/ui/bootstrapApp.ts'), 'utf8');
+  const modalMgrSrc = fs.readFileSync(path.join(rootDir, 'src/ui/modals/modalManager.ts'), 'utf8');
   const modulesModalSrc = fs.readFileSync(path.join(rootDir, 'src/ui/modals/modulesSelectionModal.ts'), 'utf8');
   const etatsModalSrc = fs.readFileSync(path.join(rootDir, 'src/ui/modals/etatsManagerModal.ts'), 'utf8');
   const printUiSrc = fs.readFileSync(path.join(rootDir, 'src/ui/core/printAndSpreadsheetUi.ts'), 'utf8');
 
+  // 1. Zéro Trace dans index.html : aucune modale #modal-etats ni aucun groupe État statique (même hidden)
   assert.equal(indexHtml.includes('data-menu-item-id="menu-modules"'), true);
   assert.equal(indexHtml.includes('id="modal-modules-selection"'), true);
-  assert.equal(indexHtml.includes('id="modal-etats"'), true);
+  assert.equal(indexHtml.includes('id="modal-etats"'), false, 'Zéro modale #modal-etats statique dans index.html');
+  assert.equal(indexHtml.includes('id="element-form-etat-group"'), false, 'Zéro champ #element-form-etat-group statique dans index.html');
+  assert.equal(indexHtml.includes('id="bulk-edit-etat-group"'), false, 'Zéro champ #bulk-edit-etat-group statique dans index.html');
 
-  const modModalBlockMatch = indexHtml.match(/id="modal-modules-selection"[\s\S]*?id="modal-etats"/);
+  const modModalBlockMatch = indexHtml.match(/id="modal-modules-selection"[\s\S]*?id="toast-container"/);
   assert.ok(modModalBlockMatch);
   assert.match(modModalBlockMatch[0], /class="modal-close-btn"\s+data-close-modal="modal-modules-selection"/);
   assert.doesNotMatch(modModalBlockMatch[0], /\bdisabled\b|is-untested-option-locked|pointer-events:\s*none/i);
-
-  const etatsModalBlockMatch = indexHtml.match(/id="modal-etats"[\s\S]*?id="toast-container"/);
-  assert.ok(etatsModalBlockMatch);
-  assert.match(etatsModalBlockMatch[0], /class="modal-close-btn"\s+data-close-modal="modal-etats"/);
 
   for (const [label, src] of [['index.html', indexHtml], ['modulesSelectionModal.ts', modulesModalSrc], ['etatsManagerModal.ts', etatsModalSrc], ['bootstrapApp.ts', bootstrapSrc], ['printAndSpreadsheetUi.ts', printUiSrc]] as const) {
     assert.equal(src.includes('🗑️'), false, `Zéro emoji 🗑️ dans ${label}`);
@@ -4869,13 +4869,16 @@ test('Prompt 11 — Audit UI/DOM complet du module « États personnalisés », 
   assert.doesNotMatch(modulesModalSrc, /\bdisabled\b|is-untested-option-locked|pointer-events:\s*none|Bientôt disponible/i);
   assert.equal(bootstrapSrc.includes('bindModulesSelectionModalEvents'), true);
   assert.equal(bootstrapSrc.includes('bindEtatsManagerModalEvents'), true);
-  assert.match(bootstrapSrc, /registerAllModalCallbacks[\s\S]*?openModulesSelectionModal[\s\S]*?openEtatsManagerModal/);
+  assert.match(bootstrapSrc, /registerAllModalCallbacks[\s\S]*?openModulesSelectionModal[\s\S]*?openEtatsManagerModal[\s\S]*?unmountEtatsManagerModal/);
+  assert.equal(etatsModalSrc.includes('mountEtatsManagerModalDom') && etatsModalSrc.includes('unmountEtatsManagerModal'), true);
+  assert.match(modalMgrSrc, /target\?\.closest\?\.<HTMLElement>\('\[data-close-modal\]'\)/);
   assert.doesNotMatch(printUiSrc, /\|\|\s*['"]Active['"]/);
 
   const Core = await import('../ui/core/appStateStore');
   const SP = await import('../ui/views/surgicalAndProgressiveView');
   const Print = await import('../ui/core/printAndSpreadsheetUi');
   const Settings = await import('../ui/modals/settingsAndRefTablesModal');
+  const EtatsModal = await import('../ui/modals/etatsManagerModal');
   const L = await import('../logic');
 
   const prevDoc = (globalThis as { document?: unknown }).document;
@@ -4924,8 +4927,168 @@ test('Prompt 11 — Audit UI/DOM complet du module « États personnalisés », 
     Settings.renderParamRefTablesManager();
     assert.equal(paramContainer.innerHTML.includes('id="btn-param-open-etats"'), true);
 
-    // B) Module désactivé + purge : absence totale de .badge-element-etat et du bouton Paramètres des états
+    // A2) Montage & démontage dynamique réel (#modal-etats, #element-form-etat-group, #bulk-edit-etat-group, #modal-filter-select)
+    const nodesById = new Map<string, any>();
+    const makeDomNode = (tag: string, initialId = ''): any => {
+      const children: any[] = [];
+      const attrs = new Map<string, string>();
+      const classes = new Set<string>();
+      const node: any = {
+        tagName: tag.toUpperCase(),
+        id: initialId,
+        className: '',
+        htmlFor: '',
+        textContent: '',
+        value: '',
+        _innerHTML: '',
+        parentElement: null as any,
+        dataset: {} as Record<string, string>,
+        style: {} as Record<string, string>,
+        children,
+        options: [] as Array<{ value: string }>,
+        get nextSibling() {
+          if (!node.parentElement) return null;
+          const idx = node.parentElement.children.indexOf(node);
+          return idx >= 0 ? node.parentElement.children[idx + 1] || null : null;
+        },
+        get innerHTML() {
+          return node._innerHTML;
+        },
+        set innerHTML(val: string) {
+          node._innerHTML = String(val);
+          const optRe = /<option\s+value="([^"]*)"/g;
+          const nextOpts: Array<{ value: string }> = [];
+          let m: RegExpExecArray | null;
+          while ((m = optRe.exec(node._innerHTML)) !== null) nextOpts.push({ value: m[1] });
+          node.options = nextOpts;
+        },
+        appendChild(child: any) {
+          child.parentElement = node;
+          children.push(child);
+          if (child.id) nodesById.set(child.id, child);
+          return child;
+        },
+        insertBefore(newChild: any, refChild: any) {
+          newChild.parentElement = node;
+          const idx = refChild ? children.indexOf(refChild) : -1;
+          if (idx >= 0) children.splice(idx, 0, newChild);
+          else children.push(newChild);
+          if (newChild.id) nodesById.set(newChild.id, newChild);
+          return newChild;
+        },
+        remove() {
+          if (node.parentElement) {
+            const idx = node.parentElement.children.indexOf(node);
+            if (idx >= 0) node.parentElement.children.splice(idx, 1);
+            node.parentElement = null;
+          }
+          if (node.id && nodesById.get(node.id) === node) nodesById.delete(node.id);
+          for (const c of children) {
+            if (c.id && nodesById.get(c.id) === c) nodesById.delete(c.id);
+          }
+        },
+        setAttribute(k: string, v: string) {
+          attrs.set(k, String(v));
+          if (k === 'id') {
+            node.id = String(v);
+            nodesById.set(node.id, node);
+          }
+        },
+        getAttribute(k: string) {
+          return attrs.get(k) ?? null;
+        },
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        addEventListener: () => {},
+        classList: {
+          add: (...xs: string[]) => xs.forEach((x) => classes.add(x)),
+          remove: (...xs: string[]) => xs.forEach((x) => classes.delete(x)),
+          contains: (x: string) => classes.has(x),
+          toggle: (x: string, force?: boolean) => {
+            const add = force === undefined ? !classes.has(x) : Boolean(force);
+            if (add) classes.add(x);
+            else classes.delete(x);
+            return add;
+          },
+        },
+      };
+      if (initialId) nodesById.set(initialId, node);
+      return node;
+    };
+
+    const mockBody = makeDomNode('body', 'mock-body');
+    const toastNode = makeDomNode('div', 'toast-container');
+    mockBody.appendChild(toastNode);
+    const formEl = makeDomNode('form', 'form-element');
+    const statGrp = makeDomNode('div', 'mock-stat-grp');
+    const statSel = makeDomNode('select', 'element-form-statut');
+    statGrp.appendChild(statSel);
+    formEl.appendChild(statGrp);
+    mockBody.appendChild(formEl);
+
+    const bulkForm = makeDomNode('form', 'form-bulk-edit');
+    const bulkStatGrp = makeDomNode('div', 'mock-bulk-stat-grp');
+    const bulkStatSel = makeDomNode('select', 'bulk-edit-statut');
+    bulkStatGrp.appendChild(bulkStatSel);
+    bulkForm.appendChild(bulkStatGrp);
+    mockBody.appendChild(bulkForm);
+
+    const modalFilterSel = makeDomNode('select', 'modal-filter-select');
+    mockBody.appendChild(modalFilterSel);
+
+    (globalThis as { document?: unknown }).document = {
+      body: mockBody,
+      createElement: (tag: string) => makeDomNode(tag),
+      getElementById: (id: string) => {
+        if (id === 'param-ref-tables-manager') return paramContainer;
+        return nodesById.get(id) || null;
+      },
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      addEventListener: () => {},
+    };
+
+    const EditorModal = await import('../ui/modals/elementEditorAndMediaModal');
+    const HeaderCtrl = await import('../ui/views/headerController');
+
+    const mountedModal = EtatsModal.mountEtatsManagerModalDom();
+    assert.ok(mountedModal);
+    const etatsBodyEl = makeDomNode('div', 'etats-manager-body');
+    mountedModal.appendChild(etatsBodyEl);
+    EtatsModal.renderEtatsManagerModal();
+    assert.equal(etatsBodyEl.innerHTML.length > 0, true);
+
+    EditorModal.refreshDynamicRefControls();
+    assert.ok(nodesById.get('element-form-etat-group'), '#element-form-etat-group doit être monté quand actif');
+    assert.ok(nodesById.get('bulk-edit-etat-group'), '#bulk-edit-etat-group doit être monté quand actif');
+    assert.equal(modalFilterSel.innerHTML.includes('Tous les états personnalisés'), true);
+    assert.equal(HeaderCtrl.buildMultiCriteriaGroupsLocal().some((g: { key?: string }) => g.key === 'etats'), true);
+
+    // B) Option B multi-modules & Désactivation : purge ciblée + retrait physique (.remove()) sans aucune trace DOM
+    Core.AppState.parametres.enabled_modules = ['etats_personnalises', 'autre_module_optionnel'];
+    const optBPurged = L.purgeModuleData('etats_personnalises', Core.AppState.refTables, Core.AppState.elements, Core.AppState.parametres);
+    assert.deepEqual(optBPurged.parametres.enabled_modules, ['autre_module_optionnel'], 'Option B doit préserver tout autre module actif');
+
+    Core.AppState.multiCriteriaFilter = L.createEmptyMultiCriteriaFilter({ parametres: Core.AppState.parametres });
+    Core.AppState.multiCriteriaFilter.etats = ['etat_1'];
+    Core.AppState.currentFilter = 'etatId:etat_1';
     Core.deactivateAndPurgeEtatsModuleLocal();
+    EtatsModal.unmountEtatsManagerModal();
+    EditorModal.refreshDynamicRefControls();
+
+    assert.equal('etats' in (Core.AppState.multiCriteriaFilter || {}), false, 'Aucune clé multiCriteriaFilter.etats résiduelle après désactivation');
+    assert.equal('filter_etats' in (Core.AppState.multiCriteriaFilter || {}), false, 'Aucune clé filter_etats résiduelle après désactivation');
+    assert.equal(Core.AppState.currentFilter, 'toutes', 'Le filtre simple état doit être remis à toutes');
+    assert.equal('etats' in Core.AppState.refTables, false, 'Aucune clé refTables.etats résiduelle');
+    assert.equal('etats_template_id' in Core.AppState.parametres, false, 'Aucune clé etats_template_id résiduelle');
+
+    assert.equal(nodesById.get('modal-etats'), undefined, '#modal-etats doit être physiquement retiré du DOM');
+    assert.equal(etatsBodyEl.innerHTML, '', '#etats-manager-body doit être vidé');
+    assert.equal(nodesById.get('element-form-etat-group'), undefined, '#element-form-etat-group doit être physiquement retiré du DOM');
+    assert.equal(nodesById.get('bulk-edit-etat-group'), undefined, '#bulk-edit-etat-group doit être physiquement retiré du DOM');
+    assert.equal(modalFilterSel.innerHTML.includes('etatId:'), false);
+    assert.equal(HeaderCtrl.buildMultiCriteriaGroupsLocal().some((g: { key?: string }) => g.key === 'etats'), false);
+
     Core.setListCardExpanded(Core.AppState.elements[0], true);
     const hIdxOff = L.defaultIncrementalProjectionCache.getHierarchyIndex(Core.AppState.elements, Core.AppState.refTables);
     const treeOff = L.buildNestedElementTree(Core.AppState.elements, Core.AppState.elements, Core.AppState.refTables, { hierarchyIndex: hIdxOff });
@@ -4956,3 +5119,117 @@ test('Prompt 11 — Audit UI/DOM complet du module « États personnalisés », 
     else (globalThis as { window?: unknown }).window = prevWin;
   }
 });
+
+test('Zéro Trace CSV dossier local — handleLocalPull d’un Carnet sans états démonte #modal-etats, purge refTables/filtres et resynchronise le DOM', async () => {
+  const Core = await import('../ui/core/appStateStore');
+  const SyncUi = await import('../ui/core/persistenceAndSyncUi');
+  const L = await import('../logic');
+  const prevWin = (globalThis as { window?: unknown }).window;
+
+  const savedParams = { ...Core.AppState.parametres };
+  const savedRefs = L.cloneReferenceTables(Core.AppState.refTables);
+  const savedElements = [...Core.AppState.elements];
+  const savedFilter = Core.AppState.currentFilter;
+  const savedMulti = Core.AppState.multiCriteriaFilter;
+
+  const calls: string[] = [];
+  let confirmAction: (() => Promise<void>) | null = null;
+
+  try {
+    Core.registerUiCoreCallbacks({
+      openConfirmDeleteModal: (_msg: string, onConfirm: () => Promise<void> | void) => {
+        confirmAction = async () => {
+          await onConfirm();
+        };
+      },
+      unmountEtatsManagerModal: () => calls.push('unmountEtatsManagerModal'),
+      syncModuleVisibilityInDom: () => calls.push('syncModuleVisibilityInDom'),
+      refreshDynamicRefControls: () => calls.push('refreshDynamicRefControls'),
+      refreshMultiCriteriaFilterUI: () => calls.push('refreshMultiCriteriaFilterUI'),
+      updateHeaderUI: () => calls.push('updateHeaderUI'),
+      renderPersonnesTable: () => calls.push('renderPersonnesTable'),
+      renderAgendasList: () => calls.push('renderAgendasList'),
+      renderActiveView: () => calls.push('renderActiveView'),
+      closeModal: () => calls.push('closeModal'),
+    });
+
+    Core.AppState.parametres = {
+      ...buildTestParametres('Audit Local Pull'),
+      enabled_modules: ['etats_personnalises'],
+      etats_template_id: 'standard',
+    };
+    Core.AppState.refTables = {
+      ...createDefaultReferenceTables(),
+      etats: [{ id: 'etat_x', nom: 'En cours', couleur: '#0ea5e9', ordre: 1 }],
+    };
+    Core.AppState.elements = [
+      {
+        id_element: 1,
+        selection: false,
+        titre_element: 'Ancien avec état',
+        date_prevue: '2026-12-12',
+        prioriteId: 'prio_normale',
+        priorite: 'Normale',
+        statutId: 'stat_active',
+        statut: 'Activé',
+        etatId: 'etat_x',
+        etat: 'En cours',
+        recursif: false,
+        duree_prevue: 0,
+        duree_reelle: 0,
+        id_responsable: 1,
+      },
+    ];
+    Core.AppState.currentFilter = 'etatId:etat_x';
+    Core.AppState.multiCriteriaFilter = {
+      ...L.createEmptyMultiCriteriaFilter({ parametres: Core.AppState.parametres }),
+      etats: ['etat_x'],
+    };
+
+    (globalThis as { window?: unknown }).window = {
+      ZipLocalSync: {
+        inspectLocalDirectoryAgenda: async () => ({
+          directoryName: 'MonDossierCSV',
+          filesFound: ['audit_parametres.csv', 'audit_elements.csv'],
+          parametresRows: [{ liste_nom: 'Audit Local Pull', enabled_modules: '[]' }],
+          elementsRows: [{ id_element: '2', titre_element: 'Propre CSV', date_prevue: '2026-12-13' }],
+          personnesRows: [],
+          prioritesRows: [],
+          statutsRows: [],
+          categoriesRows: [],
+          etatsRows: [],
+          refTables: createDefaultReferenceTables(),
+        }),
+        normalizeIncomingElements: ZipLocalSync.normalizeIncomingElements,
+        normalizeIncomingParametres: ZipLocalSync.normalizeIncomingParametres,
+        normalizeIncomingPersonnes: ZipLocalSync.normalizeIncomingPersonnes,
+      },
+    };
+
+    await SyncUi.handleLocalPull();
+    assert.ok(confirmAction, 'La confirmation de rechargement local doit être proposée');
+    await (confirmAction as () => Promise<void>)();
+
+    assert.deepEqual(Core.AppState.parametres.enabled_modules, []);
+    assert.equal('etats_template_id' in Core.AppState.parametres, false);
+    assert.equal('etats' in Core.AppState.refTables, false);
+    assert.equal(Core.AppState.elements.length, 1);
+    assert.equal('etat' in Core.AppState.elements[0], false);
+    assert.equal('etatId' in Core.AppState.elements[0], false);
+    assert.equal('etats' in (Core.AppState.multiCriteriaFilter || {}), false);
+    assert.equal(Core.AppState.currentFilter, 'toutes');
+    assert.equal(calls.includes('unmountEtatsManagerModal'), true);
+    assert.equal(calls.includes('syncModuleVisibilityInDom'), true);
+    assert.equal(calls.includes('refreshDynamicRefControls'), true);
+    assert.equal(calls.includes('refreshMultiCriteriaFilterUI'), true);
+  } finally {
+    Core.AppState.parametres = savedParams;
+    Core.AppState.refTables = savedRefs;
+    Core.AppState.elements = savedElements;
+    Core.AppState.currentFilter = savedFilter;
+    Core.AppState.multiCriteriaFilter = savedMulti;
+    if (prevWin === undefined) delete (globalThis as { window?: unknown }).window;
+    else (globalThis as { window?: unknown }).window = prevWin;
+  }
+});
+

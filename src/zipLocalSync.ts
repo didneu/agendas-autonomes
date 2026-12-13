@@ -80,6 +80,8 @@ import {
   serializeMainMenuFavoritesParam,
   serializeTableToStandardCsv,
   TABLE_DEFAULT_COLUMNS,
+  getElementExportColumnsForModules,
+  getParametresExportColumnsForModules,
   upgradeHeaderRowsVisibilityForLayout,
   UTF8_BOM,
   type AgendaReferenceTables,
@@ -822,19 +824,31 @@ const ZipLocalSync = {
             isGlobal: false,
             now,
           });
-      const paramsRow = [
-        serializeCsvParametresRow(options.parametres, effectiveAgendaName, finalName, {
-          etatsActive: hasEtatsTable,
-        }),
-      ];
+      const paramsRowObj = serializeCsvParametresRow(options.parametres, effectiveAgendaName, finalName, {
+        etatsActive: hasEtatsTable,
+      });
+      const paramsRow = [paramsRowObj];
+      const csvParamCols =
+        paramsRowObj.enabled_modules !== undefined
+          ? getParametresExportColumnsForModules({
+              ...options.parametres,
+              enabled_modules: normalizeEnabledModuleIds(paramsRowObj.enabled_modules),
+            })
+          : TABLE_DEFAULT_COLUMNS.parametres;
 
-      const csvElementCols = [...TABLE_DEFAULT_COLUMNS.elements, 'medias'];
+      const csvElementCols = [
+        ...getElementExportColumnsForModules({
+          parametres: options.parametres,
+          refTables: synced.refTables,
+        }),
+        'medias',
+      ];
       const csvPersonCols = [...TABLE_DEFAULT_COLUMNS.personnes, 'medias'];
       const zipEntries: ZipInputEntry[] = [
         {
           name: 'parametres.csv',
           data: ensureUtf8BomCsvText(
-            serializeTableToStandardCsv(paramsRow, TABLE_DEFAULT_COLUMNS.parametres, ',', true)
+            serializeTableToStandardCsv(paramsRow, csvParamCols, ',', true)
           ),
           lastModified: now,
         },
@@ -1131,19 +1145,31 @@ const ZipLocalSync = {
         effectiveDateIso
       );
 
-      const paramsRow = [
-        serializeCsvParametresRow(item.parametres, effectiveAgendaName, individualZipName, {
-          etatsActive: hasEtatsTable,
-        }),
-      ];
+      const paramsRowObj = serializeCsvParametresRow(item.parametres, effectiveAgendaName, individualZipName, {
+        etatsActive: hasEtatsTable,
+      });
+      const paramsRow = [paramsRowObj];
+      const csvParamCols =
+        paramsRowObj.enabled_modules !== undefined
+          ? getParametresExportColumnsForModules({
+              ...item.parametres,
+              enabled_modules: normalizeEnabledModuleIds(paramsRowObj.enabled_modules),
+            })
+          : TABLE_DEFAULT_COLUMNS.parametres;
 
-      const csvElementCols = [...TABLE_DEFAULT_COLUMNS.elements, 'medias'];
+      const csvElementCols = [
+        ...getElementExportColumnsForModules({
+          parametres: item.parametres,
+          refTables: synced.refTables,
+        }),
+        'medias',
+      ];
       const csvPersonCols = [...TABLE_DEFAULT_COLUMNS.personnes, 'medias'];
       zipEntries.push(
         {
           name: `${folderName}/parametres.csv`,
           data: ensureUtf8BomCsvText(
-            serializeTableToStandardCsv(paramsRow, TABLE_DEFAULT_COLUMNS.parametres, ',', true)
+            serializeTableToStandardCsv(paramsRow, csvParamCols, ',', true)
           ),
           lastModified: now,
         },
@@ -1473,13 +1499,31 @@ const ZipLocalSync = {
     });
     const hasEtatsTable = Array.isArray(synced.refTables.etats);
 
+    const paramsRowObj = serializeCsvParametresRow(options.parametres, options.agendaName, undefined, {
+      etatsActive: hasEtatsTable,
+    });
+    const csvParamCols =
+      paramsRowObj.enabled_modules !== undefined
+        ? getParametresExportColumnsForModules({
+            ...options.parametres,
+            enabled_modules: normalizeEnabledModuleIds(paramsRowObj.enabled_modules),
+          })
+        : TABLE_DEFAULT_COLUMNS.parametres;
+    const csvElementCols = [
+      ...getElementExportColumnsForModules({
+        parametres: options.parametres,
+        refTables: synced.refTables,
+      }),
+      'medias',
+    ];
+
     const filesToWrite: Array<{ filename: string; content: string }> = [
       {
         filename: `${cleanPrefix}_parametres.csv`,
         content: ensureUtf8BomCsvText(
           serializeTableToStandardCsv(
-            [serializeCsvParametresRow(options.parametres, options.agendaName, undefined, { etatsActive: hasEtatsTable })],
-            TABLE_DEFAULT_COLUMNS.parametres,
+            [paramsRowObj],
+            csvParamCols,
             ',',
             true
           )
@@ -1488,7 +1532,7 @@ const ZipLocalSync = {
       {
         filename: `${cleanPrefix}_elements.csv`,
         content: ensureUtf8BomCsvText(
-          serializeTableToStandardCsv(serializeCsvElements(synced.elements), [...TABLE_DEFAULT_COLUMNS.elements, 'medias'], ',', true)
+          serializeTableToStandardCsv(serializeCsvElements(synced.elements), csvElementCols, ',', true)
         ),
       },
       {
@@ -1533,6 +1577,24 @@ const ZipLocalSync = {
     ];
 
     const dirHandleRef = linkedDirectoryHandle;
+    const safeRawPrefix =
+      String(options.agendaName || '')
+        .replace(/[/\\:\x00-\x1f\x7f]/g, '_')
+        .replace(/\.{2,}/g, '_')
+        .trim() || cleanPrefix;
+    if (!hasEtatsTable && typeof dirHandleRef.removeEntry === 'function') {
+      const obsoleteEtatFiles = Array.from(
+        new Set([`${cleanPrefix}_etats.csv`, `${safeRawPrefix}_etats.csv`])
+      );
+      for (const obsoleteName of obsoleteEtatFiles) {
+        try {
+          await dirHandleRef.removeEntry(obsoleteName);
+        } catch {
+          // Ignore si absent ou restriction SAF
+        }
+      }
+    }
+
     const filesWritten: string[] = [];
     for (const f of filesToWrite) {
       await writeSafCompatibleCsvFile(dirHandleRef, f.filename, f.content);

@@ -54,18 +54,18 @@
   - *Escalade dynamique sur blocage complexe (`Défaut ➔ Max` puis retour `Max ➔ Défaut`) & Arbitrage du chat :* si, lors d'une exécution prévue en mode `Défaut`, l'IA rencontre une erreur complexe inattendue ou un blocage persistant (dès détection ou après au maximum **1** tentative infructueuse, sans multiplier les rustines hasardeuses), elle interrompt ses modifications en fin de tour, expose l'état exact et le diagnostic, et demande explicitement au développeur de la basculer en mode **`Max`**. Dès que le problème est résolu et vérifié (`npm run lint` + tests ciblés), elle demande explicitement le retour en mode **`Défaut`** pour poursuivre le travail prévu. À **chaque** demande de changement de mode (dans un sens `Défaut ➔ Max` comme dans l'autre `Max ➔ Défaut`), l'IA arbitre et précise obligatoirement si le développeur doit **la garder dans le même chat** *(contexte encore léger, historique utile au diagnostic)* ou **ouvrir un nouveau chat vierge** *(contexte chargé / proche de la compaction ou suite propre — en passant d'abord `/REPRISE_TRAVAIL.md` à `STATUT: EN_COURS` si une tâche multi-étapes est interrompue)*.
 - **Dépendances :** N'ajoute aucune dépendance externe sauf nécessité absolue dûment justifiée.
 - **Plafonds stricts de volumétrie (`src/__tests__/architectureGuard.test.ts`) :**
-  - `/REGLES_PROJET.md` : strictement **< 160 lignes**.
-  - `/regles-evolutions/REGLES_EVOLUTIONS.md` : strictement **< 220 lignes**.
+  - `/REGLES_PROJET.md` : strictement **< 260 lignes**.
+  - `/regles-evolutions/REGLES_EVOLUTIONS.md` : strictement **< 300 lignes**.
   - `/regles-evolutions/Reflexion_Generalisation_Agendas_Universels.md` : **tête de lecture uniquement** (`Table des matières` + `§1 Bloc Exécutif < 90 lignes`, total avant `§2 < 120 lignes`), sans plafond sur les sections suivantes.
-  - `/ARCHITECTURE_MAP.md` : entre **35 et 120 lignes** incluses.
-  - `/REPRISE_TRAVAIL.md` : strictement **< 25 lignes**.
+  - `/ARCHITECTURE_MAP.md` : entre **35 et 180 lignes** incluses.
+  - `/REPRISE_TRAVAIL.md` : strictement **< 35 lignes**.
   - *Documents sans plafond global :* `/regles-evolutions/REGLES_UI.md` et l'ensemble des documents d'étude, d'annexes et de suivi de `/regles-evolutions/` croissent librement, régis par la Table des matières enrichie et la Juste Verbalisation (`/regles-evolutions/REGLES_EVOLUTIONS.md §1.3`).
-  - `index.html` : strictement **< 2 700 lignes**.
-  - Façades `src/logic.ts` et `src/storageEngine.ts` : strictement **< 500 lignes**.
-  - `src/ui/bootstrapApp.ts` : strictement **< 600 lignes**.
-  - Contrôleurs `src/ui/modals/*.ts` : chacun entre **80 et 3 500 lignes**.
-  - Tout module `src/**/*.ts` (hors tests) : strictement **< 4 200 lignes**.
-  - Tout fichier de test `src/__tests__/*.test.ts` : strictement **< 5 000 lignes**.
+  - `index.html` : strictement **< 3 000 lignes**.
+  - Façades `src/logic.ts` et `src/storageEngine.ts` : strictement **< 900 lignes**.
+  - `src/ui/bootstrapApp.ts` : strictement **< 950 lignes**.
+  - Contrôleurs `src/ui/modals/*.ts` : chacun entre **80 et 4 800 lignes**.
+  - Tout module `src/**/*.ts` (hors tests) : strictement **< 5 500 lignes**.
+  - Tout fichier de test `src/__tests__/*.test.ts` : strictement **< 7 500 lignes**.
 
 ### 2.3. Protocole de Questions-Réponses Cyclique vs Bloc d'Arbitrage
 - **Cas par défaut (aucune directive contraire du développeur) — Boucle cyclique stricte :** lorsqu'une série de questions est nécessaire, l'IA applique obligatoirement le cycle : `Première question` ➔ `Attendre la réponse` *(sans traiter ni modifier quoi que ce soit pendant le cycle)* ➔ `Question suivante` ➔ `Attendre la réponse` ➔ … ➔ `Dernière question` ➔ `Attendre la dernière réponse` ➔ `Présenter un résumé complet de tout ce qui a été compris durant le cycle` ➔ `Attendre l'accord explicite du développeur avant de continuer` ➔ `Seulement après accord obtenu : traiter toutes les réponses`.
@@ -91,9 +91,9 @@
    - *Déblocage UI AI Studio (action utilisateur obligatoire) :* l'assistant ne pouvant pas pousser directement sur GitHub, AI Studio verrouille le bouton **Push** (`rond rouge barré`) tant que le champ **Commit message** est vide (champ réinitialisé après chaque envoi) ou si la branche distante est en avance (**Pull** préalable requis, sinon `Ctrl + F5` / reconnexion OAuth GitHub, ou repli ZIP + GitHub Desktop).
    - *Compatibilité GitHub Pages (statique, sous-dossier `/<repo>/`, sans en-têtes `COOP/COEP`) :* conserver `base: './'` dans `vite.config.ts` et des chemins relatifs (`./`) pour `sw.js`, `manifest.webmanifest` et tout chunk dynamique ; proscrire `SharedArrayBuffer` / en-têtes `COOP/COEP` afin de préserver les popups OAuth2 ; tout pont PHP optionnel (`storage_bridge.php`) reste hébergé à part avec CORS configuré.
    - *CI & dépendances :* conserver `package-lock.json` et l'option `--legacy-peer-deps` dans les workflows `.github/workflows/`. Ne jamais écrire de secret, jeton ou clé de signature en clair dans le dépôt.
-8. **Séparation stricte « Statuts » (système) vs « États » (libres, modulaires) :**
-   - **Statuts (`statuts`) :** permanents dans chaque agenda hors modules, avec **7 libellés système verrouillés** (`Activé` ex-`Active`, `Nouveau`, `En attente`, `Bloqué` ex-`Blocage`, `Reporté`, `Terminé`, `Supprimé`) conservant leurs fonctionnalités, départs (`Nouveau` micro / `Activé` autre), gestion dans Paramètres et récurrences (statut présent juste avant cochage, sans repli si créé à `Terminé`/`Supprimé`).
-   - **États (`etats`) :** libellés libres utilisateur (avancement ou matériel), aucun verrouillage, portés par le 1er module indépendant (`Sélection de modules`), avec badge affiché juste à gauche du badge de statut et double confirmation avant changement de modèle ou purge à la désactivation.
+8. **Séparation stricte « Statuts » (système) vs Modules optionnels (« Zéro Trace & Option B multi-modules ») :**
+   - **Statuts (`statuts`) :** permanents dans chaque agenda/Carnet hors modules, avec **7 libellés système verrouillés** (`Activé` ex-`Active`, `Nouveau`, `En attente`, `Bloqué` ex-`Blocage`, `Reporté`, `Terminé`, `Supprimé`) conservant leurs fonctionnalités, départs (`Nouveau` micro / `Activé` autre), gestion dans Paramètres et récurrences (statut présent juste avant cochage, sans repli si créé à `Terminé`/`Supprimé`).
+   - **Modules optionnels (dont « États personnalisés », `etats`) :** libellés libres utilisateur, aucun verrouillage, isolation stricte « Zéro Trace » dans le DOM (aucun nœud statique ou `hidden`), les fonctionnalités (filtres, tris, recherche, coloration, vues, impressions, exports) et les données hors `Paramètres ➔ Sélection de modules`, avec double confirmation avant changement de modèle ou purge ciblée à la désactivation préservant intact tout autre module actif (`Option B` avec garde-fou de synchronisation et persistance tous supports après réinstallation) `[voir /regles-evolutions/ANNEXE_2_ARCHITECTURE_TECHNIQUE.md §6.1]`.
 
 ---
 

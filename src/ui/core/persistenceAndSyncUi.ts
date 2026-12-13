@@ -8,6 +8,7 @@
 import {
   DEFAULT_INITIAL_AGENDA_ID,
   DEFAULT_INITIAL_AGENDA_NAME,
+  defaultIncrementalProjectionCache,
 } from '../../logic.ts';
 import { appPowerGovernor } from '../../storageEngine.ts';
 
@@ -18,6 +19,7 @@ import {
   applyAgendaRecordToAppState,
   ensureReferenceTablesForElements,
   getUiCoreCallbacks,
+  isEtatsModuleEnabledLocal,
   isLongPressSuppressingClick,
   registerUiCoreCallbacks,
   showToast,
@@ -397,9 +399,18 @@ export async function handleLocalPull(): Promise<void> {
           res.elementsRows.length > 0
             ? win.ZipLocalSync.normalizeIncomingElements(res.elementsRows)
             : AppState.elements;
+        const nextParametres =
+          res.parametresRows.length > 0
+            ? win.ZipLocalSync.normalizeIncomingParametres(
+                res.parametresRows[0],
+                agendaNom,
+                AppState.parametres
+              )
+            : AppState.parametres;
         const ensured = ensureReferenceTablesForElements(
           res.refTables || AppState.refTables,
-          incomingElements
+          incomingElements,
+          nextParametres ? { parametres: nextParametres } : undefined
         );
         const nextElementIds = new Set(
           (ensured.elements || [])
@@ -410,17 +421,16 @@ export async function handleLocalPull(): Promise<void> {
         if (removedElementIds.length > 0 && win.OfflineDB?.recordDeletedElementIds) {
           win.OfflineDB.recordDeletedElementIds(AppState.activeAgendaId, removedElementIds);
         }
+        AppState.parametres = nextParametres;
         AppState.refTables = ensured.refTables;
-        AppState.elements = sortElementsWithAppState(ensured.elements);
+        AppState.elements = ensured.elements;
         if (res.personnesRows.length > 0) {
           AppState.personnes = win.ZipLocalSync.normalizeIncomingPersonnes(res.personnesRows);
         }
+        syncRefTablesAndElements();
+        defaultIncrementalProjectionCache.clear();
+        AppState.elements = sortElementsWithAppState(AppState.elements);
         if (res.parametresRows.length > 0) {
-          AppState.parametres = win.ZipLocalSync.normalizeIncomingParametres(
-            res.parametresRows[0],
-            agendaNom,
-            AppState.parametres
-          );
           if (AppState.parametres?.header_layout && cb.normalizeHeaderLayoutLocal) {
             const normHdr = cb.normalizeHeaderLayoutLocal(AppState.parametres.header_layout);
             cb.setCurrentHeaderLayout?.(normHdr);
@@ -442,7 +452,12 @@ export async function handleLocalPull(): Promise<void> {
             cb.applyHeaderRowsVisibilityToDOM?.(normVis);
           }
         }
+        if (!isEtatsModuleEnabledLocal()) {
+          cb.unmountEtatsManagerModal?.();
+        }
+        cb.syncModuleVisibilityInDom?.();
         cb.refreshDynamicRefControls?.();
+        cb.refreshMultiCriteriaFilterUI?.();
         if (win.OfflineDB) {
           await win.OfflineDB.saveActiveAgenda(AppState.activeAgendaId, AppState, { markDirty: false });
           win.OfflineDB.markExportedOrSynced();

@@ -232,13 +232,18 @@ export {
   UTF8_BOM,
   REF_TABLE_CSV_COLUMNS,
   TABLE_DEFAULT_COLUMNS,
+  isEtatsModuleEnabledInSpreadsheetCtx,
+  getElementExportColumnsForModules,
+  getParametresExportColumnsForModules,
   serializeTableToStandardCsv,
   detectCsvDelimiter,
   parseUniversalCsv,
   serializeTableToCsv,
   parseCsvWithDelimiter,
   type ElementMappableFieldDef,
+  ELEMENT_MODULE_MAPPABLE_FIELDS,
   ELEMENT_MAPPABLE_FIELDS,
+  getElementMappableFieldsForModules,
   normalizeExcelDateValue,
   autoDetectExcelMapping,
   applyExcelMappingToRows,
@@ -270,12 +275,14 @@ export {
 
 export {
   type ArchetypeModuleId, type ArchetypeModuleCatalogEntry, ARCHETYPE_MODULES_CATALOG,
+  getArchetypeModuleCatalogEntry,
   type SystemLockedStatusCode, type SystemLockedStatusSpec, SYSTEM_LOCKED_STATUS_SPECS,
   type EtatCycleTemplateId, type EtatCycleTemplate, ETAT_CYCLE_TEMPLATES,
   getSystemLockedStatusSpec, isSystemLockedStatusItem,
   normalizeEnabledModuleIds, isArchetypeModuleEnabled,
   extractCustomLegacyStatusItems, getEtatCycleTemplate, applyEtatTemplateToList,
-  type PurgeEtatsModuleDataResult, purgeEtatsModuleData,
+  type PurgeModuleDataResult, type PurgeEtatsModuleDataResult,
+  purgeModuleData, sanitizeInactiveModulesInData, purgeEtatsModuleData,
 } from './domain/modulesAndStates.ts';
 
 export {
@@ -289,6 +296,7 @@ export {
 
 export {
   ALL_SORT_CRITERION_FIELDS,
+  getAvailableSortCriterionFields,
   DEFAULT_SORT_CONFIG,
   cloneDefaultSortConfig,
   normalizeCustomSortConfig,
@@ -447,6 +455,8 @@ export {
   type SpreadsheetTargetFieldKey,
   type SpreadsheetFieldDefinition,
   SPREADSHEET_TARGET_FIELDS,
+  ETAT_SPREADSHEET_TARGET_FIELD,
+  getSpreadsheetTargetFieldsForModules,
   buildSpreadsheetColumnLetterLabel,
   normalizeLexicalToken,
   autoDetectAdvancedColumnMapping,

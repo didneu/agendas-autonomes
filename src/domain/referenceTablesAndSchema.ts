@@ -1105,7 +1105,7 @@ export const UTF8_BOM = '\uFEFF';
 export const REF_TABLE_CSV_COLUMNS: string[] = ['id', 'nom', 'couleur', 'systemCode', 'ordre', 'customOrder'];
 
 export const TABLE_DEFAULT_COLUMNS: Record<
-  'elements' | 'personnes' | 'parametres' | 'priorites' | 'statuts' | 'categories',
+  'elements' | 'personnes' | 'parametres' | 'priorites' | 'statuts' | 'categories' | 'etats',
   string[]
 > = {
   elements: [
@@ -1140,7 +1140,49 @@ export const TABLE_DEFAULT_COLUMNS: Record<
   priorites: [...REF_TABLE_CSV_COLUMNS],
   statuts: [...REF_TABLE_CSV_COLUMNS],
   categories: [...REF_TABLE_CSV_COLUMNS],
+  etats: [...REF_TABLE_CSV_COLUMNS],
 };
+
+export function isEtatsModuleEnabledInSpreadsheetCtx(options?: {
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
+  refTables?: Partial<AgendaReferenceTables> | null;
+}): boolean {
+  if (options?.enabledModules !== undefined && options.enabledModules !== null) {
+    return normalizeEnabledModuleIds(options.enabledModules).includes('etats_personnalises');
+  }
+  if (options?.parametres !== undefined && options.parametres !== null) {
+    const rawMods: unknown = options.parametres.enabled_modules;
+    if (Array.isArray(rawMods) || (typeof rawMods === 'string' && rawMods.trim().startsWith('['))) {
+      return normalizeEnabledModuleIds(rawMods).includes('etats_personnalises');
+    }
+    return false;
+  }
+  return Array.isArray(options?.refTables?.etats);
+}
+
+export function getElementExportColumnsForModules(options?: {
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
+  refTables?: Partial<AgendaReferenceTables> | null;
+}): string[] {
+  const baseCols = [...TABLE_DEFAULT_COLUMNS.elements];
+  if (!isEtatsModuleEnabledInSpreadsheetCtx(options)) {
+    return baseCols;
+  }
+  const statutIdx = baseCols.indexOf('statutId');
+  const insertIdx = statutIdx >= 0 ? statutIdx + 1 : baseCols.length;
+  baseCols.splice(insertIdx, 0, 'etat', 'etatId');
+  return baseCols;
+}
+
+export function getParametresExportColumnsForModules(parametres?: Partial<Parametres> | null): string[] {
+  const cols = [...TABLE_DEFAULT_COLUMNS.parametres, 'enabled_modules'];
+  if (isArchetypeModuleEnabled(parametres, 'etats_personnalises')) {
+    cols.push('etats_template_id');
+  }
+  return cols;
+}
 
 function escapeCsvCell(val: unknown, delimiter: string): string {
   if (val === null || val === undefined) return '';
@@ -1354,6 +1396,11 @@ export interface ElementMappableFieldDef {
   required?: boolean;
 }
 
+export const ELEMENT_MODULE_MAPPABLE_FIELDS: ReadonlyArray<ElementMappableFieldDef & { moduleId: string }> = [
+  { field: 'etat', label: 'État personnalisé', moduleId: 'etats_personnalises' },
+  { field: 'etatId', label: 'ID État personnalisé (table de référence)', moduleId: 'etats_personnalises' },
+];
+
 export const ELEMENT_MAPPABLE_FIELDS: readonly ElementMappableFieldDef[] = [
   { field: 'titre_element', label: "Titre de l'élément", required: true },
   { field: 'date_prevue', label: 'Date prévue (YYYY-MM-DD)' },
@@ -1390,6 +1437,26 @@ export const ELEMENT_MAPPABLE_FIELDS: readonly ElementMappableFieldDef[] = [
   { field: 'medias', label: 'Pièces jointes médias (JSON)' },
   { field: 'id_element', label: 'ID Élément' },
 ];
+
+export function getElementMappableFieldsForModules(options?: {
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
+}): ElementMappableFieldDef[] {
+  const etatsEnabled = options
+    ? isEtatsModuleEnabledInSpreadsheetCtx(options)
+    : false;
+  if (!etatsEnabled) {
+    return [...ELEMENT_MAPPABLE_FIELDS];
+  }
+  const fields: ElementMappableFieldDef[] = [];
+  for (const f of ELEMENT_MAPPABLE_FIELDS) {
+    fields.push(f);
+    if (f.field === 'statutId') {
+      fields.push(...ELEMENT_MODULE_MAPPABLE_FIELDS);
+    }
+  }
+  return fields;
+}
 
 function normalizeHeaderToken(raw: string): string {
   return (raw || '')
@@ -1548,9 +1615,27 @@ function remapLegacyMappingField(targetField: string): string {
 
 export function autoDetectExcelMapping(
   headers: string[],
-  savedMapping?: Record<string, string>
+  savedMapping?: Record<string, string>,
+  options?: {
+    parametres?: Partial<Parametres> | null;
+    enabledModules?: readonly string[] | null;
+  }
 ): Record<string, string> {
-  const allowed = new Set<string>(ELEMENT_MAPPABLE_FIELDS.map((f) => String(f.field)));
+  const allowedFields = getElementMappableFieldsForModules(options);
+  const etatsEnabled = allowedFields.some((f) => f.field === 'etat');
+  const allowed = new Set<string>(allowedFields.map((f) => String(f.field)));
+  const activeSynonyms: Array<{ field: keyof AgendaElement; tokens: string[] }> = etatsEnabled
+    ? [
+        ...EXCEL_HEADER_SYNONYMS.map((def) =>
+          def.field === 'statut'
+            ? { field: def.field, tokens: def.tokens.filter((t) => t !== 'etat') }
+            : def
+        ),
+        { field: 'etat', tokens: ['etat', 'etat_personnalise', 'etat_cycle'] },
+        { field: 'etatId', tokens: ['etatid', 'etat_id'] },
+      ]
+    : EXCEL_HEADER_SYNONYMS;
+
   const result: Record<string, string> = {};
   const usedTargets = new Set<string>();
 
@@ -1564,7 +1649,7 @@ export function autoDetectExcelMapping(
     }
     const norm = normalizeHeaderToken(h);
     let matchedField = '';
-    for (const def of EXCEL_HEADER_SYNONYMS) {
+    for (const def of activeSynonyms) {
       if (def.tokens.includes(norm) && !usedTargets.has(String(def.field))) {
         matchedField = String(def.field);
         break;
@@ -1583,14 +1668,22 @@ export function autoDetectExcelMapping(
 
 export function applyExcelMappingToRows(
   rows: Record<string, unknown>[],
-  mapping: Record<string, string>
+  mapping: Record<string, string>,
+  options?: {
+    parametres?: Partial<Parametres> | null;
+    enabledModules?: readonly string[] | null;
+  }
 ): Partial<AgendaElement>[] {
+  const hasExplicitModuleCtx =
+    options !== undefined && (options.parametres !== undefined || options.enabledModules !== undefined);
+  const etatsEnabled = hasExplicitModuleCtx ? isEtatsModuleEnabledInSpreadsheetCtx(options) : true;
   return (rows || [])
     .map((row) => {
       const element: Partial<AgendaElement> = {};
       for (const [colName, rawTargetField] of Object.entries(mapping || {})) {
         const targetField = remapLegacyMappingField(rawTargetField);
         if (!targetField) continue;
+        if (!etatsEnabled && (targetField === 'etat' || targetField === 'etatId')) continue;
         const val = row[colName];
         if (val === undefined || val === null || String(val).trim() === '') continue;
 

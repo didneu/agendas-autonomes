@@ -18,6 +18,7 @@ import {
   formatRecurrenceHumanSummary,
   generateVirtualRecurrences as domainGenerateVirtualRecurrences,
   getElementColorCriterionLabel,
+  getSpreadsheetTargetFieldsForModules,
   isDefaultSortConfig,
   isLegacyDefaultHeaderLayout,
   mergeTwoRefTableLists,
@@ -75,6 +76,7 @@ import {
   normalizeNonWorkingDays,
   showToast,
   sortElementsWithAppState,
+  syncRefTablesAndElements,
 } from './appStateStore.ts';
 
 import { clayIconSvg } from './clay3dIcons.ts';
@@ -1171,9 +1173,56 @@ let pendingMissingFieldRules: Partial<
 > = {};
 let pendingPeriodicityOverridesText: Record<string, string> = {};
 let pendingPeriodicityFallbackText = '';
+let lastExportFieldsEtatsActive: boolean | null = null;
 let selectedExportFields: Set<SpreadsheetTargetFieldKey> = new Set(
   SPREADSHEET_TARGET_FIELDS.map((f) => f.key)
 );
+
+function getActiveSpreadsheetTargetFields(parametresOverride?: Partial<Parametres> | null) {
+  return getSpreadsheetTargetFieldsForModules({
+    parametres: parametresOverride !== undefined ? parametresOverride : AppState.parametres,
+  });
+}
+
+function resolveEffectiveExcelImportParametres(mode?: 'merge' | 'replace'): Partial<Parametres> {
+  const effectiveMode =
+    mode ||
+    (typeof document !== 'undefined' &&
+    document.querySelector<HTMLInputElement>('input[name="excel-import-mode"]:checked')?.value === 'replace'
+      ? 'replace'
+      : 'merge');
+  if (effectiveMode === 'replace' && pendingExcelInspection?.importedParametres) {
+    return { ...(AppState.parametres || {}), ...pendingExcelInspection.importedParametres };
+  }
+  return AppState.parametres || {};
+}
+
+function resolveEffectiveGsheetImportParametres(mode?: 'merge' | 'replace'): Partial<Parametres> {
+  const effectiveMode =
+    mode ||
+    (typeof document !== 'undefined' &&
+    document.querySelector<HTMLInputElement>('input[name="gsheet-import-mode"]:checked')?.value === 'replace'
+      ? 'replace'
+      : 'merge');
+  if (effectiveMode === 'replace' && pendingGsheetInspection?.importedParametres) {
+    return { ...(AppState.parametres || {}), ...pendingGsheetInspection.importedParametres };
+  }
+  return AppState.parametres || {};
+}
+
+function syncSelectedExportFieldsForModules(): void {
+  const etatsActive = isEtatsModuleEnabledLocal();
+  if (!etatsActive) {
+    selectedExportFields.delete('etat' as SpreadsheetTargetFieldKey);
+  } else if (
+    lastExportFieldsEtatsActive !== true &&
+    selectedExportFields.has('statut') &&
+    selectedExportFields.size >= SPREADSHEET_TARGET_FIELDS.length
+  ) {
+    selectedExportFields.add('etat' as SpreadsheetTargetFieldKey);
+  }
+  lastExportFieldsEtatsActive = etatsActive;
+}
 
 const ESSENTIAL_EXPORT_FIELDS: readonly SpreadsheetTargetFieldKey[] = [
   'titre_element',
@@ -1288,7 +1337,9 @@ function renderSpreadsheetExportFieldsGrid(): void {
   ].filter((el): el is HTMLElement => Boolean(el));
   if (grids.length === 0) return;
 
-  const html = SPREADSHEET_TARGET_FIELDS.map((def) => {
+  syncSelectedExportFieldsForModules();
+  const activeTargetFields = getActiveSpreadsheetTargetFields();
+  const html = activeTargetFields.map((def) => {
     const checked = selectedExportFields.has(def.key);
     const normHeader = def.defaultExportHeader.trim().toLowerCase();
     const normLabel = def.label.trim().toLowerCase();
@@ -1351,8 +1402,17 @@ export function getSelectedExcelSheet(): any {
   );
 }
 
-function mergeSheetLevelRefTables(base: AgendaReferenceTables): AgendaReferenceTables {
+function mergeSheetLevelRefTables(
+  base: AgendaReferenceTables,
+  parametresOverride?: Partial<Parametres> | null
+): AgendaReferenceTables {
   const cloned = cloneReferenceTables(base);
+  const etatsActive = getSpreadsheetTargetFieldsForModules({
+    parametres: parametresOverride !== undefined ? parametresOverride : AppState.parametres,
+  }).some((f) => f.key === 'etat');
+  if (!etatsActive) {
+    delete cloned.etats;
+  }
   const extra = pendingExcelInspection?.importedRefTables as Partial<AgendaReferenceTables> | undefined;
   if (!extra) return cloned;
   if (Array.isArray(extra.priorites) && extra.priorites.length > 0) {
@@ -1364,6 +1424,9 @@ function mergeSheetLevelRefTables(base: AgendaReferenceTables): AgendaReferenceT
   if (Array.isArray(extra.categories) && extra.categories.length > 0) {
     cloned.categories = mergeTwoRefTableLists(extra.categories, cloned.categories, 'categories').merged;
   }
+  if (etatsActive && Array.isArray(extra.etats) && extra.etats.length > 0) {
+    cloned.etats = mergeTwoRefTableLists(extra.etats, cloned.etats || [], 'etats').merged;
+  }
   return cloned;
 }
 
@@ -1371,6 +1434,13 @@ function renderMissingFieldRulesList(): void {
   if (typeof document === 'undefined') return;
   const listEl = document.getElementById('excel-missing-defaults-list');
   if (!listEl) return;
+  const activeTargetFields = getActiveSpreadsheetTargetFields(resolveEffectiveExcelImportParametres());
+  const activeKeys = new Set<string>(activeTargetFields.map((f) => f.key));
+  for (const existingKey of Object.keys(pendingMissingFieldRules)) {
+    if (!activeKeys.has(existingKey)) {
+      delete pendingMissingFieldRules[existingKey as SpreadsheetTargetFieldKey];
+    }
+  }
 
   const entries = Object.entries(pendingMissingFieldRules).filter(
     ([, rule]) => rule && rule.mode !== 'none'
@@ -1384,7 +1454,7 @@ function renderMissingFieldRulesList(): void {
 
   listEl.innerHTML = entries
     .map(([fieldKey, rule]) => {
-      const fieldOptions = SPREADSHEET_TARGET_FIELDS.map(
+      const fieldOptions = activeTargetFields.map(
         (f) =>
           `<option value="${escapeHtml(f.key)}" ${f.key === fieldKey ? 'selected' : ''}>${escapeHtml(f.label)}</option>`
       ).join('');
@@ -1589,7 +1659,8 @@ function renderSpreadsheetLivePreview(skipOverridesBoxRebuild = false): void {
     return;
   }
 
-  const baseRefs = mergeSheetLevelRefTables(AppState.refTables);
+  const effectiveParams = resolveEffectiveExcelImportParametres();
+  const baseRefs = mergeSheetLevelRefTables(AppState.refTables, effectiveParams);
   const dateOrder = readUiDateOrderPreference();
 
   // Passe 1 sans surcharges pour connaître toutes les expressions brutes non reconnues du fichier
@@ -1602,6 +1673,7 @@ function renderSpreadsheetLivePreview(skipOverridesBoxRebuild = false): void {
       existingElements: AppState.elements,
       existingRefTables: baseRefs,
       existingPersonnes: AppState.personnes || [],
+      parametres: effectiveParams,
       todayIso: getTodayISO(),
       previewRowLimit: 10,
     });
@@ -1619,6 +1691,7 @@ function renderSpreadsheetLivePreview(skipOverridesBoxRebuild = false): void {
     existingElements: AppState.elements,
     existingRefTables: baseRefs,
     existingPersonnes: AppState.personnes || [],
+    parametres: effectiveParams,
     todayIso: getTodayISO(),
     periodicityOverrides: overridesMap,
     defaultFallbackPeriodicity: fallbackRule,
@@ -1741,6 +1814,14 @@ export function renderExcelMappingTable(): void {
     return;
   }
 
+  const activeTargetFields = getActiveSpreadsheetTargetFields(resolveEffectiveExcelImportParametres());
+  const activeKeySet = new Set<string>(activeTargetFields.map((f) => f.key));
+  for (const [mappedCol, mappedField] of Object.entries(pendingExcelMapping)) {
+    if (mappedField !== SPREADSHEET_IGNORE_COLUMN_VALUE && !activeKeySet.has(mappedField)) {
+      pendingExcelMapping[mappedCol] = SPREADSHEET_IGNORE_COLUMN_VALUE;
+    }
+  }
+
   tbody.innerHTML = sheet.headers
     .map((col: string) => {
       const rawSample = firstRow[col];
@@ -1751,7 +1832,7 @@ export function renderExcelMappingTable(): void {
       const currentTarget = pendingExcelMapping[col] || SPREADSHEET_IGNORE_COLUMN_VALUE;
       const optionsHtml =
         `<option value="${SPREADSHEET_IGNORE_COLUMN_VALUE}" ${currentTarget === SPREADSHEET_IGNORE_COLUMN_VALUE ? 'selected' : ''}>— Ignorer cette colonne —</option>` +
-        SPREADSHEET_TARGET_FIELDS.map(
+        activeTargetFields.map(
           (f) =>
             `<option value="${escapeHtml(f.key)}" ${currentTarget === f.key ? 'selected' : ''}>${escapeHtml(f.label)}${f.required ? ' *' : ''}</option>`
         ).join('');
@@ -1811,7 +1892,9 @@ function rebuildInspectedSheetsForHeadersToggle(hasHeaders: boolean): void {
   }
   const active = getSelectedExcelSheet();
   if (active) {
-    pendingExcelMapping = autoDetectAdvancedColumnMapping(active.headers);
+    pendingExcelMapping = autoDetectAdvancedColumnMapping(active.headers, {
+      parametres: resolveEffectiveExcelImportParametres(),
+    });
   }
 }
 
@@ -1844,7 +1927,9 @@ function applyProfileToUi(profile: SpreadsheetMappingProfile): void {
     for (const [col, target] of Object.entries(profile.columnToFieldMap || {})) {
       profileLower.set(col.trim().toLowerCase(), target);
     }
-    const autoMap = autoDetectAdvancedColumnMapping(sheet.headers);
+    const autoMap = autoDetectAdvancedColumnMapping(sheet.headers, {
+      parametres: resolveEffectiveExcelImportParametres(),
+    });
     const nextMap: Record<
       string,
       SpreadsheetTargetFieldKey | typeof SPREADSHEET_IGNORE_COLUMN_VALUE
@@ -1939,11 +2024,17 @@ export function bindExcelImportModalEvents(): void {
       const hasHeaders = hasHeadersEl ? hasHeadersEl.checked : true;
 
       try {
-        const inspected = await win.ExcelSync.inspectSpreadsheetFile(file, { hasHeaders });
+        const inspected = await win.ExcelSync.inspectSpreadsheetFile(file, {
+          hasHeaders,
+          parametres: resolveEffectiveExcelImportParametres(),
+        });
         pendingExcelInspection = inspected;
         pendingPeriodicityOverridesText = {};
         pendingExcelMapping = {
-          ...(inspected.advancedMapping || autoDetectAdvancedColumnMapping(inspected.sheets[0]?.headers || [])),
+          ...(inspected.advancedMapping ||
+            autoDetectAdvancedColumnMapping(inspected.sheets[0]?.headers || [], {
+              parametres: resolveEffectiveExcelImportParametres(),
+            })),
         };
 
         // Si un profil est déjà sélectionné, l'appliquer par-dessus
@@ -2016,9 +2107,19 @@ export function bindExcelImportModalEvents(): void {
     const sheet = getSelectedExcelSheet();
     if (sheet) {
       pendingPeriodicityOverridesText = {};
-      pendingExcelMapping = autoDetectAdvancedColumnMapping(sheet.headers || []);
+      pendingExcelMapping = autoDetectAdvancedColumnMapping(sheet.headers || [], {
+        parametres: resolveEffectiveExcelImportParametres(),
+      });
       renderExcelMappingTable();
     }
+  });
+
+  document.querySelectorAll<HTMLInputElement>('input[name="excel-import-mode"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (pendingExcelInspection) {
+        renderExcelMappingTable();
+      }
+    });
   });
 
   // Gestion des profils de correspondance (Sous-module A)
@@ -2210,11 +2311,12 @@ export function bindExcelImportModalEvents(): void {
 
   // Sous-module B : Ajout d'une règle pour champ manquant
   document.getElementById('btn-excel-add-missing-rule')?.addEventListener('click', () => {
+    const activeTargetFields = getActiveSpreadsheetTargetFields(resolveEffectiveExcelImportParametres());
     const mappedSet = new Set(Object.values(pendingExcelMapping));
     const candidate =
-      SPREADSHEET_TARGET_FIELDS.find(
+      activeTargetFields.find(
         (f) => !mappedSet.has(f.key) && !pendingMissingFieldRules[f.key]
-      ) || SPREADSHEET_TARGET_FIELDS.find((f) => !pendingMissingFieldRules[f.key]);
+      ) || activeTargetFields.find((f) => !pendingMissingFieldRules[f.key]);
     if (!candidate) {
       showToast('Tous les champs internes disposent déjà d’une règle.', 'info');
       return;
@@ -2266,7 +2368,8 @@ export function bindExcelImportModalEvents(): void {
     );
     const preservedTrash = (AppState.elements || []).filter((t) => t && t.isTrash);
 
-    const baseRefs = mergeSheetLevelRefTables(AppState.refTables);
+    const effectiveParams = resolveEffectiveExcelImportParametres(mode);
+    const baseRefs = mergeSheetLevelRefTables(AppState.refTables, effectiveParams);
     const importRes = transformAdvancedSpreadsheetImport({
       rows: sheet.rows,
       columnToFieldMap: pendingExcelMapping,
@@ -2275,6 +2378,7 @@ export function bindExcelImportModalEvents(): void {
       existingElements: mode === 'replace' ? preservedTrash : AppState.elements,
       existingRefTables: baseRefs,
       existingPersonnes: AppState.personnes || [],
+      parametres: effectiveParams,
       todayIso: getTodayISO(),
       periodicityOverrides: buildPeriodicityOverridesMap(),
       defaultFallbackPeriodicity: parseOverrideInputToRule(pendingPeriodicityFallbackText),
@@ -2304,8 +2408,12 @@ export function bindExcelImportModalEvents(): void {
         ? [...preservedTrash, ...importRes.elements]
         : [...existingActiveReal, ...preservedTrash, ...importRes.elements];
     AppState.elements = sortPrintElements(combinedElements);
+    syncRefTablesAndElements();
 
+    cb.syncModuleVisibilityInDom?.();
     cb.refreshDynamicRefControls?.();
+    cb.refreshMultiCriteriaFilterUI?.();
+    cb.updateHeaderUI?.();
     void saveStateToStorage();
     cb.closeModal?.('modal-excel-import');
     cb.renderActiveView?.();
@@ -2322,7 +2430,7 @@ export function bindExcelImportModalEvents(): void {
 
   // Volet Exportation lisible (Sous-modules B, C, D, E)
   document.getElementById('btn-spreadsheet-export-check-all')?.addEventListener('click', () => {
-    selectedExportFields = new Set(SPREADSHEET_TARGET_FIELDS.map((f) => f.key));
+    selectedExportFields = new Set(getActiveSpreadsheetTargetFields().map((f) => f.key));
     renderSpreadsheetExportFieldsGrid();
   });
 
@@ -2429,9 +2537,8 @@ export function bindExcelImportModalEvents(): void {
           elements: AppState.elements || [],
           refTables: AppState.refTables,
           personnes: AppState.personnes || [],
-          selectedFields: SPREADSHEET_TARGET_FIELDS.filter((f) =>
-            selectedExportFields.has(f.key)
-          ).map((f) => f.key),
+          parametres: AppState.parametres,
+          selectedFields: getOrderedSelectedExportFields(),
           csvDelimiter: ';',
           triggerBrowserDownload: dest === 'download' || dest === 'both',
           targetDirectoryHandle: targetDirHandle,
@@ -2583,18 +2690,30 @@ export function setGoogleSheetsMode(mode: string): void {
   }
   if (summaryEl) {
     const realCount = (AppState.elements || []).filter((t) => !t.isVirtualRecurrence && !t.isTrash).length;
-    summaryEl.innerHTML = `<strong>${realCount} élément${realCount > 1 ? 's' : ''}</strong> prêt${realCount > 1 ? 's' : ''} à être exporté${realCount > 1 ? 's' : ''} (identifiants convertis en libellés lisibles + 3 tables de référence <code>Priorites</code>, <code>Statuts</code>, <code>Categories</code>).`;
+    const etatsSuffix = isEtatsModuleEnabledLocal() ? ', <code>Etats</code>' : '';
+    const refTableCount = isEtatsModuleEnabledLocal() ? 4 : 3;
+    summaryEl.innerHTML = `<strong>${realCount} élément${realCount > 1 ? 's' : ''}</strong> prêt${realCount > 1 ? 's' : ''} à être exporté${realCount > 1 ? 's' : ''} (identifiants convertis en libellés lisibles + ${refTableCount} tables de référence <code>Priorites</code>, <code>Statuts</code>, <code>Categories</code>${etatsSuffix}).`;
   }
   renderSpreadsheetExportFieldsGrid();
 }
 
 function getOrderedSelectedExportFields(): SpreadsheetTargetFieldKey[] {
-  return SPREADSHEET_TARGET_FIELDS.filter((f) => selectedExportFields.has(f.key)).map((f) => f.key);
+  syncSelectedExportFieldsForModules();
+  return getActiveSpreadsheetTargetFields()
+    .filter((f) => selectedExportFields.has(f.key))
+    .map((f) => f.key);
 }
 
-function detectCombinedGsheetMapping(headers: string[], saved?: Record<string, string>): Record<string, string> {
-  const adv = autoDetectAdvancedColumnMapping(headers);
-  const leg = autoDetectExcelMapping(headers, saved);
+function detectCombinedGsheetMapping(
+  headers: string[],
+  saved?: Record<string, string>,
+  parametresOverride?: Partial<Parametres> | null
+): Record<string, string> {
+  const moduleCtx = {
+    parametres: parametresOverride !== undefined ? parametresOverride : AppState.parametres,
+  };
+  const adv = autoDetectAdvancedColumnMapping(headers, moduleCtx);
+  const leg = autoDetectExcelMapping(headers, saved, moduleCtx);
   const out: Record<string, string> = {};
   const used = new Set<string>();
   for (const h of headers) {
@@ -2635,9 +2754,10 @@ export function renderGsheetMappingTable(): void {
   }
 
   const firstRow = rows[0] || {};
-  const advKeys = new Set<string>(SPREADSHEET_TARGET_FIELDS.map((f) => f.key));
+  const activeTargetFields = getActiveSpreadsheetTargetFields(resolveEffectiveGsheetImportParametres());
+  const advKeys = new Set<string>(activeTargetFields.map((f) => f.key));
   const legacyExtras = ((win.GoogleSheetsSync?.ELEMENT_MAPPABLE_FIELDS || []) as any[]).filter(
-    (f) => f && f.field && !advKeys.has(String(f.field))
+    (f) => f && f.field && !advKeys.has(String(f.field)) && String(f.field) !== 'etat'
   );
   tbody.innerHTML = headers
     .map((col) => {
@@ -2645,10 +2765,14 @@ export function renderGsheetMappingTable(): void {
         firstRow[col] !== undefined && firstRow[col] !== ''
           ? String(firstRow[col]).replace(/\r?\n/g, ' ↵ ').slice(0, 45)
           : '—';
-      const currentTarget = pendingGsheetMapping[col] || '';
+      const currentTarget =
+        pendingGsheetMapping[col] &&
+        (advKeys.has(pendingGsheetMapping[col]) || legacyExtras.some((f) => f.field === pendingGsheetMapping[col]))
+          ? pendingGsheetMapping[col]
+          : '';
       const optionsHtml =
         '<option value="">— Ignorer cette colonne —</option>' +
-        SPREADSHEET_TARGET_FIELDS.map(
+        activeTargetFields.map(
           (f) =>
             `<option value="${escapeHtml(f.key)}" ${currentTarget === f.key ? 'selected' : ''}>${escapeHtml(f.label)}${f.required ? ' *' : ''}</option>`
         ).join('') +
@@ -2718,7 +2842,8 @@ export function applyGsheetInspectionResult(inspected: any): void {
   pendingGsheetInspection = inspected;
   pendingGsheetMapping = detectCombinedGsheetMapping(
     inspected?.headers || [],
-    win?.GoogleSheetsSync?.loadSavedMapping?.() || inspected?.detectedMapping || {}
+    win?.GoogleSheetsSync?.loadSavedMapping?.() || inspected?.detectedMapping || {},
+    resolveEffectiveGsheetImportParametres()
   );
   if (typeof document === 'undefined') return;
   const panel = document.getElementById('gsheet-config-panel');
@@ -2877,7 +3002,9 @@ export function bindGoogleSheetsModalEvents(): void {
       const file = input.files?.[0];
       if (!file || !win.GoogleSheetsSync) return;
       try {
-        const inspected = await win.GoogleSheetsSync.inspectLocalSpreadsheetFile(file);
+        const inspected = await win.GoogleSheetsSync.inspectLocalSpreadsheetFile(file, undefined, {
+          parametres: resolveEffectiveGsheetImportParametres(),
+        });
         setGoogleSheetsMode('import');
         applyGsheetInspectionResult(inspected);
         showToast(
@@ -3040,7 +3167,9 @@ export function bindGoogleSheetsModalEvents(): void {
       return;
     }
     try {
-      const inspected = await win.GoogleSheetsSync.inspectSpreadsheet(rawUrl);
+      const inspected = await win.GoogleSheetsSync.inspectSpreadsheet(rawUrl, undefined, {
+        parametres: resolveEffectiveGsheetImportParametres(),
+      });
       applyGsheetInspectionResult(inspected);
       showToast(
         `Classeur "${inspected.title}" chargé (${inspected.rows.length} ligne(s)).`,
@@ -3052,13 +3181,21 @@ export function bindGoogleSheetsModalEvents(): void {
   });
 
   document.getElementById('btn-gsheet-export-check-all')?.addEventListener('click', () => {
-    selectedExportFields = new Set(SPREADSHEET_TARGET_FIELDS.map((f) => f.key));
+    selectedExportFields = new Set(getActiveSpreadsheetTargetFields().map((f) => f.key));
     renderSpreadsheetExportFieldsGrid();
   });
 
   document.getElementById('btn-gsheet-export-uncheck-extra')?.addEventListener('click', () => {
     selectedExportFields = new Set(ESSENTIAL_EXPORT_FIELDS);
     renderSpreadsheetExportFieldsGrid();
+  });
+
+  document.querySelectorAll<HTMLInputElement>('input[name="gsheet-import-mode"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (pendingGsheetInspection) {
+        renderGsheetMappingTable();
+      }
+    });
   });
 
   document.getElementById('gsheet-import-has-headers')?.addEventListener('change', (e: Event) => {
@@ -3081,7 +3218,8 @@ export function bindGoogleSheetsModalEvents(): void {
     }
     pendingGsheetMapping = detectCombinedGsheetMapping(
       pendingGsheetInspection.headers || [],
-      win.GoogleSheetsSync?.loadSavedMapping?.() || {}
+      win.GoogleSheetsSync?.loadSavedMapping?.() || {},
+      resolveEffectiveGsheetImportParametres()
     );
     renderGsheetMappingTable();
   });
@@ -3141,9 +3279,12 @@ export function bindGoogleSheetsModalEvents(): void {
     ) as HTMLInputElement | null;
     if (excelHasHeadersEl) excelHasHeadersEl.checked = hasHeaders;
 
-    const advFieldSet = new Set<string>(SPREADSHEET_TARGET_FIELDS.map((f) => f.key));
+    const activeTargetFields = getActiveSpreadsheetTargetFields(resolveEffectiveGsheetImportParametres());
+    const advFieldSet = new Set<string>(activeTargetFields.map((f) => f.key));
     const activeSheet = sheets.find((s: any) => s.name === activeTabName) || sheets[0];
-    const autoAdv = autoDetectAdvancedColumnMapping(activeSheet?.headers || []);
+    const autoAdv = autoDetectAdvancedColumnMapping(activeSheet?.headers || [], {
+      parametres: resolveEffectiveGsheetImportParametres(),
+    });
     pendingExcelMapping = {};
     for (const col of activeSheet?.headers || []) {
       const fromGsheet = pendingGsheetMapping[col];
@@ -3197,12 +3338,14 @@ export function bindGoogleSheetsModalEvents(): void {
       if (urlInput) urlInput.value = created.spreadsheetId;
       const inspected = await win.GoogleSheetsSync.inspectSpreadsheet(
         created.spreadsheetId,
-        created.sheetTitle
+        created.sheetTitle,
+        { parametres: AppState.parametres }
       );
       applyGsheetInspectionResult(inspected);
+      const refTableCount = isEtatsModuleEnabledLocal() ? 4 : 3;
       showToast(
         created.exportedCount > 0
-          ? `Google Sheets "${created.title}" créé avec ${created.exportedCount} élément(s) et les 3 tables de référence !`
+          ? `Google Sheets "${created.title}" créé avec ${created.exportedCount} élément(s) et les ${refTableCount} tables de référence !`
           : `Google Sheets "${created.title}" créé et chargé !`,
         'success'
       );
@@ -3221,7 +3364,11 @@ export function bindGoogleSheetsModalEvents(): void {
       const foundTab = pendingGsheetInspection.tabs.find((t: any) => t.name === sheetName);
       if (foundTab) {
         const saved = win.GoogleSheetsSync.loadSavedMapping?.() || {};
-        const nextMap = detectCombinedGsheetMapping(foundTab.headers || [], saved);
+        const nextMap = detectCombinedGsheetMapping(
+          foundTab.headers || [],
+          saved,
+          resolveEffectiveGsheetImportParametres()
+        );
         applyGsheetInspectionResult({
           ...pendingGsheetInspection,
           defaultSheet: foundTab.name,
@@ -3236,7 +3383,8 @@ export function bindGoogleSheetsModalEvents(): void {
     try {
       const inspected = await win.GoogleSheetsSync.inspectSpreadsheet(
         pendingGsheetInspection.spreadsheetId,
-        sheetName
+        sheetName,
+        { parametres: resolveEffectiveGsheetImportParametres() }
       );
       applyGsheetInspectionResult(inspected);
     } catch (err: any) {
@@ -3295,8 +3443,11 @@ export function bindGoogleSheetsModalEvents(): void {
       );
       const mode = modeRadio?.value === 'replace' ? 'replace' : 'merge';
 
-      const advTargetKeys = new Set<string>(SPREADSHEET_TARGET_FIELDS.map((f) => f.key));
+      const effectiveParams = resolveEffectiveGsheetImportParametres(mode);
+      const activeTargetFields = getActiveSpreadsheetTargetFields(effectiveParams);
+      const advTargetKeys = new Set<string>(activeTargetFields.map((f) => f.key));
       const usesOnlyAdvancedTargets = mappedFields.every((f) => advTargetKeys.has(f));
+      const etatsActiveForImport = advTargetKeys.has('etat');
 
       if (usesOnlyAdvancedTargets) {
         const existingActiveReal = (AppState.elements || []).filter(
@@ -3304,6 +3455,9 @@ export function bindGoogleSheetsModalEvents(): void {
         );
         const preservedTrash = (AppState.elements || []).filter((t) => t && t.isTrash);
         const baseRefs = cloneReferenceTables(AppState.refTables);
+        if (!etatsActiveForImport) {
+          delete baseRefs.etats;
+        }
         const extraRefs = pendingGsheetInspection.importedRefTables as Partial<AgendaReferenceTables> | undefined;
         if (extraRefs?.priorites?.length) {
           baseRefs.priorites = mergeTwoRefTableLists(extraRefs.priorites, baseRefs.priorites, 'priorites').merged;
@@ -3313,6 +3467,9 @@ export function bindGoogleSheetsModalEvents(): void {
         }
         if (extraRefs?.categories?.length) {
           baseRefs.categories = mergeTwoRefTableLists(extraRefs.categories, baseRefs.categories, 'categories').merged;
+        }
+        if (etatsActiveForImport && extraRefs?.etats?.length) {
+          baseRefs.etats = mergeTwoRefTableLists(extraRefs.etats, baseRefs.etats || [], 'etats').merged;
         }
 
         const advColMap: Record<
@@ -3332,6 +3489,7 @@ export function bindGoogleSheetsModalEvents(): void {
           existingElements: mode === 'replace' ? preservedTrash : AppState.elements,
           existingRefTables: baseRefs,
           existingPersonnes: AppState.personnes || [],
+          parametres: effectiveParams,
           todayIso: getTodayISO(),
           previewRowLimit: 10,
         });
@@ -3358,7 +3516,11 @@ export function bindGoogleSheetsModalEvents(): void {
             ? [...preservedTrash, ...importRes.elements]
             : [...existingActiveReal, ...preservedTrash, ...importRes.elements]
         );
+        syncRefTablesAndElements();
+        cb.syncModuleVisibilityInDom?.();
         cb.refreshDynamicRefControls?.();
+        cb.refreshMultiCriteriaFilterUI?.();
+        cb.updateHeaderUI?.();
         void saveStateToStorage();
         cb.closeModal?.('modal-google-sheets');
         cb.renderActiveView?.();
@@ -3383,7 +3545,8 @@ export function bindGoogleSheetsModalEvents(): void {
         pendingGsheetMapping,
         mode,
         AppState.refTables,
-        pendingGsheetInspection.importedRefTables
+        pendingGsheetInspection.importedRefTables,
+        { parametres: effectiveParams }
       );
       if (mode === 'replace' && prevElementIds && win.OfflineDB?.recordDeletedElementIds) {
         const nextIds = new Set(
@@ -3409,7 +3572,11 @@ export function bindGoogleSheetsModalEvents(): void {
         );
       }
       AppState.elements = sortPrintElements(result.elements);
+      syncRefTablesAndElements();
+      cb.syncModuleVisibilityInDom?.();
       cb.refreshDynamicRefControls?.();
+      cb.refreshMultiCriteriaFilterUI?.();
+      cb.updateHeaderUI?.();
       void saveStateToStorage();
       cb.closeModal?.('modal-google-sheets');
       cb.renderActiveView?.();
@@ -3426,8 +3593,9 @@ export function bindGoogleSheetsModalEvents(): void {
     }
 
     const realCount = (AppState.elements || []).filter((t) => !t.isVirtualRecurrence && !t.isTrash).length;
+    const refTableCount = isEtatsModuleEnabledLocal() ? 4 : 3;
     cb.openConfirmDeleteModal?.(
-      `Remplacer le contenu de l'onglet "${selectedSheet}" dans "${pendingGsheetInspection.title}" par les ${realCount} élément(s) de cet agenda (${selectedExportFields.size} colonne(s) sélectionnée(s) + 3 tables de référence) ?`,
+      `Remplacer le contenu de l'onglet "${selectedSheet}" dans "${pendingGsheetInspection.title}" par les ${realCount} élément(s) de cet agenda (${selectedExportFields.size} colonne(s) sélectionnée(s) + ${refTableCount} tables de référence) ?`,
       async () => {
         try {
           const res = await win.GoogleSheetsSync.exportElementsToSheet(

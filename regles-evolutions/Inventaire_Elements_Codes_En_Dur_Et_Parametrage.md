@@ -7,23 +7,23 @@
 
 ## Table des matières
 
-- **1. Synthèse des Bénéfices Métier & Techniques** — *Portée : portabilité multi-appareils, spécialisation par archétype et intégrité de schéma*
-- **2. Inventaire Exhaustif par Domaine Fonctionnel** — *Portée : les 26 réglages codés en dur ou en stockage navigateur local et leur clé cible dans `AppState.parametres`*
+- **1. Synthèse des Bénéfices Métier & Techniques** — *Portée : portabilité multi-appareils dans `carnet_<id>_meta` / `app_global_preferences`, spécialisation par archétype et intégrité de schéma*
+- **2. Inventaire Exhaustif par Domaine Fonctionnel** — *Portée : les 26 réglages codés en dur ou en stockage navigateur local et leur clé cible*
   - 2.1. Création d'éléments & Valeurs par défaut — *Portée : priorité, statut, responsable, durée prévue et limites/résolution des médias*
   - 2.2. Vues, Navigation & Démarrage — *Portée : vue initiale, masquage terminés/récurrences, glisser-déposer et dépliage WBS*
   - 2.3. Gestion Temporelle & Calendriers — *Portée : plage horaire de journée, pas des créneaux et capacité journalière*
-  - 2.4. Impression & Exports — *Portée : format papier, orientation, marges, contenu imprimable et tableur par défaut*
+  - 2.4. Impression & Exports HTML autonomes / Tableurs — *Portée : format papier, orientation, marges, contenu imprimable et tableur par défaut*
   - 2.5. Stockage, Synchronisation & Sécurité — *Portée : dossier racine Drive/SAF, rotation `.zip`, fréquence synchro et itérations de chiffrement*
-  - 2.6. Règles Métier & Agendas Universels (`E.1` à `E.6`) — *Portée : devise, calcul d'intérêts, barème kilométrique et report automatique des éléments échus*
-- **3. Plan d'Intégration et Respect des Plafonds** — *`[Transversal]` Portée : rattachement dans la modale Paramètres et normalisation défensive rétrocompatible (`filtersSearchAndSort.ts`)*
+  - 2.6. Règles Métier & Généralisation aux Carnets Universels (`56` modèles / `E.1` à `E.6`) — *Portée : devise, calcul d'intérêts, barème kilométrique et report automatique des éléments échus*
+- **3. Plan d'Intégration, Partitions Cibles & Respect des Plafonds** — *`[Transversal]` Portée : rattachement modale Paramètres, ventilation vers `carnet_<id>_meta` / `app_global_preferences` (`ANNEXE_2 §2`) et normalisation défensive*
 
 ---
 
 ## 1. Synthèse des Bénéfices Métier & Techniques
 
-1. **Portabilité intégrale multi-appareils :** Lors du partage, de l'export ou de la synchronisation d'un agenda (sur smartphone, tablette ou PC via Google Drive, OneDrive ou SAF Android), tous les réglages opérationnels (vue de démarrage, format d'impression, filtres d'ouverture) suivent désormais l'agenda plutôt que d'être cantonnés au navigateur d'origine.
-2. **Spécialisation par archétype (Agendas Universels E.1 à E.6) :** Un agenda « Chantier / Projets », un carnet « Vacances entre amis », un « Livre de comptes » ou un planning de « Consultations » peuvent adopter chacun leurs valeurs par défaut adaptées (durée de créneau, vue d'ouverture, devises, quotas de médias).
-3. **Sécurité et intégrité :** Les paramètres font partie du schéma validé et normalisé (`filtersSearchAndSort.ts`), évitant les corruptions de profil ou la perte de préférences lors du vidage des caches du navigateur.
+1. **Portabilité intégrale multi-appareils :** Lors du partage, de l'export ou de la synchronisation d'un Carnet *(ex-agenda)* sur smartphone, tablette ou PC via Google Drive, OneDrive ou SAF Android, tous les réglages opérationnels (vue de démarrage, format d'impression, filtres d'ouverture) suivent désormais le Carnet plutôt que d'être confinés au `localStorage` du navigateur d'origine.
+2. **Spécialisation par archétype (`56` Carnets, [`ANNEXE_1 §1`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md)) :** Un Carnet « Chantiers / Projets », « Vacances entre amis », « Livre des comptes » ou « RDV clientèle » adopte ses valeurs par défaut adaptées (durée de créneau, vue d'ouverture, devise, quotas de médias).
+3. **Sécurité et intégrité :** Les paramètres font partie du schéma validé et normalisé (`filtersSearchAndSort.ts` en `v1` et `carnet_<id>_meta` / `app_global_preferences` en cible), évitant les pertes de préférences lors du vidage des caches navigateur.
 
 ---
 
@@ -66,7 +66,7 @@
 
 ---
 
-### 2.4. Impression & Exports PDF
+### 2.4. Impression & Exports HTML autonomes / Tableurs
 
 | Élément à découpler | Emplacement actuel dans le code | Valeur actuelle codée en dur | Clé cible proposée dans `Parametres` | Valeur par défaut & Bénéfice de paramétrage |
 | :--- | :--- | :--- | :--- | :--- |
@@ -89,7 +89,7 @@
 
 ---
 
-### 2.6. Règles Métier & Généralisation aux Agendas Universels (Jalons E.1 à E.6)
+### 2.6. Règles Métier & Généralisation aux Carnets Universels (`56` modèles / `E.1` à `E.6`)
 
 | Élément à découpler | Emplacement actuel dans le code | Valeur actuelle codée en dur | Clé cible proposée dans `Parametres` | Valeur par défaut & Bénéfice de paramétrage |
 | :--- | :--- | :--- | :--- | :--- |
@@ -101,9 +101,12 @@
 
 ---
 
-## 3. Plan d'Intégration et Respect des Plafonds
+## 3. Plan d'Intégration, Partitions Cibles & Respect des Plafonds
 
 - **Section de rattachement dans la modale Paramètres (`PARAMETRES_MODAL_CONTROL_REGISTRY`) :**
-  Ces nouveaux contrôles viendront enrichir de façon ergonomique les 6 sections thématiques existantes de la modale (`src/ui/modals/settingsAndRefTablesModal.ts`) sans surcharger l'interface grâce à des sélecteurs natifs compacts et des valeurs par défaut pré-renseignées.
+  En référence `v1`, ces contrôles enrichissent les 6 sections thématiques existantes (`src/ui/modals/settingsAndRefTablesModal.ts`) via des sélecteurs natifs compacts et valeurs par défaut pré-renseignées.
+- **Ventilation dans la Mère Déclarative ([`ANNEXE_2 §2`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)) :**
+  - *Paramètres propres à chaque Carnet (`carnet_<id>_meta`) :* valeurs par défaut d'élément (`§2.1`), vues/démarrage (`§2.2`), plages horaires (`§2.3`), mise en page d'impression/export (`§2.4`) et options métier (`§2.6`).
+  - *Préférences globales d'application & d'appareils (`app_global_preferences`) :* thème, personnalisations `Lot E.2.2`, dossier racine Drive/SAF, heartbeat de synchro, rotation `.zip`, itérations PBKDF2 (`§2.5`) et densité tactile par appareil.
 - **Normalisation défensive :**
-  Chaque paramètre sera doté d'une fonction `normalizeXxx()` dans `src/domain/filtersSearchAndSort.ts`, garantissant que tout fichier d'agenda plus ancien ou incomplet continue de fonctionner avec une fiabilité absolue.
+  Chaque paramètre dispose d'un parseur défensif (`normalizeXxx()` dans `src/domain/filtersSearchAndSort.ts` et son équivalent cible), garantissant que tout fichier d'ancien agenda `v1` continue de fonctionner sans aucune perte.

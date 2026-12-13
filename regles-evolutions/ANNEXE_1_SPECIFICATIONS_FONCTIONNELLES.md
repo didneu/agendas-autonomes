@@ -8,7 +8,7 @@
 
 ## Table des matières
 
-- **1. Les 56 Archétypes de Carnets Universels (28 Grand public + 28 Petites entreprises)** — *Portée : catalogue complet des 56 modèles de Carnets en 2 volets et présentation par onglets*
+- **1. Les 56 Archétypes de Carnets Universels (28 Grand public + 28 Petites entreprises)** — *Portée : distinction Modèle d'usine vs Carnet utilisateur, catalogue complet des 56 modèles de Carnets en 2 volets et présentation par onglets*
   - 1.1. Volet « Particuliers & Famille » (modèles 1 à 28 : RDV, bibliothèque, notes, projets, comptes, amis, santé, petites annonces, locations, entretien, abonnements, fêtes, cuisine, courses, garanties, jardin, habitudes, valises, voyages, animaux, cadeaux, ménage, apprentissage, sport, cave, garde alternée, congés, bénévolat)
   - 1.2. Volet « Petites entreprises, Artisans & Indépendants » (modèles 29 à 56 : chantiers, stock atelier, devis/factures, flotte, éditorial, RDV clientèle, commandes sur-mesure, gîtes, SAV, marchés, prospects, fournisseurs, sous-traitants, équipe, forfaits d'heures, HACCP, EPI, formations, échéances TPE, notes de frais, dépôt-vente, lots prod., livrables photo, contrats entretien, conciergerie, livraisons, bons cadeaux, sinistres)
 - **2. Les 4 Régimes Temporels Transversaux** — *`[Transversal]` Portée : créneaux horaires stricts, journées entières, périodes multi-journées et fiches intemporelles sans date*
@@ -16,20 +16,20 @@
   - 3.1. Gestion native des Prêts & Emprunts — *Portée : suivi d'objets prêtés/empruntés lié à l'Annuaire et rappels de restitution*
   - 3.2. Maillage d'éléments et références croisées (« Liens transversaux ») — *`[Transversal]` Portée : fiches parent/enfant et ponts cliquables entre Carnets différents*
   - 3.3. Détection préventive des chevauchements horaires — *`[Transversal]` Portée : alerte douce non bloquante en cas de conflit horaire inter-Carnets*
-  - 3.4. Transformateur d'éléments inter-types — *Portée : conversion en 1 clic d'une note ou d'un objet vers un rendez-vous ou un projet*
+  - 3.4. Transformateur et transfert d'éléments inter-types / inter-Carnets — *Portée : conversion en 1 clic d'une note ou d'un objet vers un rendez-vous ou un projet, et copie/déplacement vers un autre Carnet avec préparation préalable des champs et briques*
   - 3.5. Scan de codes-barres 100 % hors-ligne — *Portée : lecture ISBN/EAN locale par caméra pour inventaires et stocks*
-  - 3.6. Séparation « Statuts système » / Module « États personnalisés » — *`[Transversal]` Portée : 7 statuts système verrouillés (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`), états libres utilisateur, modèles, badges, récurrences*
-  - 3.7. Boucle `Cuisine ⇄ Listes de Courses` & Connecteurs gratuits — *Portée : passerelle frigo/recettes/courses et propositions web optionnelles*
-  - 3.8. Notice explicative particulière par template d'archétype — *`[Transversal]` Portée : fiche d'accueil à la première ouverture et notices HTML autonomes*
-  - 3.9. Regroupement n°3 — Pivot Central & 6 Bassins de Ponts Inter-Carnets — *Portée : socle d'agenda central et 6 groupes d'échanges fonctionnels entre Carnets*
-  - 3.10. Regroupements complémentaires de conception (`n°4 à n°7`) — *Portée : gabarits d'écran, confidentialité/valeur probante, capteurs terrain et 4 vagues de priorité*
+  - 3.6. Séparation « Statuts système » / 1er Module indépendant « États personnalisés » — *`[Transversal]` Portée : 7 statuts système verrouillés (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`), états libres utilisateur, modèles, badges, récurrences*
+  - 3.7. Boucle bidirectionnelle `Cuisine ⇄ Listes de Courses` & Connecteurs gratuits non figés — *Portée : passerelle frigo/recettes/courses et propositions web optionnelles*
+  - 3.8. Notice explicative particulière de chaque template d'archétype — *`[Transversal]` Portée : fiche d'accueil à la première ouverture et notices HTML autonomes*
+  - 3.9. Regroupement n°3 — Pivot Central de Convergence & 6 Bassins de Ponts Inter-Carnets — *Portée : socle d'agenda central et 6 groupes d'échanges fonctionnels entre Carnets*
+  - 3.10. Regroupements Complémentaires de Conception (`n°4 à n°7`) — *Portée : gabarits d'écran, confidentialité/valeur probante, capteurs terrain et 4 vagues de priorité*
 - **4. Modèles Fonctionnels Approfondis des Cas Complexes** — *Portée : règles métier et formules exactes des cas financiers, matériels et collectifs*
   - 4.1. Le cas du Voilier — Modèle des 4 facettes — *Portée : poste unique comptable, étiquettes/biens hérités sans double comptage et rendement locatif net*
   - 4.2. Livre des Comptes, Patrimoine & Simulateur « Et si ? » — *Portée : 4 poches, quote-part `%`, quantité × valeur et simulation pluriannuelle 1–10 ans non destructive*
   - 4.3. Comptes Vacances & Séjours entre Amis — *Portée : répartition équitable, dettes avec calcul d'intérêt journalier exact, remboursement anticipé et apports en nature*
-- **5. Les 9 Vues d'Interface Cibles & Gabarits d'Export** — *Portée : vues calendaires/listes/inventaires, impressions A4 et exports HTML autonome, `.xlsx`, `.zip`*
+- **5. Les 9 Vues d'Interface Cibles, Écran d'Accueil & Gabarits d'Export** — *Portée : écran d'accueil au premier lancement, vues calendaires/listes/inventaires, impressions A4 et exports HTML autonome, `.xlsx`, `.zip`*
 - **6. Personnalisation Guidée des Thèmes & Occurrences Récurrentes (`Lot E.2.2`)** — *Portée : couleurs par teinte d'accentuation, contraste automatique et mémorisation des occurrences par thème*
-- **7. Spécification Fonctionnelle — Annuaire Email (`Lot A`) & Passerelle `.ics` (`Lot B`)** — *Portée : lot précurseur d'invitations et de transfert vers agendas externes sans API*
+- **7. Spécification Fonctionnelle — Annuaire Email (`Lot A`) & Passerelle Universelle `.ics` (`Lot B`)** — *Portée : lot précurseur d'invitations et de transfert vers agendas externes sans API (reporté au `Palier 3B`)*
   - 7.1. Volet A — Champ `Email` intégré en dur dans l'Annuaire — *Portée : saisie, validation douce, tableau, brouillons et fiche imprimable de `#modal-personnes`*
   - 7.2. Volet B — Passerelle Universelle vers agendas externes (`.ics`) — *Portée : export RFC 5545, icône `73B`, notes décochées par défaut, listes de destinataires, Télécharger et Partager `.ics`*
 
@@ -37,11 +37,11 @@
 
 ## 1. Les 56 Archétypes de Carnets Universels (28 Grand public + 28 Petites entreprises)
 
-Conformément à la règle d'accessibilité universelle sans jargon ERP (`REGLES_EVOLUTIONS.md §1.5`), au cadre de non-redondance ([`ANNEXE_2 §6`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)) et au sélecteur en **2 onglets + filtre rapide** ([`REGLES_UI.md §5.2`](./REGLES_UI.md)), les 56 archétypes sont classés ci-dessous selon le **Regroupement n°1 (par public / UI)**, mappés techniquement selon le **Regroupement n°2 (10 Briques fonctionnelles, [`ANNEXE_2 §6.4`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md))** et structurés transversalement selon les **Regroupements n°3 à n°7 (`§3.9`–`§3.10`)**. *Statut de cadrage : base de travail complète à approfondir template par template en Phase 3–4 avant développement.*
+Conformément à la règle d'accessibilité universelle sans jargon ERP (`REGLES_EVOLUTIONS.md §1.5`), au cadre de non-redondance ([`ANNEXE_2 §6`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)) et au sélecteur en **2 onglets + filtre rapide** ([`REGLES_UI.md §5.2`](./REGLES_UI.md)), chaque modèle d'usine (**Template d'archétype**, immuable dans le catalogue) instancie librement un ou plusieurs **Carnets utilisateur** (librement renommables et personnalisables en titre, icône, couleur et briques actives — par exemple plusieurs Carnets distincts issus du même modèle `#1`). Les 56 archétypes sont classés ci-dessous selon le **Regroupement n°1 (par public / UI)**, mappés techniquement selon le **Regroupement n°2 (10 Briques fonctionnelles, [`ANNEXE_2 §6.4`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md))** et structurés transversalement selon les **Regroupements n°3 à n°7 (`§3.9`–`§3.10`)**. *Statut de cadrage : base de travail complète à approfondir template par template en Phase 3–4 avant développement.*
 
 ### 1.1. Volet « Particuliers & Famille » (1 à 28)
 
-1. **Rendez-vous & Événements Quotidiens :** gestion horaire claire (début, fin, durée), alertes douces de rappel, détection automatique des chevauchements inter-agendas et vue journalière / hebdomadaire aérée.
+1. **Carnet d'échéances (Réincarnation du modèle historique) :** suivi d'éléments structurés et datés (date unique d'échéance sans grille horaire), arborescence hiérarchique WBS illimitée, priorités, statuts, récurrences, adaptable à tout type de suivi d'actions personnelles ou professionnelles.
 2. **Bibliothèque, Objets & Collections Familiales :** inventaire de livres, disques, outillage ou collections, scan de codes-barres ISBN/EAN sans réseau par la caméra, et module de Prêts & Emprunts rattaché à l'Annuaire.
 3. **Idées, Notes & Pense-bête :** capture rapide de mémos texte, notes vocales et listes d'envies sans contrainte de date, convertible en 1 clic vers un rendez-vous ou une action.
 4. **Projets Personnels, Bricolage & Chantiers de la Maison :** découpage simple en sous-éléments hiérarchiques (`parentId`), étapes clés, photos d'avancement et suivi pas à pas des travaux.
@@ -127,8 +127,9 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
 ### 3.3. Détection préventive des chevauchements horaires
 - Lors de la saisie d'un créneau horaire dans un Carnet actif, l'application vérifie en local les autres Carnets ouverts et affiche un avertissement discret non bloquant en cas de collision (*« Conflit détecté : Dentiste (14h00–14h45) dans Agenda Perso »*).
 
-### 3.4. Transformateur d'éléments inter-types
+### 3.4. Transformateur et transfert d'éléments inter-types / inter-Carnets
 - Commande *« Transférer / Convertir vers… »* permettant de transformer une note rapide en rendez-vous horaire ou en élément de projet sans perte de métadonnées, descriptions ou médias attachés.
+- **Copie ou déplacement vers un autre Carnet (`Copier / Déplacer`) :** lorsque les éléments effectivement sélectionnés (descendance incluse) utilisent des données d'une brique absente du Carnet de destination, l'utilisateur en est informé avec choix pré-coché d'activer cette brique et de créer ses champs/tables manquants **avant** le transfert, afin que le Carnet de destination gère intégralement ces données à son ouverture suivante (contrat générique des briques détaillé dans l'Annexe 2 Architecture Technique [`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md §6.1`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)).
 
 ### 3.5. Scan de codes-barres 100 % hors-ligne
 - Intégration de l'API navigateur native `BarcodeDetector` (avec repli local Wasm léger) pour lire les codes ISBN / EAN via la caméra sans connexion internet et pré-remplir les fiches d'inventaire.
@@ -139,8 +140,8 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
   - *Usage universel et liberté totale :* étapes d'avancement ou états matériels (`cassé`, `réparable`, `disparu`, `neuf`, `emballé`, etc.) — **aucun état n'est verrouillé**.
   - *Modèles prêts à l'emploi + Modèle `Vierge` :* Standard, Achats & Ventes entre particuliers, Prêts & Locations, État matériel & Entretien, et un modèle **`Vierge`** enrichissable de zéro ; double confirmation avant modification/fusion/suppression si un modèle existait déjà.
   - *Affichage sobre :* badge d'état affiché **juste à gauche du badge de statut** (zéro encombrement de la ligne 1, zéro interaction rapide tactile/clic sur le badge).
-  - *Cycle de vie par Carnet :* sur Carnets existants, activé automatiquement si le Carnet disposait déjà de libellés personnalisés et désactivé sinon ; à la désélection, **double confirmation** puis purge propre des données d'états sans toucher aux Statuts système.
-  - *Propriétés financières :* les notions de *solde restant dû* et de *gratuité totale* restent propres aux archétypes financiers/transactionnels (§1 points 5, 6, 8, 9 et équivalents TPE 31, 35, 36, 48, 49, 55) et ne font pas partie de ce module.
+  - *Cycle de vie par Carnet :* à l'ouverture ou l'import d'un ancien Carnet contenant des libellés ou données d'une brique non encore sélectionnée, l'utilisateur est averti avant récupération avec proposition pré-cochée de resélectionner la brique et choix individuel par brique ; toute brique laissée décochée entraîne une perte définitive de ses données (considérées comme obsolètes) après **double confirmation**. À la désélection volontaire, **double confirmation** puis purge totale remettant le Carnet sans aucune trace dans l'état exact où il n'aurait jamais reçu le module, sans toucher aux Statuts système ni aux autres briques actives (cadre technique général des briques dans l'Annexe 2 [`ANNEXE_2_ARCHITECTURE_TECHNIQUE.md §6.1`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)).
+  - *Propriétés financières :* les notions de *solde restant dû* et de *gratuité totale* restent propres aux archétypes financiers et transactionnels (Comptes `#5`, Amis `#6`, Occasion `#8`, Locations `#9` et équivalents TPE `#31`, `#35`, `#36`, `#48`, `#49`, `#55`) et ne font pas partie de ce module.
 
 ### 3.7. Boucle bidirectionnelle `Cuisine ⇄ Listes de Courses` & Connecteurs gratuits non figés
 - **Aller-retour `Cuisine ⇄ Courses` :** *Sens 1 (`Cuisine ➔ Courses`)* envoie les ingrédients manquants (quantité + unité) vers le Carnet Listes de Courses ; *Sens 2 (`Courses ➔ Cuisine`)* à la clôture du caddie réapprovisionne automatiquement l'inventaire Cuisine pour les rayons alimentaires configurés, y compris les nouveaux produits ajoutés librement en magasin.
@@ -153,7 +154,7 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
 ### 3.9. Regroupement n°3 — Pivot Central de Convergence & 6 Bassins de Ponts Inter-Carnets
 S'appuyant sur des **tables relationnelles unifiées** (`elements`, `annuaire`, `ref_tables`, sans silo entre Carnets), les 56 archétypes échangent leurs données sans double saisie autour d'un **Pivot Central** et de **6 Bassins fonctionnels** :
 - **Pivot Central de Convergence *(+ `Annuaire` & `.ics` transversaux)* :**
-  - *Temps (`#1` Rendez-vous & Calendrier fusionné / Agenda) :* lecture directe de toutes les dates/échéances émises par les autres Carnets (`#2`, `#20`, `#23`, `#29`, `#34`, `#36`, `#46`, `#47`, `.ics`).
+  - *Temps (`#1` Carnet d'échéances & Calendriers fusionnés) :* lecture directe de toutes les dates/échéances émises par les autres Carnets (`#2`, `#20`, `#23`, `#29`, `#34`, `#36`, `#46`, `#47`, `.ics`).
   - *Argent (`#5` Livre des Comptes & Trésorerie) :* consolidation sans double comptage de tous les flux financiers (`#8`, `#9`, `#11`, `#19`, `#28`, `#31`, `#38`, `#40`, `#48`, `#49`, `#55`).
   - *Sas d'entrée (`#3` Idées, Notes & Pense-bête) :* capture rapide convertible en 1 clic vers tout autre Carnet (`#4`, `#13`, `#21`, `#33`, `#39`).
 - **Les 6 Bassins de Ponts Inter-Carnets :**
@@ -181,7 +182,7 @@ S'appuyant sur des **tables relationnelles unifiées** (`elements`, `annuaire`, 
    - *Dictée vocale rapide mains prises :* `#3` Idées au vol, `#14` Courses, `#29` Compte-rendu chantier, `#39` Mémo prospect.
    - *Chronomètre / Minuteur local :* `#24` Sport, `#43` Pointage heures, `#13` Cuisine *(cuisson)*.
 4. **Regroupement n°7 — Par Vagues de Priorité de Développement :**
-   - *Vague 1 (Noyau Pivot) :* `#1` Agenda/RDV, `#3` Idées, `#5` Comptes, `#2` Objets/Prêts, `#4` Projets.
+   - *Vague 1 (Noyau Pivot) :* `#1` Carnet d'échéances, `#3` Idées, `#5` Comptes, `#2` Objets/Prêts, `#4` Projets.
    - *Vague 2 (Champions quotidien & artisans) :* `#13`/`#14` *(Cuisine ⇄ Courses)*, `#10`/`#11` *(Entretien/Abonnements)*, `#29`/`#30`/`#31` *(Chantiers + Stock + Devis/Factures)*.
    - *Vague 3 (Grappes rapides via briques V1–V2) :* `#8`, `#9`, `#19`, `#22`, `#34`, `#36`, `#48`, etc.
    - *Vague 4 (Spécialistes de niche) :* `#25` Cave FIFO, `#44` HACCP, `#49` Dépôt-vente, `#50` Lots production, etc.
@@ -221,8 +222,9 @@ Pour résoudre le rattachement multicritères sans jargon complexe ni double com
 
 ---
 
-## 5. Les 9 Vues d'Interface Cibles & Gabarits d'Export
+## 5. Les 9 Vues d'Interface Cibles, Écran d'Accueil & Gabarits d'Export
 
+- **Écran d'Accueil au premier lancement (`First-Run`) :** lorsqu'aucun Carnet n'existe encore dans la base locale, l'application accueille l'utilisateur avec un message rassurant sur son fonctionnement libre, gratuit et 100 % hors-ligne sans compte obligatoire, et propose deux actions immédiates : **`[ + Créer mon premier Carnet ]`** (ouverture du catalogue des 56 modèles avec mise en avant du modèle `#1 Carnet d'échéances`) et **`[ 📥 Importer une sauvegarde v1 ou externe ]`** (reprise complète d'une ancienne archive *Mes Agendas Autonomes* ; présentation visuelle définie dans [`REGLES_UI.md §5.3`](./REGLES_UI.md)).
 1. **Vue Liste Hiérarchique (WBS) :** arborescence dépliable, filtres par colonnes, glisser-déposer sans poignée visible.
 2. **Vue Journée Détaillée :** fil conducteur horaire, éléments de la journée et rappels en un coup d'œil.
 3. **Vue Semaine par Colonnes :** grille temporelle 7 jours avec affichage simultané des agendas fusionnés et repérage couleur.
@@ -239,7 +241,7 @@ Pour résoudre le rattachement multicritères sans jargon complexe ni double com
 
 ## 6. Personnalisation Guidée des Thèmes & Occurrences Récurrentes (`Lot E.2.2` différé)
 
-*Exécuté uniquement après validation complète des étapes en cours de `Nouveaux_Prompts.md` :*
+*Différé au Palier `3C` de la nouvelle implantation ([`ANNEXE_3 §2`](./ANNEXE_3_FEUILLE_DE_ROUTE_JALONS.md)) :*
 - **Adaptation guidée des thèmes (`🎨 Thèmes de couleurs` / `menu-themes`) :** choix d'une **teinte d'accentuation / dominante** par thème (`Sombre`, `Clair`, `Léger`) avec dérivation automatique des fonds/bordures et garantie stricte de lisibilité WCAG AA (`REGLES_UI.md §2.2`), plus bouton *« Couleurs d'origine »*.
 - **Couleur des occurrences d'éléments récurrents :** personnalisation libre **mémorisée séparément pour chaque thème** (`--color-recurrence-text`, `-border`, `-bg`), avec adaptation du contraste et réinitialisation en un clic.
 - **Portée & Persistance durable :** réglage global à l'application (homogène entre Carnets), conservé en table persistante et synchronisée (hors `localStorage` volatile) pour survivre aux mises à jour comme à la suppression/réinstallation de l'application.

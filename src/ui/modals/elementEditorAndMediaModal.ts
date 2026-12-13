@@ -179,23 +179,72 @@ export function refreshDynamicRefControls(): void {
   fillElementRefSelect('element-form-statut', refs.statuts);
   const etatsEnabled = isEtatsModuleEnabledLocal();
   const etatItems = Array.isArray(refs.etats) ? refs.etats : [];
-  const syncEtatDom = (groupEl: HTMLElement | null, selEl: HTMLSelectElement | null, emptyLabel: string, withNoneOpt: boolean) => {
-    if (groupEl) {
-      groupEl.hidden = !etatsEnabled;
-      if (etatsEnabled) groupEl.removeAttribute?.('hidden');
-      else groupEl.setAttribute?.('hidden', '');
+  const unmountEtatDom = (groupId: string, selectId: string) => {
+    const selEl = document.getElementById(selectId) as HTMLSelectElement | null;
+    if (selEl) {
+      selEl.innerHTML = '';
+      selEl.value = '';
+    }
+    const groupEl = document.getElementById(groupId) || selEl?.parentElement || null;
+    groupEl?.remove?.();
+  };
+  const mountAndSyncEtatDom = (opts: {
+    groupId: string;
+    selectId: string;
+    anchorSelectId: string;
+    emptyLabel: string;
+    withNoneOpt: boolean;
+  }) => {
+    if (!etatsEnabled) {
+      unmountEtatDom(opts.groupId, opts.selectId);
+      return;
+    }
+    let selEl = document.getElementById(opts.selectId) as HTMLSelectElement | null;
+    let groupEl = (document.getElementById(opts.groupId) || selEl?.parentElement || null) as HTMLElement | null;
+    if (!groupEl && typeof document.createElement === 'function') {
+      const anchorGroup = document.getElementById(opts.anchorSelectId)?.parentElement;
+      if (anchorGroup?.parentElement) {
+        groupEl = document.createElement('div');
+        groupEl.className = 'form-group';
+        groupEl.id = opts.groupId;
+        const lbl = document.createElement('label');
+        lbl.className = 'form-label';
+        lbl.htmlFor = opts.selectId;
+        lbl.textContent = 'État personnalisé';
+        selEl = document.createElement('select');
+        selEl.id = opts.selectId;
+        selEl.className = 'form-select';
+        groupEl.appendChild(lbl);
+        groupEl.appendChild(selEl);
+        if (typeof anchorGroup.parentElement.insertBefore === 'function') {
+          anchorGroup.parentElement.insertBefore(groupEl, anchorGroup.nextSibling);
+        } else {
+          anchorGroup.parentElement.appendChild(groupEl);
+        }
+      }
+    }
+    if (!selEl && groupEl) {
+      selEl = groupEl.querySelector?.(`#${opts.selectId}`) as HTMLSelectElement | null;
     }
     if (!selEl) return;
-    if (!etatsEnabled) { selEl.innerHTML = ''; selEl.value = ''; return; }
     const prev = selEl.value;
     selEl.innerHTML = [
-      `<option value="">${emptyLabel}</option>`,
-      ...(withNoneOpt ? [`<option value="__NONE__">(Aucun état / Retirer)</option>`] : []),
+      `<option value="">${opts.emptyLabel}</option>`,
+      ...(opts.withNoneOpt ? [`<option value="__NONE__">(Aucun état / Retirer)</option>`] : []),
       ...etatItems.map((it) => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.nom)}</option>`),
     ].join('');
-    selEl.value = prev && ((withNoneOpt && prev === '__NONE__') || etatItems.some((it) => it.id === prev)) ? prev : '';
+    selEl.value =
+      prev && ((opts.withNoneOpt && prev === '__NONE__') || etatItems.some((it) => it.id === prev))
+        ? prev
+        : '';
   };
-  syncEtatDom(document.getElementById('element-form-etat-group'), document.getElementById('element-form-etat') as HTMLSelectElement | null, '(Aucun état)', false);
+  mountAndSyncEtatDom({
+    groupId: 'element-form-etat-group',
+    selectId: 'element-form-etat',
+    anchorSelectId: 'element-form-statut',
+    emptyLabel: '(Aucun état)',
+    withNoneOpt: false,
+  });
 
   renderElementFormCategoriesSelector(getSelectedElementFormCategoryIds());
 
@@ -206,24 +255,13 @@ export function refreshDynamicRefControls(): void {
   };
   fillBulkRefSelect('bulk-edit-priorite', refs.priorites);
   fillBulkRefSelect('bulk-edit-statut', refs.statuts);
-  let bulkEtatSel = document.getElementById('bulk-edit-etat') as HTMLSelectElement | null;
-  let bulkEtatGrp = (document.getElementById('bulk-edit-etat-group') || bulkEtatSel?.parentElement || null) as HTMLElement | null;
-  if (!bulkEtatSel && typeof document.createElement === 'function') {
-    const statGrp = document.getElementById('bulk-edit-statut')?.parentElement;
-    if (statGrp?.parentElement) {
-      bulkEtatGrp = document.createElement('div');
-      bulkEtatGrp.className = 'form-group';
-      bulkEtatGrp.id = 'bulk-edit-etat-group';
-      const lbl = document.createElement('label');
-      lbl.className = 'form-label'; lbl.htmlFor = 'bulk-edit-etat'; lbl.textContent = 'État personnalisé';
-      bulkEtatSel = document.createElement('select');
-      bulkEtatSel.id = 'bulk-edit-etat'; bulkEtatSel.className = 'form-select';
-      bulkEtatGrp.appendChild(lbl); bulkEtatGrp.appendChild(bulkEtatSel);
-      if (typeof statGrp.parentElement.insertBefore === 'function') statGrp.parentElement.insertBefore(bulkEtatGrp, statGrp.nextSibling);
-      else statGrp.parentElement.appendChild(bulkEtatGrp);
-    }
-  }
-  syncEtatDom(bulkEtatGrp, bulkEtatSel, '— Ne pas modifier —', true);
+  mountAndSyncEtatDom({
+    groupId: 'bulk-edit-etat-group',
+    selectId: 'bulk-edit-etat',
+    anchorSelectId: 'bulk-edit-statut',
+    emptyLabel: '— Ne pas modifier —',
+    withNoneOpt: true,
+  });
 
   const bulkCatSel = document.getElementById('bulk-edit-categorie') as HTMLSelectElement | null;
   if (bulkCatSel) {
@@ -272,8 +310,23 @@ export function refreshDynamicRefControls(): void {
         label: `Priorité : ${p.nom}`,
       })),
     ];
+    const etatOptions =
+      etatsEnabled && etatItems.length > 0
+        ? [
+            { val: 'etatId:__none__', label: 'État : Sans état' },
+            ...etatItems.map((e) => ({
+              val: `etatId:${e.id}`,
+              label: `État : ${e.nom}`,
+            })),
+          ]
+        : [];
 
-    [...catOptions, ...statOptions, ...prioOptions].forEach((o) => {
+    Object.keys(FILTER_BASE_LABELS).forEach((k) => {
+      if (k.startsWith('etat:') || k.startsWith('etatId:')) {
+        delete FILTER_BASE_LABELS[k];
+      }
+    });
+    [...catOptions, ...statOptions, ...prioOptions, ...etatOptions].forEach((o) => {
       FILTER_BASE_LABELS[o.val] = o.label;
     });
 
@@ -303,6 +356,13 @@ export function refreshDynamicRefControls(): void {
       <optgroup label="Toutes les priorités">
         ${prioOptions.map((o) => `<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)} (0)</option>`).join('')}
       </optgroup>
+      ${
+        etatOptions.length > 0
+          ? `<optgroup label="Tous les états personnalisés">
+        ${etatOptions.map((o) => `<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)} (0)</option>`).join('')}
+      </optgroup>`
+          : ''
+      }
       <optgroup label="Unités de périodicité">
         <option value="unit:aucune">Unité : Aucune (ponctuel) (0)</option>
         <option value="unit:jour">Unité : Jour (0)</option>
@@ -348,6 +408,7 @@ export function updateFilterModalCounts(): void {
         {
           includeTrashed: isTrashOpt,
           allElements: AppState.elements,
+          parametres: AppState.parametres,
         }
       );
       const count = filterActiveLeafElementsLocal(matched, AppState.elements, {
@@ -1044,7 +1105,7 @@ export function handleElementFormSubmit(e: Event): void {
           recursif: true,
           medias: medias.map((m) => ({ ...m })),
         };
-        if (etatsEnabled && !etatItem) { delete nextOccurrence.etat; delete nextOccurrence.etatId; }
+        if (!etatItem) { delete nextOccurrence.etat; delete nextOccurrence.etatId; }
         delete nextOccurrence.ordre;
         if (AppState.intraDayOrderMap) {
           const mig = migrateIntraDayOrderMapOnRecurringAdvance(AppState.intraDayOrderMap, editId, nextOccurrence.id_element, nextDate);
@@ -1053,7 +1114,7 @@ export function handleElementFormSubmit(e: Event): void {
           saveIntraDayOrderMap(AppState.activeAgendaId, AppState.intraDayOrderMap, { persistState: false });
         }
         const completedMaster = resetElementRecurrenceToNone({ ...prevElement, ...elementData, id_element: editId, recursif: false });
-        if (etatsEnabled && !etatItem) { delete completedMaster.etat; delete completedMaster.etatId; }
+        if (!etatItem) { delete completedMaster.etat; delete completedMaster.etatId; }
         AppState.elements[idx] = completedMaster;
         AppState.elements.push(nextOccurrence);
         if (prevDate && elementData.date_prevue && prevDate !== elementData.date_prevue) {
@@ -1066,7 +1127,7 @@ export function handleElementFormSubmit(e: Event): void {
           ...prevElement, ...elementData, id_element: editId,
           ...(statItem?.systemCode === 'supprime' ? { updatedAt: new Date().toISOString() } : {}),
         };
-        if (etatsEnabled && !etatItem) { delete mergedUpdated.etat; delete mergedUpdated.etatId; }
+        if (!etatItem) { delete mergedUpdated.etat; delete mergedUpdated.etatId; }
         AppState.elements[idx] = mergedUpdated.recurrence_unit === 'aucune' ? resetElementRecurrenceToNone(mergedUpdated) : mergedUpdated;
         if (!effectiveIsRecurring && isElementEffectivelyRecurring(prevElement, AppState.refTables) && AppState.intraDayOrderMap) {
           AppState.intraDayOrderMap = purgeObsoleteVirtualIntraDayKeys(AppState.intraDayOrderMap, [editId]);

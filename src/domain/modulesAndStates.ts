@@ -6,12 +6,19 @@
 
 import type { AgendaElement, AgendaReferenceTables, Parametres, RefTableItem } from './datesAndIdentity.ts';
 
-export type ArchetypeModuleId = 'etats_personnalises';
+export type ArchetypeModuleId = 'etats_personnalises' | (string & {});
 
 export interface ArchetypeModuleCatalogEntry {
   id: ArchetypeModuleId;
   titre: string;
   description: string;
+  refTableKeys: readonly (keyof AgendaReferenceTables)[];
+  paramKeys: readonly (keyof Parametres)[];
+  elementKeys: readonly (keyof AgendaElement)[];
+  filterGroupKeys: readonly string[];
+  simpleFilterPrefixes: readonly string[];
+  sortCriterionFields: readonly string[];
+  colorCriterionKeys: readonly string[];
 }
 
 export const ARCHETYPE_MODULES_CATALOG: readonly ArchetypeModuleCatalogEntry[] = [
@@ -20,8 +27,20 @@ export const ARCHETYPE_MODULES_CATALOG: readonly ArchetypeModuleCatalogEntry[] =
     titre: 'États personnalisés',
     description:
       'Ajoutez vos propres états libres (étapes de suivi ou états matériels : neuf, cassé, réparable, expédié...) avec modèles prêts à l’emploi ou modèle vierge.',
+    refTableKeys: ['etats'],
+    paramKeys: ['etats_template_id'],
+    elementKeys: ['etat', 'etatId'],
+    filterGroupKeys: ['etats', 'filter_etats'],
+    simpleFilterPrefixes: ['etat:', 'etatId:'],
+    sortCriterionFields: [],
+    colorCriterionKeys: [],
   },
 ];
+
+export function getArchetypeModuleCatalogEntry(moduleId: string): ArchetypeModuleCatalogEntry | undefined {
+  const cleanId = String(moduleId || '').trim();
+  return ARCHETYPE_MODULES_CATALOG.find((entry) => entry.id === cleanId);
+}
 
 export type SystemLockedStatusCode =
   | 'active'
@@ -182,7 +201,7 @@ export function isSystemLockedStatusItem(item: Partial<RefTableItem> | string | 
   return getSystemLockedStatusSpec(item) !== null;
 }
 
-const VALID_MODULE_ID_SET = new Set<string>(ARCHETYPE_MODULES_CATALOG.map((m) => m.id));
+const SAFE_MODULE_ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 
 export function normalizeEnabledModuleIds(raw: unknown): ArchetypeModuleId[] {
   let candidates: unknown[] = [];
@@ -209,7 +228,7 @@ export function normalizeEnabledModuleIds(raw: unknown): ArchetypeModuleId[] {
   for (const item of candidates) {
     if (typeof item !== 'string') continue;
     const id = item.trim();
-    if (!id || !VALID_MODULE_ID_SET.has(id) || seen.has(id)) continue;
+    if (!id || !SAFE_MODULE_ID_RE.test(id) || seen.has(id)) continue;
     seen.add(id);
     out.push(id as ArchetypeModuleId);
   }
@@ -340,7 +359,7 @@ export function applyEtatTemplateToList(
   return merged;
 }
 
-export interface PurgeEtatsModuleDataResult<
+export interface PurgeModuleDataResult<
   TRef extends Partial<AgendaReferenceTables> = AgendaReferenceTables,
   TEl extends Partial<AgendaElement> = AgendaElement,
   TParams extends Partial<Parametres> = Parametres,
@@ -348,6 +367,99 @@ export interface PurgeEtatsModuleDataResult<
   refTables: TRef;
   elements: TEl[];
   parametres: TParams;
+}
+
+export type PurgeEtatsModuleDataResult<
+  TRef extends Partial<AgendaReferenceTables> = AgendaReferenceTables,
+  TEl extends Partial<AgendaElement> = AgendaElement,
+  TParams extends Partial<Parametres> = Parametres,
+> = PurgeModuleDataResult<TRef, TEl, TParams>;
+
+/**
+ * Purge chirurgicalement toutes les données associées à un `moduleId` donné
+ * (tables de référence, paramètres dédiés et champs portés par tous les éléments),
+ * tout en conservant strictement intacts les autres modules actifs dans `enabled_modules`
+ * et le garde-fou `enabled_modules: []` (Option B).
+ */
+export function purgeModuleData<
+  TRef extends Partial<AgendaReferenceTables> = AgendaReferenceTables,
+  TEl extends Partial<AgendaElement> = AgendaElement,
+  TParams extends Partial<Parametres> = Parametres,
+>(
+  moduleId: ArchetypeModuleId,
+  refTables: TRef,
+  elements: readonly TEl[],
+  parametres: TParams
+): PurgeModuleDataResult<TRef, TEl, TParams> {
+  const spec = getArchetypeModuleCatalogEntry(moduleId);
+  const nextRefTables = { ...(refTables || ({} as TRef)) } as Record<string, unknown>;
+  const nextParametres = { ...(parametres || ({} as TParams)) } as Record<string, unknown>;
+
+  if (spec) {
+    for (const refKey of spec.refTableKeys) {
+      delete nextRefTables[String(refKey)];
+    }
+    for (const paramKey of spec.paramKeys) {
+      delete nextParametres[String(paramKey)];
+    }
+  }
+
+  const nextElements = Array.isArray(elements)
+    ? elements.map((el) => {
+        if (!el || typeof el !== 'object') return el;
+        const copy = { ...(el as Record<string, unknown>) };
+        if (spec) {
+          for (const elKey of spec.elementKeys) {
+            delete copy[String(elKey)];
+          }
+        }
+        return copy as TEl;
+      })
+    : [];
+
+  nextParametres.enabled_modules = normalizeEnabledModuleIds(nextParametres.enabled_modules).filter(
+    (id) => id !== moduleId
+  );
+
+  return {
+    refTables: nextRefTables as TRef,
+    elements: nextElements,
+    parametres: nextParametres as TParams,
+  };
+}
+
+/**
+ * Nettoie les éventuels résidus de tout module connu absent de `enabled_modules`
+ * sans jamais toucher aux modules actifs ni aux modules inconnus préservés pour compatibilité ascendante.
+ */
+export function sanitizeInactiveModulesInData<
+  TRef extends Partial<AgendaReferenceTables> = AgendaReferenceTables,
+  TEl extends Partial<AgendaElement> = AgendaElement,
+  TParams extends Partial<Parametres> = Parametres,
+>(
+  refTables: TRef,
+  elements: readonly TEl[],
+  parametres: TParams
+): PurgeModuleDataResult<TRef, TEl, TParams> {
+  let currentRefTables = refTables;
+  let currentElements = [...(elements || [])];
+  let currentParametres = parametres;
+  const activeIds = new Set(normalizeEnabledModuleIds(parametres?.enabled_modules));
+
+  for (const mod of ARCHETYPE_MODULES_CATALOG) {
+    if (!activeIds.has(mod.id)) {
+      const cleaned = purgeModuleData(mod.id, currentRefTables, currentElements, currentParametres);
+      currentRefTables = cleaned.refTables;
+      currentElements = cleaned.elements;
+      currentParametres = cleaned.parametres;
+    }
+  }
+
+  return {
+    refTables: currentRefTables,
+    elements: currentElements,
+    parametres: currentParametres,
+  };
 }
 
 export function purgeEtatsModuleData<
@@ -359,26 +471,7 @@ export function purgeEtatsModuleData<
   elements: readonly TEl[],
   parametres: TParams
 ): PurgeEtatsModuleDataResult<TRef, TEl, TParams> {
-  const nextRefTables = { ...(refTables || ({} as TRef)) };
-  delete nextRefTables.etats;
-
-  const nextElements = Array.isArray(elements)
-    ? elements.map((el) => {
-        if (!el || typeof el !== 'object') return el;
-        const copy = { ...el };
-        delete copy.etat;
-        delete copy.etatId;
-        return copy;
-      })
-    : [];
-
-  const nextParametres = { ...(parametres || ({} as TParams)) };
-  delete nextParametres.etats_template_id;
-  nextParametres.enabled_modules = normalizeEnabledModuleIds(nextParametres.enabled_modules).filter(
-    (id) => id !== 'etats_personnalises'
-  );
-
-  return { refTables: nextRefTables, elements: nextElements, parametres: nextParametres };
+  return purgeModuleData('etats_personnalises', refTables, elements, parametres);
 }
 
 export interface ReconcileEtatsModuleMergeInput {

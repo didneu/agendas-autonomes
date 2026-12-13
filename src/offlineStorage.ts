@@ -45,6 +45,7 @@ import {
   normalizeCollapseButtonSize,
   normalizeCustomSortConfig,
   normalizeElementFrameHeight,
+  normalizeEnabledModuleIds,
   normalizeHeaderLayout,
   normalizeMaxServerBackups,
   normalizeMediaList,
@@ -62,10 +63,12 @@ import {
   purgeDeletedFromIntraDayOrderMap,
   sanitizeAgendaId,
   sanitizeAgendaRelationalIntegrity,
+  sanitizeInactiveModulesInData,
   stampAgendaItemsUpdatedAt,
   upgradeHeaderRowsVisibilityForLayout,
   wasLegacySchemaMigrated,
   type AgendaReferenceTables,
+  type ArchetypeModuleId,
   type GranularConflictArbitrator,
   type GranularSyncConflictItem,
   type Parametres,
@@ -408,6 +411,7 @@ function buildDefaultParametres(nom: string, baseTheme: string = DEFAULT_APP_THE
     default_recurrence_interval: DEFAULT_RECURRENCE_INTERVAL,
     recurrence_projection_horizon_months: DEFAULT_RECURRENCE_PROJECTION_HORIZON_MONTHS,
     intra_day_order_map: {},
+    enabled_modules: [],
   };
 }
 
@@ -537,6 +541,41 @@ function normalizeLoadedAgendaRecord(rawInput: {
     ...(parsedMenuFavorites !== undefined ? { main_menu_favorites: parsedMenuFavorites } : {}),
   };
 
+  const rawModsVal: unknown = baseParams.enabled_modules;
+  const hasExplicitModules = Boolean(
+    Array.isArray(rawModsVal) || (typeof rawModsVal === 'string' && rawModsVal.trim().startsWith('['))
+  );
+  const hasEtatsTable = Array.isArray(sanitized.refTables.etats);
+  const resolvedModules: ArchetypeModuleId[] | undefined = hasExplicitModules
+    ? normalizeEnabledModuleIds(rawModsVal)
+    : hasEtatsTable
+      ? (['etats_personnalises'] as ArchetypeModuleId[])
+      : undefined;
+
+  if (resolvedModules !== undefined) {
+    normalizedParams.enabled_modules = resolvedModules;
+    if (
+      resolvedModules.includes('etats_personnalises') &&
+      typeof baseParams.etats_template_id === 'string' &&
+      baseParams.etats_template_id.trim()
+    ) {
+      normalizedParams.etats_template_id = baseParams.etats_template_id.trim() as Parametres['etats_template_id'];
+    } else {
+      delete normalizedParams.etats_template_id;
+    }
+  } else {
+    delete normalizedParams.enabled_modules;
+    delete normalizedParams.etats_template_id;
+  }
+
+  const finalSanitizedModuleData = hasExplicitModules
+    ? sanitizeInactiveModulesInData(sanitized.refTables, sanitized.elements, normalizedParams)
+    : {
+        refTables: sanitized.refTables,
+        elements: sanitized.elements,
+        parametres: normalizedParams,
+      };
+
   const cleanDeletedPersonIds = Array.from(
     new Set<number>(
       (raw.deletedPersonIds || [])
@@ -555,10 +594,10 @@ function normalizeLoadedAgendaRecord(rawInput: {
   return {
     agendaId: cleanId,
     nom: baseNom,
-    parametres: normalizedParams,
+    parametres: finalSanitizedModuleData.parametres,
     personnes: sanitized.personnes,
-    elements: sanitized.elements,
-    refTables: sanitized.refTables,
+    elements: finalSanitizedModuleData.elements,
+    refTables: finalSanitizedModuleData.refTables,
     ...(cleanDeletedPersonIds.length > 0 ? { deletedPersonIds: cleanDeletedPersonIds } : {}),
     ...(cleanDeletedElementIds.length > 0 ? { deletedElementIds: cleanDeletedElementIds } : {}),
     revision: typeof raw.revision === 'number' && raw.revision >= 1 ? Math.trunc(raw.revision) : undefined,
@@ -2780,7 +2819,7 @@ const OfflineDB = {
         personnes: (a.personnes || []).map((p) => ({ ...p })),
         elements: (a.elements || []).filter((t) => !t.isVirtualRecurrence).map((t) => ({ ...t })),
         refTables: a.refTables
-          ? ensureReferenceTablesForElements(a.refTables, a.elements || []).refTables
+          ? ensureReferenceTablesForElements(a.refTables, a.elements || [], { parametres: a.parametres }).refTables
           : createDefaultReferenceTables(),
       }))
       .sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }));
@@ -3214,7 +3253,9 @@ const OfflineDB = {
               ...(medias.length > 0 ? { medias } : {}),
             };
           });
-        const synced = ensureReferenceTablesForElements(existing.refTables, cleaned);
+        const synced = ensureReferenceTablesForElements(existing.refTables, cleaned, {
+          parametres: existing.parametres,
+        });
         existing.elements = synced.elements;
         existing.refTables = synced.refTables;
         existing.updatedAt = new Date().toISOString();

@@ -126,7 +126,7 @@ import { applyMonthlyZoomUI, applyWeeklyZoomUI } from '../views/calendarZoomAndT
 
 import { closeModal, openConfirmDeleteModal, openModal, registerModalCloseHook } from './modalManager.ts';
 import { renderAgendasList } from './agendasManagerModal.ts';
-import { openEtatsManagerModal } from './etatsManagerModal.ts';
+import { openEtatsManagerModal, unmountEtatsManagerModal } from './etatsManagerModal.ts';
 import { openModulesSelectionModal } from './modulesSelectionModal.ts';
 import {
   getPersonFormMedias,
@@ -2859,12 +2859,15 @@ registerModalCloseHook((id) => {
 
 export function syncModuleVisibilityInParametresDOM(): void {
   if (typeof document === 'undefined') return;
+  if (!isEtatsModuleEnabledLocal()) {
+    unmountEtatsManagerModal();
+  }
   const modalEl = document.getElementById('modal-parametres');
   const container = document.getElementById('param-ref-tables-manager');
-  if (!container) return;
-  if (modalEl?.classList.contains('is-open') || container.children.length > 0) {
+  if (container && (modalEl?.classList.contains('is-open') || container.children.length > 0)) {
     renderParamRefTablesManager();
   }
+  refreshDynamicRefControls();
 }
 
 registerUiCoreCallbacks({

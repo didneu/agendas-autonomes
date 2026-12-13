@@ -217,12 +217,35 @@ export function bindModalManagerEvents(): void {
     }
   });
 
+  const boundStaticCloseButtons = new WeakSet<HTMLElement>();
   document.querySelectorAll<HTMLElement>('[data-close-modal]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      const currentTarget = e.currentTarget as HTMLElement | null;
-      const mId = currentTarget?.dataset?.closeModal || '';
+    if (boundStaticCloseButtons.has(btn)) return;
+    boundStaticCloseButtons.add(btn);
+    btn.addEventListener('click', () => {
+      const mId = btn.dataset?.closeModal || btn.getAttribute?.('data-close-modal') || '';
       if (mId) closeModal(mId);
     });
+  });
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    const closeBtn = target?.closest?.<HTMLElement>('[data-close-modal]');
+    if (closeBtn) {
+      if (!boundStaticCloseButtons.has(closeBtn)) {
+        const mId = closeBtn.dataset?.closeModal || closeBtn.getAttribute?.('data-close-modal') || '';
+        if (mId) closeModal(mId);
+      }
+      return;
+    }
+    if (
+      target &&
+      (target.classList.contains('modal-backdrop') || target.classList.contains('modal-overlay')) &&
+      target.getAttribute('data-no-backdrop-close') !== '1' &&
+      target.dataset?.allowBackdropClose === '1' &&
+      target.id
+    ) {
+      closeModal(target.id);
+    }
   });
 
   document.querySelectorAll<HTMLElement>('.modal-backdrop, .modal-overlay').forEach((backdrop) => {

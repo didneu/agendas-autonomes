@@ -22,6 +22,7 @@ import {
   getEtatCycleTemplate,
   applyEtatTemplateToList,
   purgeEtatsModuleData,
+  createEmptyMultiCriteriaFilter,
   getEffectiveStatusSystemCode,
   getPrioritySortWeight,
   getElementCategoryIds,
@@ -331,6 +332,7 @@ export interface UiCoreCallbacks {
   getParametresModalDraftSnapshot?: () => Parametres;
   openModulesSelectionModal?: () => void;
   openEtatsManagerModal?: () => void;
+  unmountEtatsManagerModal?: () => void;
   syncModuleVisibilityInDom?: () => void;
 }
 
@@ -760,15 +762,7 @@ export const AppState: AppStateShape = {
   currentFilter: 'toutes',
   filterPersonId: null,
   filterCategoryId: '',
-  multiCriteriaFilter: {
-    categories: [],
-    priorites: [],
-    statuts: [],
-    etats: [],
-    unites_periodicite: [],
-    personnes: [],
-    onlyDuplicates: false,
-  },
+  multiCriteriaFilter: createEmptyMultiCriteriaFilter({ parametres: INITIAL_PARAMETRES }),
   multiCriteriaExpandedGroups: {
     header: new Set(),
   },
@@ -1592,7 +1586,7 @@ function clearActiveEtatFiltersIfNeeded(validEtatIds?: Set<string>): void {
   const etatsEnabled = isEtatsModuleEnabledLocal();
   if (!etatsEnabled) {
     if (AppState.multiCriteriaFilter) {
-      AppState.multiCriteriaFilter.etats = [];
+      delete AppState.multiCriteriaFilter.etats;
       delete AppState.multiCriteriaFilter.filter_etats;
     }
     AppState.multiCriteriaExpandedGroups?.header?.delete('etats');
@@ -1843,7 +1837,7 @@ export function getElementRefItem(
   element: AgendaElement | null | undefined
 ): RefTableItem | null {
   if (!element) return null;
-  if (kind === 'etats' && !Array.isArray(AppState.refTables?.etats)) {
+  if (kind === 'etats' && (!isEtatsModuleEnabledLocal() || !Array.isArray(AppState.refTables?.etats))) {
     return null;
   }
   return resolveRefItemForElement(AppState.refTables, kind, element);
@@ -2623,6 +2617,7 @@ export function applyAgendaRecordToAppState(rawRecord: any): void {
   AppState.elements = sortElementsWithAppState(AppState.elements);
 
   if (previousAgendaId !== AppState.activeAgendaId) {
+    cb.unmountEtatsManagerModal?.();
     AppState.filterPersonId = null;
     AppState.filterCategoryId = '';
     if (
@@ -2631,15 +2626,7 @@ export function applyAgendaRecordToAppState(rawRecord: any): void {
     ) {
       AppState.currentFilter = 'toutes';
     }
-    AppState.multiCriteriaFilter = {
-      categories: [],
-      priorites: [],
-      statuts: [],
-      etats: [],
-      unites_periodicite: [],
-      personnes: [],
-      onlyDuplicates: false,
-    };
+    AppState.multiCriteriaFilter = createEmptyMultiCriteriaFilter({ parametres: AppState.parametres });
     AppState.multiCriteriaExpandedGroups = { header: new Set() };
     AppState.regexFilter = null;
     AppState.searchRawInput = '';
@@ -2685,8 +2672,12 @@ export function applyAgendaRecordToAppState(rawRecord: any): void {
   win?.StandaloneStorage?.setMaxServerBackups?.(maxBackups);
 
   win?.__refreshMainMenuFavoritesUI?.();
+  if (!isEtatsModuleEnabledLocal()) {
+    cb.unmountEtatsManagerModal?.();
+  }
   cb.syncModuleVisibilityInDom?.();
   cb.refreshDynamicRefControls?.();
+  cb.refreshMultiCriteriaFilterUI?.();
   cb.applyTheme?.(normalizedTheme, false);
   cb.updateHeaderUI?.();
   win?.PWAManager?.updateHeaderSyncBadge?.();

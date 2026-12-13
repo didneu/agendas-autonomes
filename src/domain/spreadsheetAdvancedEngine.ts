@@ -16,6 +16,7 @@
 import {
   type AgendaElement,
   type AgendaReferenceTables,
+  type Parametres,
   type Personne,
   type RecurrenceUnit,
   type RefTableItem,
@@ -26,6 +27,7 @@ import {
   UTF8_BOM,
   cloneReferenceTables,
   detectCsvDelimiter,
+  isEtatsModuleEnabledInSpreadsheetCtx,
   normalizeElementRecurrenceConfig,
   parseCsvWithDelimiter,
   resetElementRecurrenceToNone,
@@ -52,6 +54,7 @@ export type SpreadsheetTargetFieldKey =
   | 'date_prevue'
   | 'priorite'
   | 'statut'
+  | 'etat'
   | 'categories'
   | 'periodicite'
   | 'duree_prevue'
@@ -237,6 +240,40 @@ export const SPREADSHEET_TARGET_FIELDS: readonly SpreadsheetFieldDefinition[] = 
     synonyms: ['ordre', 'rang', 'position', 'numero', 'index', 'order', 'rank'],
   },
 ];
+export const ETAT_SPREADSHEET_TARGET_FIELD: SpreadsheetFieldDefinition = {
+  key: 'etat',
+  label: 'État personnalisé',
+  defaultExportHeader: 'État personnalisé',
+  synonyms: ['etat', 'etat personnalise', 'etat_personnalise', 'etat_id', 'etatid', 'phase', 'etape'],
+};
+
+export function getSpreadsheetTargetFieldsForModules(options?: {
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
+  refTables?: Partial<AgendaReferenceTables> | null;
+}): readonly SpreadsheetFieldDefinition[] {
+  const hasModuleContext =
+    options !== undefined &&
+    (options.parametres !== undefined || options.enabledModules !== undefined || options.refTables !== undefined);
+  const etatsActive = hasModuleContext ? isEtatsModuleEnabledInSpreadsheetCtx(options) : false;
+  if (!etatsActive) {
+    return SPREADSHEET_TARGET_FIELDS;
+  }
+  const fields: SpreadsheetFieldDefinition[] = [];
+  for (const def of SPREADSHEET_TARGET_FIELDS) {
+    if (def.key === 'statut') {
+      fields.push(ETAT_SPREADSHEET_TARGET_FIELD);
+      fields.push({
+        ...def,
+        label: 'Statut système',
+        synonyms: def.synonyms.filter((s) => s !== 'etat'),
+      });
+    } else {
+      fields.push(def);
+    }
+  }
+  return fields;
+}
 
 /**
  * Convertit un indice de colonne base-0 en désignation tableur (`0` -> `Colonne A`, `26` -> `Colonne AA`).
@@ -265,8 +302,13 @@ export function normalizeLexicalToken(raw: string): string {
  * (ou `SPREADSHEET_IGNORE_COLUMN_VALUE` si aucune correspondance pertinente n'est trouvée).
  */
 export function autoDetectAdvancedColumnMapping(
-  sourceColumns: readonly string[]
+  sourceColumns: readonly string[],
+  options?: {
+    parametres?: Partial<Parametres> | null;
+    enabledModules?: readonly string[] | null;
+  }
 ): Record<string, SpreadsheetTargetFieldKey | typeof SPREADSHEET_IGNORE_COLUMN_VALUE> {
+  const targetDefs = getSpreadsheetTargetFieldsForModules(options);
   const result: Record<string, SpreadsheetTargetFieldKey | typeof SPREADSHEET_IGNORE_COLUMN_VALUE> = {};
   const assignedFields = new Set<SpreadsheetTargetFieldKey>();
 
@@ -278,7 +320,7 @@ export function autoDetectAdvancedColumnMapping(
       continue;
     }
     let matched: SpreadsheetTargetFieldKey | null = null;
-    for (const def of SPREADSHEET_TARGET_FIELDS) {
+    for (const def of targetDefs) {
       if (assignedFields.has(def.key)) continue;
       if (def.synonyms.some((syn) => normalizeLexicalToken(syn) === token)) {
         matched = def.key;
@@ -302,7 +344,7 @@ export function autoDetectAdvancedColumnMapping(
 
     let bestField: SpreadsheetTargetFieldKey | null = null;
     let bestScore = 0;
-    for (const def of SPREADSHEET_TARGET_FIELDS) {
+    for (const def of targetDefs) {
       if (assignedFields.has(def.key)) continue;
       for (const syn of def.synonyms) {
         const synToken = normalizeLexicalToken(syn);
@@ -349,7 +391,7 @@ export const LS_SPREADSHEET_PROFILES_KEY = 'mes_agendas_spreadsheet_mapping_prof
 
 export function normalizeMappingProfilesList(raw: unknown): SpreadsheetMappingProfile[] {
   if (!Array.isArray(raw)) return [];
-  const validFieldKeys = new Set<string>(SPREADSHEET_TARGET_FIELDS.map((f) => f.key));
+  const validFieldKeys = new Set<string>([...SPREADSHEET_TARGET_FIELDS.map((f) => f.key), 'etat']);
   const seenIds = new Set<string>();
   const profiles: SpreadsheetMappingProfile[] = [];
 
@@ -1263,6 +1305,7 @@ export interface SpreadsheetPreviewRow {
   datePrevue: string;
   prioriteLabel: string;
   statutLabel: string;
+  etatLabel?: string;
   categoriesLabel: string;
   periodiciteLabel: string;
   rawPeriodicite: string;
@@ -1285,6 +1328,8 @@ export interface ExecuteAdvancedSpreadsheetImportOptions {
   existingElements?: readonly AgendaElement[];
   existingRefTables?: AgendaReferenceTables;
   existingPersonnes?: readonly Personne[];
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
   todayIso?: string;
   periodicityOverrides?: Record<string, UnrecognizedPeriodicityOverride>;
   defaultFallbackPeriodicity?: UnrecognizedPeriodicityOverride;
@@ -1295,7 +1340,7 @@ export interface AdvancedSpreadsheetImportResult {
   elements: AgendaElement[];
   refTables: AgendaReferenceTables;
   personnes: Personne[];
-  createdForeignKeys: Array<{ table: 'priorites' | 'statuts' | 'categories' | 'personnes'; label: string; id: string }>;
+  createdForeignKeys: Array<{ table: 'priorites' | 'statuts' | 'categories' | 'etats' | 'personnes'; label: string; id: string }>;
   unrecognizedPeriodicities: string[];
   dateFormatErrorsCount: number;
   ambiguousDatesCount: number;
@@ -1384,9 +1429,23 @@ export function transformAdvancedSpreadsheetImport(
   const previewLimit = Math.max(5, Math.min(20, options.previewRowLimit ?? 8));
 
   const refTables = cloneReferenceTables(options.existingRefTables);
+  const hasExplicitModuleCtx =
+    options.parametres !== undefined || options.enabledModules !== undefined;
+  const etatsActive = hasExplicitModuleCtx
+    ? isEtatsModuleEnabledInSpreadsheetCtx({
+        parametres: options.parametres,
+        enabledModules: options.enabledModules,
+      })
+    : Array.isArray(refTables.etats);
+  if (!etatsActive) {
+    delete refTables.etats;
+  } else if (!Array.isArray(refTables.etats)) {
+    refTables.etats = [];
+  }
+
   const personnes: Personne[] = (options.existingPersonnes || []).map((p) => ({ ...p }));
   const createdForeignKeys: Array<{
-    table: 'priorites' | 'statuts' | 'categories' | 'personnes';
+    table: 'priorites' | 'statuts' | 'categories' | 'etats' | 'personnes';
     label: string;
     id: string;
   }> = [];
@@ -1416,6 +1475,14 @@ export function transformAdvancedSpreadsheetImport(
     catByKey.set(normalizeFkLookupKey(item.id), item);
   }
 
+  const etatByKey = new Map<string, RefTableItem>();
+  const etatIds = new Set<string>();
+  for (const item of refTables.etats || []) {
+    etatIds.add(item.id);
+    etatByKey.set(normalizeFkLookupKey(item.nom), item);
+    etatByKey.set(normalizeFkLookupKey(item.id), item);
+  }
+
   const persByKey = new Map<string, Personne>();
   let nextPersId = personnes.reduce((mx, p) => Math.max(mx, Number(p.id_personne) || 0), 0) + 1;
   for (const p of personnes) {
@@ -1427,22 +1494,40 @@ export function transformAdvancedSpreadsheetImport(
   }
 
   const resolveOrCreateRef = (
-    table: 'priorites' | 'statuts' | 'categories',
+    table: 'priorites' | 'statuts' | 'categories' | 'etats',
     rawLabel: string
   ): { item: RefTableItem; newlyCreated: boolean } | null => {
     const clean = String(rawLabel || '').replace(/\s+/g, ' ').trim();
     if (!clean) return null;
     const key = normalizeFkLookupKey(clean);
-    const map = table === 'priorites' ? prioByKey : table === 'statuts' ? statByKey : catByKey;
-    const idSet = table === 'priorites' ? prioIds : table === 'statuts' ? statIds : catIds;
+    const map =
+      table === 'priorites'
+        ? prioByKey
+        : table === 'statuts'
+          ? statByKey
+          : table === 'etats'
+            ? etatByKey
+            : catByKey;
+    const idSet =
+      table === 'priorites'
+        ? prioIds
+        : table === 'statuts'
+          ? statIds
+          : table === 'etats'
+            ? etatIds
+            : catIds;
     const existing = map.get(key);
     if (existing) {
       return { item: existing, newlyCreated: false };
     }
 
-    const prefix = table === 'priorites' ? 'prio' : table === 'statuts' ? 'stat' : 'cat';
+    const prefix =
+      table === 'priorites' ? 'prio' : table === 'statuts' ? 'stat' : table === 'etats' ? 'etat' : 'cat';
     const newId = sanitizeRefItemId(prefix, clean, idSet);
-    const list = refTables[table];
+    if (table === 'etats' && !Array.isArray(refTables.etats)) {
+      refTables.etats = [];
+    }
+    const list = (table === 'etats' ? refTables.etats : refTables[table]) as RefTableItem[];
     const color = AUTO_REF_PALETTE[(list.length + createdForeignKeys.length) % AUTO_REF_PALETTE.length];
     const normStat = normalizeFkLookupKey(clean);
     const newItem: RefTableItem = {
@@ -1450,6 +1535,7 @@ export function transformAdvancedSpreadsheetImport(
       nom: clean,
       couleur: color,
       ordre: list.length + 1,
+      ...(table === 'etats' ? { customOrder: true } : {}),
       ...(table === 'statuts'
         ? {
             systemCode: /^(fait|termine|terminee|done|clos|valide|oui|1|x)$/.test(normStat)
@@ -1631,6 +1717,21 @@ export function transformAdvancedSpreadsheetImport(
       }
     }
 
+    // État personnalisé (clé étrangère conditionnelle si module actif)
+    let etatItem: RefTableItem | null = null;
+    if (etatsActive) {
+      const etatCell = readMappedCellValue('etat', rawRow, rowIdx);
+      if (etatCell.value) {
+        const resolvedEtat = resolveOrCreateRef('etats', etatCell.value);
+        if (resolvedEtat) {
+          etatItem = resolvedEtat.item;
+          if (resolvedEtat.newlyCreated) {
+            badges.push({ kind: 'fk_create', label: `+État « ${etatItem.nom} »` });
+          }
+        }
+      }
+    }
+
     // Catégories (clés étrangères multiples séparées par `,`, `;` ou `|`)
     const catCell = readMappedCellValue('categories', rawRow, rowIdx);
     const catItems: RefTableItem[] = [];
@@ -1769,6 +1870,7 @@ export function transformAdvancedSpreadsheetImport(
       prioriteId: prioItem?.id || 'prio_normale',
       statut: (statItem?.nom || 'Active') as AgendaElement['statut'],
       statutId: statItem?.id || 'stat_active',
+      ...(etatsActive && etatItem ? { etat: etatItem.nom, etatId: etatItem.id } : {}),
       categorieId: catIdsList[0] || null,
       ...(catIdsList.length > 0 ? { categoryIds: catIdsList } : {}),
       id_responsable: assigneId || personnes[0]?.id_personne || 1,
@@ -1804,6 +1906,7 @@ export function transformAdvancedSpreadsheetImport(
         datePrevue: datePrevue || '—',
         prioriteLabel: prioItem?.nom || 'Normale',
         statutLabel: statItem?.nom || 'Active',
+        ...(etatsActive ? { etatLabel: etatItem?.nom || '—' } : {}),
         categoriesLabel: catItems.length > 0 ? catItems.map((c) => c.nom).join(', ') : '—',
         periodiciteLabel: periodicityUnrecognized ? `⚠ ${perCell.value} (→ Ponctuel)` : parsedPer.normalizedLabel,
         rawPeriodicite: perCell.value,
@@ -1856,6 +1959,8 @@ export interface BuildReadableSpreadsheetExportOptions {
   refTables: AgendaReferenceTables;
   personnes: readonly Personne[];
   selectedFields?: readonly SpreadsheetTargetFieldKey[];
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
 }
 
 export function buildReadableSpreadsheetExportTable(options: BuildReadableSpreadsheetExportOptions): {
@@ -1863,13 +1968,25 @@ export function buildReadableSpreadsheetExportTable(options: BuildReadableSpread
   fieldKeys: SpreadsheetTargetFieldKey[];
   rows: Record<string, string | number>[];
 } {
+  const hasExplicitModuleCtx =
+    options.parametres !== undefined || options.enabledModules !== undefined;
+  const etatsActive = hasExplicitModuleCtx
+    ? isEtatsModuleEnabledInSpreadsheetCtx({
+        parametres: options.parametres,
+        enabledModules: options.enabledModules,
+      })
+    : Array.isArray(options.refTables?.etats);
+  const availableDefs = getSpreadsheetTargetFieldsForModules({
+    enabledModules: etatsActive ? ['etats_personnalises'] : [],
+  });
   const activeDefs =
     options.selectedFields && options.selectedFields.length > 0
-      ? SPREADSHEET_TARGET_FIELDS.filter((d) => options.selectedFields!.includes(d.key))
-      : SPREADSHEET_TARGET_FIELDS;
+      ? availableDefs.filter((d) => options.selectedFields!.includes(d.key))
+      : availableDefs;
 
   const prioById = new Map(options.refTables.priorites.map((p) => [p.id, p.nom]));
   const statById = new Map(options.refTables.statuts.map((s) => [s.id, s.nom]));
+  const etatById = new Map((options.refTables.etats || []).map((e) => [e.id, e.nom]));
   const catById = new Map(options.refTables.categories.map((c) => [c.id, c.nom]));
   const persById = new Map(
     options.personnes.map((p) => [
@@ -1912,6 +2029,9 @@ export function buildReadableSpreadsheetExportTable(options: BuildReadableSpread
           break;
         case 'statut':
           val = (el.statutId && statById.get(el.statutId)) || el.statut || 'Active';
+          break;
+        case 'etat':
+          val = etatsActive ? (el.etatId && etatById.get(el.etatId)) || el.etat || '' : '';
           break;
         case 'categories':
           val = catIds

@@ -813,6 +813,7 @@ export function filterElements(
     filterPersonId !== null && filterPersonId !== undefined && filterPersonId !== ''
       ? Number(filterPersonId)
       : null;
+  const mergedOptions = { parametres: AppState.parametres, ...(options || {}) };
   if (win?.AgendaLogic?.filterElements) {
     return win.AgendaLogic.filterElements(
       elements,
@@ -822,7 +823,7 @@ export function filterElements(
       normPersonId,
       filterCategoryId || null,
       refTables || AppState.refTables,
-      options || undefined
+      mergedOptions
     );
   }
   return domainFilterElements(
@@ -833,7 +834,7 @@ export function filterElements(
     normPersonId,
     filterCategoryId || null,
     refTables || AppState.refTables,
-    options || undefined
+    mergedOptions
   );
 }
 
@@ -845,6 +846,7 @@ export function buildElementSearchCorpus(t: AgendaElement | null | undefined): s
       todayStr: getTodayISO(),
       refTables: AppState.refTables,
       personnes: AppState.personnes,
+      parametres: AppState.parametres,
       personNameResolver: (pid: number) => formatPersonName(pid),
       categoryNameResolver: (cid: string) => findRefItem('categories', cid)?.nom || '',
     });
@@ -854,6 +856,7 @@ export function buildElementSearchCorpus(t: AgendaElement | null | undefined): s
       todayStr: getTodayISO(),
       refTables: AppState.refTables,
       personnes: AppState.personnes,
+      parametres: AppState.parametres,
       personNameResolver: (pid?: number | null) => (pid != null ? formatPersonName(pid) : ''),
       categoryNameResolver: (cid?: string | null) =>
         cid ? findRefItem('categories', cid)?.nom || '' : '',
@@ -922,7 +925,8 @@ export function applyUnifiedFilters(rawElements: AgendaElement[]): AgendaElement
         AppState.multiCriteriaFilter,
         AppState.refTables,
         AppState.personnes,
-        AppState.elements
+        AppState.elements,
+        { parametres: AppState.parametres }
       );
     } else {
       list = filterElementsByMultiCriteria(
@@ -930,7 +934,8 @@ export function applyUnifiedFilters(rawElements: AgendaElement[]): AgendaElement
         AppState.multiCriteriaFilter,
         AppState.refTables,
         AppState.personnes,
-        AppState.elements
+        AppState.elements,
+        { parametres: AppState.parametres }
       );
     }
   }

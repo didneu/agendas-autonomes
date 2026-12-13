@@ -51,7 +51,10 @@ import {
   ensureValidPersonnesList,
   extractSpreadsheetId,
   getElementCategoryIds,
+  getElementExportColumnsForModules,
+  getParametresExportColumnsForModules,
   integrateElementsLogic,
+  isArchetypeModuleEnabled,
   normalizeAppTheme,
   normalizeCalendarZoom,
   normalizeCheckboxSize,
@@ -59,6 +62,7 @@ import {
   normalizeCustomSortConfig,
   normalizeElementColumnMapping,
   normalizeElementSchema,
+  normalizeEnabledModuleIds,
   normalizeHeaderLayout,
   normalizeMediaList,
   normalizeMenuButtonScale,
@@ -89,10 +93,13 @@ import {
   sanitizeAgendaId,
   sanitizeAgendaRelationalIntegrity,
   sanitizeBackupNameSlug,
+  sanitizeInactiveModulesInData,
   serializeTableToStandardCsv,
   upgradeHeaderRowsVisibilityForLayout,
   wasLegacySchemaMigrated,
   type AgendaReferenceTables,
+  type ArchetypeModuleId,
+  type ExtendedRefTableKind,
   type Parametres,
   type Personne,
   type RefTableItem,
@@ -953,20 +960,41 @@ export class BackupZipManager {
         }
       }
 
+      const rawIncomingParams = incoming.parametres ? ({ ...incoming.parametres } as Parametres) : undefined;
+      const incomingHasExplicitMods = Boolean(
+        rawIncomingParams &&
+          (Array.isArray(rawIncomingParams.enabled_modules) ||
+            (typeof rawIncomingParams.enabled_modules === 'string' &&
+              String(rawIncomingParams.enabled_modules).trim().startsWith('[')))
+      );
+      const baseRestoredElements = (incoming.elements || []).filter((t) => !t.isVirtualRecurrence);
+      const cleanedRestored =
+        incomingHasExplicitMods && rawIncomingParams
+          ? sanitizeInactiveModulesInData(
+              (incoming.refTables || {}) as Partial<AgendaReferenceTables>,
+              baseRestoredElements,
+              rawIncomingParams
+            )
+          : {
+              refTables: incoming.refTables,
+              elements: baseRestoredElements,
+              parametres: rawIncomingParams,
+            };
+
       const savedDoc = await this.storage.saveAgenda({
         agendaId: finalId,
         nom: finalName,
         parametres: {
-          ...incoming.parametres,
+          ...(cleanedRestored.parametres ?? incoming.parametres),
           liste_nom: finalName,
           liste_fichier:
             actionApplied === 'copied_new_id'
               ? `${finalName}.zip`
-              : incoming.parametres?.liste_fichier || `${finalName}.zip`,
-        },
+              : cleanedRestored.parametres?.liste_fichier || `${finalName}.zip`,
+        } as Parametres,
         personnes: ensureValidPersonnesList(incoming.personnes),
-        elements: (incoming.elements || []).filter((t) => !t.isVirtualRecurrence),
-        refTables: incoming.refTables,
+        elements: cleanedRestored.elements,
+        refTables: incoming.refTables ? (cleanedRestored.refTables as AgendaReferenceTables) : undefined,
         ...(incoming.deletedPersonIds?.length ? { deletedPersonIds: incoming.deletedPersonIds } : {}),
         ...(incoming.deletedElementIds?.length ? { deletedElementIds: incoming.deletedElementIds } : {}),
       });
@@ -1036,11 +1064,20 @@ const SHEETS_REST_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
 const GOOGLE_OAUTH2_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 
-const REF_SHEET_DEFINITIONS: ReadonlyArray<{ sheetTitle: string; kind: RefTableKind }> = [
+const BASE_REF_SHEET_DEFINITIONS: ReadonlyArray<{ sheetTitle: string; kind: RefTableKind }> = [
   { sheetTitle: 'Priorites', kind: 'priorites' },
   { sheetTitle: 'Statuts', kind: 'statuts' },
   { sheetTitle: 'Categories', kind: 'categories' },
 ];
+
+function getExportRefSheetDefinitions(
+  refTables?: Partial<AgendaReferenceTables> | null
+): Array<{ sheetTitle: string; kind: ExtendedRefTableKind }> {
+  return [
+    ...BASE_REF_SHEET_DEFINITIONS,
+    ...(Array.isArray(refTables?.etats) ? [{ sheetTitle: 'Etats', kind: 'etats' as const }] : []),
+  ];
+}
 
 function normalizeHybridSheetAscii(sheetName: string): string {
   return String(sheetName || '')
@@ -1051,11 +1088,12 @@ function normalizeHybridSheetAscii(sheetName: string): string {
     .replace(/[^a-z0-9]/g, '');
 }
 
-function detectRefTableSheetKind(sheetName: string): RefTableKind | null {
+function detectRefTableSheetKind(sheetName: string): ExtendedRefTableKind | null {
   const norm = normalizeHybridSheetAscii(sheetName);
   if (norm === 'priorites') return 'priorites';
   if (norm === 'statuts') return 'statuts';
   if (norm === 'categories') return 'categories';
+  if (norm === 'etats') return 'etats';
   return null;
 }
 
@@ -1071,10 +1109,11 @@ function escapeA1SheetTitle(sheetTitle: string): string {
 
 function buildExportElementObjects(
   elements: AgendaElement[],
-  maxCellLength: number = 32000
+  maxCellLength: number = 32000,
+  moduleCtx?: { parametres?: Partial<Parametres> | null; refTables?: Partial<AgendaReferenceTables> | null }
 ): Record<string, unknown>[] {
   const realElements = (elements || []).filter((t) => !t.isVirtualRecurrence);
-  const cols = TABLE_DEFAULT_COLUMNS.elements;
+  const cols = getElementExportColumnsForModules(moduleCtx);
   return realElements.map((t) => {
     const row: Record<string, unknown> = {};
     for (const col of cols) {
@@ -1110,9 +1149,12 @@ function buildExportElementObjects(
   });
 }
 
-function buildExportElementMatrix(elements: AgendaElement[]): unknown[][] {
-  const cols = TABLE_DEFAULT_COLUMNS.elements;
-  const objs = buildExportElementObjects(elements, 32000);
+function buildExportElementMatrix(
+  elements: AgendaElement[],
+  moduleCtx?: { parametres?: Partial<Parametres> | null; refTables?: Partial<AgendaReferenceTables> | null }
+): unknown[][] {
+  const cols = getElementExportColumnsForModules(moduleCtx);
+  const objs = buildExportElementObjects(elements, 32000, moduleCtx);
   return [[...cols], ...objs.map((r) => cols.map((c) => r[c] ?? ''))];
 }
 
@@ -1127,7 +1169,7 @@ function buildExportRefTableObjects(items: RefTableItem[]): Record<string, unkno
   }));
 }
 
-function buildExportRefTableMatrix(kind: RefTableKind, items: RefTableItem[]): unknown[][] {
+function buildExportRefTableMatrix(kind: ExtendedRefTableKind, items: RefTableItem[]): unknown[][] {
   const cols = TABLE_DEFAULT_COLUMNS[kind];
   const objs = buildExportRefTableObjects(items);
   return [[...cols], ...objs.map((r) => cols.map((c) => r[c] ?? ''))];
@@ -1200,6 +1242,8 @@ export interface ReadableGoogleSheetsExportOptions {
   readableMode?: boolean;
   selectedFields?: readonly SpreadsheetTargetFieldKey[];
   personnes?: readonly Personne[];
+  parametres?: Partial<Parametres> | null;
+  enabledModules?: readonly string[] | null;
 }
 
 export interface RecentSpreadsheetItem {
@@ -1581,6 +1625,11 @@ export class GoogleSheetsHybridEngine {
     const cleanTitle =
       (title || '').trim() || `Mes Agendas Autonomes — Travail (${new Date().toISOString().slice(0, 10)})`;
     const sheetTitle = 'Elements';
+    const includeEtatsSheet =
+      Array.isArray(refTables?.etats) || isArchetypeModuleEnabled(parametres, 'etats_personnalises');
+    const sheetDefs = getExportRefSheetDefinitions(
+      includeEtatsSheet ? { etats: refTables?.etats ?? [] } : refTables
+    );
     const created = await this.fetchSheetsApi<{
       spreadsheetId?: string;
       spreadsheetUrl?: string;
@@ -1590,7 +1639,7 @@ export class GoogleSheetsHybridEngine {
         properties: { title: cleanTitle },
         sheets: [
           { properties: { title: sheetTitle } },
-          ...REF_SHEET_DEFINITIONS.map((d) => ({ properties: { title: d.sheetTitle } })),
+          ...sheetDefs.map((d) => ({ properties: { title: d.sheetTitle } })),
           ...(parametres ? [{ properties: { title: 'Parametres' } }] : []),
         ],
       }),
@@ -1623,7 +1672,8 @@ export class GoogleSheetsHybridEngine {
    */
   async inspectRemoteSpreadsheet(
     idOrUrl: string,
-    requestedSheetTitle?: string
+    requestedSheetTitle?: string,
+    options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
   ): Promise<InspectedHybridSpreadsheet> {
     const spreadsheetId = extractSpreadsheetId(idOrUrl);
     if (!spreadsheetId) {
@@ -1673,7 +1723,6 @@ export class GoogleSheetsHybridEngine {
     );
     const rawMainMatrix = mainValues.values ?? [];
     const { headers, rows } = matrixToHeadersAndRows(rawMainMatrix);
-    const detectedMapping = autoDetectExcelMapping(headers, this.loadSavedMapping());
 
     const importedRefTables: Partial<AgendaReferenceTables> = {};
     let importedParametres: Partial<Parametres> | undefined;
@@ -1699,6 +1748,16 @@ export class GoogleSheetsHybridEngine {
         }
       }
     }
+
+    const moduleCtx =
+      options?.parametres !== undefined || options?.enabledModules !== undefined
+        ? { parametres: options.parametres, enabledModules: options.enabledModules }
+        : importedParametres
+          ? { parametres: importedParametres }
+          : Array.isArray(importedRefTables.etats)
+            ? { enabledModules: ['etats_personnalises'] }
+            : undefined;
+    const detectedMapping = autoDetectExcelMapping(headers, this.loadSavedMapping(), moduleCtx);
 
     return {
       mode: 'rest_oauth2',
@@ -1740,7 +1799,17 @@ export class GoogleSheetsHybridEngine {
       throw new Error('Identifiant Google Sheets manquant.');
     }
     const targetSheet = (sheetTitle || 'Elements').trim();
-    const ensured = ensureReferenceTablesForElements(refTables, elements);
+    const effectiveParametres: Partial<Parametres> | undefined =
+      parametres ??
+      readableOptions?.parametres ??
+      (readableOptions?.enabledModules !== undefined
+        ? { enabled_modules: normalizeEnabledModuleIds(readableOptions.enabledModules) }
+        : undefined);
+    const ensured = ensureReferenceTablesForElements(
+      refTables,
+      elements,
+      effectiveParametres ? { parametres: effectiveParametres } : undefined
+    );
 
     const clearRange = encodeURIComponent(`${escapeA1SheetTitle(targetSheet)}!A1:ZZ`);
     await this.fetchSheetsApi(
@@ -1755,13 +1824,18 @@ export class GoogleSheetsHybridEngine {
         refTables: ensured.refTables,
         personnes: readableOptions.personnes || [],
         selectedFields: readableOptions.selectedFields,
+        parametres: effectiveParametres,
+        enabledModules: readableOptions.enabledModules,
       });
       values = [
         readableTable.headers,
         ...readableTable.rows.map((r) => readableTable.headers.map((h) => r[h] ?? '')),
       ];
     } else {
-      values = buildExportElementMatrix(ensured.elements);
+      values = buildExportElementMatrix(ensured.elements, {
+        parametres: effectiveParametres,
+        refTables: ensured.refTables,
+      });
     }
     const writeRange = encodeURIComponent(`${escapeA1SheetTitle(targetSheet)}!A1`);
     await this.fetchSheetsApi(
@@ -1776,14 +1850,15 @@ export class GoogleSheetsHybridEngine {
       }
     );
 
-    // Synchronisation des 3 onglets de tables de référence
+    // Synchronisation des onglets de tables de référence (Priorites, Statuts, Categories + Etats si actif)
     const meta = await this.fetchSheetsApi<{
       sheets?: Array<{ properties?: { title?: string } }>;
     }>(`${SHEETS_REST_BASE}/${encodeURIComponent(spreadsheetId)}?fields=sheets.properties(title)`);
     const existingNames = new Set(
       (meta.sheets ?? []).map((s) => String(s.properties?.title || '')).filter(Boolean)
     );
-    const missingRequests = REF_SHEET_DEFINITIONS.filter(
+    const refDefs = getExportRefSheetDefinitions(ensured.refTables);
+    const missingRequests = refDefs.filter(
       (def) => !existingNames.has(def.sheetTitle)
     ).map((def) => ({
       addSheet: { properties: { title: def.sheetTitle } },
@@ -1799,13 +1874,13 @@ export class GoogleSheetsHybridEngine {
       );
     }
 
-    for (const def of REF_SHEET_DEFINITIONS) {
+    for (const def of refDefs) {
       const refClear = encodeURIComponent(`${escapeA1SheetTitle(def.sheetTitle)}!A1:Z`);
       await this.fetchSheetsApi(
         `${SHEETS_REST_BASE}/${encodeURIComponent(spreadsheetId)}/values/${refClear}:clear`,
         { method: 'POST', body: JSON.stringify({}) }
       );
-      const refMatrix = buildExportRefTableMatrix(def.kind, ensured.refTables[def.kind]);
+      const refMatrix = buildExportRefTableMatrix(def.kind, ensured.refTables[def.kind] || []);
       const refWrite = encodeURIComponent(`${escapeA1SheetTitle(def.sheetTitle)}!A1`);
       await this.fetchSheetsApi(
         `${SHEETS_REST_BASE}/${encodeURIComponent(spreadsheetId)}/values/${refWrite}?valueInputOption=RAW`,
@@ -1838,8 +1913,15 @@ export class GoogleSheetsHybridEngine {
         `${SHEETS_REST_BASE}/${encodeURIComponent(spreadsheetId)}/values/${paramClear}:clear`,
         { method: 'POST', body: JSON.stringify({}) }
       );
-      const pCols = TABLE_DEFAULT_COLUMNS.parametres;
-      const pRows = serializeParametresSheetRows(parametres);
+      const hasEtats = Array.isArray(ensured.refTables.etats);
+      const pRows = serializeParametresSheetRows(parametres, { etatsActive: hasEtats });
+      const pCols =
+        pRows[0]?.enabled_modules !== undefined
+          ? getParametresExportColumnsForModules({
+              ...parametres,
+              enabled_modules: normalizeEnabledModuleIds(pRows[0].enabled_modules),
+            })
+          : TABLE_DEFAULT_COLUMNS.parametres;
       const paramMatrix: unknown[][] = [[...pCols], ...pRows.map((r) => pCols.map((c) => r[c] ?? ''))];
       const paramWrite = encodeURIComponent(`${escapeA1SheetTitle(paramSheetTitle)}!A1`);
       await this.fetchSheetsApi(
@@ -1882,6 +1964,7 @@ export class GoogleSheetsHybridEngine {
       filename?: string;
       refTables?: Partial<AgendaReferenceTables>;
       parametres?: Partial<Parametres>;
+      enabledModules?: readonly string[] | null;
       triggerDownload?: boolean;
       csvDelimiter?: ';' | ',';
       readableMode?: boolean;
@@ -1890,7 +1973,20 @@ export class GoogleSheetsHybridEngine {
     }
   ): { filename: string; bytes: Uint8Array; mimeType: string } {
     const format: LocalSpreadsheetFormat = options?.format ?? 'xlsx';
-    const ensured = ensureReferenceTablesForElements(options?.refTables, elements);
+    const effectiveParametres: Partial<Parametres> | undefined =
+      options?.parametres ??
+      (options?.enabledModules !== undefined
+        ? { enabled_modules: normalizeEnabledModuleIds(options.enabledModules) }
+        : undefined);
+    const ensured = ensureReferenceTablesForElements(
+      options?.refTables,
+      elements,
+      effectiveParametres ? { parametres: effectiveParametres } : undefined
+    );
+    const exportElementCols = getElementExportColumnsForModules({
+      parametres: effectiveParametres,
+      refTables: ensured.refTables,
+    });
     const defaultExportName = buildTimestampedReadableExportFilename({
       agendaName: options?.agendaName || 'Travail',
       format,
@@ -1909,14 +2005,19 @@ export class GoogleSheetsHybridEngine {
             refTables: ensured.refTables,
             personnes: options?.personnes || [],
             selectedFields: options?.selectedFields,
+            parametres: effectiveParametres,
+            enabledModules: options?.enabledModules,
           },
           options?.csvDelimiter ?? ';'
         );
       } else {
-        const elementObjects = buildExportElementObjects(ensured.elements, Number.POSITIVE_INFINITY);
+        const elementObjects = buildExportElementObjects(ensured.elements, Number.POSITIVE_INFINITY, {
+          parametres: effectiveParametres,
+          refTables: ensured.refTables,
+        });
         const csvString = serializeTableToStandardCsv(
           elementObjects,
-          TABLE_DEFAULT_COLUMNS.elements,
+          exportElementCols,
           options?.csvDelimiter ?? ';',
           true // UTF-8 BOM (\uFEFF) inclus
         );
@@ -1932,7 +2033,7 @@ export class GoogleSheetsHybridEngine {
       return { filename: finalName, bytes, mimeType };
     }
 
-    // Formats classeurs multi-onglets (.xlsx ou .xls) incluant Elements + les 3 tables de référence (+ Parametres si fourni)
+    // Formats classeurs multi-onglets (.xlsx ou .xls) incluant Elements + tables de référence actives (+ Parametres si fourni)
     const workbook = XLSX.utils.book_new();
     if (useReadable) {
       const readableTable = buildReadableSpreadsheetExportTable({
@@ -1940,28 +2041,43 @@ export class GoogleSheetsHybridEngine {
         refTables: ensured.refTables,
         personnes: options?.personnes || [],
         selectedFields: options?.selectedFields,
+        parametres: effectiveParametres,
+        enabledModules: options?.enabledModules,
       });
       const elementWs = XLSX.utils.json_to_sheet(readableTable.rows, {
         header: readableTable.headers,
       });
       XLSX.utils.book_append_sheet(workbook, elementWs, 'Elements');
     } else {
-      const elementWs = XLSX.utils.json_to_sheet(buildExportElementObjects(ensured.elements), {
-        header: TABLE_DEFAULT_COLUMNS.elements,
-      });
+      const elementWs = XLSX.utils.json_to_sheet(
+        buildExportElementObjects(ensured.elements, 32000, {
+          parametres: effectiveParametres,
+          refTables: ensured.refTables,
+        }),
+        { header: exportElementCols }
+      );
       XLSX.utils.book_append_sheet(workbook, elementWs, 'Elements');
     }
 
-    for (const def of REF_SHEET_DEFINITIONS) {
+    for (const def of getExportRefSheetDefinitions(ensured.refTables)) {
       const refWs = XLSX.utils.json_to_sheet(
-        buildExportRefTableObjects(ensured.refTables[def.kind]),
+        buildExportRefTableObjects(ensured.refTables[def.kind] || []),
         { header: TABLE_DEFAULT_COLUMNS[def.kind] }
       );
       XLSX.utils.book_append_sheet(workbook, refWs, def.sheetTitle);
     }
     if (options?.parametres) {
-      const paramWs = XLSX.utils.json_to_sheet(serializeParametresSheetRows(options.parametres), {
-        header: TABLE_DEFAULT_COLUMNS.parametres,
+      const hasEtats = Array.isArray(ensured.refTables.etats);
+      const paramRows = serializeParametresSheetRows(options.parametres, { etatsActive: hasEtats });
+      const resolvedParamHeader =
+        paramRows[0]?.enabled_modules !== undefined
+          ? getParametresExportColumnsForModules({
+              ...options.parametres,
+              enabled_modules: normalizeEnabledModuleIds(paramRows[0].enabled_modules),
+            })
+          : TABLE_DEFAULT_COLUMNS.parametres;
+      const paramWs = XLSX.utils.json_to_sheet(paramRows, {
+        header: resolvedParamHeader,
       });
       XLSX.utils.book_append_sheet(workbook, paramWs, 'Parametres');
     }
@@ -1986,10 +2102,11 @@ export class GoogleSheetsHybridEngine {
 
   /**
    * Inspecte un fichier tableur local (`.xlsx`, `.xls`, ou `.csv` UTF-8 BOM / Windows-1252) avec détection
-   * automatique du mappage des colonnes et extraction des 3 tables de référence (`Priorites`, `Statuts`, `Categories`).
+   * automatique du mappage des colonnes et extraction des tables de référence (`Priorites`, `Statuts`, `Categories`, `Etats`).
    */
   async inspectLocalSpreadsheet(
-    fileOrBytes: File | { name: string; bytes: Uint8Array }
+    fileOrBytes: File | { name: string; bytes: Uint8Array },
+    options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
   ): Promise<InspectedHybridSpreadsheet> {
     const fileName = fileOrBytes.name || 'tableur.xlsx';
     if (fileOrBytes instanceof File) {
@@ -2021,7 +2138,11 @@ export class GoogleSheetsHybridEngine {
         rawMat.length > 0
           ? rawMat[0].map((h, i) => h.trim() || `Colonne_${i + 1}`)
           : [...TABLE_DEFAULT_COLUMNS.elements];
-      const detectedMapping = autoDetectExcelMapping(headers, this.loadSavedMapping());
+      const moduleCtx =
+        options?.parametres !== undefined || options?.enabledModules !== undefined
+          ? { parametres: options.parametres, enabledModules: options.enabledModules }
+          : undefined;
+      const detectedMapping = autoDetectExcelMapping(headers, this.loadSavedMapping(), moduleCtx);
       const tabName = 'Elements';
       return {
         mode: 'local_file_fallback',
@@ -2072,7 +2193,15 @@ export class GoogleSheetsHybridEngine {
     const activeTab = tabs.find((t) => t.name === defaultSheet);
     const headers = activeTab?.headers ?? [];
     const rows = activeTab?.rows ?? [];
-    const detectedMapping = autoDetectExcelMapping(headers, this.loadSavedMapping());
+    const moduleCtx =
+      options?.parametres !== undefined || options?.enabledModules !== undefined
+        ? { parametres: options.parametres, enabledModules: options.enabledModules }
+        : importedParametres
+          ? { parametres: importedParametres }
+          : Array.isArray(importedRefTables.etats)
+            ? { enabledModules: ['etats_personnalises'] }
+            : undefined;
+    const detectedMapping = autoDetectExcelMapping(headers, this.loadSavedMapping(), moduleCtx);
 
     return {
       mode: 'local_file_fallback',
@@ -2126,23 +2255,38 @@ export class GoogleSheetsHybridEngine {
     mapping: Record<string, string>,
     mode: 'merge' | 'replace',
     existingRefTables?: Partial<AgendaReferenceTables>,
-    importedRefTables?: Partial<AgendaReferenceTables>
+    importedRefTables?: Partial<AgendaReferenceTables>,
+    options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
   ): { elements: AgendaElement[]; importedCount: number; refTables: AgendaReferenceTables } {
     this.saveMapping(mapping);
-    const mapped = applyExcelMappingToRows(rows, mapping);
+    const hasModuleCtx = options !== undefined && (options.parametres !== undefined || options.enabledModules !== undefined);
+    const effectiveParametres: Partial<Parametres> | undefined =
+      options?.parametres ??
+      (options?.enabledModules !== undefined
+        ? { enabled_modules: normalizeEnabledModuleIds(options.enabledModules) }
+        : undefined);
+    const etatsEnabled = hasModuleCtx
+      ? isArchetypeModuleEnabled(effectiveParametres, 'etats_personnalises')
+      : Array.isArray(importedRefTables?.etats) || Array.isArray(existingRefTables?.etats);
+
+    const mapped = applyExcelMappingToRows(
+      rows,
+      mapping,
+      hasModuleCtx ? { parametres: effectiveParametres } : undefined
+    );
     const importedCount = mapped.filter(
       (m) => m.titre_element && String(m.titre_element).trim().length > 0
     ).length;
     const integrated = integrateElementsLogic(existingElements, mapped, mode);
 
-    const mergeRefKind = (kind: RefTableKind): RefTableItem[] | undefined => {
+    const mergeRefKind = (kind: ExtendedRefTableKind): RefTableItem[] | undefined => {
       const inc = importedRefTables?.[kind];
       const cur = existingRefTables?.[kind];
       const combined =
-        mode === 'replace' && inc && inc.length > 0
+        mode === 'replace' && inc !== undefined && (kind === 'etats' || inc.length > 0)
           ? inc
           : [...(cur || []), ...(inc || [])];
-      if (combined.length === 0) return undefined;
+      if (combined.length === 0) return kind === 'etats' && (inc !== undefined || cur !== undefined) ? [] : undefined;
       const byId = new Map<string, RefTableItem>();
       for (const item of combined) {
         if (item?.id) byId.set(item.id, item);
@@ -2150,13 +2294,16 @@ export class GoogleSheetsHybridEngine {
       return Array.from(byId.values());
     };
 
+    const mergedEtats = etatsEnabled ? mergeRefKind('etats') : undefined;
     const ensured = ensureReferenceTablesForElements(
       {
         priorites: mergeRefKind('priorites'),
         statuts: mergeRefKind('statuts'),
         categories: mergeRefKind('categories'),
+        ...(etatsEnabled && mergedEtats !== undefined ? { etats: mergedEtats } : {}),
       },
-      integrated
+      integrated,
+      hasModuleCtx ? { parametres: effectiveParametres } : undefined
     );
     return {
       elements: ensured.elements,
@@ -2264,6 +2411,14 @@ function buildNormalizedLegacyParametres(
     ? purgeDeletedFromIntraDayOrderMap(rawIntra, aliveElementIds)
     : rawIntra;
   const favs = parseMainMenuFavoritesParam(raw?.main_menu_favorites) ?? [...DEFAULT_MAIN_MENU_FAVORITE_IDS];
+  const rawMods: unknown = raw?.enabled_modules;
+  const hasExplicitModules = Boolean(
+    Array.isArray(rawMods) || (typeof rawMods === 'string' && rawMods.trim().startsWith('['))
+  );
+  const normalizedMods: ArchetypeModuleId[] | undefined = hasExplicitModules
+    ? normalizeEnabledModuleIds(rawMods)
+    : undefined;
+  const rawTplId = typeof raw?.etats_template_id === 'string' ? raw.etats_template_id.trim() : '';
   return {
     liste_nom: nom,
     liste_fichier: raw?.liste_fichier || `${nom}.zip`,
@@ -2338,6 +2493,10 @@ function buildNormalizedLegacyParametres(
       DEFAULT_RECURRENCE_PROJECTION_HORIZON_MONTHS
     ),
     intra_day_order_map: cleanIntra,
+    ...(normalizedMods !== undefined ? { enabled_modules: normalizedMods } : {}),
+    ...(normalizedMods?.includes('etats_personnalises') && rawTplId
+      ? { etats_template_id: rawTplId as Parametres['etats_template_id'] }
+      : {}),
   };
 }
 
@@ -2525,12 +2684,15 @@ export class LegacyMigrationEngine {
       (t): t is AgendaElement => Boolean(t && typeof t === 'object' && !t.isVirtualRecurrence && t.titre_element)
     );
     const integrity = sanitizeAgendaRelationalIntegrity({
+      parametres: raw.parametres as Parametres | undefined,
       personnes: validPeople,
       elements: realElements,
+      refTables: raw.refTables,
     });
     const ensuredRefs = ensureReferenceTablesForElements(
-      raw.refTables ?? createDefaultReferenceTables(),
-      integrity.elements
+      integrity.refTables ?? raw.refTables ?? createDefaultReferenceTables(),
+      integrity.elements,
+      raw.parametres ? { parametres: raw.parametres as Parametres } : undefined
     );
     const aliveElementIds = new Set<number>(ensuredRefs.elements.map((e) => e.id_element));
     const parametres = buildNormalizedLegacyParametres(
@@ -2539,6 +2701,10 @@ export class LegacyMigrationEngine {
       cleanId,
       aliveElementIds
     );
+    const hasExplicitMods = Array.isArray(parametres.enabled_modules);
+    const finalSanitized = hasExplicitMods
+      ? sanitizeInactiveModulesInData(ensuredRefs.refTables, ensuredRefs.elements, parametres)
+      : { refTables: ensuredRefs.refTables, elements: ensuredRefs.elements, parametres };
     const updatedAt =
       typeof raw.updatedAt === 'string' && raw.updatedAt.trim()
         ? raw.updatedAt.trim()
@@ -2547,13 +2713,13 @@ export class LegacyMigrationEngine {
     return {
       agendaId: cleanId,
       nom: fallbackName,
-      elementCount: countActiveElementsForAgenda(ensuredRefs.elements),
+      elementCount: countActiveElementsForAgenda(finalSanitized.elements),
       personCount: integrity.personnes.length,
       updatedAt,
-      parametres,
+      parametres: finalSanitized.parametres,
       personnes: integrity.personnes,
-      elements: ensuredRefs.elements,
-      refTables: ensuredRefs.refTables,
+      elements: finalSanitized.elements,
+      refTables: finalSanitized.refTables,
     };
   }
 
@@ -2755,7 +2921,7 @@ export async function importManualJsonFilesToStorage(
           ? parsed.agendaId.trim()
           : agendaFileMatch?.[1] || file.name.replace(/\.json$/i, '') || fallbackActiveAgendaId;
       const cleanId = sanitizeAgendaId(rawAgendaId);
-      const rawParams = (parsed.parametres && typeof parsed.parametres === 'object' ? parsed.parametres : {}) as Partial<Parametres>;
+      const rawParams = (parsed.parametres && typeof parsed.parametres === 'object' ? { ...parsed.parametres } : {}) as Partial<Parametres>;
       const cleanNom = String(parsed.nom || rawParams.liste_nom || cleanId).trim() || cleanId;
       const sanitized = sanitizeAgendaRelationalIntegrity({
         parametres: rawParams as Parametres,
@@ -2763,17 +2929,26 @@ export async function importManualJsonFilesToStorage(
         elements: (Array.isArray(parsed.elements) ? (parsed.elements as AgendaElement[]) : []).filter((t) => t && !t.isVirtualRecurrence),
         refTables: parsed.refTables as AgendaReferenceTables | undefined,
       });
+      const hasExplicitMods = Boolean(
+        Array.isArray(rawParams.enabled_modules) ||
+          (typeof rawParams.enabled_modules === 'string' && String(rawParams.enabled_modules).trim().startsWith('['))
+      );
+      const mergedParams: Parametres = {
+        ...rawParams,
+        ...(hasExplicitMods ? { enabled_modules: normalizeEnabledModuleIds(rawParams.enabled_modules) } : {}),
+        liste_nom: cleanNom,
+        liste_fichier: rawParams.liste_fichier || `${cleanNom}.zip`,
+      } as Parametres;
+      const finalManual = hasExplicitMods
+        ? sanitizeInactiveModulesInData(sanitized.refTables, sanitized.elements, mergedParams)
+        : { refTables: sanitized.refTables, elements: sanitized.elements, parametres: mergedParams };
       await engine.saveAgenda({
         agendaId: cleanId,
         nom: cleanNom,
-        parametres: {
-          ...rawParams,
-          liste_nom: cleanNom,
-          liste_fichier: rawParams.liste_fichier || `${cleanNom}.zip`,
-        } as Parametres,
+        parametres: finalManual.parametres,
         personnes: sanitized.personnes,
-        elements: sanitized.elements,
-        refTables: sanitized.refTables,
+        elements: finalManual.elements,
+        refTables: finalManual.refTables,
         ...(Array.isArray(parsed.deletedPersonIds) && parsed.deletedPersonIds.length > 0
           ? { deletedPersonIds: parsed.deletedPersonIds.map((n: unknown) => Math.trunc(Number(n))).filter((n: number) => Number.isFinite(n) && n >= 1) }
           : {}),

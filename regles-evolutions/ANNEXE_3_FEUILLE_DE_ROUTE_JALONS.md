@@ -13,9 +13,10 @@
   - Jalon S.2 : Audit Stockage, Synchronisation & Robustesse Virtual SAF — *Portée : écritures atomiques, conflits multi-appareils, Google Drive/Android SAF et coffre-fort chiffré*
   - Jalon S.3 : Élagage des Options Grisées & Factorisation Vectorielle — *Portée : retrait des entrées factices, préservation PHP/PIN et refactorisation SVG `<symbol>`*
   - Jalon S.4 : Finitions Utilisateur, Ajustements Visuels & Derniers Ajouts ou Retraits Ciblés (Volet Développeur) — *Portée : affinage fonctionnel, retouches d'interface visuelle et ajustements bornés exécutés de manière souple avant verrouillage de la Phase 1*
-- **2. Phase 5 — Feuille de Route des Jalons d'Évolution (`E.1` à `E.6`)** — *Portée : ordonnancement des priorités, contenu et mode IA recommandé de chaque jalon*
-  - Lot Précurseur Urgent : Annuaire Email (`Lot A`) & Passerelle `.ics` (`Lot B`) — *Portée : champ email dans l'Annuaire, transfert `.ics` multi-destinataires et découpage en 7 étapes*
-  - Jalon E.1 : Socle Technique, Application Mère & 1er Module Satellite — *Portée : allègement du démarrage, chargement dynamique et calculs financiers exacts aux centimes*
+- **2. Phase 5 — Feuille de Route des Paliers & Jalons d'Évolution (`Paliers 3A–3C` et `E.1`–`E.6`)** — *Portée : découpage opérationnel en 3 paliers incrémentaux (`3A`, `3B`, `3C`), ordonnancement des jalons, Lot Précurseur reporté en `3B` et mode IA recommandé*
+  - Découpage incrémental de la nouvelle implantation (`Paliers 3A, 3B, 3C`) — *Portée : progression Socle/Mère ➔ Parité v1 + `.ics` ➔ Briques `A`–`J` et 56 Templates par vagues*
+  - Lot Précurseur (reporté au `Palier 3B`) : Annuaire Email (`Lot A`) & Passerelle Universelle `.ics` (`Lot B`) — *Portée : champ email dans l'Annuaire, transfert `.ics` multi-destinataires et spécification verrouillée*
+  - Jalon E.1 : Socle Technique, Application Mère Déclarative & Premier Module Satellite — *Portée : allègement du démarrage, chargement dynamique et calculs financiers exacts aux centimes*
   - Jalon E.2 : Ergonomie Générale, Thème « Léger » & Gabarits d'Édition — *Portée : thème Léger (accompli), personnalisation différée des couleurs/récurrences (`Lot E.2.2`) et exports HTML autonomes*
   - Jalon E.3 : Régimes Temporels, Tables Partagées, Paramètres & SQLite-Wasm — *Portée : 4 régimes, tables partagées `SharedCatalogs`, 26 paramètres, base SQLite-Wasm + OPFS et `DeltaSync`*
   - Jalon E.4 : Les 56 Archétypes de Carnets, Prêts, Scan & Fusions — *Portée : identité « Cami le Carmalin », déploiement en 4 vagues des 56 Carnets, notices, connecteurs web, prêts et scan caméra*
@@ -49,38 +50,43 @@ Avant de lancer le développement des nouveaux archétypes de Carnets, le socle 
   - Retrait du code et du DOM des boutons/onglets grisés non actifs (*Statistiques & Vélocité*, *Multi-utilisateurs*, *Pomodoro*, *WBS réflexif*, *Verrouillage collaboratif*, *Local Universel*, *WebDAV* et boutons *Google Sheets · En validation*).
   - Masquage propre de l'UI (sans bouton grisé) avec préservation en coulisses du socle **Serveur PHP** et du **Coffre-fort chiffré PIN (`PBKDF2 / AES-GCM`)**.
   - Factorisation des symboles vectoriels SVG via `<symbol>` (`✅ fait en v1.8.0.6`) et suppression de `jsPDF` + des 2 entrées PDF obsolètes (`menu-doc-cdc`, `menu-doc-shots`, `✅ fait en v1.8.0.8`).
-- **Statut :** `⏳ Option 1 validée par le développeur — prêt pour implémentation Phase 1`.
+- **Statut :** `⏳ Option 1 validée — retirée pour le surplus cosmétique suite au gel v1.8.0.8`.
 
 ### Jalon S.4 : Finitions Utilisateur, Ajustements Visuels & Derniers Ajouts ou Retraits Ciblés *(Volet Développeur)*
-- **Objectifs :** Rassembler vos propres demandes d'amélioration sur l'application actuelle — affinage de fonctionnalités existantes, corrections ou retouches de l'interface visuelle, ainsi que vos derniers ajouts ou suppressions ciblés de fonctionnalités — afin de stabiliser une base agréable et conforme à votre usage quotidien avant d'engager les grandes évolutions structurelles.
-- **Périmètre & Exécution :** Réglages visuels et ergonomiques (dans le respect du recueil `REGLES_UI.md`), ajustements de comportements existants, et ajouts ou suppressions ciblés sur le socle actuel *(sans anticiper l'éclatement modulaire ou la refonte des bases de données)*. Chaque demande est auditée puis traitée **de manière souple au fil de l'eau avant le verrouillage final de la Phase 1**, par petites étapes ciblées préservant la rétrocompatibilité des données existantes et zéro régression visuelle.
-- **Statut :** `⏳ Ouvert en mode souple jusqu'au verrouillage final de la Phase 1 (en attente des retours pratiques du développeur)`.
+- **Objectifs :** Stabiliser une base agréable et exempte de bogue bloquant avant d'engager les grandes évolutions structurelles.
+- **Périmètre & Exécution :** Les fignolages et retouches cosmétiques sur l'ancienne UI sont **officiellement gelés** en vue du passage vers la nouvelle architecture (bascule décrite dans [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)). Le Jalon `S.4` est strictement circonscrit à la résolution des éventuels bogues bloquants résiduels signalés sur l'existant.
+- **Statut :** `⏳ Gelé pour les retouches d'interface (strictement réservé aux éventuels bogues bloquants de production)`.
 
 ---
 
-## 2. Phase 5 — Feuille de Route des Jalons d'Évolution (Jalons E.1 à E.6)
+## 2. Phase 5 — Feuille de Route des Paliers & Jalons d'Évolution (`Paliers 3A–3C` et `E.1`–`E.6`)
 
-L'ordre logique de succession des jalons garantit que chaque brique repose sur des fondations préalablement testées et verrouillées :
+L'ordre logique de succession des paliers et jalons garantit que chaque brique repose sur des fondations préalablement testées et verrouillées (la mécanique de transition `v1 ➔ Remix` en 4 étapes est pilotée par [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)) :
 
-### Lot Précurseur Urgent (Priorité immédiate) : Annuaire Email (`Lot A`) & Passerelle Universelle `.ics` (`Lot B`)
-- **Positionnement :** livrable autonome sans changement de version de schéma (`1.7.1.7`), intercalé avant l'achèvement de la séquence `États personnalisés` (`Étapes 1/11–9/11 ✅ accomplies` dont `4–6/11` le 11/12/2026 et `7–9/11` le 12/12/2026 ; `Étapes 10/11–11/11` restantes) et préparant les échanges externes du futur Jalon `E.4`.
+### Découpage incrémental de la nouvelle implantation (`Paliers 3A, 3B, 3C`)
+- **Palier `3A` — Socle Technique, Application Mère & Écran d'Accueil :** coquille HTML épurée (`< 150` l.), moteur `SQLite-Wasm + OPFS`, `DeltaSync`, connecteurs OAuth2 Drive/OneDrive & Android SAF, coffre chiffré (`PBKDF2 / AES-GCM`), partition partagée `shared_catalogs` (Annuaire universel) et Écran d'Accueil premier lancement *(recoupe `E.1` et socle `E.3`)*.
+- **Palier `3B` — Parité Fonctionnelle Complète v1 :** **Template `#1 Carnet d'échéances`**, socle commun complet (WBS, 7 Statuts verrouillés, récurrences hiérarchiques, médias OPFS + vignettes, filtres/tris/recherche, impressions/exports HTML autonomes, `.zip`, `.xlsx`/CSV), **Module de migration historique v1**, **Brique E (`États personnalisés`)** et **Lot Précurseur reporté (`Email` Annuaire + Passerelle `.ics` RFC 5545)** *(recoupe `E.1`, `E.2` et `Lot Précurseur`)*.
+- **Palier `3C` — Montée en Gamme Modulaire (`Briques A–J` & `Templates #2–#56`) :** implémentation progressive des briques fonctionnelles restantes et des archétypes selon les **4 vagues de priorité** (`ANNEXE_1 §3.10`), incluant moteur financier exact aux centimes, scan caméra hors-ligne, prêts/locations et personnalisation guidée des thèmes (`Lot E.2.2`) *(recoupe `E.3` à `E.6`)*.
+
+### Lot Précurseur (reporté au Palier `3B`) : Annuaire Email (`Lot A`) & Passerelle Universelle `.ics` (`Lot B`)
+- **Positionnement :** spécification verrouillée sans rupture de schéma (`1.7.1.7`), faisant suite à l'achèvement complet du module `États personnalisés` (**`11/11 ✅` + correctif « Zéro Trace » achevé**) et **reportée pour intégration directe dans le Palier `3B`** afin de préserver un gel propre de la `v1.8.0.8`.
 - **Contenu :**
   - *Lot A (en dur dans l'Annuaire) :* saisie, validation douce, colonne tableau, persistance brouillon et fiche imprimable du champ `email` des acteurs (`#modal-personnes`).
   - *Lot B (Passerelle `.ics` RFC 5545) :* module domaine `calendarTransferGateway.ts` + modale `calendarTransferModal.ts` + icône dédiée `73B` (`#selection-action-bar` et `#modal-element`), options description/notes décochées par défaut, destinataires multi-emails & listes enregistrées dans `AppState.parametres`, actions strictes Télécharger `.ics` + Partager `.ics` (si supporté).
-- **Découpage Free Tier (`Nouveaux_Prompts.md`) :** 7 étapes séquentielles (`1` couche DAG et max `1` module `⚠` par étape), en **Mode `Plan`** pour l'étape 1 (Domaine pur) puis **Mode `Défaut`** pour les étapes 2 à 7.
+- **Découpage Free Tier (`Nouveaux_Prompts.md`) :** 7 étapes séquentielles (`1` couche DAG et max `1` module `⚠` par étape), en **Mode `Plan`** pour l'étape 1 (Domaine pur) puis **Mode `Défaut`** pour les étapes 2 à 7 *(à adapter aux modules neufs lors du Palier `3B`)*.
 
-### Jalon E.1 : Socle Technique, Application Mère & Premier Module Satellite
-- **Prérequis :** Phase 1 verrouillée (`🔒`).
-- **Contenu :**
-  - Extraction de l'Application Mère ultra-légère (`< 20 %` du code au boot).
-  - Mise en place du mécanisme de chargement dynamique des modules satellites (`import()`).
-  - Implémentation du moteur de calcul financier exact aux centimes (`financialEngine.ts` sans dérive flottante).
+### Jalon E.1 : Socle Technique, Application Mère Déclarative & Premier Module Satellite
+- **Prérequis :** validation du protocole de bascule et verrouillage préalable de [`REGLES_UI.md`](./REGLES_UI.md) selon la feuille de route de transition ([`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)).
+- **Contenu (`Paliers 3A` et `3B`) :**
+  - Construction de l'**Application Mère Déclarative** ultra-légère (`< 20 %` du code au boot, coquille `< 150` l., Écran d'Accueil, Moteur de Rendu Universel, 6 partitions synchronisées) ;
+  - Implantation du **Template `#1 Carnet d'échéances`** réincarnant fidèlement l'application historique, avec ses briques modulaires, le module isolé de migration v1 et le magasin des médias OPFS/SAF avec vignettes ;
+  - Implémentation des capacités neuves avec prompts dédiés (moteur financier exact aux centimes sans dérive flottante, passerelle `.ics` RFC 5545) et des premières briques réutilisables (150–400/600 l.).
 - **Mode IA conseillé :** `Mode Plan / Max` (criticité architecturale).
 
 ### Jalon E.2 : Ergonomie Générale, Thème « Léger » & Gabarits d'Édition
 - **Contenu :**
   - *Lot E.2.1 Thème « Léger » (`data-theme="leger"`) :* `✅ Accompli par anticipation en v1.8.0.8 (6/6 étapes validées)`.
-  - *Lot E.2.2 Personnalisation guidée des couleurs de thèmes & occurrences récurrentes (différé après validation des 11 étapes de `Nouveaux_Prompts.md`) :* adaptation par teinte d'accentuation + nuances auto-contrastées WCAG AA, couleur des occurrences d'éléments récurrents mémorisée par thème et conservée en table persistante/synchronisée (résistante aux mises à jour et réinstallations).
+  - *Lot E.2.2 Personnalisation guidée des couleurs de thèmes & occurrences récurrentes (différé au `Palier 3C` de la nouvelle implantation) :* adaptation par teinte d'accentuation + nuances auto-contrastées WCAG AA, couleur des occurrences d'éléments récurrents mémorisée par thème et conservée dans `app_global_preferences` (résistante aux mises à jour et réinstallations).
   - Intégration et validation du recueil d'ergonomie [`/regles-evolutions/REGLES_UI.md`](./REGLES_UI.md) (poignées de déplacement invisibles, modales avec croix `×`, contrastes WCAG AA).
   - Nouveaux gabarits éditoriaux A4 aérés et remplacement intégral des documentations/exports PDF par du **HTML 100 % autonome hors-ligne** (`docs/mode-d-emploi.html` précaché par `sw.js` + nouvel onglet, `Export HTML autonome (.html)` — `✅ fait en v1.8.0.8`).
 - **Mode IA conseillé :** `Mode Défaut`.

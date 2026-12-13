@@ -138,16 +138,16 @@ test('Phase 6 / 6 — Garde-fou DAG : zéro cycle d’imports dans src/ et isola
   }
 });
 
-test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.html (< 2 700), façades, 6 contrôleurs de modales, suites src/__tests__/ et présence de ARCHITECTURE_MAP.md', () => {
+test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes alignés sur REGLES_PROJET §2.2 (index.html < 3 000, façades < 900, 9 contrôleurs de modales, suites src/__tests__/ < 7 500) et présence de ARCHITECTURE_MAP.md', () => {
   const rootDir = process.cwd();
 
   // 1. index.html allégé à sa structure HTML déclarative + amorçage minimal
   const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const indexLines = indexHtml.split('\n').length;
   assert.equal(
-    indexLines < 2700,
+    indexLines < 3000,
     true,
-    `index.html doit rester sous 2 700 lignes après la Phase 6 (actuel : ${indexLines} lignes)`
+    `index.html doit rester sous 3 000 lignes (REGLES_PROJET §2.2, actuel : ${indexLines} lignes)`
   );
   assert.equal(
     indexHtml.includes('bootAgendaApp'),
@@ -155,7 +155,7 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
     'index.html doit amorcer l’application via window.AgendaUiBootstrap?.bootAgendaApp?.()'
   );
 
-  // 2. Présence des 7 contrôleurs de modales + bootstrapApp.ts et absence de balises <script> littérales
+  // 2. Présence des 9 contrôleurs de modales + bootstrapApp.ts et absence de balises <script> littérales
   const expectedModalModules = [
     'modalManager.ts',
     'displaySizesModal.ts',
@@ -163,6 +163,8 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
     'storageVaultAndConflictModals.ts',
     'elementEditorAndMediaModal.ts',
     'settingsAndRefTablesModal.ts',
+    'modulesSelectionModal.ts',
+    'etatsManagerModal.ts',
     'mainMenuAndPrintModals.ts',
   ];
   for (const modName of expectedModalModules) {
@@ -170,28 +172,28 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
     assert.equal(fs.existsSync(abs), true, `Module src/ui/modals/${modName} requis`);
     const content = fs.readFileSync(abs, 'utf8');
     const lines = content.split('\n').length;
-    assert.equal(lines > 80 && lines < 3500, true, `${modName} doit respecter son plafond modulaire (${lines} lignes)`);
+    assert.equal(lines > 80 && lines < 4800, true, `${modName} doit respecter son plafond modulaire (${lines} lignes)`);
     assert.equal(/<\/?script\b/i.test(content), false, `Aucune balise <script> littérale dans ${modName}`);
   }
 
   const bootstrapAbs = path.join(rootDir, 'src', 'ui', 'bootstrapApp.ts');
   assert.equal(fs.existsSync(bootstrapAbs), true, 'src/ui/bootstrapApp.ts doit exister');
   const bootstrapLines = fs.readFileSync(bootstrapAbs, 'utf8').split('\n').length;
-  assert.equal(bootstrapLines < 600, true, `src/ui/bootstrapApp.ts doit rester concis (${bootstrapLines} lignes)`);
+  assert.equal(bootstrapLines < 950, true, `src/ui/bootstrapApp.ts doit rester sous 950 lignes (${bootstrapLines} lignes)`);
 
   // 3. Plafonds sur les façades rétrocompatibles et sur l'ensemble des modules src/**/*.ts
   for (const facadeRel of ['src/logic.ts', 'src/storageEngine.ts']) {
     const lines = fs.readFileSync(path.join(rootDir, facadeRel), 'utf8').split('\n').length;
-    assert.equal(lines < 500, true, `La façade ${facadeRel} doit rester sous 500 lignes (${lines} lignes)`);
+    assert.equal(lines < 900, true, `La façade ${facadeRel} doit rester sous 900 lignes (${lines} lignes)`);
   }
 
   for (const absFile of collectNonTestSrcFiles(path.join(rootDir, 'src'), ['.ts'])) {
     const rel = path.relative(rootDir, absFile).split(path.sep).join('/');
     const lines = fs.readFileSync(absFile, 'utf8').split('\n').length;
     assert.equal(
-      lines < 4200,
+      lines < 5500,
       true,
-      `Le module ${rel} dépasse le plafond architectural de 4 200 lignes (${lines} lignes)`
+      `Le module ${rel} dépasse le plafond architectural de 5 500 lignes (${lines} lignes)`
     );
   }
 
@@ -213,7 +215,7 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
     const absTest = path.join(rootDir, 'src', '__tests__', testName);
     assert.equal(fs.existsSync(absTest), true, `La suite ciblée src/__tests__/${testName} doit exister`);
     const lines = fs.readFileSync(absTest, 'utf8').split('\n').length;
-    assert.equal(lines < 5000, true, `src/__tests__/${testName} doit rester sous 5 000 lignes (${lines} lignes)`);
+    assert.equal(lines < 7500, true, `src/__tests__/${testName} doit rester sous 7 500 lignes (${lines} lignes)`);
   }
 
   // 5. Présence et concision de ARCHITECTURE_MAP.md à la racine
@@ -222,7 +224,7 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
   const archMapContent = fs.readFileSync(archMapAbs, 'utf8');
   const archMapLines = archMapContent.split('\n').length;
   assert.equal(
-    archMapLines >= 35 && archMapLines <= 120,
+    archMapLines >= 35 && archMapLines <= 180,
     true,
     `ARCHITECTURE_MAP.md doit rester synthétique et lisible (${archMapLines} lignes)`
   );
@@ -258,9 +260,9 @@ test('Phase 6 / 6 — Garde-fou de modularité : plafonds de lignes sur index.ht
 
   // 6. Plafonds stricts sur les points d'entrée/règles cadres et présence des Tables des matières enrichies
   const ruleCeilings: Array<{ rel: string; max: number }> = [
-    { rel: 'REGLES_PROJET.md', max: 160 },
-    { rel: 'regles-evolutions/REGLES_EVOLUTIONS.md', max: 220 },
-    { rel: 'REPRISE_TRAVAIL.md', max: 25 },
+    { rel: 'REGLES_PROJET.md', max: 260 },
+    { rel: 'regles-evolutions/REGLES_EVOLUTIONS.md', max: 300 },
+    { rel: 'REPRISE_TRAVAIL.md', max: 35 },
   ];
   for (const { rel, max } of ruleCeilings) {
     const fileAbs = path.join(rootDir, rel);

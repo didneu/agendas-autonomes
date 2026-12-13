@@ -23,7 +23,11 @@ import {
   DEFAULT_RECURRENCE_PROJECTION_HORIZON_MONTHS,
   ensureReferenceTablesForElements,
   getElementCategoryIds,
+  getElementExportColumnsForModules,
+  getElementMappableFieldsForModules,
+  getParametresExportColumnsForModules,
   integrateElementsLogic,
+  isArchetypeModuleEnabled,
   normalizeAppTheme,
   normalizeCalendarZoom,
   normalizeCheckboxSize,
@@ -32,6 +36,7 @@ import {
   normalizeElementColumnMapping,
   normalizeElementFrameHeight,
   normalizeElementSchema,
+  normalizeEnabledModuleIds,
   normalizeMaxElementsPerDay,
   normalizeMaxServerBackups,
   normalizeMediaList,
@@ -70,10 +75,11 @@ import {
   upsertMappingProfile,
   UTF8_BOM,
   type AgendaReferenceTables,
+  type ArchetypeModuleId,
+  type ExtendedRefTableKind,
   type Parametres,
   type Personne,
   type RefTableItem,
-  type RefTableKind,
   type AgendaElement,
   type SpreadsheetMappingProfile,
   type SpreadsheetTargetFieldKey,
@@ -88,10 +94,11 @@ import {
 
 export const EXCEL_MAPPING_STORAGE_KEY = 'agenda_v162_excel_mapping';
 
-const REF_SHEET_MAP: Record<string, RefTableKind> = {
+const REF_SHEET_MAP: Record<string, ExtendedRefTableKind> = {
   priorites: 'priorites',
   statuts: 'statuts',
   categories: 'categories',
+  etats: 'etats',
 };
 
 function normalizeSheetAsciiKey(sheetName: string): string {
@@ -103,7 +110,7 @@ function normalizeSheetAsciiKey(sheetName: string): string {
     .replace(/[^a-z0-9]/g, '');
 }
 
-function detectRefTableSheetKind(sheetName: string): RefTableKind | null {
+function detectRefTableSheetKind(sheetName: string): ExtendedRefTableKind | null {
   const norm = normalizeSheetAsciiKey(sheetName);
   return REF_SHEET_MAP[norm] || null;
 }
@@ -248,92 +255,110 @@ export interface InspectedExcelResult {
   importedParametres?: Partial<Parametres>;
 }
 
-export function serializeParametresSheetRows(parametres?: Partial<Parametres>): Record<string, unknown>[] {
+export function serializeParametresSheetRows(
+  parametres?: Partial<Parametres>,
+  options?: { etatsActive?: boolean }
+): Record<string, unknown>[] {
   const p = parametres || {};
   const listeNom = String(p.liste_nom || 'Travail').trim() || 'Travail';
-  return [
-    {
-      liste_nom: listeNom,
-      liste_fichier: p.liste_fichier || `${listeNom}.zip`,
-      dernier_mois: typeof p.dernier_mois === 'number' ? p.dernier_mois : new Date().getMonth(),
-      interface_mode: p.interface_mode === 'succinct' ? 'succinct' : 'étendu',
-      langue: p.langue === 'en' ? 'en' : 'fr',
-      fuseau_horaire: p.fuseau_horaire || '',
-      suppression_jours: typeof p.suppression_jours === 'number' ? p.suppression_jours : 7,
-      notifications_actives: p.notifications_actives !== false ? 1 : 0,
-      notifications_muette: p.notifications_muette ? 1 : 0,
-      '1er_jour_semaine': p['1er_jour_semaine'] === 'Dimanche' ? 'Dimanche' : 'Lundi',
-      sauvegarde_auto_delai_minutes:
-        typeof p.sauvegarde_auto_delai_minutes === 'number' ? p.sauvegarde_auto_delai_minutes : 5,
-      theme: normalizeAppTheme(p.theme ?? DEFAULT_APP_THEME),
-      jours_ouvres_auto: p.jours_ouvres_auto !== false ? 1 : 0,
-      jours_non_travailles: normalizeNonWorkingDays(
-        p.jours_non_travailles,
-        [...DEFAULT_NON_WORKING_DAYS]
-      ).join(','),
-      nb_max_elements_jour: normalizeMaxElementsPerDay(
-        p.nb_max_elements_jour,
-        DEFAULT_MAX_ELEMENTS_PER_DAY
-      ),
-      max_server_backups: normalizeMaxServerBackups(
-        p.max_server_backups,
-        DEFAULT_MAX_SERVER_BACKUPS
-      ),
-      header_layout: serializeHeaderLayoutParam(p.header_layout),
-      header_rows_visibility: serializeHeaderRowsVisibilityParam(p.header_rows_visibility),
-      custom_sort_config: serializeCustomSortConfigParam(p.custom_sort_config),
-      element_color_criterion: normalizeElementColorCriterion(
-        p.element_color_criterion ?? DEFAULT_ELEMENT_COLOR_CRITERION
-      ),
-      element_frame_height: normalizeElementFrameHeight(
-        p.element_frame_height,
-        DEFAULT_ELEMENT_FRAME_HEIGHT
-      ),
-      view_font_family: normalizeViewFontFamily(p.view_font_family, DEFAULT_VIEW_FONT_FAMILY),
-      view_font_size: normalizeViewFontSize(p.view_font_size, DEFAULT_VIEW_FONT_SIZE),
-      main_menu_favorites: serializeMainMenuFavoritesParam(
-        p.main_menu_favorites ?? [...DEFAULT_MAIN_MENU_FAVORITE_IDS]
-      ),
-      menu_button_scale: normalizeMenuButtonScale(
-        p.menu_button_scale,
-        DEFAULT_MENU_BUTTON_SCALE
-      ),
-      element_badge_button_scale: normalizeElementBadgeButtonScale(
-        p.element_badge_button_scale,
-        DEFAULT_ELEMENT_BADGE_BUTTON_SCALE
-      ),
-      checkbox_size: normalizeCheckboxSize(p.checkbox_size, DEFAULT_CHECKBOX_SIZE),
-      collapse_button_size: normalizeCollapseButtonSize(
-        p.collapse_button_size,
-        DEFAULT_COLLAPSE_BUTTON_SIZE
-      ),
-      calendar_month_zoom: normalizeCalendarZoom(
-        p.calendar_month_zoom,
-        DEFAULT_CALENDAR_ZOOM
-      ),
-      calendar_week_zoom: normalizeCalendarZoom(
-        p.calendar_week_zoom,
-        DEFAULT_CALENDAR_ZOOM
-      ),
-      default_recurrence_unit: normalizeRecurrenceUnit(
-        p.default_recurrence_unit,
-        DEFAULT_RECURRENCE_UNIT
-      ),
-      default_recurrence_frequency: normalizePositiveRecurrenceInt(
-        p.default_recurrence_frequency,
-        DEFAULT_RECURRENCE_FREQUENCY
-      ),
-      default_recurrence_interval: normalizePositiveRecurrenceInt(
-        p.default_recurrence_interval,
-        DEFAULT_RECURRENCE_INTERVAL
-      ),
-      recurrence_projection_horizon_months: normalizeRecurrenceHorizonMonths(
-        p.recurrence_projection_horizon_months,
-        DEFAULT_RECURRENCE_PROJECTION_HORIZON_MONTHS
-      ),
-      intra_day_order_map: serializeIntraDayOrderMapParam(p.intra_day_order_map),
-    },
-  ];
+  const rawMods: unknown = p.enabled_modules;
+  const hasExplicitModules = Boolean(
+    Array.isArray(rawMods) || (typeof rawMods === 'string' && rawMods.trim().startsWith('['))
+  );
+  const resolvedModules: ArchetypeModuleId[] | undefined = hasExplicitModules
+    ? normalizeEnabledModuleIds(rawMods)
+    : options?.etatsActive
+      ? ['etats_personnalises']
+      : undefined;
+  const row: Record<string, unknown> = {
+    liste_nom: listeNom,
+    liste_fichier: p.liste_fichier || `${listeNom}.zip`,
+    dernier_mois: typeof p.dernier_mois === 'number' ? p.dernier_mois : new Date().getMonth(),
+    interface_mode: p.interface_mode === 'succinct' ? 'succinct' : 'étendu',
+    langue: p.langue === 'en' ? 'en' : 'fr',
+    fuseau_horaire: p.fuseau_horaire || '',
+    suppression_jours: typeof p.suppression_jours === 'number' ? p.suppression_jours : 7,
+    notifications_actives: p.notifications_actives !== false ? 1 : 0,
+    notifications_muette: p.notifications_muette ? 1 : 0,
+    '1er_jour_semaine': p['1er_jour_semaine'] === 'Dimanche' ? 'Dimanche' : 'Lundi',
+    sauvegarde_auto_delai_minutes:
+      typeof p.sauvegarde_auto_delai_minutes === 'number' ? p.sauvegarde_auto_delai_minutes : 5,
+    theme: normalizeAppTheme(p.theme ?? DEFAULT_APP_THEME),
+    jours_ouvres_auto: p.jours_ouvres_auto !== false ? 1 : 0,
+    jours_non_travailles: normalizeNonWorkingDays(
+      p.jours_non_travailles,
+      [...DEFAULT_NON_WORKING_DAYS]
+    ).join(','),
+    nb_max_elements_jour: normalizeMaxElementsPerDay(
+      p.nb_max_elements_jour,
+      DEFAULT_MAX_ELEMENTS_PER_DAY
+    ),
+    max_server_backups: normalizeMaxServerBackups(
+      p.max_server_backups,
+      DEFAULT_MAX_SERVER_BACKUPS
+    ),
+    header_layout: serializeHeaderLayoutParam(p.header_layout),
+    header_rows_visibility: serializeHeaderRowsVisibilityParam(p.header_rows_visibility),
+    custom_sort_config: serializeCustomSortConfigParam(p.custom_sort_config),
+    element_color_criterion: normalizeElementColorCriterion(
+      p.element_color_criterion ?? DEFAULT_ELEMENT_COLOR_CRITERION
+    ),
+    element_frame_height: normalizeElementFrameHeight(
+      p.element_frame_height,
+      DEFAULT_ELEMENT_FRAME_HEIGHT
+    ),
+    view_font_family: normalizeViewFontFamily(p.view_font_family, DEFAULT_VIEW_FONT_FAMILY),
+    view_font_size: normalizeViewFontSize(p.view_font_size, DEFAULT_VIEW_FONT_SIZE),
+    main_menu_favorites: serializeMainMenuFavoritesParam(
+      p.main_menu_favorites ?? [...DEFAULT_MAIN_MENU_FAVORITE_IDS]
+    ),
+    menu_button_scale: normalizeMenuButtonScale(
+      p.menu_button_scale,
+      DEFAULT_MENU_BUTTON_SCALE
+    ),
+    element_badge_button_scale: normalizeElementBadgeButtonScale(
+      p.element_badge_button_scale,
+      DEFAULT_ELEMENT_BADGE_BUTTON_SCALE
+    ),
+    checkbox_size: normalizeCheckboxSize(p.checkbox_size, DEFAULT_CHECKBOX_SIZE),
+    collapse_button_size: normalizeCollapseButtonSize(
+      p.collapse_button_size,
+      DEFAULT_COLLAPSE_BUTTON_SIZE
+    ),
+    calendar_month_zoom: normalizeCalendarZoom(
+      p.calendar_month_zoom,
+      DEFAULT_CALENDAR_ZOOM
+    ),
+    calendar_week_zoom: normalizeCalendarZoom(
+      p.calendar_week_zoom,
+      DEFAULT_CALENDAR_ZOOM
+    ),
+    default_recurrence_unit: normalizeRecurrenceUnit(
+      p.default_recurrence_unit,
+      DEFAULT_RECURRENCE_UNIT
+    ),
+    default_recurrence_frequency: normalizePositiveRecurrenceInt(
+      p.default_recurrence_frequency,
+      DEFAULT_RECURRENCE_FREQUENCY
+    ),
+    default_recurrence_interval: normalizePositiveRecurrenceInt(
+      p.default_recurrence_interval,
+      DEFAULT_RECURRENCE_INTERVAL
+    ),
+    recurrence_projection_horizon_months: normalizeRecurrenceHorizonMonths(
+      p.recurrence_projection_horizon_months,
+      DEFAULT_RECURRENCE_PROJECTION_HORIZON_MONTHS
+    ),
+    intra_day_order_map: serializeIntraDayOrderMapParam(p.intra_day_order_map),
+  };
+  if (resolvedModules !== undefined) {
+    row.enabled_modules = JSON.stringify(resolvedModules);
+    const tplId = typeof p.etats_template_id === 'string' ? p.etats_template_id.trim() : '';
+    if (resolvedModules.includes('etats_personnalises') && tplId) {
+      row.etats_template_id = tplId;
+    }
+  }
+  return [row];
 }
 
 export function parseParametresSheetRow(rawRow: Record<string, unknown> | undefined): Partial<Parametres> | undefined {
@@ -448,12 +473,29 @@ export function parseParametresSheetRow(rawRow: Record<string, unknown> | undefi
   if (row.intra_day_order_map !== undefined) {
     out.intra_day_order_map = parseIntraDayOrderMapParam(row.intra_day_order_map) ?? {};
   }
+  const rawModsStr = str(row.enabled_modules);
+  if (rawModsStr !== '') {
+    out.enabled_modules = normalizeEnabledModuleIds(row.enabled_modules);
+    const tplStr = str(row.etats_template_id);
+    if (out.enabled_modules.includes('etats_personnalises') && tplStr) {
+      out.etats_template_id = tplStr as Parametres['etats_template_id'];
+    }
+  } else if (Array.isArray(row.enabled_modules)) {
+    out.enabled_modules = normalizeEnabledModuleIds(row.enabled_modules);
+    const tplStr = str(row.etats_template_id);
+    if (out.enabled_modules.includes('etats_personnalises') && tplStr) {
+      out.etats_template_id = tplStr as Parametres['etats_template_id'];
+    }
+  }
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
-function sanitizeExportRows(elements: AgendaElement[]): Record<string, unknown>[] {
+function sanitizeExportRows(
+  elements: AgendaElement[],
+  options?: { parametres?: Partial<Parametres> | null; refTables?: Partial<AgendaReferenceTables> | null }
+): Record<string, unknown>[] {
   const realElements = (elements || []).filter((t) => !t.isVirtualRecurrence);
-  const cols = TABLE_DEFAULT_COLUMNS.elements;
+  const cols = getElementExportColumnsForModules(options);
   return realElements.map((t) => {
     const out: Record<string, unknown> = {};
     for (const col of cols) {
@@ -549,28 +591,51 @@ export const ExcelSync = {
     refTables?: Partial<AgendaReferenceTables>,
     parametres?: Partial<Parametres>
   ): Uint8Array {
-    const ensured = ensureReferenceTablesForElements(refTables, elements);
-    const rows = sanitizeExportRows(ensured.elements);
+    const ensured = ensureReferenceTablesForElements(
+      refTables,
+      elements,
+      parametres ? { parametres } : undefined
+    );
+    const exportElementCols = getElementExportColumnsForModules({
+      parametres,
+      refTables: ensured.refTables,
+    });
+    const rows = sanitizeExportRows(ensured.elements, {
+      parametres,
+      refTables: ensured.refTables,
+    });
     const worksheet = XLSX.utils.json_to_sheet(rows, {
-      header: TABLE_DEFAULT_COLUMNS.elements,
+      header: exportElementCols,
     });
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Elements');
 
-    const refSheetDefs: Array<{ sheetName: string; kind: RefTableKind }> = [
+    const refSheetDefs: Array<{ sheetName: string; kind: ExtendedRefTableKind }> = [
       { sheetName: 'Priorites', kind: 'priorites' },
       { sheetName: 'Statuts', kind: 'statuts' },
       { sheetName: 'Categories', kind: 'categories' },
+      ...(Array.isArray(ensured.refTables.etats)
+        ? [{ sheetName: 'Etats', kind: 'etats' as const }]
+        : []),
     ];
     for (const def of refSheetDefs) {
-      const refWs = XLSX.utils.json_to_sheet(sanitizeRefTableRows(ensured.refTables[def.kind]), {
+      const refWs = XLSX.utils.json_to_sheet(sanitizeRefTableRows(ensured.refTables[def.kind] || []), {
         header: TABLE_DEFAULT_COLUMNS[def.kind],
       });
       XLSX.utils.book_append_sheet(workbook, refWs, def.sheetName);
     }
     if (parametres) {
-      const paramWs = XLSX.utils.json_to_sheet(serializeParametresSheetRows(parametres), {
-        header: TABLE_DEFAULT_COLUMNS.parametres,
+      const hasEtats = Array.isArray(ensured.refTables.etats);
+      const paramRows = serializeParametresSheetRows(parametres, { etatsActive: hasEtats });
+      const resolvedParamHeader =
+        paramRows[0]?.enabled_modules !== undefined
+          ? getParametresExportColumnsForModules({
+              ...parametres,
+              enabled_modules: normalizeEnabledModuleIds(paramRows[0].enabled_modules),
+            })
+          : TABLE_DEFAULT_COLUMNS.parametres;
+      const paramWs = XLSX.utils.json_to_sheet(paramRows, {
+        header: resolvedParamHeader,
       });
       XLSX.utils.book_append_sheet(workbook, paramWs, 'Parametres');
     }
@@ -661,7 +726,9 @@ export const ExcelSync = {
     }
     const normalized = normalizeElementColumnMapping(source).mapping;
     const clean: Record<string, string> = {};
-    const allowedFields = new Set<string>(ELEMENT_MAPPABLE_FIELDS.map((f) => String(f.field)));
+    const allowedFields = new Set<string>(
+      getElementMappableFieldsForModules({ enabledModules: ['etats_personnalises'] }).map((f) => String(f.field))
+    );
     Object.entries(normalized).forEach(([col, target]) => {
       if (typeof target === 'string' && (!target || allowedFields.has(target))) {
         clean[col] = target;
@@ -670,7 +737,10 @@ export const ExcelSync = {
     return clean;
   },
 
-  async inspectExcelFile(file: File): Promise<InspectedExcelResult> {
+  async inspectExcelFile(
+    file: File,
+    options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
+  ): Promise<InspectedExcelResult> {
     return appActivityTracker.trackPromise('read', 'Lecture du fichier Excel (.xlsx)…', async () => {
       const fileName = file?.name || 'classeur.xlsx';
       if (!file || typeof file.size === 'number' && file.size === 0) {
@@ -719,7 +789,15 @@ export const ExcelSync = {
         '';
       const active = sheets.find((s) => s.name === defaultSheet);
       const saved = this.loadSavedMapping();
-      const detectedMapping = active ? autoDetectExcelMapping(active.headers, saved) : {};
+      const moduleCtx =
+        options?.parametres || options?.enabledModules
+          ? { parametres: options.parametres, enabledModules: options.enabledModules }
+          : importedParametres
+            ? { parametres: importedParametres }
+            : Array.isArray(importedRefTables.etats)
+              ? { enabledModules: ['etats_personnalises'] }
+              : undefined;
+      const detectedMapping = active ? autoDetectExcelMapping(active.headers, saved, moduleCtx) : {};
       return {
         fileName: file.name,
         sheets,
@@ -737,11 +815,26 @@ export const ExcelSync = {
     mapping: Record<string, string>,
     mode: 'merge' | 'replace',
     existingRefTables?: Partial<AgendaReferenceTables>,
-    importedRefTables?: Partial<AgendaReferenceTables>
+    importedRefTables?: Partial<AgendaReferenceTables>,
+    options?: { parametres?: Partial<Parametres> | null; enabledModules?: readonly string[] | null }
   ): { elements: AgendaElement[]; importedCount: number; refTables: AgendaReferenceTables } {
     appActivityTracker.pulseOperation('write', 'Intégration des données Excel…');
     this.saveMapping(mapping);
-    const mapped = applyExcelMappingToRows(rows, mapping);
+    const hasModuleCtx = options !== undefined && (options.parametres !== undefined || options.enabledModules !== undefined);
+    const effectiveParametres: Partial<Parametres> | undefined =
+      options?.parametres ??
+      (options?.enabledModules !== undefined
+        ? { enabled_modules: normalizeEnabledModuleIds(options.enabledModules) }
+        : undefined);
+    const etatsEnabled = hasModuleCtx
+      ? isArchetypeModuleEnabled(effectiveParametres, 'etats_personnalises')
+      : Array.isArray(importedRefTables?.etats) || Array.isArray(existingRefTables?.etats);
+
+    const mapped = applyExcelMappingToRows(
+      rows,
+      mapping,
+      hasModuleCtx ? { parametres: effectiveParametres } : undefined
+    );
     const validCount = mapped.filter((m) => m.titre_element && String(m.titre_element).trim().length > 0).length;
     const integrated = integrateElementsLogic(existingElements, mapped, mode);
 
@@ -758,6 +851,14 @@ export const ExcelSync = {
         mode === 'replace' && importedRefTables?.categories?.length
           ? importedRefTables.categories
           : [...(existingRefTables?.categories || []), ...(importedRefTables?.categories || [])],
+      ...(etatsEnabled
+        ? {
+            etats:
+              mode === 'replace' && importedRefTables?.etats !== undefined
+                ? importedRefTables.etats
+                : [...(existingRefTables?.etats || []), ...(importedRefTables?.etats || [])],
+          }
+        : {}),
     };
     const dedupRefList = (list: RefTableItem[] | undefined): RefTableItem[] | undefined => {
       if (!list || list.length === 0) return undefined;
@@ -773,8 +874,12 @@ export const ExcelSync = {
         priorites: dedupRefList(mergedRefs.priorites),
         statuts: dedupRefList(mergedRefs.statuts),
         categories: dedupRefList(mergedRefs.categories),
+        ...(etatsEnabled && mergedRefs.etats !== undefined
+          ? { etats: dedupRefList(mergedRefs.etats) ?? [] }
+          : {}),
       },
-      integrated
+      integrated,
+      hasModuleCtx ? { parametres: effectiveParametres } : undefined
     );
     return { elements: ensured.elements, importedCount: validCount, refTables: ensured.refTables };
   },
@@ -831,7 +936,11 @@ export const ExcelSync = {
    */
   async inspectSpreadsheetFile(
     file: File,
-    options?: { hasHeaders?: boolean }
+    options?: {
+      hasHeaders?: boolean;
+      parametres?: Partial<Parametres> | null;
+      enabledModules?: readonly string[] | null;
+    }
   ): Promise<InspectedExcelResult> {
     const hasHeaders = options?.hasHeaders !== false;
     const fileName = file?.name || 'donnees.xlsx';
@@ -847,8 +956,12 @@ export const ExcelSync = {
         const parsedMatrix = parseRawCsvMatrix(decoded.text, decoded.delimiter);
         const { columns, rows } = buildColumnsAndRowObjectsFromMatrix(parsedMatrix.rows, hasHeaders);
         const sheetName = 'Données CSV';
-        const advancedMapping = autoDetectAdvancedColumnMapping(columns);
-        const detectedMapping = autoDetectExcelMapping(columns, this.loadSavedMapping());
+        const moduleCtx =
+          options?.parametres !== undefined || options?.enabledModules !== undefined
+            ? { parametres: options.parametres, enabledModules: options.enabledModules }
+            : undefined;
+        const advancedMapping = autoDetectAdvancedColumnMapping(columns, moduleCtx);
+        const detectedMapping = autoDetectExcelMapping(columns, this.loadSavedMapping(), moduleCtx);
         return {
           fileName,
           sheets: [
@@ -916,8 +1029,16 @@ export const ExcelSync = {
         sheets[0]?.name ||
         '';
       const active = sheets.find((s) => s.name === defaultSheet);
-      const advancedMapping = active ? autoDetectAdvancedColumnMapping(active.headers) : {};
-      const detectedMapping = active ? autoDetectExcelMapping(active.headers, this.loadSavedMapping()) : {};
+      const moduleCtx =
+        options?.parametres !== undefined || options?.enabledModules !== undefined
+          ? { parametres: options.parametres, enabledModules: options.enabledModules }
+          : importedParametres
+            ? { parametres: importedParametres }
+            : Array.isArray(importedRefTables.etats)
+              ? { enabledModules: ['etats_personnalises'] }
+              : undefined;
+      const advancedMapping = active ? autoDetectAdvancedColumnMapping(active.headers, moduleCtx) : {};
+      const detectedMapping = active ? autoDetectExcelMapping(active.headers, this.loadSavedMapping(), moduleCtx) : {};
       return {
         fileName,
         sheets,
@@ -943,6 +1064,8 @@ export const ExcelSync = {
     refTables: AgendaReferenceTables;
     personnes: readonly Personne[];
     selectedFields?: readonly SpreadsheetTargetFieldKey[];
+    parametres?: Partial<Parametres> | null;
+    enabledModules?: readonly string[] | null;
     csvDelimiter?: ',' | ';' | '\t';
     triggerBrowserDownload?: boolean;
     targetDirectoryHandle?: FileSystemDirectoryHandle | null;
@@ -977,6 +1100,8 @@ export const ExcelSync = {
             refTables: options.refTables,
             personnes: options.personnes,
             selectedFields: options.selectedFields,
+            parametres: options.parametres,
+            enabledModules: options.enabledModules,
           },
           options.csvDelimiter || ';'
         );
@@ -1029,6 +1154,8 @@ export const ExcelSync = {
         refTables: options.refTables,
         personnes: options.personnes,
         selectedFields: options.selectedFields,
+        parametres: options.parametres,
+        enabledModules: options.enabledModules,
       });
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.json_to_sheet(table.rows, { header: table.headers });

@@ -30,6 +30,7 @@ import {
   STORAGE_KEY_SHOW_OCCURRENCES,
   applyAgendaRecordToAppState,
   createDefaultRefTablesLocal,
+  getUiCoreCallbacks,
   loadSavedDndNesting,
   registerUiCoreCallbacks,
   resetAllListAndDailyExpandedCards,
@@ -163,6 +164,7 @@ import {
 import {
   bindEtatsManagerModalEvents,
   openEtatsManagerModal,
+  unmountEtatsManagerModal,
 } from './modals/etatsManagerModal.ts';
 
 export function registerAllModalCallbacks(): void {
@@ -192,6 +194,7 @@ export function registerAllModalCallbacks(): void {
     openDisplaySizesModal,
     openModulesSelectionModal,
     openEtatsManagerModal,
+    unmountEtatsManagerModal,
     applySavedCalendarZoomsToDOM,
   });
 }
@@ -330,6 +333,7 @@ export async function initApp(): Promise<void> {
     AppState.elements = [...INITIAL_ELEMENTS];
     syncRefTablesAndElements();
     AppState.elements = sortElements(AppState.elements);
+    getUiCoreCallbacks().syncModuleVisibilityInDom?.();
     refreshDynamicRefControls();
     applyTheme(AppState.parametres?.theme || 'sombre', false);
     applyElementColorCriterionToDOM(AppState.parametres?.element_color_criterion);
@@ -524,6 +528,7 @@ export async function initApp(): Promise<void> {
     AppState.parametres?.element_badge_button_scale
   );
   applySavedCalendarZoomsToDOM();
+  getUiCoreCallbacks().syncModuleVisibilityInDom?.();
   refreshDynamicRefControls();
   updateHeaderUI();
   AppState.lastRenderedViewKey = null;

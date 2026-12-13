@@ -34,11 +34,16 @@ import {
   parseSpreadsheetPeriodicityText,
   serializeReadableSpreadsheetToCsvWithBom,
   transformAdvancedSpreadsheetImport,
+  ETAT_CYCLE_TEMPLATES,
+  ensureReferenceTablesForElements,
+  normalizeEnabledModuleIds,
+  purgeModuleData,
   type Parametres,
   type AgendaElement,
   type Personne,
 } from '../logic';
 import { ExcelSync, parseParametresSheetRow } from '../excelSync';
+import { GoogleSheetsSync } from '../googleSheetsSync';
 import { ZipLocalSync } from '../zipLocalSync';
 import {
   ADAPTIVE_SYNC_BACKOFF_STEPS_MS,
@@ -3075,6 +3080,352 @@ test('Étape 5/11: Aller-retour .zip CSV avec module etats_personnalises, rétro
     'Dossier bloqué douane (MAJ distant)'
   );
 });
+
+test('Correctif Zéro Trace & Option B — Persistance tableurs (.xlsx / .csv / Google Sheets), enabled_modules: [] et préservation multi-modules', async () => {
+  const baseRefs = createDefaultReferenceTables();
+  const achatsTpl = ETAT_CYCLE_TEMPLATES.find((t) => t.id === 'achats_ventes')!;
+  const activeEtats = achatsTpl.items.map((it) => ({ ...it }));
+  const expedieEtat = activeEtats.find((it) => it.nom === 'Expédié')!;
+
+  const personnes: Personne[] = [
+    { id_personne: 1, type_acteur: 2, prenom: 'Camille', nom: 'Martin', role: 'Responsable' },
+  ];
+  const activeParams: Parametres = {
+    ...buildTestParametres('Suivi Multi-Modules'),
+    enabled_modules: ['etats_personnalises'],
+    etats_template_id: 'achats_ventes',
+  };
+  const activeElements: AgendaElement[] = [
+    {
+      id_element: 11,
+      selection: false,
+      titre_element: 'Commande #11',
+      date_prevue: '2026-12-12',
+      priorite: 'Haute',
+      statut: 'Activé',
+      etat: expedieEtat.nom,
+      etatId: expedieEtat.id,
+      recursif: false,
+      duree_prevue: 30,
+      duree_reelle: 0,
+      id_responsable: 1,
+    },
+  ];
+
+  // 1. Export / ré-import .xlsx complet via ExcelSync + inspectExcelFile
+  const activeXlsxBytes = ExcelSync.buildWorkbookBytes(
+    activeElements,
+    { ...baseRefs, etats: activeEtats },
+    activeParams
+  );
+  const activeXlsxFile = new File([activeXlsxBytes.buffer as ArrayBuffer], 'active_modules.xlsx', {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const inspectedActiveXlsx = await ExcelSync.inspectExcelFile(activeXlsxFile);
+  assert.equal(inspectedActiveXlsx.sheets.some((s) => s.name === 'Etats'), true);
+  assert.deepEqual(inspectedActiveXlsx.importedParametres?.enabled_modules, ['etats_personnalises']);
+  assert.equal(inspectedActiveXlsx.importedParametres?.etats_template_id, 'achats_ventes');
+  assert.equal(inspectedActiveXlsx.importedRefTables?.etats?.length, activeEtats.length);
+
+  // 2. Garde-fou explicite enabled_modules: [] vs legacy undefined dans .xlsx & ZipLocalSync
+  const explicitEmptyParams: Parametres = {
+    ...buildTestParametres('Sans Modules Explicite'),
+    enabled_modules: [],
+  };
+  const explicitEmptyXlsxBytes = ExcelSync.buildWorkbookBytes(
+    [{ ...activeElements[0], etat: undefined, etatId: undefined }],
+    baseRefs,
+    explicitEmptyParams
+  );
+  const explicitEmptyXlsxFile = new File(
+    [explicitEmptyXlsxBytes.buffer as ArrayBuffer],
+    'explicit_empty.xlsx',
+    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+  );
+  const inspectedEmptyXlsx = await ExcelSync.inspectExcelFile(explicitEmptyXlsxFile);
+  assert.equal(inspectedEmptyXlsx.sheets.some((s) => s.name === 'Etats'), false);
+  assert.deepEqual(inspectedEmptyXlsx.importedParametres?.enabled_modules, []);
+  assert.equal(inspectedEmptyXlsx.importedParametres?.etats_template_id, undefined);
+  assert.equal(inspectedEmptyXlsx.importedRefTables?.etats, undefined);
+
+  const normalizedExplicitZip = ZipLocalSync.normalizeIncomingParametres(
+    { liste_nom: 'Reinstall', enabled_modules: '[]' },
+    'Reinstall',
+    activeParams
+  );
+  assert.deepEqual(normalizedExplicitZip.enabled_modules, []);
+
+  const normalizedLegacyZip = ZipLocalSync.normalizeIncomingParametres(
+    { liste_nom: 'Legacy Sans Colonne' },
+    'Legacy Sans Colonne',
+    activeParams
+  );
+  assert.equal(normalizedLegacyZip.enabled_modules, undefined);
+
+  // 3. Export lisible .xlsx / .csv & GoogleSheetsSync local (Zéro Trace quand désactivé, colonne présente quand actif)
+  const readableActiveXlsx = await ExcelSync.exportReadableSpreadsheetFile({
+    agendaName: 'Suivi',
+    format: 'xlsx',
+    elements: activeElements,
+    refTables: { ...baseRefs, etats: activeEtats },
+    personnes,
+    parametres: activeParams,
+    triggerBrowserDownload: false,
+  });
+  const readableActiveFile = new File(
+    [readableActiveXlsx.bytes.buffer as ArrayBuffer],
+    readableActiveXlsx.filename,
+    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+  );
+  const inspectedReadableActive = await GoogleSheetsSync.inspectLocalSpreadsheetFile(
+    readableActiveFile,
+    undefined,
+    { parametres: activeParams }
+  );
+  assert.equal(
+    inspectedReadableActive.headers.some((h) => h.toLowerCase().includes('état')),
+    true,
+    'La colonne État personnalisé doit être exportée quand le module est actif'
+  );
+  assert.equal(inspectedReadableActive.detectedMapping['État personnalisé'] || inspectedReadableActive.detectedMapping['État'], 'etat');
+
+  const readableDisabledCsv = await ExcelSync.exportReadableSpreadsheetFile({
+    agendaName: 'Suivi',
+    format: 'csv',
+    elements: activeElements,
+    refTables: { ...baseRefs, etats: activeEtats },
+    personnes,
+    parametres: explicitEmptyParams,
+    triggerBrowserDownload: false,
+  });
+  const readableDisabledFile = new File([readableDisabledCsv.bytes.buffer as ArrayBuffer], readableDisabledCsv.filename, {
+    type: 'text/csv',
+  });
+  const inspectedReadableDisabled = await GoogleSheetsSync.inspectLocalSpreadsheetFile(
+    readableDisabledFile,
+    undefined,
+    { parametres: explicitEmptyParams }
+  );
+  assert.equal(
+    inspectedReadableDisabled.headers.some((h) => h.toLowerCase().includes('état')),
+    false,
+    'Zéro Trace : aucune colonne État ne doit fuiter dans l’export CSV quand le module est désactivé'
+  );
+
+  // 4. GoogleSheetsSync.exportLocalSpreadsheet + inspectLocalSpreadsheetFile + applyMappingAndIntegrate
+  const localGsheetExport = GoogleSheetsSync.exportLocalSpreadsheet({
+    format: 'xlsx',
+    agendaName: 'GSheet Multi',
+    elements: activeElements,
+    refTables: { ...baseRefs, etats: activeEtats },
+    personnes,
+    parametres: activeParams,
+    triggerDownload: false,
+    readableMode: false,
+  });
+  const localGsheetFile = new File(
+    [localGsheetExport.bytes.buffer as ArrayBuffer],
+    localGsheetExport.filename,
+    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+  );
+  const inspectedGsheet = await GoogleSheetsSync.inspectLocalSpreadsheetFile(localGsheetFile, undefined, {
+    parametres: activeParams,
+  });
+  assert.equal(inspectedGsheet.sheetNames.includes('Etats'), true);
+  assert.deepEqual(inspectedGsheet.importedParametres?.enabled_modules, ['etats_personnalises']);
+
+  const integratedDisabled = GoogleSheetsSync.applyMappingAndIntegrate(
+    [],
+    inspectedGsheet.rows,
+    inspectedGsheet.detectedMapping,
+    'replace',
+    baseRefs,
+    inspectedGsheet.importedRefTables,
+    { parametres: explicitEmptyParams }
+  );
+  assert.equal(integratedDisabled.refTables.etats, undefined);
+  assert.equal(
+    integratedDisabled.elements.every((e) => e.etat === undefined && e.etatId === undefined),
+    true,
+    'Zéro Trace à l’intégration tableur lorsque le module cible est désactivé'
+  );
+
+  // 5. Option B multi-modules : préservation d'un second module lors de la purge ciblée + ré-import .xlsx/.zip
+  const multiModuleParams = {
+    ...activeParams,
+    enabled_modules: ['etats_personnalises', 'autre_module'],
+  } as unknown as Parametres;
+  assert.deepEqual(normalizeEnabledModuleIds(multiModuleParams.enabled_modules), [
+    'etats_personnalises',
+    'autre_module',
+  ]);
+
+  const multiXlsxBytes = ExcelSync.buildWorkbookBytes(
+    activeElements,
+    { ...baseRefs, etats: activeEtats },
+    multiModuleParams
+  );
+  const inspectedMultiXlsx = await ExcelSync.inspectExcelFile(
+    new File([multiXlsxBytes.buffer as ArrayBuffer], 'multi_modules.xlsx', {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    })
+  );
+  assert.deepEqual(inspectedMultiXlsx.importedParametres?.enabled_modules, [
+    'etats_personnalises',
+    'autre_module',
+  ]);
+
+  const purgedSingleFromMulti = purgeModuleData(
+    'etats_personnalises',
+    { ...baseRefs, etats: activeEtats },
+    activeElements,
+    multiModuleParams
+  );
+  assert.deepEqual(purgedSingleFromMulti.parametres.enabled_modules, ['autre_module']);
+  assert.equal(purgedSingleFromMulti.parametres.etats_template_id, undefined);
+  assert.equal(purgedSingleFromMulti.refTables.etats, undefined);
+  assert.equal(
+    purgedSingleFromMulti.elements.every((e) => e.etat === undefined && e.etatId === undefined),
+    true
+  );
+
+  const multiZipExport = await ZipLocalSync.exportAgendaZipWithBytes({
+    agendaName: 'Multi Modules',
+    parametres: purgedSingleFromMulti.parametres,
+    elements: purgedSingleFromMulti.elements,
+    personnes,
+    refTables: purgedSingleFromMulti.refTables,
+    skipBrowserDownload: true,
+    now: new Date('2026-12-12T12:00:00Z'),
+  });
+  const inspectedMultiZip = await ZipLocalSync.inspectZipFile(multiZipExport.bytes, multiZipExport.filename);
+  const reimportedMultiParams = ZipLocalSync.normalizeIncomingParametres(
+    inspectedMultiZip.parametresRows[0],
+    'Multi Modules',
+    buildTestParametres('Fallback')
+  );
+  assert.deepEqual(reimportedMultiParams.enabled_modules, ['autre_module']);
+});
+
+test('Zéro Trace dossier local CSV — pushToLocalDirectory supprime le fichier <prefix>_etats.csv obsolète après désinstallation', async () => {
+  const files = new Map<string, string>();
+  const makeDir = (): FileSystemDirectoryHandle =>
+    ({
+      kind: 'directory',
+      name: 'CsvLocalSyncTestDir',
+      queryPermission: async () => 'granted',
+      requestPermission: async () => 'granted',
+      getFileHandle: async (name: string, opts?: { create?: boolean }) => {
+        if (!files.has(name)) {
+          if (!opts?.create) {
+            const err = new Error(`File not found: ${name}`);
+            err.name = 'NotFoundError';
+            throw err;
+          }
+          files.set(name, '');
+        }
+        return {
+          kind: 'file',
+          name,
+          getFile: async () => new File([files.get(name) || ''], name, { type: 'text/csv' }),
+          createWritable: async () => {
+            let buffer = '';
+            return {
+              write: async (chunk: unknown) => {
+                if (typeof chunk === 'string') {
+                  buffer += chunk;
+                } else if (chunk instanceof Uint8Array) {
+                  buffer += new TextDecoder().decode(chunk);
+                } else if (chunk instanceof Blob) {
+                  buffer += await chunk.text();
+                }
+              },
+              close: async () => {
+                files.set(name, buffer);
+              },
+            };
+          },
+        } as unknown as FileSystemFileHandle;
+      },
+      removeEntry: async (name: string) => {
+        if (!files.has(name)) {
+          const err = new Error(`Not found: ${name}`);
+          err.name = 'NotFoundError';
+          throw err;
+        }
+        files.delete(name);
+      },
+    }) as unknown as FileSystemDirectoryHandle;
+
+  const prevWin = (globalThis as { window?: unknown }).window;
+  try {
+    (globalThis as { window?: unknown }).window = {
+      showDirectoryPicker: async () => makeDir(),
+    };
+    await ZipLocalSync.pickLocalDirectory();
+
+    const baseRefs = createDefaultReferenceTables();
+    const activeParams = {
+      ...buildTestParametres('Chantier Local'),
+      enabled_modules: ['etats_personnalises'],
+      etats_template_id: 'standard',
+    } as Parametres;
+    const activeEtats = [{ id: 'etat_prep', nom: 'En préparation', couleur: '#0284c7', ordre: 1 }];
+    const activeElements: AgendaElement[] = [
+      {
+        id_element: 1,
+        selection: false,
+        titre_element: 'Pose fenêtre',
+        date_prevue: '2026-12-12',
+        prioriteId: 'prio_normale',
+        priorite: 'Normale',
+        statutId: 'stat_active',
+        statut: 'Activé',
+        etatId: 'etat_prep',
+        etat: 'En préparation',
+        recursif: false,
+        duree_prevue: 30,
+        duree_reelle: 0,
+        id_responsable: 1,
+      },
+    ];
+
+    const pushWithModule = await ZipLocalSync.pushToLocalDirectory({
+      agendaName: 'Chantier Local',
+      parametres: activeParams,
+      elements: activeElements,
+      personnes: [],
+      refTables: { ...baseRefs, etats: activeEtats },
+    });
+    assert.equal(pushWithModule.filesWritten.includes('chantier_local_etats.csv'), true);
+    assert.equal(files.has('chantier_local_etats.csv'), true);
+
+    const purged = purgeModuleData(
+      'etats_personnalises',
+      { ...baseRefs, etats: activeEtats },
+      activeElements,
+      activeParams
+    );
+    const pushWithoutModule = await ZipLocalSync.pushToLocalDirectory({
+      agendaName: 'Chantier Local',
+      parametres: purged.parametres,
+      elements: purged.elements,
+      personnes: [],
+      refTables: purged.refTables,
+    });
+    assert.equal(pushWithoutModule.filesWritten.includes('chantier_local_etats.csv'), false);
+    assert.equal(files.has('chantier_local_etats.csv'), false, 'Le fichier _etats.csv obsolète doit être supprimé du dossier local');
+
+    const reinspected = await ZipLocalSync.inspectLocalDirectoryAgenda('Chantier Local');
+    assert.equal(reinspected.refTables.etats, undefined);
+    assert.equal(reinspected.filesFound.some((f) => f.endsWith('_etats.csv')), false);
+  } finally {
+    if (prevWin === undefined) delete (globalThis as { window?: unknown }).window;
+    else (globalThis as { window?: unknown }).window = prevWin;
+  }
+});
+
+
 
 
 
