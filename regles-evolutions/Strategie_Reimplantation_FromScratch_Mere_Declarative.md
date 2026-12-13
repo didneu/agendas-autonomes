@@ -69,6 +69,10 @@ L'audit direct du dépôt (`v1.8.0.8`, `275/275` tests réussis) révèle une ne
 - **Report acté du Lot Précurseur (`Annuaire Email + Passerelle .ics`) :** afin de préserver un gel propre de la `v1.8.0.8`, le Lot Précurseur est **reporté pour être intégré directement dans le Palier `3B`** de la nouvelle implantation, en réutilisant intégralement sa spécification verrouillée ([`ANNEXE_1 §7`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md) ; [`ANNEXE_2 §9`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)).
 
 ### 4.2. Étape 1 : Remix AI Studio, Archivage Historique & Protocole d'Adaptation des Règles (`1b`) — *Plan chronologique `1A–1C` validé (`13/12/2026`)*
+- **Conseil — Choix du modèle IA (Plan gratuit Free Tier : `Flash Lite`, `Flash`, `Hydrogen`, `Neon`) :**
+  - *Phase `1A` (`[Développeur]`) :* aucun modèle requis.
+  - *Phase `1B` (archivage `/reference_historique_v1/`, exclusions `tsconfig`/`vite`, coquille minimale, identité `v2.0.0.0`) :* utiliser **`Flash`** *(fiable et économe pour les opérations fichiers/config ; éviter `Flash Lite` qui risque d'omettre une exclusion ou un détail de compilation)*.
+  - *Phase `1C` / `Étape 1b` (analyse et proposition d'adaptation des règles cadres et du nouveau `architectureGuard.test.ts`) :* utiliser **`Neon`** pour la conception et la cohérence globale *(ou **`Hydrogen`** en alternative si le quota `Neon` est entamé)*, puis revenir sur **`Flash`** pour appliquer les ajustements validés ou effectuer des retouches simples *(réserver **`Flash Lite`** aux questions courtes ou petites relectures sans modification critique)*.
 - **Arbitrages validés pour le nouveau dépôt Remix (`13/12/2026`) :**
   - *Version initiale du nouveau projet :* **`v2.0.0.0`** *(distincte de la `v1.8.0.8` figée)* ;
   - *Identité `metadata.json` :* passage du champ `"name"` à **`"Cami le Carmalin"`** dès la Phase `1B` *(en plus du titre HTML, du manifeste PWA et de la description)* ;
