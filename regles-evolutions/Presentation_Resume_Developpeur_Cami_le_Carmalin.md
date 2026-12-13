@@ -41,7 +41,7 @@ Son principe directeur est la **séparation radicale entre les données, le mote
   6. `src/briques/` + `src/templates/` : 10 Briques chargées dynamiquement avec **zéro import croisé** et 56 Templates en manifestes JSON purs (`0 octet` JS au boot).
 
 ### 2.2. Architecture des données : Magasin Canonique Indépendant (`Option 2`)
-- **Base locale `SQLite-Wasm + OPFS` (`opfs-sahpool`) :** fonctionne sans `SharedArrayBuffer` ni en-têtes `COOP/COEP` (compatible GitHub Pages et popups OAuth2), coordonnée inter-onglets par `navigator.locks` et protégée par `storage.persist()`.
+- **Base locale `SQLite-Wasm + OPFS` (`opfs-sahpool`, identique sur PC Windows/macOS/Linux et Mobile) :** fonctionne sans `SharedArrayBuffer` ni en-têtes `COOP/COEP` (compatible GitHub Pages et popups OAuth2), protégée par trois garde-fous : coordination multi-onglets (`navigator.locks` + `BroadcastChannel`), mode privé/Incognito borné (`~10–15 Mo` sans chargement massif de médias + avertissement permanent/`beforeunload`), et `storage.persist()` couplé aux sauvegardes externes.
 - **5 structures fixes et pérennes (zéro table SQL créée par Carnet ou par Brique) :**
   1. `records` : entités et éléments identifiés en **`UUIDv7`**, colonnes cœur indexées (`owner_carnet_id`, `parent_id`, `status_code`, `vault_scope`, `hlc_updated`, `deleted_at`) et colonne JSON cloisonnée `facets` (`facets.<brique_id>`, `facets.custom` indexé par `field_id` UUIDv7 immuable, `facets.u_<id>` pour les futurs modules utilisateur) ;
   2. `links` : graphe relationnel natif inter-éléments et inter-Carnets sans duplication de données ;
