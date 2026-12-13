@@ -13,15 +13,16 @@
   - Jalon S.2 : Audit Stockage, Synchronisation & Robustesse Virtual SAF — *Portée : écritures atomiques, conflits multi-appareils, Google Drive/Android SAF et coffre-fort chiffré*
   - Jalon S.3 : Élagage des Options Grisées & Factorisation Vectorielle — *Portée : retrait des entrées factices, préservation PHP/PIN et refactorisation SVG `<symbol>`*
   - Jalon S.4 : Finitions Utilisateur, Ajustements Visuels & Derniers Ajouts ou Retraits Ciblés (Volet Développeur) — *Portée : affinage fonctionnel, retouches d'interface visuelle et ajustements bornés exécutés de manière souple avant verrouillage de la Phase 1*
-- **2. Phase 5 — Feuille de Route des Paliers & Jalons d'Évolution (`Paliers 3A–3C` et `E.1`–`E.6`)** — *Portée : tableau de correspondance `Paliers 3A–3C ⇄ Jalons`, Lot Précurseur reporté en `3B`, détail des jalons `E.1`–`E.6` et modèle IA Free Tier recommandé*
-  - Tableau de correspondance des Paliers (`3A, 3B, 3C`) et des Jalons — *Portée : articulation Socle/Mère (`3A`) ➔ Parité v1 + `.ics` (`3B`) ➔ Briques `A`–`J` et 56 Templates (`3C`)*
+- **2. Phase 5 — Feuille de Route des Paliers & Jalons d'Évolution (`Paliers 3A–3C` et `E.1`–`E.7`)** — *Portée : tableau de correspondance `Paliers 3A–3C ⇄ Jalons`, Lot Précurseur reporté en `3B`, détail des jalons `E.1`–`E.7` et modèle IA Free Tier recommandé*
+  - Tableau de correspondance des Paliers (`3A, 3B, 3C`) et des Jalons — *Portée : articulation Socle/Mère (`3A`) ➔ Parité v1 + `.ics` (`3B`) ➔ Briques `A`–`J`, 56 Templates & Mode Simple (`3C`) ➔ Mode Expert (`E.7`)*
   - Lot Précurseur (reporté au `Palier 3B`) : Annuaire Email (`Lot A`) & Passerelle Universelle `.ics` (`Lot B`) — *Portée : champ email dans l'Annuaire, transfert `.ics` multi-destinataires et spécification verrouillée*
-  - Jalon E.1 : Socle Technique, Application Mère Déclarative & Premier Module Satellite — *Portée : allègement du démarrage, chargement dynamique et calculs financiers exacts aux centimes*
+  - Jalon E.1 : Socle Technique, Application Mère Déclarative & Premier Module Satellite — *Portée : allègement du démarrage, chargement dynamique, 6 prises extensibles Jour 1 et calculs financiers exacts aux centimes*
   - Jalon E.2 : Ergonomie Générale, Thème « Léger » & Gabarits d'Édition — *Portée : thème Léger (accompli), personnalisation différée des couleurs/récurrences (`Lot E.2.2`) et exports HTML autonomes*
-  - Jalon E.3 : Régimes Temporels, Tables Partagées, Paramètres & SQLite-Wasm — *Portée : 4 régimes, catalogues partagés (`shared_catalogs`), 26 paramètres, Magasin Canonique `SQLite-Wasm + OPFS` et `DeltaSync`*
-  - Jalon E.4 : Les 56 Archétypes de Carnets, Prêts, Scan & Fusions — *Portée : identité « Cami le Carmalin », déploiement en 4 vagues des 56 Carnets, notices, connecteurs web, prêts et scan caméra*
+  - Jalon E.3 : Régimes Temporels, Tables Partagées, Paramètres & SQLite-Wasm — *Portée : 4 régimes, catalogues partagés (`shared_catalogs`), 26 paramètres, Magasin Canonique `SQLite-Wasm + OPFS` (`derived_field_values`, `media_blobs` multi-médias) et `DeltaSync`*
+  - Jalon E.4 : Les 56 Archétypes de Carnets, Création Libre Mode Simple, Prêts, Scan & Fusions — *Portée : identité « Cami le Carmalin », déploiement en 4 vagues des 56 Carnets, Mode Simple (Carnets/Modèles perso, 12 champs utiles dont audio & capteurs PWA), notices, connecteurs web, prêts et scan caméra*
   - Jalon E.5 : Nouvelles Vues Calendaires & Restructuration d'Affichage — *Portée : vue Semaine par colonnes, Planning multi-semaines, Année thermique et défilement fluide*
-  - Jalon E.6 : Finances Personnelles, Amis, Alarmes & APK Android — *Portée : Livre des comptes/Patrimoine, Comptes entre amis, alarmes locales et empaquetage `.apk` Capacitor*
+  - Jalon E.6 : Finances Personnelles, Amis, Alarmes, Capteurs Natifs & APK Android — *Portée : Livre des comptes/Patrimoine, Comptes entre amis, alarmes locales, pont `NativeCapacitorSensorBridge` et empaquetage `.apk` Capacitor*
+  - Jalon E.7 : Mode « Expert » & Studio Créatif Déclaratif *(ultérieur)* — *Portée : interrupteur Mode Expert, Studio de Carnet avancé, Modules déclaratifs utilisateur (`UserModuleDefinition`), moteur de formules AST sécurisé dans `ComputeWorker`, règles bornées, gabarits HTML et partage JSON*
 - **3. Règles de Calibrage Strict des Lots (Phase 6) et des Étapes (Phase 8)** — *`[Transversal]` Portée : renvoi en source unique vers `REGLES_EVOLUTIONS.md §3.1 & §2.10.1`*
 
 ---
@@ -59,7 +60,7 @@ Avant de lancer le développement des nouveaux archétypes de Carnets, le socle 
 
 ---
 
-## 2. Phase 5 — Feuille de Route des Paliers & Jalons d'Évolution (`Paliers 3A–3C` et `E.1`–`E.6`)
+## 2. Phase 5 — Feuille de Route des Paliers & Jalons d'Évolution (`Paliers 3A–3C` et `E.1`–`E.7`)
 
 L'ordre logique de succession des paliers et jalons garantit que chaque brique repose sur des fondations préalablement testées et verrouillées (la mécanique de transition `v1 ➔ Remix` en 4 étapes est pilotée par [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)) :
 
@@ -67,9 +68,10 @@ L'ordre logique de succession des paliers et jalons garantit que chaque brique r
 
 | Palier d'implantation | Objectif opérationnel | Jalons & Lots couverts (détails ci-dessous) |
 | :--- | :--- | :--- |
-| **Palier `3A`** *(Socle & Mère)* | Disposer d'une base neuve compilable, synchronisée et testable avec Écran d'Accueil. | Socle `E.1` (coquille `< 150` l., Micro-Noyau Strict + `Undo/Redo`, `src/theme/` & `src/ui-kit/`, `src/i18n/fr.json`, Écran d'Accueil) + socle stockage `E.3` (Magasin Canonique `UUIDv7`/`HLC`/`Pass-Through`/`PRAGMA quick_check`, `SQLite-Wasm + OPFS`, `DeltaSync`, OAuth2/SAF, coffre, `shared_catalogs`). |
+| **Palier `3A`** *(Socle & Mère)* | Disposer d'une base neuve compilable, synchronisée, extensible et testable avec Écran d'Accueil. | Socle `E.1` (coquille `< 150` l., Micro-Noyau Strict + `Undo/Redo`, `src/theme/` & `src/ui-kit/` + `FieldRegistry`, `src/i18n/fr.json`, contrats extensibles Jour 1 `ANNEXE_2 §10`, Écran d'Accueil) + socle stockage `E.3` (Magasin Canonique `UUIDv7`/`HLC`/`Pass-Through`/`PRAGMA quick_check`, `spaces.kind`, `derived_field_values`, `media_blobs` multi-médias dont audio, `SQLite-Wasm + OPFS`, `DeltaSync`, OAuth2/SAF, coffre, `shared_catalogs`). |
 | **Palier `3B`** *(Parité v1 + `.ics`)* | Retrouver 100 % des usages quotidiens v1 sur base neuve + reprise des anciens agendas. | Fin `E.1` (Template `#1 Carnet d'échéances`, Socle Commun, `carnet1LegacyMigrator.ts`, Brique E `États`) + `E.2` (exports HTML/A4) + **`Lot Précurseur` reporté** (`Email` Annuaire + Passerelle `.ics`). |
-| **Palier `3C`** *(Montée en gamme)* | Déployer progressivement les 9 autres briques (`A`–`J`) et les 55 autres Templates (`4 vagues`). | `Lot E.2.2` (couleurs/récurrences) + fin `E.3` (4 régimes, 26 paramètres) + `E.4` (`56` Carnets, prêts, scan) + `E.5` (vues calendaires) + `E.6` (finances, amis, alarmes, `.apk`). |
+| **Palier `3C`** *(Montée en gamme & Mode Simple)* | Déployer les 9 autres briques (`A`–`J`), les 55 autres Templates (`4 vagues`), le **Mode Simple de création libre** et l'`.apk`. | `Lot E.2.2` (couleurs/récurrences) + fin `E.3` (4 régimes, 26 paramètres) + `E.4` (`56` Carnets, **Mode Simple : Carnets/Modèles perso & 12 champs utiles dont médias audio & `WebSensorBridge`**, prêts, scan) + `E.5` (vues calendaires) + `E.6` (finances, amis, alarmes, `.apk` Capacitor + `NativeCapacitorSensorBridge`). |
+| **Extension `Jalon E.7`** *(Mode Expert)* | Ouvrir la création avancée sécurisée sans aucune refonte du socle. | `E.7` : interrupteur *Mode Expert*, Studio de Carnet avancé (multi-sections, conditionnel, multi-vues, KPI), Modules déclaratifs (`UserModuleDefinition`), moteur de formules AST dans `ComputeWorker`, règles bornées, gabarits HTML et partage JSON audité. |
 
 ### Lot Précurseur (reporté au `Palier 3B`) : Annuaire Email (`Lot A`) & Passerelle Universelle `.ics` (`Lot B`)
 - **Positionnement :** spécification verrouillée sans rupture de schéma (`1.7.1.7`), faisant suite à l'achèvement complet du module `États personnalisés` (**`11/11 ✅` + correctif « Zéro Trace » achevé**) et **reportée pour intégration directe dans le Palier `3B`** afin de préserver un gel propre de la `v1.8.0.8`.
@@ -81,8 +83,8 @@ L'ordre logique de succession des paliers et jalons garantit que chaque brique r
 ### Jalon E.1 : Socle Technique, Application Mère Déclarative & Premier Module Satellite
 - **Prérequis :** validation du protocole de bascule et verrouillage préalable de [`REGLES_UI.md`](./REGLES_UI.md) selon la feuille de route de transition ([`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)).
 - **Contenu (`Paliers 3A` et `3B`) :**
-  - Construction du **Micro-Noyau Strict** (`< 15 %` du code au boot, coquille `< 150` l., `src/contracts/`, `CommandBus` avec `Undo/Redo` 30 actions, `src/theme/` Design Tokens + `src/ui-kit/` 6 primitives, `src/i18n/fr.json`, `DataWorker` + `ComputeWorker` paresseux, Écran d'Accueil, Moteur de Rendu Universel, Magasin Canonique Indépendant `records`/`links`/`spaces` en `UUIDv7`/`HLC`/`Unknown-Field Pass-Through`/`PRAGMA quick_check` et verrouillage anti-couplage `architectureGuard.test.ts`) ;
-  - Implantation du **Template `#1 Carnet d'échéances`** réincarnant fidèlement l'application historique, avec ses briques modulaires (`Brique E` États), le module isolé de migration v1 (`carnet1LegacyMigrator.ts`) et le magasin des médias OPFS/SAF avec vignettes ;
+  - Construction du **Micro-Noyau Strict** (`< 15 %` du code au boot, coquille `< 150` l., `src/contracts/` incluant les **6 prises extensibles Jour 1** `FieldDefinition`/`SavedViewConfig`/`UserBlueprint`/`UserModuleDefinition`/`FormulaAstNode`/`SensorAdapterContract`, `CommandBus` avec `Undo/Redo` 30 actions, `src/theme/` Design Tokens + `src/ui-kit/` 6 primitives + `FieldRegistry`, `src/i18n/fr.json`, `DataWorker` + `ComputeWorker` paresseux, Écran d'Accueil, Moteur de Rendu Universel, Magasin Canonique Indépendant `records`/`links`/`spaces` typé par `kind`/`derived_field_values`/`media_blobs` multi-médias en `UUIDv7`/`HLC`/`Unknown-Field Pass-Through`/`PRAGMA quick_check` et verrouillage anti-couplage `architectureGuard.test.ts` interdisant aussi `eval()`/`new Function()`) ;
+  - Implantation du **Template `#1 Carnet d'échéances`** réincarnant fidèlement l'application historique, avec ses briques modulaires (`Brique E` États), le module isolé de migration v1 (`carnet1LegacyMigrator.ts`) et le magasin des médias OPFS/SAF multi-médias (images, audio, vidéo, documents) avec vignettes ;
   - Implémentation des capacités neuves avec prompts dédiés (moteur financier exact aux centimes sans dérive flottante, passerelle `.ics` RFC 5545) et des premières briques réutilisables (150–400/600 l.).
 - **Modèle IA Free Tier conseillé :** **`Neon`** *(ou `Hydrogen`, criticité architecturale)*.
 
@@ -102,9 +104,10 @@ L'ordre logique de succession des paliers et jalons garantit que chaque brique r
   - Première version du connecteur différentiel `DeltaSync`.
 - **Modèle IA Free Tier conseillé :** **`Neon`** *(ou `Hydrogen`)*.
 
-### Jalon E.4 : Les 56 Archétypes de Carnets (« Cami le Carmalin » : 28 Grand public + 28 Petites entreprises), Prêts, Scan & Fusions
+### Jalon E.4 : Les 56 Archétypes de Carnets (« Cami le Carmalin »), Création Libre Mode Simple, Prêts, Scan & Fusions
 - **Contenu :**
-  - Bascule du vocable applicatif vers **« Cami le Carmalin »** (terme générique **Carnet**, sélecteur en **2 onglets + recherche rapide**) et déploiement progressif par **4 vagues de priorité** (`ANNEXE_1 §3.10` *Regroupement n°7* : *Vague 1 Noyau Pivot* ➔ *Vague 2 Quotidien/Artisans* ➔ *Vague 3 Grappes rapides* ➔ *Vague 4 Spécialistes*) des **56 templates à parité stricte** (*Particuliers & Famille* `#1`–`#28` et *Petites entreprises & Indépendants* `#29`–`#56`).
+  - Bascule du vocable applicatif vers **« Cami le Carmalin »** (terme générique **Carnet**, sélecteur en **2 onglets + recherche rapide** + section *« Mes modèles »*) et déploiement progressif par **4 vagues de priorité** (`ANNEXE_1 §3.10` *Regroupement n°7* : *Vague 1 Noyau Pivot* ➔ *Vague 2 Quotidien/Artisans* ➔ *Vague 3 Grappes rapides* ➔ *Vague 4 Spécialistes*) des **56 templates à parité stricte** (*Particuliers & Famille* `#1`–`#28` et *Petites entreprises & Indépendants* `#29`–`#56`).
+  - **Création libre Mode Simple (`ANNEXE_1 §8.1 & §8.3`) :** création guidée d'un Carnet vierge ou adapté, enregistrement en **Modèle personnel (`UserBlueprint`)**, ajout des **12 types de champs utiles** (incluant **médias typés : Photo, Note vocale/Audio `MediaRecorder`, Vidéo courte, Document** et **mesures de capteurs** via `WebSensorBridge` avec repli saisie manuelle systématique) et paramétrage simple des vues/colonnes/groupements.
   - Notices explicatives particulières embarquées par template (affichage à la 1ʳᵉ ouverture + catalogue complet des notices HTML autonomes précachées dans `Menu Principal ➔ Documentation`).
   - Connecteurs Internet gratuits, optionnels et non figés (propositions de recettes depuis le stock frigo, pré-remplissage plante par nom ou photo) avec repli hors-ligne et cache local.
   - Module natif de Prêts & Emprunts connecté à l'Annuaire des Personnes, scan de codes-barres ISBN/EAN hors-ligne via la caméra et moteur de fusions virtuelles de Carnets.
@@ -117,14 +120,23 @@ L'ordre logique de succession des paliers et jalons garantit que chaque brique r
   - Navigation temporelle réactive, zoom tactile et défilement virtualisé sans saccade.
 - **Modèle IA Free Tier conseillé :** **`Flash`**.
 
-### Jalon E.6 : Finances Personnelles, Amis, Alarmes & Encapsulation Android .apk
-- **Statut de cadrage :** `🔒 Ordonnancement séquentiel E.1 ➔ E.6 validé et verrouillé par l'utilisateur`.
+### Jalon E.6 : Finances Personnelles, Amis, Alarmes, Capteurs Natifs & Encapsulation Android .apk
+- **Statut de cadrage :** `🔒 Ordonnancement séquentiel E.1 ➔ E.6 validé et verrouillé par l'utilisateur (suivi du Jalon E.7 Mode Expert)`.
 - **Contenu :**
   - Archétype *Livre des Comptes & Patrimoine* (Poste principal unique + Étiquettes/Biens héritées sans double comptage, 4 poches, quote-part `%`, suivi unitaire `Quantité × Valeur`, double prévisionnel + simulateur pluriannuel 1–10 ans « Et si ? », rendement net et couverture des charges).
   - Archétype *Comptes Vacances entre Amis* (dettes avec calcul journalier exact $C \times t \times \frac{j}{365}$, amortissement, supplément forfaitaire, multi-prêteurs, recalcul immédiat sur remboursement anticipé, rappel doux d'échéance et apports en nature avec modèles d'équipements/véhicules/hébergements réutilisables dans l'Annuaire).
   - Alarmes locales natives et gestionnaire de réveils programmables.
-  - Encapsulation Android `.apk` autonome (`Capacitor` + `android:hasFragileUserData="true"` + scripts de build PC et GitHub Actions).
+  - Encapsulation Android `.apk` autonome (`Capacitor` + `android:hasFragileUserData="true"` + scripts de build PC et GitHub Actions) **+ branchement du pont `NativeCapacitorSensorBridge`** exposant les capteurs matériels natifs Android (podomètre cumulatif / `Health Connect` sur période, baromètre, NFC) sur le même `SensorAdapterContract`.
 - **Modèle IA Free Tier conseillé :** **`Neon`** *(ou `Hydrogen`)*.
+
+### Jalon E.7 : Mode « Expert » & Studio Créatif Déclaratif *(ultérieur, branché sans refonte sur les prises `Palier 3A`)*
+- **Positionnement :** totalement invisible dans l'interface jusqu'à son développement effectif (`REGLES_UI.md §1.3`), puis activable volontairement via un interrupteur dédié dans les Paramètres.
+- **Contenu (`ANNEXE_1 §8.2` ; `ANNEXE_2 §10`) :**
+  - **Studio de Carnet Expert :** mise en page multi-sections/onglets/grilles, champs et sections conditionnels, multi-vues nommées sauvegardées par Carnet (`SavedViewConfig`), compteurs/totaux d'en-tête (`KPI`), relations typées inter-Carnets via `links`, sources de capteurs périodiques et packaging complet de Modèles Expert (notice + exemples).
+  - **Studio de Modules Déclaratifs Utilisateur (`UserModuleDefinition`) :** création de modules nommés réutilisables sur plusieurs Carnets (`facets.u_<id>`), soumis aux mêmes garanties « Zéro Trace » (`Option B`) et transfert inter-Carnets que les Briques natives.
+  - **Moteur de Formules & Calculs sans code (`src/compute/formulaEngine.ts`) :** évaluateur AST JSON pur dans `ComputeWorker` (zéro `eval()`/`new Function()`, DAG anti-cycle, quotas stricts, exactitude aux centimes `INTEGER`, agrégations WBS/périodiques/liens), assistant visuel cliquable de construction de formules.
+  - **Automatisations locales bornées, Gabarits d'export HTML déclaratifs & Partage JSON audité** (`.cami-template.json` / `.cami-module.json` sans donnée privée).
+- **Modèle IA Free Tier conseillé :** **`Neon`** *(criticité sécurité sandbox AST & DAG)*.
 
 ---
 

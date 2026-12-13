@@ -32,6 +32,10 @@
 - **7. Spécification Fonctionnelle — Annuaire Email (`Lot A`) & Passerelle Universelle `.ics` (`Lot B`)** — *Portée : lot précurseur d'invitations et de transfert vers agendas externes sans API (reporté au `Palier 3B`)*
   - 7.1. Volet A — Champ `Email` intégré en dur dans l'Annuaire — *Portée : saisie, validation douce, tableau, brouillons et fiche imprimable de `#modal-personnes`*
   - 7.2. Volet B — Passerelle Universelle vers agendas externes (`.ics`) — *Portée : export RFC 5545, icône `73B`, notes décochées par défaut, listes de destinataires, Télécharger et Partager `.ics`*
+- **8. Création Libre de Carnets, Champs Utiles (Médias & Capteurs) & Futur Mode « Expert »** — *Portée : séparation Mode Simple (version standard) vs Mode Expert (`Jalon E.7`), palette des 12 champs utiles, multi-médias dont audio, capteurs matériels PWA/APK et Studio de Modules & Formules déclaratifs*
+  - 8.1. Mode « Simple » (version standard) : Carnets sur-mesure, Modèles personnels & 12 Champs utiles — *Portée : création guidée, 12 types de champs atomiques, choix simples d'affichages et sauvegarde en `UserBlueprint`*
+  - 8.2. Mode « Expert » (`Jalon E.7`) : Studio de Carnet Avancé, Modules Déclaratifs & Formules sans code — *Portée : formulaires multi-sections/conditionnels, multi-vues nommées, compteurs KPI, `UserModuleDefinition`, formules/agrégations AST, règles bornées, gabarits HTML et partage JSON*
+  - 8.3. Multi-Médias (dont Audio & Vidéo) & Capteurs Matériels de l'Appareil (PWA vs `.apk` Capacitor) — *Portée : formats médias supportés, cartographie des capteurs disponibles selon plateforme, consentement explicite et repli manuel garanti*
 
 ---
 
@@ -279,4 +283,61 @@ Conformément à la directive de simplicité et de fiabilité (`REGLES_EVOLUTION
   - *Strictement 2 actions de sortie fiables (suppression des modes fragiles `mailto:` et écriture SAF) :*
     1. **Télécharger le fichier (.ics)** *(bouton principal, toujours affiché, 100 % hors-ligne)* ;
     2. **Partager le fichier (.ics)** *(bouton secondaire, affiché uniquement lorsque l'appareil supporte `navigator.canShare({ files })`, masqué sinon selon `REGLES_UI.md §1.3`)*.
+
+---
+
+## 8. Création Libre de Carnets, Champs Utiles (Médias & Capteurs) & Futur Mode « Expert »
+
+Afin d'allier prise en main immédiate pour le grand public (`REGLES_CONCEPTION_DEV.md §1`) et ouverture créative maximale pour des usages encore non imaginés (`Reflexion §4.1.17`), la personnalisation structurelle s'organise en **deux niveaux progressifs** partageant un socle technique commun posé dès le Jour 1 ([`ANNEXE_2 §10`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)) :
+
+### 8.1. Mode « Simple » *(version standard — `Palier 3C`)* : Carnets sur-mesure, Modèles personnels & 12 Champs utiles
+- **Créer un Carnet sur-mesure en quelques clics :** partir d'un **Carnet vierge** *(socle commun : titre, arborescence WBS, 7 Statuts système, régime temporel choisi, pièces jointes, Annuaire)* ou **dupliquer/adapter** l'un des 56 modèles d'usine (ou un modèle personnel existant), régler son identité visuelle (nom, icône Clay 3D, liseré, régime temporel) et activer/désactiver les Briques natives utiles (`Sélection de modules`).
+- **Enregistrer comme Modèle personnel (`UserBlueprint`) :** en 1 clic depuis les paramètres d'un Carnet, sauvegarder sa structure vide (champs, briques actives, affichages — **sans aucune donnée privée `records`**) dans `spaces` pour la réutiliser dans le sélecteur de création (section *« Mes modèles »*, synchronisée entre appareils).
+- **Palette des 12 types de « Champs utiles » personnalisés *(ajoutables directement à un Carnet sans jargon)* :**
+  1. *Texte court* (référence, lieu, numéro de série) ;
+  2. *Texte long / Notes* ;
+  3. *Nombre entier* (pages, répétitions, compteur) ;
+  4. *Nombre décimal avec unité libre* (`kg`, `m²`, `°C`, `L`, `km`) ;
+  5. *Montant monétaire* (stocké automatiquement en centimes `INTEGER` exacts) ;
+  6. *Date* ou *Date + Heure* ;
+  7. *Case à cocher Oui / Non* ;
+  8. *Liste déroulante (choix unique)* avec couleurs de badges ;
+  9. *Étiquettes multiples (choix multiples)* ;
+  10. *Note visuelle* (1 à 5 étoiles ou jauge simple) ;
+  11. *Lien / Coordonnée* (Contact de l'Annuaire, lien vers un autre élément/Carnet via `links`, URL, téléphone, email) ;
+  12. **Média / Fichier typé** *(Photo/Image, **Note vocale / Audio**, Vidéo courte, Document/Fichier libre — voir `§8.3`)* **et** option **Mesure de capteur** *(nombre de pas, position GPS, etc., avec repli saisie manuelle systématique — voir `§8.3`)*.
+  - *Réglages simples par champ :* libellé modifiable à volonté sans jamais casser les données (identifiant technique `field_id` immuable), unité/options, obligatoire ou facultatif, visibilité sur les cartes/lignes, filtrable/triable et ordre d'affichage.
+- **Paramétrage simple des affichages du Carnet :** choisir les vues autorisées parmi les vues existantes (`Liste WBS`, `Galerie/Cartes`, `Kanban`, `Calendriers`), fixer la vue par défaut, sélectionner les colonnes/badges affichés (3 à 5 conseillés pour garder l'écran aéré), le champ de regroupement Kanban et la date pivot des Calendriers.
+
+### 8.2. Mode « Expert » *(Studio Créatif ultérieur — `Jalon E.7`, totalement masqué tant que non livré)*
+Activé volontairement dans les Paramètres lorsque le `Jalon E.7` est disponible, le Mode Expert débloque quatre capacités créatives avancées 100 % déclaratives et sécurisées (zéro code JavaScript libre) :
+1. **Création & Édition Avancée de Carnets et Modèles Expert (`Studio de Carnet`) :** nettement plus riche que le Mode Simple :
+   - *Formulaires multi-sections & conditionnels :* organiser les champs en onglets, accordéons ou grilles multi-colonnes (1–3 colonnes) et afficher/masquer dynamiquement un champ ou une section selon une condition (`SI([Type] == "Location", ...)`).
+   - *Multi-vues nommées sauvegardées par Carnet (`SavedViewConfig`) :* définir plusieurs vues personnalisées préréglées sur un même Carnet (ex. *« Urgences de la semaine »*, *« Tableau financier »*, *« Kanban par client »*, *« Galerie audio/photo »*) avec filtres, tris, colonnes et regroupements propres, commutables en 1 clic.
+   - *Compteurs & Synthèses d'en-tête (`KPI`) :* afficher 1 à 4 indicateurs calculés en haut du Carnet (ex. *Total des pas sur 7 jours*, *Budget restant*, *Taux d'avancement*) et des lignes de sous-totaux par groupe.
+   - *Relations typées inter-Carnets :* déclarer des ponts nominaux vers d'autres Carnets via `links` pour agréger ou afficher des fiches liées sans duplication.
+   - *Packaging complet de Modèle Expert :* associer une **Notice explicative personnalisée** (affichée à la 1ʳᵉ ouverture), des exemples de démarrage facultatifs et des Modules déclaratifs embarqués.
+2. **Créateur de Modules Déclaratifs Utilisateur (`UserModuleDefinition`) :** regrouper dans un module autonome nommé des champs typés, listes de référence, champs calculés, règles de validation et options d'affichage/export, activable et désactivable sur plusieurs Carnets via *Sélection de modules* avec les mêmes garanties **« Zéro Trace » (`Option B`)** et transfert inter-Carnets que les 10 Briques natives.
+3. **Moteur de Formules, Calculs & Manipulations sans code *(assistant visuel cliquable)* :**
+   - *Arithmétique exacte :* `+`, `-`, `*`, `/`, `ARRONDIR`, `MIN`, `MAX`, `ABS` (calcul exact aux centimes dès qu'un champ monétaire intervient) ;
+   - *Logique & Conditions :* `SI`, `ET`, `OU`, `NON`, `VIDE` ;
+   - *Dates & Textes :* `JOURS_ENTRE`, `AJOUTER_JOURS`, `AUJOURDHUI`, `CONCAT`, `MAJUSCULE`, `CONTIENT` ;
+   - *Agrégations hiérarchiques WBS, périodiques & inter-Carnets :* `SOMME`, `MOYENNE`, `COMPTER`, `COMPTER_SI` sur `enfants.*`, sur une plage de dates (ex. *somme des pas sur les 7 derniers jours*) ou sur des fiches liées via `links`.
+4. **Automatisations locales bornées, Gabarits HTML déclaratifs & Partage JSON :**
+   - *Règles « Quand … Alors … » locales sans boucle :* validations multi-champs (ex. empêcher `[Date fin] < [Date début]`), mise en forme conditionnelle utilisant exclusivement les jetons sémantiques `src/theme/` (respect WCAG AA des 4 thèmes), et pré-remplissages locaux vérifiés sans cycle.
+   - *Gabarits d'affichage/impression HTML A4 par blocs structurés* (En-tête, Grille de champs, Sous-éléments, Totaux, Notes — zéro HTML brut libre).
+   - *Export / Import communautaire (`.cami-template.json` / `.cami-module.json`) :* garanti sans aucune donnée privée `records`, soumis à un **écran d'audit préalable** listant en français clair tous les champs, capteurs demandés, formules et règles avant installation.
+
+### 8.3. Multi-Médias *(dont Audio & Vidéo)* & Capteurs Matériels de l'Appareil *(PWA vs `.apk` Capacitor)*
+- **Médias enrichis utilisables dans tout Carnet :**
+  - *Photo / Image :* capture caméra ou galerie, vignette légère `~10 Ko` ;
+  - *Note vocale / Audio :* enregistrement microphone natif (`MediaRecorder` en codec léger `Opus/WebM` ou `AAC/M4A` avec repli, si disponible sur l'appareil) ou import de fichier audio, lecteur intégré affichant durée et titre, utile pour journaux vocaux, répétitions musicales, notes de chantier ou comptes rendus rapides ;
+  - *Vidéo courte :* capture caméra ou import local, miniature première image générée à l'import, avertissement de taille/quota ;
+  - *Document / Fichier libre :* PDF, texte, CSV, croquis, fiche technique.
+  - Les binaires restent **100 % hors-ligne** dans `media_blobs` (OPFS / dossier SAF `medias/`) et sont chargés uniquement à la demande pour préserver la mémoire des petits appareils.
+- **Acquisition depuis les capteurs disponibles sur l'appareil (ex. suivi du nombre de pas sur une période) :**
+  - *Transparence selon plateforme :*
+    - **Sur PWA Web (navigateur pur) :** accès aux capteurs exposés par le navigateur après permission explicite (*Caméra*, *Microphone*, *Géolocalisation GPS*, *Mouvement/Orientation en premier plan*, et selon OS/navigateur *NFC* ou *Bluetooth*). Les compteurs système continus en arrière-plan (comme un **podomètre sur la journée**) ne sont pas exposés de manière fiable par un navigateur web pur.
+    - **Sur Android `.apk` autonome (`Capacitor`, `Jalon E.6`+) :** accès aux **capteurs matériels natifs Android** via le même contrat unifié (*Podomètre matériel cumulatif / `Health Connect`* pour calculer automatiquement la progression en pas sur une période donnée, *GPS natif*, *Baromètre/Altimètre*, *NFC*, etc.), toujours 100 % hors-ligne.
+  - *Règles d'usage universelles :* consentement explicite par capteur et par Carnet (zéro collecte silencieuse, zéro envoi externe), **zéro bouton grisé** (le bouton d'acquisition automatique n'apparaît que si le capteur est réellement disponible sur l'appareil courant), et **repli manuel ou import CSV/JSON garanti à 100 %** sur tout appareil dépourvu du capteur (ex. consultation ou saisie sur PC).
 
