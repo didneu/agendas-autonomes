@@ -7,7 +7,7 @@
 
 ## Table des matières
 
-- **1. Synthèse des Bénéfices Métier & Techniques** — *Portée : portabilité multi-appareils dans `carnet_<id>_meta` / `app_global_preferences`, spécialisation par archétype et intégrité de schéma*
+- **1. Synthèse des Bénéfices Métier & Techniques** — *Portée : portabilité multi-appareils dans `spaces` (configuration du Carnet & `app_global_preferences`), spécialisation par archétype et intégrité de schéma*
 - **2. Inventaire Exhaustif par Domaine Fonctionnel** — *Portée : les 26 réglages codés en dur ou en stockage navigateur local et leur clé cible*
   - 2.1. Création d'éléments & Valeurs par défaut — *Portée : priorité, statut, responsable, durée prévue et limites/résolution des médias*
   - 2.2. Vues, Navigation & Démarrage — *Portée : vue initiale, masquage terminés/récurrences, glisser-déposer et dépliage WBS*
@@ -15,7 +15,7 @@
   - 2.4. Impression & Exports HTML autonomes / Tableurs — *Portée : format papier, orientation, marges, contenu imprimable et tableur par défaut*
   - 2.5. Stockage, Synchronisation & Sécurité — *Portée : dossier racine Drive/SAF, rotation `.zip`, fréquence synchro et itérations de chiffrement*
   - 2.6. Règles Métier & Généralisation aux Carnets Universels (`56` modèles / `E.1` à `E.6`) — *Portée : devise, calcul d'intérêts, barème kilométrique et report automatique des éléments échus*
-- **3. Plan d'Intégration, Partitions Cibles & Respect des Plafonds** — *`[Transversal]` Portée : rattachement modale Paramètres, ventilation vers `carnet_<id>_meta` / `app_global_preferences` (`ANNEXE_2 §2`) et normalisation défensive*
+- **3. Plan d'Intégration, Stockage Cible & Respect des Plafonds** — *`[Transversal]` Portée : rattachement modale Paramètres, ventilation vers `spaces` (configuration du Carnet & `app_global_preferences`, `ANNEXE_2 §2`) et normalisation défensive*
 
 ---
 
@@ -23,7 +23,7 @@
 
 1. **Portabilité intégrale multi-appareils :** Lors du partage, de l'export ou de la synchronisation d'un Carnet *(ex-agenda)* sur smartphone, tablette ou PC via Google Drive, OneDrive ou SAF Android, tous les réglages opérationnels (vue de démarrage, format d'impression, filtres d'ouverture) suivent désormais le Carnet plutôt que d'être confinés au `localStorage` du navigateur d'origine.
 2. **Spécialisation par archétype (`56` Carnets, [`ANNEXE_1 §1`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md)) :** Un Carnet « Chantiers / Projets », « Vacances entre amis », « Livre des comptes » ou « RDV clientèle » adopte ses valeurs par défaut adaptées (durée de créneau, vue d'ouverture, devise, quotas de médias).
-3. **Sécurité et intégrité :** Les paramètres font partie du schéma validé et normalisé (`filtersSearchAndSort.ts` en `v1` et `carnet_<id>_meta` / `app_global_preferences` en cible), évitant les pertes de préférences lors du vidage des caches navigateur.
+3. **Sécurité et intégrité :** Les paramètres font partie du schéma validé et normalisé (`filtersSearchAndSort.ts` en `v1` et `spaces` — configuration du Carnet & `app_global_preferences` — en cible), évitant les pertes de préférences lors du vidage des caches navigateur.
 
 ---
 
@@ -101,12 +101,12 @@
 
 ---
 
-## 3. Plan d'Intégration, Partitions Cibles & Respect des Plafonds
+## 3. Plan d'Intégration, Stockage Cible & Respect des Plafonds
 
 - **Section de rattachement dans la modale Paramètres (`PARAMETRES_MODAL_CONTROL_REGISTRY`) :**
   En référence `v1`, ces contrôles enrichissent les 6 sections thématiques existantes (`src/ui/modals/settingsAndRefTablesModal.ts`) via des sélecteurs natifs compacts et valeurs par défaut pré-renseignées.
-- **Ventilation dans la Mère Déclarative ([`ANNEXE_2 §2`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)) :**
-  - *Paramètres propres à chaque Carnet (`carnet_<id>_meta`) :* valeurs par défaut d'élément (`§2.1`), vues/démarrage (`§2.2`), plages horaires (`§2.3`), mise en page d'impression/export (`§2.4`) et options métier (`§2.6`).
-  - *Préférences globales d'application & d'appareils (`app_global_preferences`) :* thème, personnalisations `Lot E.2.2`, dossier racine Drive/SAF, heartbeat de synchro, rotation `.zip`, itérations PBKDF2 (`§2.5`) et densité tactile par appareil.
+- **Ventilation dans le Magasin Canonique de la Mère Déclarative ([`ANNEXE_2 §2`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)) :**
+  - *Paramètres propres à chaque Carnet (`spaces`, section configuration du Carnet) :* valeurs par défaut d'élément (`§2.1`), vues/démarrage (`§2.2`), plages horaires (`§2.3`), mise en page d'impression/export (`§2.4`) et options métier (`§2.6`).
+  - *Préférences globales d'application & d'appareils (`spaces`, section `app_global_preferences`) :* thème, personnalisations `Lot E.2.2`, dossier racine Drive/SAF, heartbeat de synchro, rotation `.zip`, itérations PBKDF2 (`§2.5`) et densité tactile par appareil.
 - **Normalisation défensive :**
   Chaque paramètre dispose d'un parseur défensif (`normalizeXxx()` dans `src/domain/filtersSearchAndSort.ts` et son équivalent cible), garantissant que tout fichier d'ancien agenda `v1` continue de fonctionner sans aucune perte.

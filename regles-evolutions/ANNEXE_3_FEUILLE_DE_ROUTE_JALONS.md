@@ -18,11 +18,11 @@
   - Lot Précurseur (reporté au `Palier 3B`) : Annuaire Email (`Lot A`) & Passerelle Universelle `.ics` (`Lot B`) — *Portée : champ email dans l'Annuaire, transfert `.ics` multi-destinataires et spécification verrouillée*
   - Jalon E.1 : Socle Technique, Application Mère Déclarative & Premier Module Satellite — *Portée : allègement du démarrage, chargement dynamique et calculs financiers exacts aux centimes*
   - Jalon E.2 : Ergonomie Générale, Thème « Léger » & Gabarits d'Édition — *Portée : thème Léger (accompli), personnalisation différée des couleurs/récurrences (`Lot E.2.2`) et exports HTML autonomes*
-  - Jalon E.3 : Régimes Temporels, Tables Partagées, Paramètres & SQLite-Wasm — *Portée : 4 régimes, partition `shared_catalogs`, 26 paramètres, base SQLite-Wasm + OPFS et `DeltaSync`*
+  - Jalon E.3 : Régimes Temporels, Tables Partagées, Paramètres & SQLite-Wasm — *Portée : 4 régimes, catalogues partagés (`shared_catalogs`), 26 paramètres, Magasin Canonique `SQLite-Wasm + OPFS` et `DeltaSync`*
   - Jalon E.4 : Les 56 Archétypes de Carnets, Prêts, Scan & Fusions — *Portée : identité « Cami le Carmalin », déploiement en 4 vagues des 56 Carnets, notices, connecteurs web, prêts et scan caméra*
   - Jalon E.5 : Nouvelles Vues Calendaires & Restructuration d'Affichage — *Portée : vue Semaine par colonnes, Planning multi-semaines, Année thermique et défilement fluide*
   - Jalon E.6 : Finances Personnelles, Amis, Alarmes & APK Android — *Portée : Livre des comptes/Patrimoine, Comptes entre amis, alarmes locales et empaquetage `.apk` Capacitor*
-- **3. Règles de Calibrage Strict des Lots (Phase 6) et des Étapes (Phase 8)** — *`[Transversal]` Portée : limite d'une couche, max 1 à 3 fichiers par étape, interdiction de modifier plusieurs modules lourds simultanément et ordre des tests*
+- **3. Règles de Calibrage Strict des Lots (Phase 6) et des Étapes (Phase 8)** — *`[Transversal]` Portée : renvoi en source unique vers `REGLES_EVOLUTIONS.md §3.1 & §2.10.1`*
 
 ---
 
@@ -67,7 +67,7 @@ L'ordre logique de succession des paliers et jalons garantit que chaque brique r
 
 | Palier d'implantation | Objectif opérationnel | Jalons & Lots couverts (détails ci-dessous) |
 | :--- | :--- | :--- |
-| **Palier `3A`** *(Socle & Mère)* | Disposer d'une base neuve compilable, synchronisée et testable avec Écran d'Accueil. | Socle `E.1` (coquille `< 150` l., Mère Déclarative, Écran d'Accueil) + socle stockage `E.3` (`SQLite-Wasm + OPFS`, `DeltaSync`, OAuth2/SAF, coffre, `shared_catalogs`). |
+| **Palier `3A`** *(Socle & Mère)* | Disposer d'une base neuve compilable, synchronisée et testable avec Écran d'Accueil. | Socle `E.1` (coquille `< 150` l., Micro-Noyau Strict + `Undo/Redo`, `src/theme/` & `src/ui-kit/`, `src/i18n/fr.json`, Écran d'Accueil) + socle stockage `E.3` (Magasin Canonique `UUIDv7`/`HLC`/`Pass-Through`/`PRAGMA quick_check`, `SQLite-Wasm + OPFS`, `DeltaSync`, OAuth2/SAF, coffre, `shared_catalogs`). |
 | **Palier `3B`** *(Parité v1 + `.ics`)* | Retrouver 100 % des usages quotidiens v1 sur base neuve + reprise des anciens agendas. | Fin `E.1` (Template `#1 Carnet d'échéances`, Socle Commun, `carnet1LegacyMigrator.ts`, Brique E `États`) + `E.2` (exports HTML/A4) + **`Lot Précurseur` reporté** (`Email` Annuaire + Passerelle `.ics`). |
 | **Palier `3C`** *(Montée en gamme)* | Déployer progressivement les 9 autres briques (`A`–`J`) et les 55 autres Templates (`4 vagues`). | `Lot E.2.2` (couleurs/récurrences) + fin `E.3` (4 régimes, 26 paramètres) + `E.4` (`56` Carnets, prêts, scan) + `E.5` (vues calendaires) + `E.6` (finances, amis, alarmes, `.apk`). |
 
@@ -75,13 +75,13 @@ L'ordre logique de succession des paliers et jalons garantit que chaque brique r
 - **Positionnement :** spécification verrouillée sans rupture de schéma (`1.7.1.7`), faisant suite à l'achèvement complet du module `États personnalisés` (**`11/11 ✅` + correctif « Zéro Trace » achevé**) et **reportée pour intégration directe dans le Palier `3B`** afin de préserver un gel propre de la `v1.8.0.8`.
 - **Contenu :**
   - *Lot A (en dur dans l'Annuaire) :* saisie, validation douce, colonne tableau, persistance brouillon et fiche imprimable du champ `email` des acteurs (`#modal-personnes`).
-  - *Lot B (Passerelle `.ics` RFC 5545) :* module domaine `calendarTransferGateway.ts` + modale `calendarTransferModal.ts` + icône dédiée `73B` (`#selection-action-bar` et `#modal-element`), options description/notes décochées par défaut, destinataires multi-emails & listes enregistrées dans `shared_catalogs` / `carnet_<id>_meta`, actions strictes Télécharger `.ics` + Partager `.ics` (si supporté).
+  - *Lot B (Passerelle `.ics` RFC 5545) :* module domaine `calendarTransferGateway.ts` + modale `calendarTransferModal.ts` + icône dédiée `73B` (`#selection-action-bar` et `#modal-element`), options description/notes décochées par défaut, destinataires multi-emails & listes enregistrées dans `spaces` (`shared_catalogs` / configuration du Carnet), actions strictes Télécharger `.ics` + Partager `.ics` (si supporté).
 - **Référence de prompts :** séquence initiale conservée dans `Invitations-agenda-ICS-Nouveaux_Prompts.md` *(archivée dans `/reference_historique_v1/` en Phase `1B`, à réadapter aux modules neufs lors du `Palier 3B`)*.
 
 ### Jalon E.1 : Socle Technique, Application Mère Déclarative & Premier Module Satellite
 - **Prérequis :** validation du protocole de bascule et verrouillage préalable de [`REGLES_UI.md`](./REGLES_UI.md) selon la feuille de route de transition ([`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)).
 - **Contenu (`Paliers 3A` et `3B`) :**
-  - Construction de l'**Application Mère Déclarative** ultra-légère (`< 20 %` du code au boot, coquille `< 150` l., Écran d'Accueil, Moteur de Rendu Universel, 6 partitions synchronisées) ;
+  - Construction du **Micro-Noyau Strict** (`< 15 %` du code au boot, coquille `< 150` l., `src/contracts/`, `CommandBus` avec `Undo/Redo` 30 actions, `src/theme/` Design Tokens + `src/ui-kit/` 6 primitives, `src/i18n/fr.json`, `DataWorker` + `ComputeWorker` paresseux, Écran d'Accueil, Moteur de Rendu Universel, Magasin Canonique Indépendant `records`/`links`/`spaces` en `UUIDv7`/`HLC`/`Unknown-Field Pass-Through`/`PRAGMA quick_check` et verrouillage anti-couplage `architectureGuard.test.ts`) ;
   - Implantation du **Template `#1 Carnet d'échéances`** réincarnant fidèlement l'application historique, avec ses briques modulaires (`Brique E` États), le module isolé de migration v1 (`carnet1LegacyMigrator.ts`) et le magasin des médias OPFS/SAF avec vignettes ;
   - Implémentation des capacités neuves avec prompts dédiés (moteur financier exact aux centimes sans dérive flottante, passerelle `.ics` RFC 5545) et des premières briques réutilisables (150–400/600 l.).
 - **Modèle IA Free Tier conseillé :** **`Neon`** *(ou `Hydrogen`, criticité architecturale)*.
@@ -97,7 +97,7 @@ L'ordre logique de succession des paliers et jalons garantit que chaque brique r
 ### Jalon E.3 : Régimes Temporels, Tables Partagées, Paramètres & Socle SQLite-Wasm
 - **Contenu :**
   - Prise en charge universelle des 4 régimes temporels (horaire, journée, multi-jours, intemporel).
-  - Tables de référence personnalisées partagées inter-Carnets (`shared_catalogs`), Annuaire des Acteurs et intégration progressive des 26 réglages dans `carnet_<id>_meta` / `app_global_preferences` (sans régression).
+  - Tables de référence personnalisées partagées inter-Carnets (`shared_catalogs`), Annuaire des Acteurs et intégration progressive des 26 réglages dans `spaces` (configuration du Carnet & `app_global_preferences`, sans régression).
   - Intégration du moteur relationnel local `SQLite-Wasm + OPFS` (VFS `opfs-sahpool` sans `COOP/COEP`).
   - Première version du connecteur différentiel `DeltaSync`.
 - **Modèle IA Free Tier conseillé :** **`Neon`** *(ou `Hydrogen`)*.
@@ -130,8 +130,4 @@ L'ordre logique de succession des paliers et jalons garantit que chaque brique r
 
 ## 3. Règles de Calibrage Strict des Lots (Phase 6) et des Étapes (Phase 8)
 
-Pour éviter les compactions de contexte et les échecs de compilation sur modèle léger :
-- **1 seul axe et 1 seule couche DAG par lot :** Un lot cible soit le Domaine (`src/domain/`), soit le Stockage (`src/storage/`), soit l'UI (`src/ui/`).
-- **Plafond par Étape :** Chaque étape modifie au maximum **1 à 3 fichiers** et **<= 350 à 400 lignes**, laissant l'application saine et testable à chaque palier.
-- **Interdiction formelle de modifier plusieurs modules `⚠` (> 1 500 lignes) dans une même étape :** si une intervention concerne deux gros modules, la scinder obligatoirement en étapes séquentielles distinctes.
-- **Ordre systématique des vérifications techniques :** exécuter obligatoirement le contrôle de types `npm run lint` (`tsc --noEmit`) en premier pour valider l'intégrité du typage avant de lancer la commande de test ciblée (`npm run test:domain`, `test:storage`, `test:ui` ou `test:bundle`). Suite intégrale `npm test` + build PWA + push GitHub en fin de lot complet.
+- **Source unique de vérité :** les règles méthodologiques généralistes de calibrage des Lots et des Étapes (ciblage d'une seule couche DAG, plafond de `1` à `3` fichiers et `<= 350–400` lignes par étape, interdiction de modifier plusieurs modules `⚠` dans une même étape et ordre systématique `npm run lint` avant les tests ciblés) résident exclusivement dans **[`REGLES_EVOLUTIONS.md §3.1 & §2.10.1`](./REGLES_EVOLUTIONS.md)** ; les garde-fous et tests spécifiques à *Cami le Carmalin* résident dans **[`REGLES_CONCEPTION_DEV.md §6`](./REGLES_CONCEPTION_DEV.md)**.

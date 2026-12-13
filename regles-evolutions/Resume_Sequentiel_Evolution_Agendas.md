@@ -13,11 +13,11 @@
 
 - **1. Phase 1 — Assainissement préalable du socle existant (« Socle sain »)** — *Portée : Jalons `S.1` à `S.3`, retrait `jsPDF` (`v1.8.0.8`), `Jalon S.4` gelé pour l'UI et arbitrage de bascule*
   - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
-- **2. Phase 2 — Cadrage stratégique et périmètre de l'évolution (`🔒 VERROUILLÉE`)** — *Portée : vision « Cami le Carmalin » (56 Carnets) et synthèse des 10 blocs / 14 arbitrages validés*
+- **2. Phase 2 — Cadrage stratégique et périmètre de l'évolution (`🔒 VERROUILLÉE`)** — *Portée : vision « Cami le Carmalin » (56 Carnets) et synthèse des 10 blocs / 18 arbitrages validés*
   - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
 - **3. Phase 3 — Spécifications fonctionnelles détaillées (Annexe 1)** — *Portée : 56 archétypes, 4 régimes, 7 regroupements, transfert inter-Carnets, Écran d'Accueil et fiches unitaires restantes*
   - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
-- **4. Phase 4 — Spécifications techniques & Contrats d'architecture (Annexe 2)** — *Portée : Mère Déclarative, 6 partitions SQLite-Wasm + OPFS, `DeltaSync`, `.apk`, contrats `BriquePlugin`/`CarnetBlueprint`/`carnet1LegacyMigrator` et schémas SQL à compléter*
+- **4. Phase 4 — Spécifications techniques & Contrats d'architecture (Annexe 2)** — *Portée : Micro-Noyau Strict (< 15 %), 6 compartiments étanches, 2 Workers (`DataWorker`/`ComputeWorker`), Templates JSON purs, Magasin Canonique Indépendant (`records`, `links`, `spaces`, `derived_indexes`, `sync_journal + media_blobs`), `DeltaSync`, `.apk` et schémas SQL à compléter*
   - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
 - **5. Phase 5 — Feuille de route globale des Paliers et Jalons d'Évolution (Annexe 3)** — *Portée : module `États` achevé (`11/11`), bascule `v1 ➔ Remix`, Paliers `3A–3C` (avec `Lot Précurseur` en `3B`, `Lot E.2.2` en `3C`) et jalons `E.1` à `E.6`*
   - Déjà prévu au plan d'action · Ce qu'il manque pour finaliser
@@ -51,17 +51,17 @@
 
 ### Déjà prévu au plan d'action (Fichier Maître §1–§2)
 - Cadrage de la vision de **« Cami le Carmalin »** (*Le Carnet Malin à votre Image*), plateforme de **56 Carnets Universels à parité** (28 Grand public + 28 Petites entreprises avec notices particulières, 4 régimes temporels, PWA + APK Android, `SQLite-Wasm + OPFS` et `DeltaSync`).
-- Enregistrement des **10 blocs structurants** regroupant les **14 arbitrages** validés et verrouillés (`Reflexion §1`) :
+- Enregistrement des **10 blocs structurants** regroupant les **18 arbitrages** validés (`Reflexion §1`) :
   1. *Socle sain préalable :* audit, correction et élagage des boutons grisés en Phase 1 ;
   2. *Distribution PWA + APK :* abandon définitif du monolithe HTML de l'application entière (les documentations et exports passent en HTML autonome hors-ligne précaché dans `docs/`) ;
-  3. *Architecture mobile Local-First :* Application Mère (< 20 %) + Satellites dynamiques, base SQLite-Wasm OPFS (`opfs-sahpool` sans en-têtes COOP/COEP) et DeltaSync bi-transport ;
+  3. *Architecture mobile Local-First :* Micro-Noyau Strict (< 15 %) + 6 compartiments étanches + 2 Workers mutualisés (`DataWorker`/`ComputeWorker`) + Templates JSON purs, base SQLite-Wasm OPFS (`opfs-sahpool` sans en-têtes COOP/COEP) et DeltaSync bi-transport ;
   4. *Invariants métier :* **7 Statuts système verrouillés** (`Activé`, `Nouveau`, `En attente`, `Bloqué`, `Reporté`, `Terminé`, `Supprimé`) + **1er module indépendant « États personnalisés »** (`Sélection de modules`), tables partagées (`shared_catalogs`), Thème « Léger » et poignées invisibles (`REGLES_UI.md`) ;
   5. *Ordonnancement séquentiel des jalons :* enchaînement logique validé de E.1 à E.6 ;
   6. *Biens mixtes (Voilier / Locatif) :* **Poste unique comptable** + **Étiquettes/Biens héritées** sans double comptage, rendement locatif net ($\text{Recettes} - \text{Charges}$) et couverture des charges ;
   7. *Patrimoine & Simulateur :* 4 poches, **quote-part `%`**, **suivi unitaire `Quantité × Valeur`** hors-ligne et **simulateur pluriannuel « Et si ? »** (1–10 ans) non destructif ;
   8. *Dettes & Apports entre amis :* calcul journalier exact ($C \times t \times \frac{j}{365}$), amortissement, supplément, multi-prêteurs, apports en nature (barèmes, abattements, Annuaire) ;
-  9. *Découplage progressif :* migration validée des **26 paramètres** codés en dur/locaux vers `AppState.parametres` (`carnet_<id>_meta` et `app_global_preferences` en cible) avec rétrocompatibilité totale ;
-  10. *Arbitrage stratégique vers la Mère Déclarative from scratch (`12/12/2026`) :* bascule officielle vers une (ré)implantation propre via Remix AI Studio en sanctuarisant la `v1.8.0.8` dans `/reference_historique_v1/` selon le protocole en 4 étapes détaillé dans [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md).
+  9. *Découplage progressif :* migration validée des **26 paramètres** codés en dur/locaux vers `AppState.parametres` (`spaces` — configuration du Carnet & `app_global_preferences` en cible) avec rétrocompatibilité totale ;
+  10. *Arbitrage stratégique vers la Mère Déclarative from scratch (`12/12/2026`), Magasin Canonique (`Option 2`) & Micro-Noyau Strict (`Option B`, `13/12/2026`) :* bascule officielle vers une (ré)implantation propre via Remix AI Studio en sanctuarisant la `v1.8.0.8` dans `/reference_historique_v1/` selon le protocole en 4 étapes détaillé dans [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md), adossée au Magasin Canonique Indépendant (`ANNEXE_2 §2`) et au Micro-Noyau Strict à 6 compartiments étanches (`ANNEXE_2 §1`).
 
 ### Ce qu'il manque pour finaliser cette étape
 **Aucun point en attente : la Phase 2 est officiellement validée et verrouillée (`🔒 VERROUILLÉE`).**
@@ -83,13 +83,13 @@
 ## 4. Phase 4 — Spécifications techniques & Contrats d'architecture (Annexe 2)
 
 ### Déjà prévu au plan d'action (Annexe 2 §1–§9)
-- Architecture **Application Mère Déclarative** (`index.html < 150` l., `UniversalRenderer`), **Socle Commun Obligatoire vs 10 Briques (`A`–`J`)** et **Triptyque Universel** respectant le graphe DAG strict sans cycle (`domain ➔ workers/storage/sync/vault ➔ mother/renderer/templates/briques ➔ appEntry`).
-- Modèle de stockage Local-First `SQLite-Wasm + OPFS` (`opfs-sahpool` sans `COOP/COEP`) structuré selon la **Matrice des 6 partitions synchronisées** (`shared_catalogs`, `carnet_registry` & `carnet_<id>_meta`, `carnet_<id>_elements`, `brique_<id>_data`, `medias_store` avec vignettes légères, `app_global_preferences`), avec règle d'isolation à la suppression d'un Carnet et persistance durable `Lot E.2.2`.
-- Contrats normalisés des briques (`BriquePlugin` : cycle `mount`/`unmount` « Zéro Trace », `Option B`, préparation aux transferts inter-Carnets, audit pré-récupération des anciens Carnets), des templates (`CarnetBlueprint`/`CarnetInstance`) et du module isolé de migration historique v1 (`carnet1LegacyMigrator.ts`).
-- Moteur différentiel `DeltaSync` bi-transport (Drives virtuels/SAF OU serveur PHP/MySQL avec CORS), encapsulation Android `.apk` (`Capacitor`, `hasFragileUserData="true"`) et gouverneur d'énergie `powerGovernor.ts`.
+- Architecture **Micro-Noyau Strict (< 15 %)** (`Option B` validée le `13/12/2026`, `index.html < 150` l., `TypeScript pur + DOM natif` sans framework UI, `src/contracts/` 0 octet runtime, `src/kernel/` avec `CommandBus` + **`Undo/Redo` 30 actions**, **CSS natif pur `src/theme/` (zéro Tailwind) & `src/ui-kit/`**, **`src/i18n/fr.json`**, `DataWorker` paginant 30–80 lignes + `ComputeWorker` paresseux, `UniversalRenderer` + Vues en `import()`, 10 Briques étanches sans import croisé et 56 Templates en manifestes JSON purs) verrouillée mécaniquement par `architectureGuard.test.ts`.
+- Modèle de stockage Local-First `SQLite-Wasm + OPFS` (`opfs-sahpool` sans `COOP/COEP`, micro-cache visuel anti-flash `<= 3` clés dans `localStorage` resynchronisé depuis `spaces`) structuré en **Magasin Canonique Indépendant du Code (`Option 2` validée le `13/12/2026`)** autour de **5 structures fixes** (`records`, `links`, `spaces` incluant `shared_catalogs` & `app_global_preferences`, `derived_indexes` locaux reconstructibles, `sync_journal + media_blobs`), doté des **5 invariants Jour 1** (**`UUIDv7`**, **`HLC`** + tombstones + fusion champ par champ, `schema_version` + **« Unknown-Field Pass-Through »**, **`PRAGMA quick_check`** + sauvegarde OPFS pré-migration), avec projections déclaratives par Carnet/Brique, isolation `owner_carnet_id` / `facets.<brique_id>` (« Zéro Trace »), chiffrement sélectif `vault_scope` et persistance durable `Lot E.2.2`.
+- Contrats normalisés des briques (`BriquePlugin` : cycle `mount`/`unmount` « Zéro Trace », `Option B` sur `facets.<brique_id>`, préparation aux transferts inter-Carnets, audit pré-récupération des anciens Carnets), des templates JSON (`CarnetBlueprint`/`CarnetInstance`) et du module isolé de migration historique v1 (`carnet1LegacyMigrator.ts`).
+- Moteur différentiel `DeltaSync` bi-transport sur `sync_journal` avec fusion champ par champ par `HLC` (Drives virtuels/SAF OU serveur PHP/MySQL avec CORS), encapsulation Android `.apk` (`Capacitor`, `hasFragileUserData="true"`) et gouverneur d'énergie `powerGovernor.ts`.
 
 ### Ce qu'il manque pour finaliser cette étape
-**Il manque l'écriture du DDL SQL exact de chacune des 6 partitions (`shared_catalogs`, `carnet_registry`, `carnet_<id>_meta`, `carnet_<id>_elements`, `brique_<id>_data`, `sync_outbox`, `app_global_preferences`, `vault_blobs`, clés étrangères et index), la formalisation définitive des signatures TypeScript complètes (`BriquePlugin`, `CarnetBlueprint`, `UniversalRenderer`, `carnet1LegacyMigrator`) et les schémas de migration JSON `v1.7.1.7` ➔ SQLite, suivis du verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 4.**
+**Il manque l'écriture du DDL SQL exact des 5 briques fixes du Magasin Canonique (`records`, `links`, `spaces`, `derived_indexes` dont `FTS5`, `sync_journal`, `media_blobs`, clés étrangères, index B-Tree `UUIDv7`/`HLC` et enveloppe `vault_scope`), la formalisation définitive des contrats TypeScript de `src/contracts/` (`CommandBus` + `Undo/Redo`, `BriquePlugin`, `ViewPlugin`, `CarnetBlueprint`, `UniversalRenderer`, `carnet1LegacyMigrator`) et les schémas de migration JSON `v1.7.1.7` ➔ Magasin Canonique SQLite, suivis du verrouillage officiel (`🔒 VERROUILLÉE`) de la Phase 4.**
 
 ---
 
@@ -98,7 +98,7 @@
 ### Déjà prévu au plan d'action (Annexe 3 §2)
 - Module `États personnalisés` entièrement achevé sur la base `v1.8.0.8` (**1–11/11 ✅** + correctif `Option B & Zéro Trace`, `275/275` tests) servant de référence comportementale aux futures briques.
 - Découpage incrémental de la nouvelle implantation en **3 Paliers (`3A ➔ 3B ➔ 3C`)** intégrant les jalons `E.1` à `E.6` (le protocole de transition `v1 ➔ Remix` étant piloté par [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md)) :
-  - *Palier `3A` (Socle Mère & SQLite) :* coquille `< 150` l., `SQLite-Wasm + OPFS`, `DeltaSync`, OAuth2/SAF, coffre, `shared_catalogs`, Application Mère & Écran d'Accueil.
+  - *Palier `3A` (Socle Mère & Magasin Canonique SQLite) :* coquille `< 150` l., `TypeScript DOM pur` (`0` framework), `src/contracts/`, CSS natif `src/theme/` (zéro Tailwind) + `src/ui-kit/`, `src/i18n/fr.json`, micro-cache visuel `<= 3` clés, `SQLite-Wasm + OPFS` (`records`, `links`, `spaces`, `derived_indexes`, `sync_journal + media_blobs`, `UUIDv7`/`HLC`, `PRAGMA quick_check`, Unknown-Field Pass-Through), `DeltaSync`, OAuth2/SAF, coffre, `shared_catalogs`, Micro-Noyau (`Undo/Redo`) & Écran d'Accueil.
   - *Palier `3B` (Parité fonctionnelle v1 + Lot Précurseur reporté) :* **Template `#1 Carnet d'échéances`**, Socle Commun complet, `carnet1LegacyMigrator.ts`, **Brique E `États personnalisés`** et **Lot Précurseur reporté (`Annuaire Email` + `Passerelle .ics` RFC 5545)**.
   - *Palier `3C` (Montée en gamme `E.2.2` & `E.3`–`E.6`) :* **Lot `E.2.2`** (personnalisation guidée des couleurs/récurrences), **Briques `A`–`J`**, **56 Templates à parité en 2 onglets** déployés selon les **4 vagues de priorité** (`ANNEXE_1 §3.10`), Prêts/Emprunts, scan caméra hors-ligne, vues calendaires `E.5`, Livre des comptes/Amis/alarmes/`Capacitor` `.apk` (`E.6`).
 

@@ -15,14 +15,16 @@
   - 1.4. Invariants graphiques et vectoriels
   - 1.5. Empreinte visuelle par Carnet (`VisualSignature`)
   - 1.6. Inspirations ergonomiques de référence (Étape 2)
-- **2. Thèmes Graphiques, Couleurs & Contrastes** — *`[Transversal]` Portée : 4 thèmes officiels (`dark`, `light`, `forest`, `leger`), fonds tempérés et contrastes WCAG AA du thème « Léger », accès unifié dans Paramètres*
+- **2. Thèmes Graphiques, Couleurs, Design Tokens & Primitives UI** — *`[Transversal]` Portée : 4 thèmes officiels (`dark`, `light`, `forest`, `leger`), contrastes WCAG AA du thème « Léger », accès unifié et couche unique `src/theme/` + `src/ui-kit/`*
   - 2.1. Thèmes officiels supportés
   - 2.2. Spécifications du Thème « Léger »
   - 2.3. Accès unifié aux thèmes
-- **3. Modales, Formulaires & Notifications** — *Portée : structure des modales, bouton `×`, touche `Échap`, interdiction `window.alert`/`confirm`/`open`, erreurs persistantes, libellés et focus formulaires*
+  - 2.4. Couche unique de Design Tokens CSS & 6 Primitives UI (`src/theme/` & `src/ui-kit/`)
+- **3. Modales, Formulaires & Notifications** — *Portée : structure des modales, bouton `×`, touche `Échap`, interdiction `window.alert`/`confirm`/`open`, erreurs persistantes, libellés, focus formulaires et bouton discret `Annuler` (`Undo/Redo`)*
   - 3.1. Structure standardisée des modales
   - 3.2. Proscription des boîtes système bloquantes
   - 3.3. Ergonomie des formulaires
+  - 3.4. Retour « Annuler / Rétablir » discret dans les notifications (`Undo / Redo` universel)
 - **4. Interactions Tactiles, Souris & Déplacement d'Éléments** — *Portée : poignées de déplacement invisibles, glisser-déposer naturel, cibles tactiles mobiles `44 × 44 px`, prévention des clics pendant le scroll*
   - 4.1. Poignées de déplacement invisibles
   - 4.2. Cibles tactiles et usage mobile
@@ -38,6 +40,7 @@
 ### 1.1. Règle absolue de vocabulaire métier
 - Emploie exclusivement les termes **« élément / sous-élément »** (jamais *« tâche / sous-tâche »*) dans l'intégralité des textes visibles de l'interface : libellés, boutons, titres de modales, infobulles, messages de confirmation, impressions et exports.
 - En évolution cible (`Cami le Carmalin`), chaque modèle porte le nom générique **« Carnet »** *(ex. « Créer un Carnet »)* ; les vues temporelles s'appellent des **« Calendriers »**, et le mot **« Agenda »** n'est plus réservé par le système (nom d'usage éventuel pour de futurs carnets à grille horaire précise).
+- **Centralisation des libellés (`src/i18n/fr.json`) :** tous les textes visibles de la v2 sont appelés via le micro-dictionnaire `t('cle')` (`ANNEXE_2 §1`) pour garantir mécaniquement la cohérence du vocabulaire et préparer le multi-langues, sans afficher aucun sélecteur de langue tant que seul le français est actif (`§1.3`).
 
 ### 1.2. Aération visuelle, divulgation progressive et vignettes légères
 - Les écrans doivent être aérés, épurés et respirants, sans surcharge d'informations ou de commandes secondaires, en évitant de multiplier les boutons redondants ou points d'entrée en double pour une même action.
@@ -68,7 +71,7 @@ Pour la consolidation visuelle de la nouvelle interface, les références suivan
 
 ---
 
-## 2. Thèmes Graphiques, Couleurs & Contrastes
+## 2. Thèmes Graphiques, Couleurs, Design Tokens & Primitives UI
 
 ### 2.1. Thèmes officiels supportés
 L'application supporte 4 thèmes officiels commutables via l'attribut racine `data-theme` :
@@ -85,6 +88,11 @@ L'application supporte 4 thèmes officiels commutables via l'attribut racine `da
 ### 2.3. Accès unifié aux thèmes
 - Tous les thèmes officiels doivent être accessibles de manière parfaitement homogène dans le sélecteur de thème de la modale de configuration générale, sans omission.
 
+### 2.4. Couche unique de Design Tokens en CSS natif pur & 6 Primitives UI (`src/theme/` & `src/ui-kit/`)
+- **CSS natif pur (`src/theme/*.css`, zéro Tailwind) & Zéro couleur codée en dur :** toutes les Vues (`src/views/`) et Briques (`src/briques/`) reposent sur du CSS natif et consomment exclusivement les **variables CSS sémantiques** centralisées dans `src/theme/` (`--cami-surface`, `--cami-ink`, `--cami-accent`, `--cami-border`, `--cami-space-*`, `--cami-radius-*`) — verrouillé par `architectureGuard.test.ts` — afin que les 4 thèmes, la personnalisation des teintes (`Lot E.2.2`), les contrastes WCAG AA, l'impression A4 (`@media print`), les exports HTML autonomes et les profils de densité multi-appareils s'appliquent automatiquement aux 56 Carnets.
+- **Micro-cache visuel anti-flash (`localStorage`, `<= 3` clés jetables) :** seules `theme`, la teinte d'accentuation (`Lot E.2.2`) et la densité d'affichage peuvent être lues en synchrone au démarrage pour prévenir tout flash visuel avant l'éveil de `DataWorker`, puis immédiatement resynchronisées depuis la source de vérité `spaces` (`app_global_preferences`).
+- **6 Primitives UI partagées en TypeScript pur + DOM natif (`src/ui-kit/`, `0` framework UI) :** Modale standardisée (avec croix `×` et pile `Échap`), Bouton (`>= 44 × 44 px`, zéro `scale()`), Champ de formulaire, Carte, Badge et Barre d'actions — toute duplication locale de ces contrôles dans une Vue ou une Brique est proscrite.
+
 ---
 
 ## 3. Modales, Formulaires & Notifications
@@ -100,6 +108,9 @@ L'application supporte 4 thèmes officiels commutables via l'attribut racine `da
 ### 3.3. Ergonomie des formulaires
 - Les libellés sont positionnés de manière claire au-dessus ou à côté des champs.
 - Les états de focus, d'erreur et de validation sont visibles sans ambiguïté (bordure de couleur distincte, message d'explication textuel clair).
+
+### 3.4. Retour « Annuler / Rétablir » discret dans les notifications (`Undo / Redo` universel)
+- Toute action destructrice ou de réorganisation (suppression, déplacement hiérarchique WBS, édition en lot, conversion) affiche une notification toast sobre intégrant un bouton **`Annuler`** cliquable pendant quelques secondes, en complément des raccourcis clavier `Ctrl+Z` / `Ctrl+Y` branchés sur la pile transactionnelle du `CommandBus` (`ANNEXE_2 §1`, 30 actions de session).
 
 ---
 

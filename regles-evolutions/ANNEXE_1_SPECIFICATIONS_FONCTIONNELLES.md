@@ -152,7 +152,7 @@ Chaque élément peut adopter l'un des 4 régimes temporels ci-dessous, quel que
 - Dans le **Menu Principal ➔ section `Documentation`** (au même endroit que `Mode d'emploi complet (HTML)`, précaché hors-ligne et ouvert dans un nouvel onglet), l'utilisateur accède à l'**ensemble des notices HTML autonomes de tous les archétypes disponibles** (avec mise en avant de l'archétype actif) pour découvrir librement toutes les possibilités de l'application.
 
 ### 3.9. Regroupement n°3 — Pivot Central de Convergence & 6 Bassins de Ponts Inter-Carnets
-S'appuyant sur les **partitions relationnelles unifiées** (`carnet_<id>_elements`, `shared_catalogs`, `brique_<id>_data`, sans silo entre Carnets — [`ANNEXE_2 §2`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)), les 56 archétypes échangent leurs données sans double saisie autour d'un **Pivot Central** et de **6 Bassins fonctionnels** :
+S'appuyant sur le **Magasin Canonique Indépendant du Code** (`records`, `links`, `spaces` / `shared_catalogs`, `facets.<brique_id>`, sans silo entre Carnets — [`ANNEXE_2 §2`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)), les 56 archétypes échangent leurs données sans double saisie autour d'un **Pivot Central** et de **6 Bassins fonctionnels** :
 - **Pivot Central de Convergence *(+ `Annuaire` & `.ics` transversaux)* :**
   - *Temps (`#1` Carnet d'échéances & Calendriers fusionnés) :* lecture directe de toutes les dates/échéances émises par les autres Carnets (`#2`, `#20`, `#23`, `#29`, `#34`, `#36`, `#46`, `#47`, `.ics`).
   - *Argent (`#5` Livre des Comptes & Trésorerie) :* consolidation sans double comptage de tous les flux financiers (`#8`, `#9`, `#11`, `#19`, `#28`, `#31`, `#38`, `#40`, `#48`, `#49`, `#55`).
