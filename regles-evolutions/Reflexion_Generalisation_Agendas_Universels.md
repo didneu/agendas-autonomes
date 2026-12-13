@@ -37,7 +37,7 @@
 
 ## 1. Bloc Exécutif de Reprise Rapide (Niveau 1 — Lecture Économique < 90 lignes)
 
-- **État courant du Pipeline :** `Feuille de route en 4 étapes vers la Mère Déclarative (Strategie_Reimplantation_FromScratch_Mere_Declarative.md)` · `Prochaine action : Étape 0 (Figeage v1.8.0.8 — correctif REPRISE_TRAVAIL.md achevé) puis Étape 1 (Remix & règles 1b)` · `Phase 1 : ⏳ Prête pour gel` · `Phase 2 : 🔒 VERROUILLÉE`.
+- **État courant du Pipeline :** `Protocole de bascule v1 ➔ Remix (Strategie_Reimplantation_FromScratch_Mere_Declarative.md)` · `Étape 0 (Gel v1.8.0.8) : 🔒 VERROUILLÉE (13/12/2026)` · `Plan Étape 1 (1A–1C, v2.0.0.0) : ✅ Validé et consigné` · `Phase 2 : 🔒 VERROUILLÉE`.
 - **Arbitrages déjà validés (`🔒`) :**
   1. **Phase 1 préalable (« Socle sain ») :** audit & correction des bogues (`S.1`–`S.2`), élagage des options grisées et factorisation `<symbol>` (`S.3`, retrait `jsPDF` en `v1.8.0.8`), puis figeage de la `v1.8.0.8` comme Référentiel d'Or (module `États` `11/11 ✅` et correctif `Option B / Zéro Trace` achevés, `275/275` tests).
   2. **PWA 100 % hors-ligne (`sw.js`) + `.apk` Android autonome (`Capacitor` + `hasFragileUserData="true"`)** avec double chaîne de compilation (GitHub Actions & `npm run build:apk`). Abandon définitif du monolithe `.html` unique de l'application entière (`✅ fait en v1.8.0.6`), tout en adoptant le **HTML 100 % autonome hors-ligne** pour la documentation (`docs/mode-d-emploi.html` precaché + nouvel onglet, futures notices) et les exports (`✅ v1.8.0.8`, suppression `jsPDF` et des 2 entrées PDF cassées, voir `§4.1.9`).
@@ -53,7 +53,7 @@
   12. **Lot Précurseur — Annuaire Email (en dur) & Passerelle universelle `.ics` (reporté au Palier 3B de la Mère Déclarative) :** aucune API supplémentaire ; champ `email` dans l'Annuaire ; icône dédiée `73B`, description/notes décochées par défaut, destinataires + listes enregistrées, sorties Télécharger + Partager `.ics` [`Annexe 1 §7` ; `Annexe 2 §9`].
   13. **Identité cible « Cami le Carmalin », Vocabulaire « Carnet » & 7 Regroupements (`56` modèles `28+28`) :** le logiciel devient **« Cami le Carmalin »** (*« Le Carnet Malin à votre Image — L'ami de vos journées, projets et activités »*) ; chaque modèle s'appelle un **Carnet** (vues temporelles nommées *Calendriers*, et *Agenda* non réservé), sans modifier les clés internes historiques (`§4.1.11`), et structuré en **7 regroupements** (`Annexe 1 §1, §3.9–§3.10` ; `Annexe 2 §6.4`) à approfondir 1 par 1.
   14. **Arbitrage stratégique de bascule `v1 ➔ Remix` (`12/12/2026`, `Option 3` / `Voie B`) :** arrêt des évolutions sur l'ancien code impératif pour conduire une (ré)implantation propre from scratch autour de la Mère Déclarative, selon le protocole en 4 étapes (`Étape 0` à `Étape 3` / `Paliers 3A–3C`) consigné en source unique dans [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md).
-- **Prochaine étape opérationnelle :** Feuille de route et contrats des briques (Zéro Trace, transfert inter-Carnets, resélection anciens Carnets) consolidés ; prochaine étape au choix du développeur : gel `v1.8.0.8` (Étape 0) et lancement du Remix (Étape 1).
+- **Prochaine étape opérationnelle :** Étape 0 **`🔒 VERROUILLÉE`** et plan détaillé de l'**Étape 1** (`Phases 1A–1C`, `v2.0.0.0`, `"name": "Cami le Carmalin"`) consigné dans `Strategie §4.2` ; prêt pour l'exécution de la **Phase `1A`** par le développeur (Push v1 + nouveau dépôt GitHub + Remix AI Studio).
 
 ---
 

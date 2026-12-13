@@ -9,6 +9,7 @@
 - **1.2. Jalon S.2 :** Audit et renforcement du moteur de stockage et du coffre-fort chiffré *(en attente ; repris par les suites de non-régression de la nouvelle implantation)*.
 - **1.3. FAIT partiel (Jalon S.3) :** Factorisation SVG `<symbol>` accomplie en `v1.8.0.6` ; suppression de `jsPDF` et des 2 entrées PDF obsolètes accomplie en `v1.8.0.8` *(retrait des boutons grisés restants gelé avec la `v1.8.0.8` : la coquille vierge `index.html < 150` l. de la Mère Déclarative élimine nativement tout HTML mort)*.
 - **1.4. Jalon S.4 (Volet Développeur) :** Finitions utilisateur et retouches visuelles *(gelé pour les retouches cosmétiques suite à l'arbitrage vers la Mère Déclarative, réservé aux éventuels bogues bloquants ; [`Strategie_Reimplantation_FromScratch_Mere_Declarative.md §4.1`](./Strategie_Reimplantation_FromScratch_Mere_Declarative.md))*.
+- **1.5. FAIT — Étape 0 du Protocole de Bascule (`🔒 VERROUILLÉE` le `13/12/2026`) :** Validation et figeage officiel de la `v1.8.0.8` (`275/275` tests, module `États personnalisés` + `Option B / Zéro Trace` achevés, `/REPRISE_TRAVAIL.md` `INACTIF`) comme **Référentiel d'Or** prêt pour le Remix de l'Étape 1.
 
 ## 2. Phase 2 — Cadrage stratégique et périmètre de l'évolution (`🔒 VERROUILLÉE`)
 - **2.1. FAIT :** Cadrage de l'identité cible « Cami le Carmalin », du vocable « Carnet », des 56 archétypes (`28 + 28`) et des 10 arbitrages structurants.

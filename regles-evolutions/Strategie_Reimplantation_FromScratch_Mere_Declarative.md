@@ -12,8 +12,8 @@
 - **2. Constat Factuel & Diagnostic de l'Existant (`v1.8.0.8`)** — *Portée : volumétrie réelle mesurée (`99 081` l. TS, `2 602` l. HTML, `275/275` tests), saturation de l'UI impérative vs capital algorithmique des couches basses*
 - **3. Analyse Comparative des Voies (`Voie A` vs `Voie B adoptée`)** — *Portée : comparaison maintenabilité, rapidité/risque et factorisation utilisateur*
 - **4. Protocole Officiel de Bascule `v1 ➔ Remix` en 4 Étapes** — *`[Transversal]` Portée : séquence officielle (`Étape 0` à `Étape 3`), gel `v1.8.0.8`, report du `Lot Précurseur`, archivage `/reference_historique_v1/`, protocole préalable d'adaptation des règles (`1b`) et renvoi vers les paliers `3A–3C`*
-  - 4.1. Étape 0 : Sanctuarisation & Figeage du Référentiel d'Or (`v1.8.0.8`)
-  - 4.2. Étape 1 : Remix AI Studio, Archivage Historique & Protocole d'Adaptation des Règles (`1b`)
+  - 4.1. Étape 0 : Sanctuarisation & Figeage du Référentiel d'Or (`v1.8.0.8`) — `🔒 VERROUILLÉE (13/12/2026)`
+  - 4.2. Étape 1 : Remix AI Studio, Archivage Historique & Protocole d'Adaptation des Règles (`1b`) — *Plan chronologique `1A–1C` validé (`13/12/2026`)*
   - 4.3. Étape 2 : Définition Prioritaire du Look & Feel & Verrouillage de `REGLES_UI.md`
   - 4.4. Étape 3 : Lancement de la (Ré)implantation Incrémentale (`Paliers 3A, 3B, 3C`)
 - **5. Inventaire Chirurgical d'Extraction depuis `/reference_historique_v1/` vs Conceptions Neuves** — *Portée : algorithmes éprouvés à transplanter sans réécriture à l'aveugle et modules neufs à prompter*
@@ -64,14 +64,47 @@ L'audit direct du dépôt (`v1.8.0.8`, `275/275` tests réussis) révèle une ne
 ➔ Étape 2 (Look & Feel & Verrouillage REGLES_UI.md) ➔ Étape 3 (Paliers 3A ➔ 3B ➔ 3C)
 ```
 
-### 4.1. Étape 0 : Sanctuarisation & Figeage du Référentiel d'Or (`v1.8.0.8`)
-- Le correctif `Option B & Zéro Trace` sur les États personnalisés et la synchro CSV locale étant achevé (`/REPRISE_TRAVAIL.md` `INACTIF`, `275/275` tests validés), la `v1.8.0.8` est prête à être **officiellement gelée et sanctuarisée** comme **Référentiel d'Or** (le `Jalon S.4` est gelé pour toute retouche cosmétique et réservé aux seuls éventuels bogues bloquants).
-- **Report acté du Lot Précurseur (`Annuaire Email + Passerelle .ics`) :** afin de conserver une base historique saine avant bascule, le Lot Précurseur est **reporté pour être intégré directement dans le Palier `3B`** de la nouvelle implantation, en réutilisant intégralement sa spécification verrouillée ([`ANNEXE_1 §7`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md) ; [`ANNEXE_2 §9`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)).
+### 4.1. Étape 0 : Sanctuarisation & Figeage du Référentiel d'Or (`v1.8.0.8`) — `🔒 VERROUILLÉE (13/12/2026)`
+- **Statut :** **`🔒 VALIDÉE ET VERROUILLÉE` le `13/12/2026` par le développeur.** Le correctif `Option B & Zéro Trace` sur les États personnalisés et la synchro CSV locale étant achevé (`/REPRISE_TRAVAIL.md` `INACTIF`, `275/275` tests validés), la **`v1.8.0.8` est officiellement gelée et sanctuarisée comme Référentiel d'Or** (le `Jalon S.4` est gelé pour toute retouche cosmétique et réservé aux seuls éventuels bogues bloquants).
+- **Report acté du Lot Précurseur (`Annuaire Email + Passerelle .ics`) :** afin de préserver un gel propre de la `v1.8.0.8`, le Lot Précurseur est **reporté pour être intégré directement dans le Palier `3B`** de la nouvelle implantation, en réutilisant intégralement sa spécification verrouillée ([`ANNEXE_1 §7`](./ANNEXE_1_SPECIFICATIONS_FONCTIONNELLES.md) ; [`ANNEXE_2 §9`](./ANNEXE_2_ARCHITECTURE_TECHNIQUE.md)).
 
-### 4.2. Étape 1 : Remix AI Studio, Archivage Historique & Protocole d'Adaptation des Règles (`1b`)
-1. **Remix AI Studio & Identité cible :** duplication en 1 clic vers un dépôt neuf autonome (le dépôt `v1.8.0.8` demeurant intact en sauvegarde) et renommage applicatif en **« Cami le Carmalin »** (`metadata.json` adapté au nouveau dépôt, manifeste PWA, titre HTML).
-2. **Archivage du Référentiel d'Or :** déplacement de l'ancien `src/` et de l'ancien `index.html` dans `/reference_historique_v1/` (exclu du build Vite/PWA, mais conservé comme source de référence immédiate pour l'extraction des algorithmes).
-3. **Étape 1b — Protocole préalable d'adaptation des règles (soumis à validation développeur) :** conformément à [`/REGLES_PROJET.md §2.0`](../REGLES_PROJET.md), avant toute écriture de code neuf, les propositions d'ajustement de `/REGLES_PROJET.md` (nouveaux plafonds 150–600 l., nouvelle arborescence DAG, invariants PWA/SAF/Zéro Trace), de [`REGLES_EVOLUTIONS.md`](./REGLES_EVOLUTIONS.md) (cycle Mère ➔ Templates ➔ Briques) et de [`REGLES_UI.md`](./REGLES_UI.md) sont soumises à **l'accord explicite du développeur**. L'intégralité du corpus `/regles-evolutions/` est conservée active dans le nouveau dépôt.
+### 4.2. Étape 1 : Remix AI Studio, Archivage Historique & Protocole d'Adaptation des Règles (`1b`) — *Plan chronologique `1A–1C` validé (`13/12/2026`)*
+- **Arbitrages validés pour le nouveau dépôt Remix (`13/12/2026`) :**
+  - *Version initiale du nouveau projet :* **`v2.0.0.0`** *(distincte de la `v1.8.0.8` figée)* ;
+  - *Identité `metadata.json` :* passage du champ `"name"` à **`"Cami le Carmalin"`** dès la Phase `1B` *(en plus du titre HTML, du manifeste PWA et de la description)* ;
+  - *Principe anti-empiétement :* le développeur gère exclusivement AI Studio, GitHub et les validations ; l'IA gère exclusivement les fichiers internes du dépôt.
+
+#### Phase 1A — Duplication, isolation GitHub et ouverture du nouveau projet
+1. **`[Développeur] -`** Sauvegarder l'état figé actuel (`v1.8.0.8`, incluant le verrouillage de l'Étape 0 et ce plan) par un dernier **Push** sur le dépôt GitHub actuel de la v1 *(ce dépôt v1 ne sera plus jamais modifié)*.
+2. **`[Développeur] -`** Créer un **nouveau dépôt GitHub vide** dédié à la nouvelle application *(ex. `cami-le-carmalin`, sans fichier README initial)*.
+3. **`[Développeur] -`** Dans Google AI Studio, cliquer sur **Remix** *(ou Dupliquer)* à partir du projet `v1.8.0.8` actuel pour créer le nouveau projet autonome.
+4. **`[Développeur] -`** Renommer le nouveau projet AI Studio en **« Cami le Carmalin »** dans la barre supérieure d'AI Studio.
+5. **`[Développeur] -`** Dans le panneau **GitHub** du nouveau projet AI Studio, connecter ce projet au **nouveau dépôt GitHub vide** *(jamais à l'ancien dépôt v1)*.
+6. **`[Développeur] -`** Ouvrir le panneau **System Instructions** du nouveau projet AI Studio et vérifier que la règle de `/REGLE_SYSTEME_AI_STUDIO.md` est bien présente ; si elle est vide, la copier-coller intégralement.
+7. **`[Développeur] -`** Ne déplacer aucun fichier à la main ; ouvrir un **nouveau chat vierge** dans le nouveau projet et envoyer l'ordre de lancement : *« Lance la Phase 1B de l'Étape 1 : archivage dans `/reference_historique_v1/` et identité Cami le Carmalin (`v2.0.0.0`) »*.
+
+#### Phase 1B — Archivage du Référentiel d'Or et coquille neuve *(par l'IA)*
+8. **`[IA] -`** Lire `/REGLES_PROJET.md`, `/REPRISE_TRAVAIL.md`, `/regles-evolutions/REGLES_EVOLUTIONS.md` et la présente Stratégie de bascule.
+9. **`[IA] -`** Vérifier que `/reference_historique_v1/` n'existe pas encore, puis déplacer l'ancien `src/` *(84 fichiers, tests inclus)* et l'ancien `index.html` vers `/reference_historique_v1/` *(~170 opérations fichiers, bien sous la limite GitHub de 500 fichiers)*.
+10. **`[IA] -`** Archiver aussi dans `/reference_historique_v1/` les anciens fichiers de prompts terminés de la racine, tout en laissant intact le dossier actif `/regles-evolutions/`.
+11. **`[IA] -`** Exclure `/reference_historique_v1/` dans `tsconfig.json` et `vite.config.ts` afin que le compilateur et la PWA ne chargent plus l'ancien code.
+12. **`[IA] -`** Poser une coquille neutre minimale et compilable (`index.html` < 150 lignes + `src/appEntry.ts` minimal affichant un écran temporaire *« Cami le Carmalin — Socle en préparation (`v2.0.0.0`) »*) afin que l'aperçu AI Studio reste sain sans erreur.
+13. **`[IA] -`** Mettre à jour l'identité du nouveau projet : version initiale **`v2.0.0.0`**, `metadata.json` (`"name": "Cami le Carmalin"` + description), `index.html` (`<title>` et métadonnées) et `public/manifest.webmanifest`.
+14. **`[IA] -`** Vérifier la compilation propre (`compile_applet` + `lint_applet`) et fournir au développeur un message de commit prêt à copier.
+15. **`[Développeur] -`** Vérifier rapidement que l'aperçu affiche l'écran temporaire sans erreur, puis faire un **Push** vers le **nouveau dépôt GitHub** avec le message fourni.
+
+#### Phase 1C (`Étape 1b`) — Protocole d'adaptation des règles *(sous accord explicite du développeur)*
+16. **`[IA] -`** Ne modifier encore **aucun** fichier de règles ; conformément à [`/REGLES_PROJET.md §2.0`](../REGLES_PROJET.md), analyser et présenter point par point les adaptations proposées pour :
+    - `/REGLES_PROJET.md` *(nouveaux plafonds 150–400/600 l., `index.html < 150` l., nouvelle arborescence DAG, invariants PWA/SAF/Zéro Trace, version de départ `v2.0.0.0` et `"name": "Cami le Carmalin"`)* ;
+    - `/regles-evolutions/REGLES_EVOLUTIONS.md` *(intégration du cycle Mère ➔ Templates ➔ Briques et Paliers `3A–3C`)* ;
+    - `/ARCHITECTURE_MAP.md` *(carte vierge prête pour la nouvelle arborescence)* ;
+    - `/REGLE_SYSTEME_AI_STUDIO.md` *(vérification si un ajustement est utile)* ;
+    - un nouveau `src/__tests__/architectureGuard.test.ts` adapté aux nouveaux plafonds *(en gardant `REGLES_UI.md` ouvert pour l'Étape 2)*.
+17. **`[IA] -`** **S'arrêter et attendre** la validation écrite explicite du développeur.
+18. **`[Développeur] -`** Relire les propositions d'adaptation, demander d'éventuelles corrections, puis donner son accord écrit (*« J'approuve les adaptations des règles de l'Étape 1b »*).
+19. **`[IA] -`** Appliquer exactement les adaptations validées, exécuter le nouveau `architectureGuard.test.ts`, mettre à jour l'avancement dans la documentation et fournir le message de commit.
+20. **`[Développeur] -`** Si `/REGLE_SYSTEME_AI_STUDIO.md` a changé, copier-coller la nouvelle version dans le panneau **System Instructions** d'AI Studio.
+21. **`[Développeur] -`** Faire un **Push** sur le nouveau dépôt GitHub, puis donner son accord pour **verrouiller l'Étape 1 (`🔒 VERROUILLÉE`)** et passer à l'**Étape 2** (*Look & Feel* et verrouillage de `REGLES_UI.md`) dans un **nouveau chat vierge**.
 
 ### 4.3. Étape 2 : Définition Prioritaire du Look & Feel & Verrouillage de `REGLES_UI.md`
 Avant de coder l'Application Mère Déclarative, l'identité visuelle, l'ergonomie tactile et les gabarits d'interface sont consolidés à partir des acquis de la `v1.8.0.8` (catalogue des 72+1 icônes Clay 3D, Thème « Léger », contrastes WCAG AA, poignées invisibles, zéro `scale()`, croix `×`, `VisualSignature`) et des inspirations ergonomiques de référence consignés dans [`REGLES_UI.md`](./REGLES_UI.md) (`§1`–`§5`).
@@ -96,5 +129,5 @@ La construction démarre sur une coquille vierge (`index.html < 150 l.`) selon l
 
 ## 6. Statut Vivant du Document & Prochain Point d'Action
 
-1. **Statut :** document stratégique **en cours d'approfondissement** (non verrouillé tant que le développeur ne le déclare pas formellement verrouillé).
-2. **Prochain point d'action :** lorsque vous le déciderez, acter officiellement le **figeage de la `v1.8.0.8` (`Étape 0`)** puis lancer l'**`Étape 1`** (Remix AI Studio, archivage `/reference_historique_v1/` et validation des adaptations de règles `1b`), avant de verrouiller [`REGLES_UI.md`](./REGLES_UI.md) (`Étape 2`) puis de démarrer les `Paliers 3A ➔ 3B ➔ 3C` (`Étape 3`).
+1. **Statut :** **Étape 0 `🔒 VALIDÉE ET VERROUILLÉE` le `13/12/2026`** (`v1.8.0.8` sanctuarisée comme Référentiel d'Or) ; **Plan chronologique détaillé de l'Étape 1 (`Phases 1A–1C`, `v2.0.0.0`, `"name": "Cami le Carmalin"`) validé et consigné le `13/12/2026`** ; Étapes 2 et 3 prêtes à suivre.
+2. **Prochain point d'action :** exécution de la **Phase `1A`** par le développeur (dernier Push v1, création du nouveau dépôt GitHub vide, Remix AI Studio, vérification des System Instructions), puis lancement de la **Phase `1B`** par l'IA dans un nouveau chat vierge du projet Remix.
