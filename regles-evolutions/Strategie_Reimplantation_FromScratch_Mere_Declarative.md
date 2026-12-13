@@ -80,7 +80,7 @@ L'audit direct du dépôt (`v1.8.0.8`, `275/275` tests réussis) révèle une ne
   - *Principe anti-empiétement :* le développeur gère exclusivement AI Studio, GitHub et les validations ; l'IA gère exclusivement les fichiers internes du dépôt.
 
 #### Phase 1A — Duplication, isolation GitHub et ouverture du nouveau projet
-1. **`[Développeur] -`** Sauvegarder l'état figé actuel (`v1.8.0.8`, incluant le verrouillage de l'Étape 0 et ce plan) par un dernier **Push** sur le dépôt GitHub actuel de la v1 *(ce dépôt v1 ne sera plus jamais modifié)*.
+1. **`[Développeur] -`** `✅ FAIT (13/12/2026)` — Sauvegarder l'état figé actuel (`v1.8.0.8`, incluant le verrouillage de l'Étape 0 et ce plan) par un dernier **Push** sur le dépôt GitHub actuel de la v1 *(ce dépôt v1 ne sera plus jamais modifié)*.
 2. **`[Développeur] -`** Créer un **nouveau dépôt GitHub vide** dédié à la nouvelle application *(ex. `cami-le-carmalin`, sans fichier README initial)*.
 3. **`[Développeur] -`** Dans Google AI Studio, cliquer sur **Remix** *(ou Dupliquer)* à partir du projet `v1.8.0.8` actuel pour créer le nouveau projet autonome.
 4. **`[Développeur] -`** Renommer le nouveau projet AI Studio en **« Cami le Carmalin »** dans la barre supérieure d'AI Studio.
@@ -143,4 +143,4 @@ La construction démarre sur une coquille vierge (`index.html < 150 l.`) selon l
 ## 6. Statut Vivant du Document & Prochain Point d'Action
 
 1. **Statut :** **Étape 0 `🔒 VALIDÉE ET VERROUILLÉE` le `13/12/2026`** (`v1.8.0.8` sanctuarisée comme Référentiel d'Or) ; **Plan chronologique détaillé de l'Étape 1 (`Phases 1A–1D`, `v2.0.0.0`, `"name": "Cami le Carmalin"`) validé et consigné le `13/12/2026`** ; Étapes 2 et 3 prêtes à suivre.
-2. **Prochain point d'action :** exécution de la **Phase `1A`** par le développeur (dernier Push v1, création du nouveau dépôt GitHub vide, Remix AI Studio, vérification des System Instructions), puis lancement de la **Phase `1B`** par l'IA (`Flash`) dans un nouveau chat vierge du projet Remix.
+2. **Prochain point d'action :** Phase `1A` étape 1 (*Push final v1.8.0.8*) `✅ FAIT le 13/12/2026` ; poursuivre les **étapes 2 à 7 de la Phase `1A`** par le développeur (création du nouveau dépôt GitHub vide, Remix AI Studio, renommage, connexion au nouveau dépôt, vérification des System Instructions), puis lancer la **Phase `1B`** par l'IA (`Flash`) dans un nouveau chat vierge du projet Remix.
